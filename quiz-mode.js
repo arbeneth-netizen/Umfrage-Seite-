@@ -66,6 +66,12 @@ const drawQ = (z) => {
   if (!z.queue.length) z.queue = shuffle(z.pool.slice());
   return z.queue.pop();
 };
+const statOf = (z, name) => {
+  if (!z.stats.has(name)) z.stats.set(name, { right: 0, wrong: [], asked: 0 });
+  return z.stats.get(name);
+};
+// Wer steht gerade zur Wahl? (wird bei jeder Änderung neu berechnet)
+const recalcCandidates = (z) => { z.candidates = aliveList(z).filter((n) => available(z, n)); };
 const available = (z, name) => (z.avail.has(name) ? z.avail.get(name) : (z.stats.get(name)?.wrong.length || 0) > 0);
 
 function nextPlayer(z) {
@@ -171,6 +177,10 @@ function quizState(room, base, tally) {
     finalists: z.finalists,
     finalProgress: z.finalAns.map((a) => a.length),
     outOrder: z.outOrder,
+    // Im Voting für alle sichtbar: falsch beantwortete Fragen dieser Runde
+    wrongs: ['vote', 'tie', 'loss'].includes(room.phase)
+      ? z.players.filter((n) => z.stats.has(n)).map((n) => ({ name: n, right: z.stats.get(n).right, wrong: z.stats.get(n).wrong }))
+      : [],
   };
   if (room.phase === 'review') {
     const i = z.reviewIdx;
@@ -293,8 +303,8 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
   host('host:mark', (room, p, ack) => {
     const z = room.qz;
     if (room.phase !== 'round' || !z.current) return false;
-    const s = z.stats.get(z.current.to);
-    if (s) {
+    const s = statOf(z, z.current.to);
+    {
       s.asked++;
       if (p?.correct) s.right++;
       else s.wrong.push({ q: z.current.q, a: z.current.a });
@@ -354,6 +364,22 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
     const name = Number(p?.name);
     if (!z.players.includes(name)) return false;
     z.avail.set(name, !!p?.on);
+    if (room.phase === 'vote') recalcCandidates(z);
+    ack?.({ ok: true });
+  });
+  // Kreativ-Modus: Leben abziehen / geben – jederzeit, auch Wiederbelebung
+  host('host:lives', (room, p, ack) => {
+    const z = room.qz;
+    const name = Number(p?.name);
+    if (!z.players.includes(name) || ['lobby', 'end'].includes(room.phase)) return false;
+    const before = z.livesMap.get(name) || 0;
+    const after = Math.min(9, Math.max(0, before + (Number(p?.delta) > 0 ? 1 : -1)));
+    if (after === before) return false;
+    z.livesMap.set(name, after);
+    if (before > 0 && after === 0) z.outOrder.push(name);
+    if (before === 0 && after > 0) { z.outOrder = z.outOrder.filter((n) => n !== name); statOf(z, name); }
+    if (room.phase === 'vote') recalcCandidates(z);
+    if (room.phase === 'loss' && z.loss?.name === name) z.loss = { ...z.loss, lives: after, out: after === 0 };
     ack?.({ ok: true });
   });
   // Reihenfolge (im Uhrzeigersinn)
@@ -405,4 +431,4 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
   });
 }
 
-module.exports = { initQuiz, quizState, quizHostInfo, quizPrivate, quizNext, quizToVote, quizReveal, registerQuiz, isAlive, aliveList };
+module.exports = { recalcCandidates, initQuiz, quizState, quizHostInfo, quizPrivate, quizNext, quizToVote, quizReveal, registerQuiz, isAlive, aliveList };

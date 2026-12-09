@@ -192,6 +192,7 @@
       <div class="secret hidden" id="qvOut">Du stimmst nicht mit ab</div>
       <div class="vote-grid" id="qvOptions"></div>
       <p class="center muted" id="qvStatus" style="margin-top:16px"></p>
+      <div class="wrongs" id="qvWrongs"></div>
     </div>
 
     <div id="vQTie" class="card waiting hidden">
@@ -317,7 +318,9 @@ $('claimGrid').onclick = (e) => {
   const b = e.target.closest('button[data-i]');
   if (!b || b.disabled) return;
   $('claimErr').textContent = '';
-  socket.emit('player:claim', { option: +b.dataset.i }, (res) => {
+  const takeover = !!b.dataset.taken;
+  if (takeover && !confirm(`„${b.textContent.replace('🔒 ', '')}“ ist schon vergeben. Bist du das (z. B. neues Handy)? Dann übernehmen.`)) return;
+  socket.emit('player:claim', { option: +b.dataset.i, takeover }, (res) => {
     if (res.error) $('claimErr').textContent = res.error;
     else wantRename = false;
   });
@@ -404,7 +407,7 @@ function render(s) {
   if (imp && peekRound !== s.round) { peekRound = s.round; peek = false; }
   const needName = (said && (me.myName == null || wantRename) && ['lobby', 'writing', 'roundEnd'].includes(s.phase))
     || (imp && s.phase !== 'end' && (me.myName == null || (wantRename && ['lobby', 'roundOver'].includes(s.phase))))
-    || (qz && (s.phase === 'lobby' ? (me.myName == null || wantRename) : false));
+    || (qz && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby')));
   const needAck = said && s.phase === 'writing' && !needName && ackRound === null && !me.myAnswer;
   const view = needName ? 'vClaim' : needAck ? 'vDisclaimer' : qz ? {
     lobby: 'vLobby', round: 'vQPlay', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
@@ -428,7 +431,9 @@ function render(s) {
       $('claimGrid').innerHTML = s.options
         .map((o, i) => {
           const taken = s.claimed.includes(i) && me.myName !== i;
-          return `<button type="button" class="vote-btn${taken ? ' taken' : ''}${me.myName === i ? ' chosen' : ''}" data-i="${i}" ${taken ? 'disabled' : ''} style="background:${colorFor(i)}">${taken ? '🔒 ' : ''}${esc(o)}</button>`;
+          // Bei "Wer fliegt?" kann ein vergebener Name übernommen werden (Gerätewechsel)
+          const lock = taken && !qz;
+          return `<button type="button" class="vote-btn${taken ? ' taken' : ''}${me.myName === i ? ' chosen' : ''}" data-i="${i}" data-taken="${taken ? 1 : ''}" ${lock ? 'disabled' : ''} style="background:${colorFor(i)}">${taken ? '🔒 ' : ''}${esc(o)}</button>`;
         })
         .join('');
       break;
@@ -554,6 +559,7 @@ function render(s) {
         .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="background:${colorFor(i)}">${esc(s.options[i])}</button>`).join('') : '';
       $('qvOptions').classList.toggle('has-choice', chosen !== null);
       $('qvStatus').textContent = chosen !== null ? `✓ Abgestimmt · ${s.voted}/${s.voters}` : `${s.voted}/${s.voters}`;
+      $('qvWrongs').innerHTML = wrongsHTML(s);
       break;
     }
     case 'vQLoss': {
@@ -601,6 +607,15 @@ function render(s) {
 
 // ---------- Wer fliegt? ----------
 let clockOffset = 0;
+// Falsch beantwortete Fragen der Runde (pro Spieler)
+function wrongsHTML(s) {
+  return (s.wrongs || [])
+    .filter((x) => x.wrong.length)
+    .sort((a, b) => b.wrong.length - a.wrong.length)
+    .map((x) => `<div class="wr"><div class="wr-head"><span class="dot" style="background:${colorFor(x.name)}"></span><b>${esc(s.options[x.name])}</b><span class="no">✗ ${x.wrong.length}</span><span class="ok">✓ ${x.right}</span></div>
+      <ul class="wrong-list">${x.wrong.map((w) => `<li>${esc(w.q)} <b>→ ${esc(w.a)}</b></li>`).join('')}</ul></div>`)
+    .join('');
+}
 function heartsHTML(s) {
   return s.qPlayers
     .map((n, i) => `<span class="hp${s.lives[i] ? '' : ' out'}${n === me.myName ? ' mine' : ''}"><span class="dot" style="background:${colorFor(n)}"></span>${esc(s.options[n])} <b>${'♥'.repeat(s.lives[i])}<i>${'♥'.repeat(Math.max(0, s.maxLives - s.lives[i]))}</i></b></span>`)

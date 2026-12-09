@@ -424,7 +424,6 @@
               <p class="err" id="qzErr"></p>
             </div>
           </div>
-          <div class="card"><div class="qp-list" id="qzPlayers"></div></div>
         </div>
 
         <div id="vQVote" class="card stage hidden">
@@ -471,6 +470,9 @@
           <div class="spacer"></div>
           <div class="row"><button class="big ghost" id="qrvPrev" style="flex:1">Zurück</button><button class="big" id="qrvNext" style="flex:2">Weiter</button></div>
         </div>
+
+        <!-- Spielerliste (Runde, Voting, Gleichstand, Ergebnis) -->
+        <div class="card hidden" id="qzPanel"><div class="qp-list" id="qzPlayers"></div></div>
 
         <!-- Ende -->
         <div id="vEnd" class="card hidden">
@@ -1256,7 +1258,7 @@ function handleInfo(info) {
   submissions = info.submissions;
   assignments = info.assignments || [];
   qinfo = info.quiz || null;
-  if (state?.mode === 'quiz' && state.phase === 'round') renderQuizRound();
+  if (state?.mode === 'quiz') { if (state.phase === 'round') renderQuizRound(); else renderQuizPlayers(); }
   if (session?.archiveId && (state?.mode || cfg.mode) !== 'impostor') {
     archiveSession(session.archiveId, state?.title || cfg.title, state?.mode || cfg.mode);
     for (const s of submissions) archiveAdd(session.archiveId, s.text, 'spieler');
@@ -1342,6 +1344,9 @@ function showGame(s) {
   $('endGame').classList.toggle('hidden', s.phase === 'end');
   if (current === 'game') { $('modePill').textContent = MODES[s.mode].name; updatePlayUI(); }
   const allVoted = s.players > 0 && s.voted >= s.players;
+
+  $('qzPanel').classList.toggle('hidden', !(qz && ['round', 'vote', 'tie', 'loss'].includes(s.phase)));
+  if (qz) renderQuizPlayers();
 
   switch (s.phase) {
     case 'lobby': {
@@ -1523,8 +1528,8 @@ function renderQuizRound() {
 }
 function renderQuizPlayers() {
   if (!state || state.mode !== 'quiz' || !qinfo) return;
-  if (state.phase === 'round') {
-    const cur = qinfo.current;
+  if (['round', 'vote', 'tie', 'loss'].includes(state.phase)) {
+    const cur = state.phase === 'round' ? qinfo.current : null;
     $('qzPlayers').innerHTML = qinfo.stats
       .map((p) => {
         const i = state.qPlayers.indexOf(p.name);
@@ -1532,14 +1537,19 @@ function renderQuizPlayers() {
         return `<div class="qp${p.alive ? '' : ' out'}${cur && cur.to === p.name ? ' turn' : ''}">
           <div class="qp-head"><span class="dot" style="background:${colorFor(p.name)}"></span><b>${esc(state.options[p.name])}</b>
             <span class="hearts">${'♥'.repeat(lives)}<i>${'♥'.repeat(Math.max(0, state.maxLives - lives))}</i></span>
+            <span class="lives-ctl"><button class="ghost small icon-btn" data-life="-1" data-n="${p.name}" title="Leben abziehen" ${lives ? '' : 'disabled'}>−</button><button class="ghost small icon-btn" data-life="1" data-n="${p.name}" title="Leben geben">+</button></span>
             <span class="qp-score"><span class="ok">✓ ${p.right}</span> <span class="no">✗ ${p.wrong.length}</span></span>
-            ${p.alive ? `<label class="switch small-switch" title="Zum Voting frei"><input type="checkbox" data-avail="${p.name}" ${p.avail ? 'checked' : ''} /><span></span></label>` : ''}</div>
+            ${p.alive ? `<label class="switch small-switch" title="Zum Voting frei"><input type="checkbox" data-avail="${p.name}" ${p.avail ? 'checked' : ''} ${['round', 'vote'].includes(state.phase) ? '' : 'disabled'} /><span></span></label>` : '<span class="switch-ph"></span>'}</div>
           ${p.wrong.length ? `<ul class="wrong-list">${p.wrong.map((w) => `<li>${esc(w.q)} <b>→ ${esc(w.a)}</b></li>`).join('')}</ul>` : ''}
         </div>`;
       })
       .join('');
   }
 }
+$('qzPlayers').onclick = (e) => {
+  const b = e.target.closest('[data-life]'); if (!b) return;
+  send('host:lives', { name: +b.dataset.n, delta: +b.dataset.life });
+};
 $('qzPlayers').onchange = (e) => {
   const c = e.target.closest('[data-avail]'); if (!c) return;
   send('host:avail', { name: +c.dataset.avail, on: c.checked });

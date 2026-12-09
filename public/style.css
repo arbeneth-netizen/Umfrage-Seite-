@@ -624,3 +624,15 @@ button.bad { background: #E63946; border-color: #E63946; }
 .ft-head span { font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .ft-head span:nth-child(2) { text-align: center; }
 .ft-q { font-size: 14px; color: var(--muted); margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* Kreativ-Modus & falsche Antworten im Voting */
+.lives-ctl { display: inline-flex; gap: 4px; margin-left: 6px; }
+.lives-ctl .icon-btn { width: 30px; height: 30px; font-size: 18px; border-radius: 9px; }
+.switch-ph { width: 42px; display: inline-block; }
+.wrongs { display: grid; gap: 10px; margin-top: 18px; }
+.wr { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.wr-head { display: flex; align-items: center; gap: 8px; }
+.wr-head .no { margin-left: auto; color: var(--red); font-weight: 700; }
+.wr-head .ok { color: var(--green); font-weight: 700; }
+.wr .wrong-list { padding-left: 18px; }
+.vote-btn.taken:not([disabled]) { opacity: .55; cursor: pointer; }

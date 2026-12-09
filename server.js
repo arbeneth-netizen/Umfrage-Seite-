@@ -607,7 +607,13 @@ io.on('connection', (socket) => {
       return ack?.({ error: 'Während einer Runde kannst du deinen Namen nicht ändern.' });
     }
     if (!Number.isInteger(opt) || opt < 0 || opt >= room.options.length) return ack?.({ error: 'Ungültiger Name.' });
-    for (const [other, o] of room.claims) if (o === opt && other !== pid) return ack?.({ error: 'Der Name ist schon vergeben.' });
+    for (const [other, o] of room.claims) {
+      if (o !== opt || other === pid) continue;
+      // Bei "Wer fliegt?" darf ein Name übernommen werden, wenn das alte Gerät nicht mehr verbunden ist
+      const online = (io.sockets.adapter.rooms.get(`${room.code}:p:${other}`)?.size || 0) > 0;
+      if (room.mode === 'quiz' && payload?.takeover && !online) { room.claims.delete(other); continue; }
+      return ack?.({ error: online ? 'Der Name ist schon vergeben.' : 'Der Name ist vergeben.' });
+    }
     // Wer schon eine Aussage abgeschickt hat, kann den Namen in dieser Runde nicht mehr wechseln
     if (room.answers.has(pid) && room.phase !== 'lobby' && room.phase !== 'roundEnd') {
       return ack?.({ error: 'Du hast diese Runde schon geschrieben.' });
