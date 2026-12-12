@@ -132,6 +132,7 @@
         <button class="ghost small" id="importData">Sicherung laden</button>
         <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
         <button class="ghost small" id="clearArchive">Archiv leeren</button>
+        <button class="ghost small" id="clearSeen">Gespielte Quizfragen zurücksetzen</button>
         <button class="ghost small" id="resetAll">Alles zurücksetzen</button>
       </div>
       <p class="muted" id="dataInfo" style="font-size:14px;margin-bottom:0"></p>
@@ -476,6 +477,8 @@
 
         <!-- Ende -->
         <div id="vEnd" class="card hidden">
+          <button class="big hidden" id="qzRestart" style="margin-bottom:18px">Nochmal spielen – gleiche Spieler, neue Fragen</button>
+          <p class="err" id="qzRestartErr"></p>
           <div class="eyebrow">Spiel vorbei</div>
           <h2 style="font-size:28px">Alle Ergebnisse</h2>
           <div id="endSummary"></div>
@@ -572,6 +575,8 @@
 <script src="questions-more.js"></script>
 <script src="decks.js"></script>
 <script src="quiz-more.js"></script>
+<script src="quiz-more2.js"></script>
+<script src="quiz-final.js"></script>
 <script src="quiz.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -660,7 +665,7 @@ $('navInstall').onclick = () => {
 function renderSettings() {
   for (const i of document.querySelectorAll('[data-set]')) i.checked = !!cfg.settings[i.dataset.set];
   const n = archive.reduce((a, x) => a + x.questions.length, 0);
-  $('dataInfo').textContent = `Archiv: ${archive.filter((x) => x.questions.length).length} Sessions · ${n} Fragen · ${cfg.names.length} Namen · ${cfg.decks.custom.length} eigene Decks`;
+  $('dataInfo').textContent = `Archiv: ${archive.filter((x) => x.questions.length).length} Sessions · ${n} Fragen · ${cfg.names.length} Namen · ${cfg.decks.custom.length} eigene Decks · ${quizSeen.size} Quizfragen schon gespielt`;
 }
 for (const i of document.querySelectorAll('[data-set]')) i.onchange = () => { cfg.settings[i.dataset.set] = i.checked; save(); };
 $('exportData').onclick = () => {
@@ -688,6 +693,7 @@ $('importFile').onchange = async () => {
   $('importFile').value = '';
   renderSettings();
 };
+$('clearSeen').onclick = () => { if (confirm('Alle Quizfragen wieder als „neu“ markieren?')) { quizSeen = new Set(); saveSeen(); renderSettings(); toast('Zurückgesetzt'); } };
 $('clearArchive').onclick = () => { if (confirm('Wirklich das komplette Archiv löschen?')) { archive = []; saveArchive(); renderSettings(); toast('Archiv geleert'); } };
 $('resetAll').onclick = () => {
   if (!confirm('Alles zurücksetzen? Namen, Fragen, Decks, Archiv und Einstellungen werden gelöscht.')) return;
@@ -735,20 +741,32 @@ $('title').value = cfg.title;
 $('title').oninput = () => { cfg.title = $('title').value; save(); };
 
 // ---------- Wer fliegt? (Einrichtung) ----------
+// Gedächtnis: welche Fragen auf diesem Gerät schon gestellt wurden (damit sie sich nicht wiederholen)
+let quizSeen = new Set(store.get('quiz-seen', []));
+const saveSeen = () => store.set('quiz-seen', [...quizSeen].slice(-8000));
+function markSeen(list) {
+  let added = false;
+  for (const q of list) if (q && !quizSeen.has(q)) { quizSeen.add(q); added = true; }
+  if (added) saveSeen();
+}
 function quizOwn() {
   return cfg.quiz.own.split('\n').map((l) => l.split('|')).filter((x) => x.length >= 2 && x[0].trim() && x.slice(1).join('|').trim())
     .map((x) => ({ q: x[0].trim(), a: x.slice(1).join('|').trim(), d: 'eigene' }));
 }
 function quizPool() {
-  return [...QUIZ.filter((x) => cfg.quiz.levels.includes(x.d)), ...quizOwn()];
+  const finalsOnly = new Set(QUIZ_FINALS.map((x) => x.q));
+  return [...QUIZ.filter((x) => cfg.quiz.levels.includes(x.d) && !finalsOnly.has(x.q)), ...quizOwn()].map((x) => ({ ...x, seen: quizSeen.has(x.q) }));
 }
+const finalPool = () => QUIZ_FINALS.map((x) => ({ ...x, seen: quizSeen.has(x.q) }));
 function renderQuizSetup() {
   if (cfg.mode !== 'quiz') return;
   const z = cfg.quiz;
   $('levelChips').innerHTML = QUIZ_LEVELS
     .map((l) => `<button type="button" class="deck${z.levels.includes(l.id) ? ' on' : ''}" data-lvl="${l.id}"><span class="dot" style="background:${l.color}"></span><span class="deck-name">${l.name}</span><span class="deck-n">${QUIZ.filter((x) => x.d === l.id).length}</span></button>`)
     .join('');
-  $('quizCount').textContent = `${quizPool().length} Fragen`;
+  const pl = quizPool();
+  const fresh = pl.filter((x) => !x.seen).length;
+  $('quizCount').textContent = `${pl.length} Fragen · ${fresh} neu`;
   $('quizOwnCount').textContent = quizOwn().length ? `(${quizOwn().length})` : '';
   for (const b of $('qLives').children) b.classList.toggle('on', +b.dataset.n === z.lives);
   for (const b of $('qType').children) b.classList.toggle('on', b.dataset.v === z.type);
@@ -1133,7 +1151,7 @@ $('startLobby').onclick = () => {
   const payload = {
     title: cfg.title, mode: m, options: cfg.names, questions: qs, perRound: cfg.perRound,
     allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hints: cfg.hints,
-    quiz: m === 'quiz' ? quizPool() : [], lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
+    quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [], lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
   socket.emit('host:create', payload, (res) => {
     if (res.error) return ($('setupErr').textContent = res.error);
@@ -1260,6 +1278,7 @@ function handleInfo(info) {
   submissions = info.submissions;
   assignments = info.assignments || [];
   qinfo = info.quiz || null;
+  if (qinfo) markSeen([qinfo.current?.q, ...(qinfo.asked || [])]);
   if (state?.mode === 'quiz') { if (state.phase === 'round') renderQuizRound(); else renderQuizPlayers(); }
   if (session?.archiveId && (state?.mode || cfg.mode) !== 'impostor') {
     archiveSession(session.archiveId, state?.title || cfg.title, state?.mode || cfg.mode);
@@ -1478,9 +1497,14 @@ function showGame(s) {
     case 'review': renderReview(); break;
     case 'end':
       if (changed) $('endSummary').innerHTML = summaryHTML(s);
+      $('qzRestart').classList.toggle('hidden', !qz);
       break;
   }
 }
+$('qzRestart').onclick = () => {
+  $('qzRestartErr').textContent = '';
+  send('host:quizRestart', {}, (res) => { if (res?.error) $('qzRestartErr').textContent = res.error; });
+};
 
 // ---------- Wer fliegt? (Spielleitung) ----------
 let clockOffset = 0;
@@ -1506,7 +1530,7 @@ function heartsRow(s) {
 function renderQuizRound() {
   const s = state;
   clockOffset = s.now - Date.now();
-  $('qzRound').textContent = `Runde ${s.round}`;
+  $('qzRound').textContent = s.game > 1 ? `Spiel ${s.game} · Runde ${s.round}` : `Runde ${s.round}`;
   const timed = s.roundType === 'time';
   $('qzTimerBox').classList.toggle('hidden', !timed);
   $('qzCountInfo').classList.toggle('hidden', timed);

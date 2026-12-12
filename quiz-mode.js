@@ -22,7 +22,7 @@ function cleanQuestions(list) {
     const a = String(x?.a ?? '').trim().slice(0, 200);
     if (!q || !a || seen.has(q)) continue;
     seen.add(q);
-    out.push({ q, a, d: String(x?.d ?? '').slice(0, 20) });
+    out.push({ q, a, d: String(x?.d ?? '').slice(0, 20), seen: !!x?.seen });
   }
   return out;
 }
@@ -36,6 +36,9 @@ function initQuiz(payload, optionsCount) {
     perPlayer: n(payload?.perPlayer, 1, 10, 2),
     pool: cleanQuestions(payload?.quiz),
     queue: [],
+    finalPool: cleanQuestions(payload?.final),
+    finalQueue: [],
+    games: 1,
     order: Array.from({ length: optionsCount }, (_, i) => i),
     livesMap: new Map(),
     players: [],
@@ -62,9 +65,21 @@ function initQuiz(payload, optionsCount) {
 
 const isAlive = (z, name) => (z.livesMap.get(name) || 0) > 0;
 const aliveList = (z) => z.players.filter((n) => isAlive(z, n));
+// Stapel bauen: schon früher gespielte Fragen ganz unten, neue oben (es wird von oben gezogen).
+// Nach dem ersten Durchlauf zählen alle als gespielt und werden nur noch gemischt.
+function buildQueue(list, firstRound) {
+  if (!firstRound) return shuffle(list.slice());
+  return [...shuffle(list.filter((x) => x.seen)), ...shuffle(list.filter((x) => !x.seen))];
+}
 const drawQ = (z) => {
-  if (!z.queue.length) z.queue = shuffle(z.pool.slice());
+  if (!z.queue.length) { z.queue = buildQueue(z.pool, !z.poolCycled); z.poolCycled = true; }
   return z.queue.pop();
+};
+// Finale: eigene Fragen; falls aufgebraucht, aus dem normalen Stapel
+const drawFinal = (z) => {
+  if (!z.finalPool.length) return drawQ(z);
+  if (!z.finalQueue.length) { z.finalQueue = buildQueue(z.finalPool, !z.finalCycled); z.finalCycled = true; }
+  return z.finalQueue.pop();
 };
 const statOf = (z, name) => {
   if (!z.stats.has(name)) z.stats.set(name, { right: 0, wrong: [], asked: 0 });
@@ -117,7 +132,7 @@ function startFinal(room) {
   const z = room.qz;
   stopTimer(z);
   z.finalists = aliveList(z).slice(0, 2);
-  z.finalQs = Array.from({ length: 10 }, () => drawQ(z));
+  z.finalQs = Array.from({ length: 10 }, () => drawFinal(z));
   z.finalAns = [[], []];
   z.points = Array(10).fill(null);
   z.reviewIdx = 0;
@@ -154,6 +169,7 @@ function quizState(room, base, tally) {
     ...base,
     claimed: [...room.claims.values()],
     round: z.round,
+    game: z.games,
     roundType: z.roundType,
     roundTime: z.roundTime,
     perPlayer: z.perPlayer,
@@ -204,6 +220,7 @@ function quizState(room, base, tally) {
 function quizHostInfo(room) {
   const z = room.qz;
   return {
+    asked: room.phase === 'review' || room.phase === 'end' ? z.finalQs.map((x) => x.q) : [],
     current: room.phase === 'round' ? z.current : null,
     stats: z.players.map((n) => {
       const s = z.stats.get(n) || { right: 0, wrong: [], asked: 0 };
@@ -406,6 +423,30 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
     if (room.phase !== 'review') return false;
     const who = [0, 1, 'both', 'none'].includes(p?.who) ? p.who : null;
     z.points[z.reviewIdx] = who;
+    ack?.({ ok: true });
+  });
+  // Nochmal spielen: gleiche Spieler, Leben zurücksetzen – die Fragenstapel laufen weiter (keine Wiederholungen)
+  host('host:quizRestart', (room, p, ack) => {
+    const z = room.qz;
+    const claimed = [...room.claims.values()];
+    const players = z.order.filter((n) => claimed.includes(n));
+    if (players.length < 2) { ack?.({ error: 'Mindestens 2 Spieler müssen ihren Namen gewählt haben.' }); return false; }
+    stopTimer(z);
+    z.players = players;
+    z.livesMap = new Map(players.map((n) => [n, z.lives]));
+    z.round = 0;
+    z.outOrder = [];
+    z.finalists = [];
+    z.finalQs = [];
+    z.finalAns = [[], []];
+    z.points = [];
+    z.reviewIdx = 0;
+    z.loss = null;
+    z.candidates = [];
+    z.tie = [];
+    z.games++;
+    if (players.length === 2) startFinal(room);
+    else startRound(room);
     ack?.({ ok: true });
   });
   host('host:reviewGo', (room, p, ack) => {
