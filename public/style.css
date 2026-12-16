@@ -645,3 +645,5 @@ button.bad { background: #E63946; border-color: #E63946; }
 .assign .ans-line { display: block; color: var(--text); font-weight: 600; margin-top: 4px; }
 .assign li.kicked { opacity: .5; border-style: dashed; }
 .assign li.kicked .st { color: var(--red); }
+.q-item.kicked-q { opacity: .55; }
+.q-item.kicked-q .q-text { text-decoration: line-through; }

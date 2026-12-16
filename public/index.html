@@ -320,7 +320,6 @@
           <div class="draw-row">
             <span class="sec-label">Aussagen ziehen</span>
             <div class="segmented" id="wPerSel"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
-            <button class="ghost small" id="wPeek" title="Nur für den Moderator">Fragen &amp; Antworten zeigen</button>
           </div>
           <ul class="assign" id="wAssign"></ul>
           <div class="spacer"></div>
@@ -1295,28 +1294,15 @@ function handleInfo(info) {
   renderLobbyExtras();
 }
 
-// Fragen & Antworten sind standardmäßig verborgen (der Bildschirm ist oft für alle sichtbar)
-let peek = false;
+// Während der Runde sieht der Moderator nur, WER fertig ist – keine Fragen, keine Antworten
 function renderAssign() {
   if (!state || state.mode !== 'said') return;
   const list = assignments.slice().sort((a, b) => a.done - b.done || a.name - b.name);
-  $('wPeek').textContent = peek ? 'Verbergen' : 'Fragen & Antworten zeigen';
-  $('wAssign').classList.toggle('peek', peek);
   $('wAssign').innerHTML = list
-    .map((a) => `<li class="${a.done ? 'done' : ''}${a.kicked ? ' kicked' : ''}"><span class="who" style="background:${colorFor(a.name)}">${esc(state.options[a.name])}</span>
-      <span class="prompt">${peek ? `${esc(a.prompt || '–')}${a.answer ? `<span class="ans-line">„${esc(a.answer)}“</span>` : ''}` : ''}</span>
-      <span class="st">${a.kicked ? 'aussortiert' : a.done ? '✓ beantwortet' : 'schreibt …'}</span>
-      ${peek && a.done ? `<button class="ghost small kick-btn" data-kick="${a.name}" data-on="${a.kicked ? '' : '1'}">${a.kicked ? 'Zurückholen' : 'Kicken'}</button>` : ''}</li>`)
+    .map((a) => `<li class="${a.done ? 'done' : ''}"><span class="who" style="background:${colorFor(a.name)}">${esc(state.options[a.name])}</span>
+      <span class="prompt"></span><span class="st">${a.done ? '✓ fertig' : 'schreibt …'}</span></li>`)
     .join('') || '<li class="muted">Noch niemand hat seinen Namen gewählt.</li>';
 }
-$('wPeek').onclick = () => {
-  if (!peek && !confirm('Fragen und Antworten werden angezeigt. Nur machen, wenn die Spieler deinen Bildschirm nicht sehen.')) return;
-  peek = !peek; renderAssign();
-};
-$('wAssign').onclick = (e) => {
-  const b = e.target.closest('[data-kick]'); if (!b) return;
-  send('host:kick', { name: +b.dataset.kick, on: !!b.dataset.on });
-};
 $('wPerSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) send('host:perRound', { n: +b.dataset.n }); };
 
 function renderLobbyExtras() {
@@ -1325,13 +1311,16 @@ function renderLobbyExtras() {
   $('subCount').textContent = submissions.length ? `(${submissions.length})` : '';
   $('noSubs').classList.toggle('hidden', submissions.length > 0);
   const p = pickTarget; pickTarget = 'lobby';
-  $('takeAllSubs').classList.toggle('hidden', !submissions.some((s) => !isPicked(s.text)));
+  $('takeAllSubs').classList.toggle('hidden', state.mode === 'said' || !submissions.some((s) => !isPicked(s.text)));
   $('subList').innerHTML = submissions
     .slice().reverse()
     .map((s) => {
       const on = isPicked(s.text);
-      return `<li class="q-item${on ? ' on' : ''}" data-sub="${s.id}"><span class="box"></span>
-        <span class="q-text">${esc(s.text)}</span><span class="tag">${on ? 'im Spiel' : 'übernehmen'}</span></li>`;
+      const said = state.mode === 'said';
+      return `<li class="q-item${on ? ' on' : ''}${said && !on ? ' kicked-q' : ''}" data-sub="${s.id}"><span class="box"></span>
+        <span class="q-text">${esc(s.text)}</span>${said
+          ? `<button class="ghost small">${on ? 'Kicken' : 'Zurückholen'}</button>`
+          : `<span class="tag">${on ? 'im Spiel' : 'übernehmen'}</span>`}</li>`;
     })
     .join('');
   pickTarget = p;
@@ -1406,7 +1395,8 @@ function showGame(s) {
       $('lobbyEdit').textContent = imp ? 'Decks bearbeiten' : 'Fragen bearbeiten';
       const subs = s.mode === 'open' || (s.mode === 'said' && s.allowSubmit);
       $('subCard').classList.toggle('hidden', !subs);
-      $('subTitle').textContent = s.mode === 'said' ? 'Eingereichte Meinungsfragen' : 'Eingereichte Fragen';
+      $('subTitle').textContent = s.mode === 'said' ? 'Eingereichte Fragen – schlechte rauskicken' : 'Eingereichte Fragen';
+      $('takeAllSubs').classList.toggle('hidden', s.mode === 'said' || !submissions.some((x) => !isPicked(x.text)));
       $('claimCard').classList.toggle('hidden', !(s.mode === 'said' || imp || qz));
       if (s.mode === 'said' || imp || qz) $('claimRow').innerHTML = playerChips(s);
       renderLobbyExtras();
@@ -1441,11 +1431,11 @@ function showGame(s) {
       $('wCode').textContent = s.code;
       $('wCount').textContent = `${s.written}/${s.writers}`;
       for (const b of $('wPerSel').children) b.classList.toggle('on', +b.dataset.n === s.perRound);
-      if (changed) peek = false;
+
       $('wBar').style.width = pct(s.written, s.writers);
       renderAssign();
       $('drawBtn').disabled = !s.written;
-      if (s.writers > 0 && s.written >= s.writers && cfg.settings.autoDraw && !peek) setTimeout(() => state === s && !peek && send('host:next', { from: 'writing' }), 1500);
+      if (s.writers > 0 && s.written >= s.writers && cfg.settings.autoDraw) setTimeout(() => state === s && send('host:next', { from: 'writing' }), 1500);
       break;
     case 'guess':
       $('gHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;

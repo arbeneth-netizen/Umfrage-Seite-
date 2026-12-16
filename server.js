@@ -227,13 +227,7 @@ const hostInfo = (room) => ({
   questions: room.questions,
   submissions: room.submissions,
   assignments: room.mode === 'said'
-    ? [...room.claims].map(([pid, name]) => ({
-        name,
-        prompt: room.assign.get(pid) ?? null,
-        done: room.answers.has(pid),
-        answer: room.answers.get(pid) ?? null,
-        kicked: room.kickedAnswers.has(pid),
-      }))
+    ? [...room.claims].map(([pid, name]) => ({ name, done: room.answers.has(pid) }))
     : [],
   ...(room.mode === 'quiz' ? { quiz: quiz.quizHostInfo(room) } : {}),
 });
@@ -308,7 +302,9 @@ function nextPrompt(room, avoid) {
   return p;
 }
 function assignPrompt(room, pid) {
-  room.assign.set(pid, nextPrompt(room, new Set(room.assign.values())));
+  const block = new Set(room.assign.values());
+  for (const [text, by] of room.submitBy) if (by === pid) block.add(text);
+  room.assign.set(pid, nextPrompt(room, block));
 }
 function startRound(room) {
   room.round++;
@@ -324,8 +320,9 @@ function startRound(room) {
 io.on('connection', (socket) => {
   // ================= Host =================
   socket.on('host:create', (payload, ack) => {
-    const title = String(payload?.title || '').trim().slice(0, 120) || 'Wer würde am ehesten …?';
     const mode = ['host', 'open', 'said', 'impostor', 'quiz'].includes(payload?.mode) ? payload.mode : 'host';
+    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?' }[mode];
+    const title = String(payload?.title || '').trim().slice(0, 120) || defaultTitle;
     const options = cleanList(payload?.options, 30, 40);
     const questions = cleanList(payload?.questions, MAX_QUESTIONS, 200);
     const perRound = Math.min(4, Math.max(1, Number(payload?.perRound) || 2));
@@ -362,7 +359,8 @@ io.on('connection', (socket) => {
       picks: [],
       pickIdx: 0,
       promptQueue: [],
-      kickedAnswers: new Set(), // vom Moderator aussortierte Aussagen (Spieler merkt nichts)
+      kickedAnswers: new Set(),
+      submitBy: new Map(), // eingereichte Frage -> Gerät (wird nie verschickt) // vom Moderator aussortierte Aussagen (Spieler merkt nichts)
       promptFallback: cleanList(payload?.fallbackPrompts, 1000, 200),
       usedFallback: new Set(),
       // Impostor
@@ -713,7 +711,12 @@ io.on('connection', (socket) => {
     for (const text of texts) {
       if (known.has(text.toLowerCase())) continue;
       room.submissions.push({ id: room.submissions.length + 1, text });
+      room.submitBy.set(text, pid); // nur intern: niemand bekommt seine eigene Frage
       known.add(text.toLowerCase());
+      if (room.mode === 'said' && !room.questions.some((q) => q.toLowerCase() === text.toLowerCase())) {
+        room.questions.push(text);
+        room.promptQueue = [];
+      }
     }
     ack?.({ ok: true, added: texts });
     broadcast(room);
