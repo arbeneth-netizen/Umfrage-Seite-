@@ -735,3 +735,6 @@ body.buzz-mode .buzz-bar { display: block; }
 }
 .crop-opt { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; margin: 8px 0 0; }
 .crop-box { background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 20px 20px; }
+.cs-auto { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 12px; }
+.cs-auto #csAutoMsg { flex-basis: 100%; font-size: 14px; }
+.cs-auto #csAutoMsg:empty { display: none; }

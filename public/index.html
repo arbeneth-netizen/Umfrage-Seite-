@@ -230,7 +230,7 @@
           <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
         <div class="setting"><span class="txt"><b>Spieler sehen</b><span>Du siehst immer Name + Wappen.</span></span>
           <div class="segmented" id="crCrestSel"><button type="button" data-v="0">Name + Wappen</button><button type="button" data-v="1">Nur Wappen</button></div></div>
-        <div class="setting"><span class="txt"><b>Wappen-Bilder</b><span id="crCrestInfo">Eigene Bilder per Link, sonst Vereinsfarben.</span></span>
+        <div class="setting"><span class="txt"><b>Wappen-Bilder</b><span id="crCrestInfo">Original-Wappen laden oder Farbschilde nutzen.</span></span>
           <button type="button" class="ghost small" id="crCrestEdit">Bearbeiten</button></div>
       </div>
       <div id="optQuiz" class="hidden">
@@ -602,7 +602,12 @@
       <h2 style="margin:0;flex:1">Wappen</h2>
       <button class="small" id="csDone">Fertig</button>
     </div>
-    <p class="hint" style="margin:0 0 10px">📷 = Screenshot aus der Galerie wählen und zuschneiden, oder einen Bild-Link einfügen. Ohne Bild: Schild in Vereinsfarben. Bleibt nur auf diesem Gerät.</p>
+    <p class="hint" style="margin:0 0 10px">Lädt die Original-Wappen von Wikipedia auf dieses Gerät. Einzelne Vereine kannst du mit 📷 (Screenshot) oder einem Bild-Link ändern.</p>
+    <div class="cs-auto">
+      <button type="button" id="csAuto">Alle Wappen automatisch laden</button>
+      <button type="button" class="ghost small" id="csClear">Alle entfernen</button>
+      <span class="muted" id="csAutoMsg"></span>
+    </div>
     <input type="search" id="csSearch" placeholder="Verein suchen" style="margin-bottom:10px" />
     <div id="csList" class="crest-list"></div>
   </div>
@@ -679,6 +684,7 @@ let cfg = Object.assign(
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
 cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
 cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {} }, cfg.career || {});
+const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
 let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Verein: data:image/... }
 cfg.decks = Object.assign({ sel: ['fussballer', 'laender', 'essen'], extra: {}, removed: {}, custom: [] }, cfg.decks || {});
 const save = () => store.set('umfrage-setup', cfg);
@@ -804,7 +810,7 @@ function renderSetup() {
   for (const b of $('crAutoSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoFree);
   for (const b of $('crCrestSel').children) b.classList.toggle('on', (b.dataset.v === '1') === !!cfg.career.crestOnly);
   const ownCrests = new Set([...Object.keys(cfg.career.crests), ...Object.keys(crestImgs)]).size;
-  $('crCrestInfo').textContent = ownCrests ? `${ownCrests} eigene Bilder, sonst Vereinsfarben.` : 'Eigene Bilder per Link, sonst Vereinsfarben.';
+  $('crCrestInfo').textContent = ownCrests ? `${ownCrests} von ${ALL_CLUBS.length} Wappen geladen.` : 'Original-Wappen laden oder Farbschilde nutzen.';
   if (m === 'career') { const fresh = CAREERS.filter((c) => !careerSeen.has(c.name)).length; $('careerCount').textContent = `${CAREERS.length} Spieler · ${fresh} neu`; }
   renderQuizSetup();
   for (const b of $('perRound').children) b.classList.toggle('on', +b.dataset.n === cfg.perRound);
@@ -845,7 +851,6 @@ const badgeFor = (club) => ({ ...clubStyle(club), img: crestImgs[club] || cfg.ca
 // Bilder werden einmal gesammelt geschickt (nicht pro Station), Links stecken im Wappen selbst
 const careerPool = () => CAREERS.map((c) => ({ ...c, seen: careerSeen.has(c.name), stints: c.stints.map((st) => ({ ...st, badge: { ...clubStyle(st.club), img: cfg.career.crests[st.club] || '' } })) }));
 $('crCrestSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.crestOnly = b.dataset.v === '1'; save(); renderSetup(); };
-const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
 function renderCrests() {
   const q = $('csSearch').value.trim().toLowerCase();
   $('csList').innerHTML = ALL_CLUBS.filter((c) => !q || c.toLowerCase().includes(q))
@@ -949,6 +954,82 @@ $('csList').onchange = (e) => {
   if (v) cfg.career.crests[inp.dataset.club] = v; else delete cfg.career.crests[inp.dataset.club];
   save();
   refreshCrestRow(inp.dataset.club);
+};
+// Original-Wappen automatisch von Wikipedia laden (Vereinsartikel → Seitenbild), verkleinert speichern
+const WIKI_API = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&action=query&prop=pageimages&piprop=thumbnail&pithumbsize=160&pilicense=any&redirects=1';
+async function wikiThumbs(titles) {
+  const r = await fetch(`${WIKI_API}&titles=${encodeURIComponent(titles.join('|'))}`);
+  const q = (await r.json()).query || {};
+  const hop = new Map([...(q.normalized || []), ...(q.redirects || [])].map((x) => [x.from, x.to]));
+  const byTitle = new Map(Object.values(q.pages || {}).filter((pg) => pg.thumbnail).map((pg) => [pg.title, pg.thumbnail.source]));
+  const out = new Map();
+  for (const t of titles) { let x = t; for (let i = 0; i < 4 && hop.has(x); i++) x = hop.get(x); if (byTitle.has(x)) out.set(t, byTitle.get(x)); }
+  return out;
+}
+async function wikiSearchThumb(club) {
+  const r = await fetch(`${WIKI_API.replace('&redirects=1', '')}&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(club + ' football club')}`);
+  const pg = Object.values((await r.json()).query?.pages || {})[0];
+  const src = pg?.thumbnail?.source || '';
+  return /logo|crest|badge|emblem|escudo|wappen|\.svg/i.test(src) ? src : '';
+}
+// Bild verkleinert als data-URL (verrät auf den Handys keinen Dateinamen); klappt das nicht, bleibt der Link
+function shrinkImage(src) {
+  return new Promise((res) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const k = Math.min(120 / img.width, 120 / img.height);
+        c.getContext('2d').drawImage(img, 64 - (img.width * k) / 2, 64 - (img.height * k) / 2, img.width * k, img.height * k);
+        let d = c.toDataURL('image/webp', 0.9);
+        if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+        res(d);
+      } catch { res(null); }
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+let autoBusy = false;
+$('csAuto').onclick = async () => {
+  if (autoBusy) return;
+  const todo = ALL_CLUBS.filter((c) => !crestImgs[c] && !cfg.career.crests[c]);
+  if (!todo.length) { $('csAutoMsg').textContent = 'Alle Vereine haben schon ein Wappen.'; return; }
+  autoBusy = true; $('csAuto').disabled = true;
+  const msg = (t) => ($('csAutoMsg').textContent = t);
+  const found = new Map(); const missing = [];
+  try {
+    msg('Suche Wappen …');
+    for (let i = 0; i < todo.length; i += 50) {
+      const part = todo.slice(i, i + 50);
+      const th = await wikiThumbs(part.map((c) => CLUB_WIKI[c] || c));
+      part.forEach((c) => { const src = th.get(CLUB_WIKI[c] || c); if (src) found.set(c, src); else missing.push(c); });
+    }
+    for (const c of missing.splice(0)) { const src = await wikiSearchThumb(c).catch(() => ''); if (src) found.set(c, src); else missing.push(c); }
+    const imgs = {}, links = {}; let n = 0;
+    const list = [...found];
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (list.length) {
+        const [c, src] = list.shift();
+        const d = await shrinkImage(src);
+        if (d) imgs[c] = d; else links[c] = src;
+        msg(`Lade Wappen … ${++n}/${found.size}`);
+      }
+    }));
+    Object.assign(crestImgs, imgs);
+    if (!saveCrestImgs()) { for (const c of Object.keys(imgs)) delete crestImgs[c]; Object.assign(links, Object.fromEntries(Object.keys(imgs).map((c) => [c, found.get(c)]))); }
+    Object.assign(cfg.career.crests, links); save();
+    msg(`${found.size} Wappen geladen${missing.length ? ` · ${missing.length} nicht gefunden (Farbschild bleibt)` : ' ✓'}`);
+  } catch {
+    msg('Wikipedia ist gerade nicht erreichbar – bitte später nochmal versuchen.');
+  }
+  autoBusy = false; $('csAuto').disabled = false;
+  renderCrests();
+};
+$('csClear').onclick = () => {
+  if (!confirm('Alle eigenen Wappen entfernen? Dann gibt es wieder die Farbschilde.')) return;
+  crestImgs = {}; cfg.career.crests = {}; saveCrestImgs(); save(); renderCrests(); $('csAutoMsg').textContent = '';
 };
 const closeCrests = () => { $('crestSheet').classList.add('hidden'); renderSetup(); };
 $('csDone').onclick = closeCrests;

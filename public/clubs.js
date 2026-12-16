@@ -195,3 +195,183 @@ function clubStyle(name) {
   const short = (words.length > 1 ? words.slice(0, 3).map((w) => w[0]).join('') : (words[0] || name).slice(0, 3)).toUpperCase();
   return { colors: [`hsl(${hue} 62% 42%)`, '#FFFFFF'], short, pat: ['plain', 'halves', 'stripes', 'band'][h % 4] };
 }
+
+// Englische Wikipedia-Artikel der Vereine – daraus lädt der Host auf Wunsch die Original-Wappen
+// (live von Wikipedia auf sein Gerät, nichts davon ist in der App gespeichert).
+const CLUB_WIKI = Object.fromEntries(`
+1. FC Kaiserslautern|1. FC Kaiserslautern
+1. FC Köln|1. FC Köln
+1. FC Nürnberg|1. FC Nürnberg
+AC Florenz|ACF Fiorentina
+AC Mailand|AC Milan
+AC Monza|AC Monza
+AC Parma|Parma Calcio 1913
+AFC Sunderland|Sunderland A.F.C.
+AS Cannes|AS Cannes
+AS Monaco|AS Monaco FC
+AS Rom|AS Roma
+AS Saint-Étienne|AS Saint-Étienne
+Ajax Amsterdam|AFC Ajax
+Al-Ahli|Al-Ahli Saudi FC
+Al-Hilal|Al Hilal SFC
+Al-Ittihad|Ittihad Club (Jeddah)
+Al-Nassr|Al Nassr FC
+Al-Qadsiah|Al-Qadsiah FC
+Al-Sadd|Al Sadd SC
+Al-Shabab|Al Shabab FC (Riyadh)
+Anschi Machatschkala|FC Anzhi Makhachkala
+Antalyaspor|Antalyaspor
+Argentinos Juniors|Argentinos Juniors
+Athletico Paranaense|Club Athletico Paranaense
+Atlético Madrid|Atlético Madrid
+Atlético Mineiro|Clube Atlético Mineiro
+Bayer 04 Leverkusen|Bayer 04 Leverkusen
+Benfica Lissabon|S.L. Benfica
+Beşiktaş|Beşiktaş J.K.
+Birmingham City|Birmingham City F.C.
+Boca Juniors|Boca Juniors
+Borussia Dortmund|Borussia Dortmund
+Borussia Mönchengladbach|Borussia Mönchengladbach
+Brescia Calcio|Brescia Calcio
+Bryne FK|Bryne FK
+CD Leganés|CD Leganés
+CF Monterrey|C.F. Monterrey
+Calcio Padova|Calcio Padova
+Celtic Glasgow|Celtic F.C.
+Chemnitzer FC|Chemnitzer FC
+Chicago Fire|Chicago Fire FC
+Chmel Blšany|FK Chmel Blšany
+Colo-Colo|Colo-Colo
+Corinthians|Sport Club Corinthians Paulista
+Cruzeiro|Cruzeiro Esporte Clube
+D.C. United|D.C. United
+Delhi Dynamos|Odisha FC
+Delta Warschau|Delta Warsaw
+Derby County|Derby County F.C.
+Dinamo Zagreb|GNK Dinamo Zagreb
+EA Guingamp|En Avant Guingamp
+Eintracht Frankfurt|Eintracht Frankfurt
+El Mokawloon|El Mokawloon SC
+Emirates Club|Emirates Club
+Espanyol Barcelona|RCD Espanyol
+FC 08 Homburg|FC 08 Homburg
+FC Arsenal|Arsenal F.C.
+FC Barcelona|FC Barcelona
+FC Basel|FC Basel
+FC Bayern München|FC Bayern Munich
+FC Chelsea|Chelsea F.C.
+FC Everton|Everton F.C.
+FC Groningen|FC Groningen
+FC Liverpool|Liverpool F.C.
+FC Metz|FC Metz
+FC Millwall|Millwall F.C.
+FC Porto|FC Porto
+FC Portsmouth|Portsmouth F.C.
+FC Santos|Santos FC
+FC Schalke 04|FC Schalke 04
+FC Sevilla|Sevilla FC
+FC Southampton|Southampton F.C.
+FC São Paulo|São Paulo FC
+FC Villarreal|Villarreal CF
+FCO Dijon|Dijon FCO
+FK Teplice|FK Teplice
+FK Željezničar|FK Željezničar Sarajevo
+Fenerbahçe|Fenerbahçe S.K. (football)
+Feyenoord Rotterdam|Feyenoord
+Flamengo|CR Flamengo
+Fluminense|Fluminense FC
+Fort Lauderdale Strikers|Fort Lauderdale Strikers (1977–1983)
+Galatasaray|Galatasaray S.K. (football)
+Girondins Bordeaux|FC Girondins de Bordeaux
+Grêmio Porto Alegre|Grêmio Foot-Ball Porto Alegrense
+Górnik Zabrze|Górnik Zabrze
+Hajduk Split|HNK Hajduk Split
+Hamburger SV|Hamburger SV
+Hannover 96|Hannover 96
+Hertha BSC|Hertha BSC
+Inter Mailand|Inter Milan
+Inter Miami|Inter Miami CF
+Inter Zaprešić|NK Inter Zaprešić
+Juventus Turin|Juventus FC
+KRC Genk|K.R.C. Genk
+Karlsruher SC|Karlsruher SC
+Kickers Offenbach|Kickers Offenbach
+Konyaspor|Konyaspor
+LA Galaxy|LA Galaxy
+LASK|LASK
+Lazio Rom|SS Lazio
+Le Mans|Le Mans FC
+Lech Posen|Lech Poznań
+Leicester City|Leicester City F.C.
+Levante UD|Levante UD
+Leyton Orient|Leyton Orient F.C.
+Los Angeles Aztecs|Los Angeles Aztecs
+Los Angeles FC|Los Angeles FC
+Malmö FF|Malmö FF
+Manchester City|Manchester City F.C.
+Manchester United|Manchester United F.C.
+Molde FK|Molde FK
+Montreal Impact|CF Montréal
+Nacional Montevideo|Club Nacional de Football
+New York City FC|New York City FC
+New York Cosmos|New York Cosmos (1970–1985)
+New York MetroStars|New York Red Bulls
+New York Red Bulls|New York Red Bulls
+Newcastle United|Newcastle United F.C.
+Newell’s Old Boys|Newell's Old Boys
+Norwich City|Norwich City F.C.
+Novara Calcio|Novara FC
+OSC Lille|Lille OSC
+Olympique Alès|Olympique Alès
+Olympique Lyon|Olympique Lyonnais
+Olympique Marseille|Olympique de Marseille
+Orlando City|Orlando City SC
+PSV Eindhoven|PSV Eindhoven
+Paris Saint-Germain|Paris Saint-Germain F.C.
+Phoenix Rising|Phoenix Rising FC
+Preston North End|Preston North End F.C.
+Qatar SC|Qatar SC
+Querétaro FC|Querétaro F.C.
+RB Leipzig|RB Leipzig
+RB Salzburg|FC Red Bull Salzburg
+RCD Mallorca|RCD Mallorca
+RSC Anderlecht|R.S.C. Anderlecht
+Real Madrid|Real Madrid CF
+Real Sociedad|Real Sociedad
+Reggina Calcio|LFA Reggio Calabria
+Rosario Central|Rosario Central
+Rot Weiss Ahlen|Rot Weiss Ahlen
+SSC Neapel|SSC Napoli
+Sagan Tosu|Sagan Tosu
+Sampdoria Genua|UC Sampdoria
+Shanghai Shenhua|Shanghai Shenhua F.C.
+SpVgg Greuther Fürth|SpVgg Greuther Fürth
+Sparta Prag|AC Sparta Prague
+Sporting Lissabon|Sporting CP
+Stade Brest|Stade Brestois 29
+Stade Rennes|Stade Rennais FC
+Stoke City|Stoke City F.C.
+Stuttgarter Kickers|Stuttgarter Kickers
+Swansea City|Swansea City A.F.C.
+Sydney FC|Sydney FC
+TSV 1860 München|TSV 1860 Munich
+TSV 1861 Nördlingen|TSV 1861 Nördlingen
+Tottenham Hotspur|Tottenham Hotspur F.C.
+UD Las Palmas|UD Las Palmas
+US Boulogne|US Boulogne
+US Salernitana|US Salernitana 1919
+US Sassuolo|US Sassuolo Calcio
+Udinese Calcio|Udinese Calcio
+Vancouver Whitecaps|Vancouver Whitecaps FC
+VfB Stuttgart|VfB Stuttgart
+VfL Bochum|VfL Bochum
+VfL Wolfsburg|VfL Wolfsburg
+Vissel Kobe|Vissel Kobe
+Washington Diplomats|Washington Diplomats
+Werder Bremen|SV Werder Bremen
+West Bromwich Albion|West Bromwich Albion F.C.
+West Ham United|West Ham United F.C.
+Znicz Pruszków|Znicz Pruszków
+Zrinjski Mostar|HŠK Zrinjski Mostar
+İstanbul Başakşehir|İstanbul Başakşehir F.K.
+`.trim().split('\n').map((l) => l.split('|')));
