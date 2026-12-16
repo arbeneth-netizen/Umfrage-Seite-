@@ -766,7 +766,7 @@ Wie lange lebt eine Eintagsfliege? | Als Larve oft 1–3 Jahre, als fertige Flie
 const QUIZ = (() => {
   const out = [];
   const seen = new Set();
-  const sources = [QUIZ_SOURCE, typeof QUIZ_MORE !== 'undefined' ? QUIZ_MORE : {}, typeof QUIZ_MORE2 !== 'undefined' ? QUIZ_MORE2 : {}, typeof QUIZ_MORE3 !== 'undefined' ? QUIZ_MORE3 : {}, typeof QUIZ_MORE4 !== 'undefined' ? QUIZ_MORE4 : {}, typeof QUIZ_SCHOOL !== 'undefined' ? QUIZ_SCHOOL : {}, typeof QUIZ_SPRACHE !== 'undefined' ? QUIZ_SPRACHE : {}];
+  const sources = [QUIZ_SOURCE, typeof QUIZ_MORE !== 'undefined' ? QUIZ_MORE : {}, typeof QUIZ_MORE2 !== 'undefined' ? QUIZ_MORE2 : {}, typeof QUIZ_MORE3 !== 'undefined' ? QUIZ_MORE3 : {}, typeof QUIZ_MORE4 !== 'undefined' ? QUIZ_MORE4 : {}, typeof QUIZ_SCHOOL !== 'undefined' ? QUIZ_SCHOOL : {}, typeof QUIZ_SPRACHE !== 'undefined' ? QUIZ_SPRACHE : {}, typeof QUIZ_MORE5 !== 'undefined' ? QUIZ_MORE5 : {}];
   for (const [d, text] of sources.flatMap((src) => Object.entries(src))) {
     for (const line of text.split('\n')) {
       const parts = line.split(' | ');
