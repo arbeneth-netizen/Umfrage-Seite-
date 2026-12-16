@@ -56,6 +56,15 @@ const ICONS = {
   leave: ICON('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'),
 };
 
+// Sprachförderung: Erklärungen nach der Runde
+function explainHTML(s) {
+  const list = s.explains || [];
+  if (!list.length) return '';
+  return `<div class="explain"><div class="sec-label">Erklärungen</div>${list
+    .map((x) => `<div class="ex-item${x.ok ? '' : ' no'}"><div class="ex-q"><span class="dot" style="background:${colorFor(x.who)}"></span>${esc(x.q)}</div>
+      <div class="ex-a"><span class="mk">${x.ok ? '✓' : '✗'}</span> ${esc(x.a)}</div><div class="ex-e">${esc(x.e)}</div></div>`)
+    .join('')}</div>`;
+}
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }

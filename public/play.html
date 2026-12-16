@@ -192,6 +192,7 @@
       <div class="secret hidden" id="qvOut">Du stimmst nicht mit ab</div>
       <div class="vote-grid" id="qvOptions"></div>
       <p class="center muted" id="qvStatus" style="margin-top:16px"></p>
+      <div id="qvExplain"></div>
       <div class="wrongs" id="qvWrongs"></div>
     </div>
 
@@ -592,6 +593,7 @@ function render(s) {
         .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="background:${colorFor(i)}">${esc(s.options[i])}</button>`).join('') : '';
       $('qvOptions').classList.toggle('has-choice', chosen !== null);
       $('qvStatus').textContent = chosen !== null ? `✓ Abgestimmt · ${s.voted}/${s.voters}` : `${s.voted}/${s.voters}`;
+      $('qvExplain').innerHTML = explainHTML(s);
       $('qvWrongs').innerHTML = wrongsHTML(s);
       break;
     }

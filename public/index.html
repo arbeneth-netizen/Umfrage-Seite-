@@ -452,6 +452,7 @@
               <div class="q-big" id="qzDoneTitle">Runde vorbei</div>
               <button class="big" id="qzToVote">Zum Voting</button>
               <p class="err" id="qzErr"></p>
+              <div id="qzExplain"></div>
             </div>
           </div>
         </div>
@@ -464,6 +465,7 @@
           <div class="vote-grid" id="qvOptions"></div>
           <div class="spacer"></div>
           <button class="big" id="qvSolve">Auflösen</button>
+          <div id="qvExplain"></div>
         </div>
 
         <div id="vQTie" class="card stage hidden">
@@ -668,6 +670,7 @@
 <script src="quiz-more3.js"></script>
 <script src="quiz-more4.js"></script>
 <script src="quiz-school.js"></script>
+<script src="quiz-sprache.js"></script>
 <script src="quiz-final.js"></script>
 <script src="quiz.js"></script>
 <script>
@@ -1795,6 +1798,7 @@ function showGame(s) {
       $('qvVoted').textContent = `${s.voted}/${s.voters}`;
       $('qvBar').style.width = pct(s.voted, s.voters);
       $('qvOptions').innerHTML = staticOptions(s, s.candidates);
+      if (changed) $('qvExplain').innerHTML = explainHTML(s);
       if (s.voters > 0 && s.voted >= s.voters && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
       break;
     case 'tie':
@@ -1931,6 +1935,7 @@ function renderQuizRound() {
   $('qzAsk').classList.toggle('hidden', !cur);
   $('qzDone').classList.toggle('hidden', !!cur);
   $('qzDoneTitle').textContent = s.timeUp ? 'Zeit abgelaufen' : 'Runde vorbei';
+  $('qzExplain').innerHTML = cur ? '' : explainHTML(s);
   if (cur) {
     $('qzTo').innerHTML = `<span style="background:${colorFor(cur.to)}">${esc(s.options[cur.to])}</span>`;
     $('qzQ').textContent = cur.q;

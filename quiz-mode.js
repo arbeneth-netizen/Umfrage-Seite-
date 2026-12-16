@@ -22,7 +22,8 @@ function cleanQuestions(list) {
     const a = String(x?.a ?? '').trim().slice(0, 200);
     if (!q || !a || seen.has(q)) continue;
     seen.add(q);
-    out.push({ q, a, d: String(x?.d ?? '').slice(0, 20), seen: !!x?.seen });
+    const e = String(x?.e ?? '').trim().slice(0, 500);
+    out.push({ q, a, d: String(x?.d ?? '').slice(0, 20), seen: !!x?.seen, ...(e ? { e } : {}) });
   }
   return out;
 }
@@ -119,6 +120,7 @@ function startRound(room) {
   z.round++;
   z.stats = new Map(aliveList(z).map((n) => [n, { right: 0, wrong: [], asked: 0 }]));
   z.avail = new Map();
+  z.log = []; // Fragen mit Erklärung (Sprachförderung) – werden nach der Runde gezeigt
   z.roundDone = false;
   z.timeUp = false;
   z.timer = { running: false, remaining: z.roundTime, endsAt: 0 };
@@ -197,6 +199,8 @@ function quizState(room, base, tally) {
     wrongs: ['vote', 'tie', 'loss'].includes(room.phase)
       ? z.players.filter((n) => z.stats.has(n)).map((n) => ({ name: n, right: z.stats.get(n).right, wrong: z.stats.get(n).wrong }))
       : [],
+    // Sprachförderung: Erklärungen erst, wenn die Runde vorbei ist
+    explains: (room.phase === 'round' && z.roundDone) || ['vote', 'tie', 'loss'].includes(room.phase) ? z.log || [] : [],
   };
   if (room.phase === 'review') {
     const i = z.reviewIdx;
@@ -325,6 +329,7 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
       s.asked++;
       if (p?.correct) s.right++;
       else s.wrong.push({ q: z.current.q, a: z.current.a });
+      if (z.current.e) (z.log ||= []).push({ q: z.current.q, a: z.current.a, e: z.current.e, who: z.current.to, ok: !!p?.correct });
     }
     if (z.roundType === 'time' && z.timeUp) { z.current = null; z.roundDone = true; }
     else assignNext(z);

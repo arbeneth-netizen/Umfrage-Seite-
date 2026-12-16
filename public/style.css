@@ -738,3 +738,14 @@ body.buzz-mode .buzz-bar { display: block; }
 .cs-auto { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 12px; }
 .cs-auto #csAutoMsg { flex-basis: 100%; font-size: 14px; }
 .cs-auto #csAutoMsg:empty { display: none; }
+
+/* Sprachförderung: Erklärungen nach der Runde */
+.explain { display: grid; gap: 10px; margin-top: 20px; text-align: left; }
+.ex-item { border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 14px; padding: 10px 14px; }
+.ex-item.no { border-left-color: var(--red); }
+.ex-q { display: flex; gap: 8px; align-items: baseline; font-size: 15px; color: var(--muted); }
+.ex-q .dot { flex: none; transform: translateY(-1px); }
+.ex-a { font-weight: 700; font-size: 17px; margin-top: 4px; }
+.ex-a .mk { color: var(--green); }
+.ex-item.no .ex-a .mk { color: var(--red); }
+.ex-e { font-size: 15px; line-height: 1.45; margin-top: 4px; }

@@ -6,6 +6,7 @@ const QUIZ_LEVELS = [
   { id: 'unmoeglich', name: 'Unmöglich', color: '#8E44AD' },
   { id: 'fang', name: 'Fangfrage', color: '#E63946' },
   { id: 'schule', name: 'Schule', color: '#0FA3B1' },
+  { id: 'sprache', name: 'Sprachförderung', color: '#D4A017' },
 ];
 
 const QUIZ_SOURCE = {
@@ -765,16 +766,18 @@ Wie lange lebt eine Eintagsfliege? | Als Larve oft 1–3 Jahre, als fertige Flie
 const QUIZ = (() => {
   const out = [];
   const seen = new Set();
-  const sources = [QUIZ_SOURCE, typeof QUIZ_MORE !== 'undefined' ? QUIZ_MORE : {}, typeof QUIZ_MORE2 !== 'undefined' ? QUIZ_MORE2 : {}, typeof QUIZ_MORE3 !== 'undefined' ? QUIZ_MORE3 : {}, typeof QUIZ_MORE4 !== 'undefined' ? QUIZ_MORE4 : {}, typeof QUIZ_SCHOOL !== 'undefined' ? QUIZ_SCHOOL : {}];
+  const sources = [QUIZ_SOURCE, typeof QUIZ_MORE !== 'undefined' ? QUIZ_MORE : {}, typeof QUIZ_MORE2 !== 'undefined' ? QUIZ_MORE2 : {}, typeof QUIZ_MORE3 !== 'undefined' ? QUIZ_MORE3 : {}, typeof QUIZ_MORE4 !== 'undefined' ? QUIZ_MORE4 : {}, typeof QUIZ_SCHOOL !== 'undefined' ? QUIZ_SCHOOL : {}, typeof QUIZ_SPRACHE !== 'undefined' ? QUIZ_SPRACHE : {}];
   for (const [d, text] of sources.flatMap((src) => Object.entries(src))) {
     for (const line of text.split('\n')) {
       const parts = line.split(' | ');
       if (parts.length < 2) continue;
       const q = parts[0].trim();
-      const a = parts[parts.length - 1].trim();
+      // Sprachförderung: Frage | Lösung | Erklärung
+      const withE = d === 'sprache' && parts.length >= 3;
+      const a = (withE ? parts[1] : parts[parts.length - 1]).trim();
       if (!q || !a || seen.has(q)) continue;
       seen.add(q);
-      out.push({ q, a, d });
+      out.push(withE ? { q, a, d, e: parts.slice(2).join(' | ').trim() } : { q, a, d });
     }
   }
   return out;
