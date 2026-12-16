@@ -26,7 +26,7 @@ const ROOM_TTL_MS = 12 * 60 * 60 * 1000; // Räume nach 12 h Inaktivität lösch
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { maxHttpBufferSize: 5e6 }); // Platz für hochgeladene Wappen-Bilder
 
 app.use(express.static(path.join(__dirname, 'public')));
 

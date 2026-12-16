@@ -20,6 +20,17 @@ function cleanBadge(b) {
   return { colors: colors.length === 2 ? colors : ['#888888', '#ffffff'], short: String(b.short ?? '').slice(0, 6), pat: PATTERNS.includes(b.pat) ? b.pat : 'plain', img };
 }
 
+// Hochgeladene Wappen (Screenshots, vom Host verkleinert): { Verein: data:image/... }
+const DATA_IMG_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+function cleanCrests(map) {
+  const out = {};
+  if (!map || typeof map !== 'object') return out;
+  for (const [club, img] of Object.entries(map).slice(0, 400)) {
+    if (typeof img === 'string' && img.length <= 60000 && DATA_IMG_RE.test(img)) out[String(club).slice(0, 60)] = img;
+  }
+  return out;
+}
+
 function cleanCareers(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -44,6 +55,7 @@ function initCareer(payload) {
     queue: [],
     cycled: false,
     autoFree: Math.min(120, Math.max(0, Number(payload?.autoFree) || 0)), // Sekunden, 0 = aus
+    crests: cleanCrests(payload?.crests),
     crestOnly: !!payload?.crestOnly, // Spieler sehen nur Wappen, keine Vereinsnamen
     round: 0,
     current: null,
@@ -103,9 +115,10 @@ function careerState(room, base) {
   const c = room.cr;
   const cur = c.current;
   // Bei "Nur Wappen": kein Vereinsname, kein Kürzel – nur Farben/Bild und Jahre
+  const badge = (s) => (s.badge ? { ...s.badge, img: c.crests[s.club] || s.badge.img } : null);
   const pub = (s) => (c.crestOnly
-    ? { years: s.years, loan: s.loan, badge: s.badge ? { colors: s.badge.colors, pat: s.badge.pat, img: s.badge.img, short: '' } : null }
-    : { club: s.club, years: s.years, loan: s.loan, badge: s.badge });
+    ? { years: s.years, loan: s.loan, badge: s.badge ? { ...badge(s), short: '' } : null }
+    : { club: s.club, years: s.years, loan: s.loan, badge: badge(s) });
   const unlocked = cur ? cur.stints.filter((_, i) => c.unlocked.has(i)).map(pub) : [];
   return {
     ...base,
@@ -113,7 +126,7 @@ function careerState(room, base) {
     round: c.round,
     unlocked,
     revealed: c.revealed,
-    answer: c.revealed && cur ? { name: cur.name, pos: cur.pos, nation: cur.nation, stints: cur.stints } : null,
+    answer: c.revealed && cur ? { name: cur.name, pos: cur.pos, nation: cur.nation, stints: cur.stints.map((s) => ({ ...s, badge: badge(s) })) } : null,
     solved: c.revealed ? c.solved : null,
     buzzers: c.queueBuzz.map((b) => b.name),
     scores: [...c.scores.entries()].map(([name, pts]) => ({ name, pts })).sort((a, b) => b.pts - a.pts),

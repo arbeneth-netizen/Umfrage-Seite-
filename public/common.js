@@ -187,7 +187,7 @@ const safeColor = (c, d) => (/^(#[0-9a-f]{3,8}|hsl\([\d .%]+\))$/i.test(String(c
 function crestHTML(badge, opts = {}) {
   const b = badge || {};
   const size = opts.size || 40;
-  if (b.img && /^https?:\/\//i.test(b.img)) return `<span class="crest" style="width:${size}px;height:${size * 1.2}px"><img src="${esc(b.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
+  if (b.img && /^(https?:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(b.img)) return `<span class="crest" style="width:${size}px;height:${size * 1.2}px"><img src="${esc(b.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
   const [c1, c2] = [safeColor(b.colors?.[0], '#888'), safeColor(b.colors?.[1], '#fff')];
   const id = 'cr' + ++crestSeq;
   const shape = 'M4 3H36V23C36 35 28 41.5 20 45.5C12 41.5 4 35 4 23Z';
