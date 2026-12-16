@@ -138,6 +138,10 @@ function revealHTML(options, author, counts) {
   </div>`;
 }
 
+// Großes Zitat in der Mitte (Raten-Phase)
+function bigQuoteHTML(prompt, quote) {
+  return `<div class="quote-stage"><div class="qs-prompt">${esc(prompt)}</div><div class="qs-quote">„${esc(quote)}“</div></div>`;
+}
 function quoteHTML(prompt, quote) {
   return `<div class="prompt-small">${esc(prompt)}</div><blockquote class="quote">${esc(quote)}</blockquote>`;
 }

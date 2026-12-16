@@ -647,3 +647,13 @@ button.bad { background: #E63946; border-color: #E63946; }
 .assign li.kicked .st { color: var(--red); }
 .q-item.kicked-q { opacity: .55; }
 .q-item.kicked-q .q-text { text-decoration: line-through; }
+
+/* Großes Zitat in der Mitte */
+.quote-stage { text-align: center; padding: 28px 8px 30px; }
+.qs-prompt { color: var(--muted); font-weight: 700; font-size: clamp(15px, 2vw, 19px); max-width: 720px; margin: 0 auto 18px; }
+.qs-quote {
+  font-size: clamp(30px, 6vw, 64px); font-weight: 800; letter-spacing: -.025em; line-height: 1.12;
+  max-width: 900px; margin: 0 auto; word-break: break-word; animation: revealIn .45s ease-out both;
+}
+#vGuess #openVoteBtn { margin-top: 6px; }
+@media (max-width: 640px) { .quote-stage { padding: 18px 0 20px; } .qs-quote { font-size: clamp(26px, 8vw, 40px); } }

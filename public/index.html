@@ -328,12 +328,15 @@
         </div>
         <div id="vGuess" class="card stage hidden">
           <div class="q-head" id="gHead"></div>
-          <div id="gQuote" style="margin-top:8px"></div>
-          <div class="count-line"><strong id="gVoted"></strong></div>
-          <div class="progress"><div id="gBar" style="width:0"></div></div>
-          <div class="vote-grid" id="gOptions"></div>
-          <div class="spacer"></div>
-          <button class="big" id="solveBtn">Auflösen</button>
+          <div id="gQuote"></div>
+          <button class="big" id="openVoteBtn">Abstimmung freigeben</button>
+          <div id="gVoteArea" class="hidden">
+            <div class="count-line"><strong id="gVoted"></strong></div>
+            <div class="progress"><div id="gBar" style="width:0"></div></div>
+            <div class="vote-grid" id="gOptions"></div>
+            <div class="spacer"></div>
+            <button class="big" id="solveBtn">Auflösen</button>
+          </div>
         </div>
         <div id="vReveal" class="card stage hidden">
           <div class="q-head" id="xHead"></div>
@@ -1180,6 +1183,7 @@ $('next').onclick = () => next();
 $('reveal').onclick = () => send('host:reveal');
 $('drawBtn').onclick = () => { $('wErr').textContent = ''; next('wErr'); };
 $('solveBtn').onclick = () => send('host:reveal');
+$('openVoteBtn').onclick = () => send('host:openVote');
 $('xNext').onclick = () => next();
 $('nextRound').onclick = () => { $('reErr').textContent = ''; next('reErr'); };
 $('finishBtn').onclick = () => send('host:end');
@@ -1439,7 +1443,9 @@ function showGame(s) {
       break;
     case 'guess':
       $('gHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;
-      $('gQuote').innerHTML = quoteHTML(s.prompt, s.quote);
+      if (changed) $('gQuote').innerHTML = bigQuoteHTML(s.prompt, s.quote);
+      $('openVoteBtn').classList.toggle('hidden', s.voteOpen);
+      $('gVoteArea').classList.toggle('hidden', !s.voteOpen);
       $('gVoted').textContent = `${s.voted}/${s.players}`;
       $('gBar').style.width = pct(s.voted, s.players);
       $('gOptions').innerHTML = staticOptions(s);

@@ -479,13 +479,14 @@ function render(s) {
     case 'vGuess': {
       $('gHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;
       $('gSecret').classList.toggle('hidden', !me.isMine);
-      if (changed) $('gQuote').innerHTML = quoteHTML(s.prompt, s.quote);
+      if (changed) $('gQuote').innerHTML = bigQuoteHTML(s.prompt, s.quote);
       const vb = voteButtons(s);
-      $('gOptions').innerHTML = vb.html;
-      $('gOptions').classList.toggle('has-choice', vb.chosen !== null);
-      $('gStatus').textContent = vb.chosen !== null
-        ? `✓ Getippt · ${s.voted}/${s.players}`
-        : `${s.voted}/${s.players}`;
+      // Abstimmen erst, wenn der Moderator freigibt
+      $('gOptions').innerHTML = s.voteOpen ? vb.html : '';
+      $('gOptions').classList.toggle('has-choice', s.voteOpen && vb.chosen !== null);
+      $('gStatus').textContent = !s.voteOpen ? 'Diskutiert!'
+        : vb.chosen !== null ? `✓ Getippt · ${s.voted}/${s.players}` : `${s.voted}/${s.players}`;
+      if (s.voteOpen && prev && !prev.voteOpen && navigator.vibrate) navigator.vibrate(40);
       break;
     }
     case 'vReveal':

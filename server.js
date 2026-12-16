@@ -147,6 +147,7 @@ function publicState(room) {
     written: room.answers.size,
     done: [...room.answers.keys()].map((pid) => room.claims.get(pid)).filter((x) => x != null),
     pickIndex: room.pickIdx,
+    voteOpen: !!room.voteOpen,
     picksTotal: room.picks.length,
     prompt: showPick ? pick.prompt : null,
     quote: showPick ? pick.text : null,
@@ -477,6 +478,7 @@ io.on('connection', (socket) => {
           room.pickIdx = 0;
           openVote(room);
           room.phase = 'guess';
+          room.voteOpen = false;
           break;
         }
         case 'guess':
@@ -487,6 +489,7 @@ io.on('connection', (socket) => {
           if (room.pickIdx < room.picks.length) {
             openVote(room);
             room.phase = 'guess';
+            room.voteOpen = false;
           } else {
             room.phase = 'roundEnd';
           }
@@ -581,6 +584,13 @@ io.on('connection', (socket) => {
     if (!pid) return ack?.({ error: 'Spieler nicht gefunden.' });
     if (payload?.on) room.kickedAnswers.add(pid); else room.kickedAnswers.delete(pid);
     ack?.({ ok: true });
+    broadcast(room);
+  });
+  // Moderator gibt die Abstimmung frei (vorher wird diskutiert)
+  socket.on('host:openVote', (payload) => {
+    const room = hostRoom(payload);
+    if (!room || room.mode !== 'said' || room.phase !== 'guess') return;
+    room.voteOpen = true;
     broadcast(room);
   });
   // Anzahl der gezogenen Aussagen ändern (gilt ab dem nächsten Ziehen)
@@ -728,6 +738,7 @@ io.on('connection', (socket) => {
     if (!['voting', 'guess', 'vote'].includes(room.phase) || payload?.key !== room.voteKey) {
       return ack?.({ error: 'Abstimmung ist schon vorbei.' });
     }
+    if (room.phase === 'guess' && !room.voteOpen) return ack?.({ error: 'Die Abstimmung ist noch nicht freigegeben.' });
     const opt = Number(payload?.option);
     if (!Number.isInteger(opt) || opt < 0 || opt >= room.options.length) return ack?.({ error: 'Ungültige Auswahl.' });
     if (room.mode === 'quiz') {
