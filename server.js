@@ -276,11 +276,28 @@ function hostRoom(payload) {
 }
 
 // ---------- "Wer hat's gesagt?" ----------
+// Jeder Spieler bekommt in einer Runde eine ANDERE Frage.
+// Reichen die ausgewählten Fragen nicht, wird mit Vorschlägen aufgefüllt.
 function nextPrompt(room, avoid) {
   if (!room.promptQueue.length) room.promptQueue = shuffle(room.questions.slice());
-  // möglichst keine doppelte Frage in derselben Runde
-  const i = room.promptQueue.findIndex((p) => !avoid.has(p));
-  const [p] = room.promptQueue.splice(i >= 0 ? i : 0, 1);
+  let i = room.promptQueue.findIndex((p) => !avoid.has(p));
+  if (i < 0) {
+    // Stapel enthält nur noch Fragen, die diese Runde schon vergeben sind -> unbenutzte nachlegen
+    const fresh = shuffle(room.questions.filter((p) => !avoid.has(p) && !room.promptQueue.includes(p)));
+    room.promptQueue.push(...fresh);
+    i = room.promptQueue.findIndex((p) => !avoid.has(p));
+  }
+  if (i < 0) {
+    // Zu wenige eigene Fragen für alle Spieler -> aus den Vorschlägen auffüllen
+    const extra = shuffle((room.promptFallback || []).filter((p) => !avoid.has(p) && !room.usedFallback.has(p)));
+    if (extra.length) {
+      room.usedFallback.add(extra[0]);
+      avoid.add(extra[0]);
+      return extra[0];
+    }
+    i = 0; // absoluter Notfall: Wiederholung
+  }
+  const [p] = room.promptQueue.splice(i, 1);
   avoid.add(p);
   return p;
 }
@@ -338,6 +355,8 @@ io.on('connection', (socket) => {
       picks: [],
       pickIdx: 0,
       promptQueue: [],
+      promptFallback: cleanList(payload?.fallbackPrompts, 1000, 200),
+      usedFallback: new Set(),
       // Impostor
       words,
       wordQueue: [],
@@ -438,7 +457,8 @@ io.on('connection', (socket) => {
           break;
         case 'writing': {
           if (!room.answers.size) return ack?.({ error: 'Noch hat niemand eine Aussage abgeschickt.' });
-          const entries = shuffle([...room.answers.entries()]).slice(0, room.perRound);
+          const draw = Math.max(1, Math.min(room.perRound, room.answers.size - 1));
+          const entries = shuffle([...room.answers.entries()]).slice(0, draw);
           room.picks = entries.map(([pid, text]) => ({
             pid,
             text,

@@ -1151,7 +1151,8 @@ $('startLobby').onclick = () => {
   const payload = {
     title: cfg.title, mode: m, options: cfg.names, questions: qs, perRound: cfg.perRound,
     allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hints: cfg.hints,
-    quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [], lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
+    quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
+    fallbackPrompts: m === 'said' ? PROMPTS : [], lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
   socket.emit('host:create', payload, (res) => {
     if (res.error) return ($('setupErr').textContent = res.error);
