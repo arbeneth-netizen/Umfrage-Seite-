@@ -375,3 +375,437 @@ Znicz Pruszków|Znicz Pruszków
 Zrinjski Mostar|HŠK Zrinjski Mostar
 İstanbul Başakşehir|İstanbul Başakşehir F.K.
 `.trim().split('\n').map((l) => l.split('|')));
+
+// Weitere Vereine (aus careers-more.js): Wikipedia-Artikel für das automatische Wappen-Laden
+Object.assign(CLUB_WIKI, Object.fromEntries(`
+1. FC Union Berlin|1. FC Union Berlin
+1. FSV Mainz 05|1. FSV Mainz 05
+1.FC Košice|FC VSS Košice
+AC Le Havre|Le Havre AC
+AC Pisa|Pisa SC
+AEK Athen|AEK Athens F.C.
+AFC Bournemouth|AFC Bournemouth
+AFC Wimbledon|AFC Wimbledon
+AGOVV|AGOVV Apeldoorn
+AIK|AIK Fotboll
+AJ Auxerre|AJ Auxerre
+APOEL Nikosia|APOEL FC
+AS Bari|AS Bari
+AS Livorno|AS Livorno Calcio
+ASEC Mimosas|ASEC Mimosas
+ATK|ATK (football club)
+AZ Alkmaar|AZ Alkmaar
+Abha|Abha Club
+Adana Demirspor|Adana Demirspor
+Adelaide United|Adelaide United FC
+Admira Wacker Mödling|FC Admira Wacker Mödling
+Africa Sports|Africa Sports d'Abidjan
+Aktobe|FC Aktobe
+Al Ahly Kairo|Al Ahly SC
+Al Bidda|Al Bidda SC
+Al-Ahli Doha|Al Ahli SC (Doha)
+Al-Ain|Al Ain FC
+Al-Arabi Doha|Al-Arabi SC (Qatar)
+Al-Diriyah|Diriyah Club
+Al-Duhail|Al-Duhail SC
+Al-Ettifaq|Al-Ettifaq Club
+Al-Gharafa|Al-Gharafa Doha
+Al-Ittifaq|Al-Ittifaq FC (UAE)
+Al-Jazira|Al Jazira Club
+Al-Nasr Dubai|Al Nasr SC (Dubai)
+Al-Rayyan|Al-Rayyan SC
+Al-Shahania|Al-Shahania SC
+Al-Shamal|Al-Shamal SC
+Al-Wahda|Al Wahda FC
+Albacete|Albacete Balompié
+AlbinoLeffe|UC AlbinoLeffe
+Alemannia Aachen|Alemannia Aachen
+Alfreton Town|Alfreton Town F.C.
+Alianza Lima|Alianza Lima
+Alverca|F.C. Alverca
+America-RJ|America Football Club (Rio de Janeiro)
+América Mineiro|América Futebol Clube (MG)
+Arles-Avignon|AC Arles-Avignon
+Ascoli Calcio|Ascoli Calcio 1898 FC
+Aston Villa|Aston Villa F.C.
+Atalanta Bergamo|Atalanta BC
+Athletic Bilbao|Athletic Bilbao
+Atlanta United|Atlanta United FC
+Atlético Dallas|Atlético Dallas
+Audax|Grêmio Osasco Audax Esporte Clube
+Bahia|Esporte Clube Bahia
+Banfield|Club Atlético Banfield
+Baniyas|Baniyas SC
+Baník Ostrava|FC Baník Ostrava
+Barnet|Barnet F.C.
+Barnsley|Barnsley F.C.
+Basconia|CD Basconia
+Bath City|Bath City F.C.
+Beerschot|K Beerschot VA
+Beira-Mar|S.C. Beira-Mar
+Blackburn Rovers|Blackburn Rovers F.C.
+Bohemians 1905|Bohemians 1905
+Bolton Wanderers|Bolton Wanderers F.C.
+Bong Range United|Bong Range United
+Borussia Neunkirchen|Borussia Neunkirchen
+Boston River|Boston River
+Botafogo|Botafogo de Futebol e Regatas
+Bradford City|Bradford City A.F.C.
+Brentford|Brentford F.C.
+Brighton & Hove Albion|Brighton & Hove Albion F.C.
+Bristol City|Bristol City F.C.
+Brøndby IF|Brøndby IF
+Bunyodkor|FC Bunyodkor
+Burnley|Burnley F.C.
+Burton Albion|Burton Albion F.C.
+Bury|Bury F.C.
+CA Independiente|Club Atlético Independiente
+CA Peñarol|Peñarol
+CD Tenerife|CD Tenerife
+CFC Genua|Genoa CFC
+CS Marítimo|C.S. Marítimo
+CSA|Centro Sportivo Alagoano
+Cagliari Calcio|Cagliari Calcio
+Campinense|Campinense Clube
+Cardiff City|Cardiff City F.C.
+Carlisle United|Carlisle United F.C.
+Cavese|SS Cavese 1919
+Celta Vigo|RC Celta de Vigo
+Cerezo Osaka|Cerezo Osaka
+Charlotte FC|Charlotte FC
+Charlton Athletic|Charlton Athletic F.C.
+Chennaiyin|Chennaiyin FC
+Chesterfield|Chesterfield F.C.
+Chievo Verona|AC ChievoVerona
+Chongqing Lifan|Chongqing Dangdai Lifan F.C.
+Clausenengen|Clausenengen FK
+Club Olimpia|Club Olimpia
+Cobreloa|C.D. Cobreloa
+Colorado Rapids|Colorado Rapids
+Como 1907|Como 1907
+Consadole Sapporo|Consadole Sapporo
+Cornellà|UE Cornellà
+Coventry City|Coventry City F.C.
+Crystal Palace|Crystal Palace F.C.
+Dagenham & Redbridge|Dagenham & Redbridge F.C.
+Danubio|Danubio F.C.
+Darlington|Darlington F.C.
+De Graafschap|De Graafschap
+Defensa y Justicia|Defensa y Justicia
+Delfino Pescara|Delfino Pescara 1936
+Den Bosch|FC Den Bosch
+Deportivo Alavés|Deportivo Alavés
+Deportivo La Coruña|Deportivo La Coruña
+Deportivo Pesquero|Deportivo Wanka
+Dinamo Batumi|FC Dinamo Batumi
+Dinamo Tbilisi|FC Dinamo Tbilisi
+Dordrecht|FC Dordrecht
+Dukla Prag|Dukla Prague
+Dulwich Hamlet|Dulwich Hamlet F.C.
+Durgapur Vox Champions|Durgapur Vox Champions
+Dynamo Dresden|Dynamo Dresden
+Dynamo Kiew|FC Dynamo Kyiv
+Dynamo Moskau|FC Dynamo Moscow
+ES Troyes|ES Troyes AC
+Eendracht Aalst|S.C. Eendracht Aalst
+Eichlinghofen|TuS Eichlinghofen
+Empoli|Empoli FC
+Esbjerg fB|Esbjerg fB
+Estrela da Amadora|C.F. Estrela da Amadora
+Estudiantes de La Plata|Estudiantes de La Plata
+Exeter City|Exeter City F.C.
+FC Augsburg|FC Augsburg
+FC Bologna|Bologna FC 1909
+FC Brügge|Club Brugge KV
+FC Constanța|FC Farul Constanța
+FC Emmen|FC Emmen
+FC Getafe|Getafe CF
+FC Girona|Girona FC
+FC Halifax Town|FC Halifax Town
+FC Kopenhagen|F.C. Copenhagen
+FC Liefering|FC Liefering
+FC Lorient|FC Lorient
+FC Luzern|FC Luzern
+FC Midtjylland|FC Midtjylland
+FC Málaga|Málaga CF
+FC Nantes|FC Nantes
+FC Nordsjælland|FC Nordsjælland
+FC Oberneuland|FC Oberneuland
+FC Seoul|FC Seoul
+FC Sion|FC Sion
+FC Sochaux|FC Sochaux-Montbéliard
+FC St. Pauli|FC St. Pauli
+FC Tokyo|FC Tokyo
+FC Toulouse|Toulouse FC
+FC Turin|Torino FC
+FC Twente|FC Twente
+FC Utrecht|FC Utrecht
+FC Vaduz|FC Vaduz
+FC Valencia|Valencia CF
+FC Venedig|Venezia FC
+FC Winterthur|FC Winterthur
+FC Yuri Gagarin|FC Yuri Gagarin
+FK Bodø/Glimt|FK Bodø/Glimt
+FK Mladá Boleslav|FK Mladá Boleslav
+Fafe|A.D. Fafe
+Falkirk|Falkirk F.C.
+Ferencváros Budapest|Ferencvárosi TC
+Figueirense|Figueirense FC
+Fiorenzuola|US Fiorenzuola 1922
+Fleetwood Town|Fleetwood Town F.C.
+Foggia|US Foggia
+Fortaleza|Fortaleza Esporte Clube
+Fortuna Düsseldorf|Fortuna Düsseldorf
+Fortuna Sittard|Fortuna Sittard
+Fulham|Fulham F.C.
+Gimnàstic|Gimnàstic de Tarragona
+Gladsaxe-Hero|Gladsaxe-Hero Boldklub
+Glasgow Rangers|Rangers F.C.
+Goa|FC Goa
+Goczałkowice-Zdrój|KS Goczałkowice-Zdrój
+Grasshopper Zürich|Grasshopper Club Zürich
+Grenoble|Grenoble Foot 38
+Grosseto|US Grosseto FC
+Guadalajara|C.D. Guadalajara
+Guangzhou City|Guangzhou City F.C.
+Guangzhou Evergrande|Guangzhou Evergrande Taobao F.C.
+Guarani|Guarani FC
+HSC Montpellier|Montpellier HSC
+Haarlem|HFC Haarlem
+Halmstads BK|Halmstads BK
+Hassia Bingen|BFV Hassia Bingen
+Hebei China Fortune|Hebei China Fortune F.C.
+Hebros Harmanli|FC Hebros
+Hellas Verona|Hellas Verona F.C.
+Helsingborgs IF|Helsingborgs IF
+Heracles Almelo|Heracles Almelo
+Highworth Town|Highworth Town F.C.
+Horoya|Horoya AC
+Hrvatski Dragovoljac|NK Hrvatski Dragovoljac
+Huddersfield Town|Huddersfield Town A.F.C.
+Hull City|Hull City A.F.C.
+Hvidovre|Hvidovre IF
+Hércules|Hércules CF
+Högaborgs BK|Högaborgs BK
+IF Brommapojkarna|IF Brommapojkarna
+IFK Hässleholm|IFK Hässleholm
+INF Vichy|INF Vichy
+Independiente del Valle|C.S.D. Independiente del Valle
+Instituto|Instituto Atlético Central Córdoba
+Intercity|CF Intercity
+Invincible Eleven|Invincible Eleven
+Istres|FC Istres
+JS Saint-Pierroise|JS Saint-Pierroise
+Juventude|Esporte Clube Juventude
+KAA Gent|K.A.A. Gent
+KB|Kjøbenhavns Boldklub
+KFC Uerdingen 05|KFC Uerdingen 05
+KS Częstochowa|KS Częstochowa
+KSK Beveren|K.S.K. Beveren
+Kabuscorp|Kabuscorp S.C.P.
+Kashiwa Reysol|Kashiwa Reysol
+Kasımpaşa|Kasımpaşa S.K.
+Kawasaki Frontale|Kawasaki Frontale
+Kayserispor|Kayserispor
+Kerala Blasters|Kerala Blasters FC
+Kitchee|Kitchee SC
+Lanceros Boyacá|Lanceros Boyacá
+Leeds United|Leeds United F.C.
+Legon Cities|Legon Cities FC
+León|Club León
+Liberty Professionals|Liberty Professionals F.C.
+Lodigiani|AS Lodigiani
+Lokomotiva|NK Lokomotiva
+Lokomotive Moskau|FC Lokomotiv Moscow
+Lumezzane|FC Lumezzane
+MSV Duisburg|MSV Duisburg
+Marsala|S.C. Marsala 1912
+Marsonia|NK Marsonia
+Martigues|FC Martigues
+Melbourne City|Melbourne City FC
+Melbourne Victory|Melbourne Victory FC
+Memphis 901|Memphis 901 FC
+Metalurh Donetsk|FC Metalurh Donetsk
+Miami FC|Fort Lauderdale Strikers (2006–2016)
+Miami United|Miami United FC
+Middlesbrough|Middlesbrough F.C.
+Mighty Barrolle|Mighty Barrolle
+Millonarios|Millonarios F.C.
+Milton Keynes Dons|Milton Keynes Dons F.C.
+Modena FC|Modena FC 2018
+Mogi Mirim|Mogi Mirim Esporte Clube
+Mumbai City|Mumbai City FC
+NAC Breda|NAC Breda
+NEC Nijmegen|NEC Nijmegen
+NK Zagreb|NK Zagreb
+New England Revolution|New England Revolution
+Newcastle Jets|Newcastle Jets FC
+Newport County|Newport County A.F.C.
+North Jersey Imperials|North Jersey Imperials
+NorthEast United|NorthEast United
+Northampton Town|Northampton Town F.C.
+Nottingham Forest|Nottingham Forest F.C.
+Notts County|Notts County F.C.
+Nîmes Olympique|Nîmes Olympique
+OFK Beograd|OFK Beograd
+OGC Nizza|OGC Nice
+Olhanense|S.C. Olhanense
+Olimpija Ljubljana|NK Olimpija Ljubljana
+Olympiakos Piräus|Olympiacos F.C.
+Osijek|NK Osijek
+Oxford United|Oxford United F.C.
+PAOK Thessaloniki|PAOK FC
+PEC Zwolle|PEC Zwolle
+Pafos|Pafos FC
+Palmeiras|SE Palmeiras
+Panathinaikos Athen|Panathinaikos F.C.
+Paris FC|Paris FC
+Partizan Belgrad|FK Partizan
+Paços de Ferreira|F.C. Paços de Ferreira
+Penafiel|F.C. Penafiel
+Persib Bandung|Persib Bandung
+Perth Glory|Perth Glory FC
+Perugia|Perugia Calcio
+Peterborough United|Peterborough United F.C.
+Piacenza|Piacenza Calcio
+Platense|Club Atlético Platense
+Pumas UNAM|Pumas UNAM
+Pune City|FC Pune City
+Qingdao Huanghai|Qingdao Huanghai F.C.
+Queens Park Rangers|Queens Park Rangers F.C.
+Quimper|Quimper Kerfeunteun F.C.
+RC Lens|RC Lens
+RKC Waalwijk|RKC Waalwijk
+RNK Split|RNK Split
+RS Futebol|Pedrabranca Futebol Clube
+Racing Club|Racing Club de Avellaneda
+Racing Straßburg|RC Strasbourg Alsace
+Radnički Kragujevac|FK Radnički Kragujevac
+Ravenna|Ravenna FC
+Rayo Vallecano|Rayo Vallecano
+Reading|Reading F.C.
+Real Betis|Real Betis
+Real Saragossa|Real Zaragoza
+Real Valladolid|Real Valladolid
+Rentistas|C.A. Rentistas
+Ribeirão|G.D. Ribeirão
+Rio Ave|Rio Ave F.C.
+Rio Branco-SP|Rio Branco Esporte Clube
+River Plate|Club Atlético River Plate
+Roeselare|K.S.V. Roeselare
+Rot-Weiß Oberhausen|Rot-Weiß Oberhausen
+Roter Stern Belgrad|Red Star Belgrade
+Rotherham United|Rotherham United F.C.
+Royal Antwerpen|Royal Antwerp F.C.
+Royton Town|Royton Town
+Rubin Kazan|FC Rubin Kazan
+Rustavi|FC Rustavi
+Råå IF|Råå IF
+SC Amiens|Amiens SC
+SC Bastia|SC Bastia
+SC Braga|S.C. Braga
+SC Freiburg|SC Freiburg
+SC Heerenveen|SC Heerenveen
+SC Internacional|SC Internacional
+SC Paderborn 07|SC Paderborn 07
+SCO Angers|Angers SCO
+SCR Altach|SC Rheindorf Altach
+SD Eibar|SD Eibar
+SK Rapid Wien|SK Rapid Wien
+SK Sturm Graz|SK Sturm Graz
+SM Caen|Stade Malherbe Caen
+SV Darmstadt 98|SV Darmstadt 98
+SV Meppen|SV Meppen
+SV Tiefenbach|SV Tiefenbach
+SV Wacker Obercastrop|SV Wacker Obercastrop
+Sabail|Sabail FK
+Salgueiros|S.C. Salgueiros
+San Diego Sockers|San Diego Sockers (2009)
+San Jose Earthquakes|San Jose Earthquakes
+Sanfrecce Hiroshima|Sanfrecce Hiroshima
+Santa Ana|DAV Santa Ana
+Santa Cruz|Santa Cruz Futebol Clube
+Schachtar Donezk|FC Shakhtar Donetsk
+Scunthorpe United|Scunthorpe United F.C.
+Seattle Sounders FC|Seattle Sounders FC
+Semassi|AC Semassi FC
+Servette|Servette FC
+Sha Tin|Sha Tin SA
+Shabab Al-Ahli Dubai|Shabab Al Ahli Club
+Shandong Taishan|Shandong Taishan F.C.
+Shanghai Port|Shanghai SIPG F.C.
+Sharjah|Sharjah FC
+Sheffield United|Sheffield United F.C.
+Sheffield Wednesday|Sheffield Wednesday F.C.
+Shimizu S-Pulse|Shimizu S-Pulse
+Shrewsbury Town|Shrewsbury Town F.C.
+Siena|AC Siena
+Sivasspor|Sivasspor
+Slovan Liberec|FC Slovan Liberec
+Sorrento|Sorrento Calcio
+Spartak Moskau|FC Spartak Moscow
+Spartak Subotica|FK Spartak Subotica
+Sporting Charleroi|R. Charleroi S.C.
+Sporting Gijón|Sporting de Gijón
+Sportul Studențesc|FC Sportul Studențesc București
+Srem|FK Srem
+St. Louis Strikers|St. Louis Strikers
+Stade Laval|Stade Lavallois
+Stade Reims|Stade de Reims
+Stalybridge Celtic|Stalybridge Celtic F.C.
+Standard Lüttich|Standard Liège
+Steaua Bukarest|FCSB
+Stocksbridge Park Steels|Stocksbridge Park Steels F.C.
+Strømsgodset IF|Strømsgodset Toppfotball
+São Caetano|Associação Desportiva São Caetano
+TSG Hoffenheim|TSG 1899 Hoffenheim
+TSV Havelse|TSV Havelse
+Talleres|Talleres de Remedios de Escalada
+Teleoptik|FK Teleoptik
+Tianjin Quanjian|Tianjin Quanjian F.C.
+Tianjin Tianhai|Tianjin Tianhai F.C.
+Tigres UANL|Tigres UANL
+Tokyo Verdy|Tokyo Verdy
+Tonnerre Yaoundé|Tonnerre Yaoundé
+Toronto FC|Toronto FC
+Tours|Tours FC
+Trabzonspor|Trabzonspor
+Treviso|Treviso FBC
+TuS Bövinghausen|TuS Bövinghausen
+UD Almería|UD Almería
+US Cremonese|US Cremonese
+US Lecce|US Lecce
+US Palermo|Palermo FC
+Union Saint-Gilloise|Royale Union Saint-Gilloise
+União São João|União São João Esporte Clube
+União de Leiria|U.D. Leiria
+VV St. Truiden|Sint-Truidense V.V.
+Valenciennes|Valenciennes FC
+Vasco da Gama|CR Vasco da Gama
+Vejle Boldklub|Vejle Boldklub
+Vicenza|Vicenza Calcio
+Vigantice|Vigantice
+Viktoria Pilsen|FC Viktoria Plzeň
+Viterbese|AS Viterbese Calcio
+Vitesse Arnheim|SBV Vitesse
+Vitória|Esporte Clube Vitória
+Vitória Guimarães|Vitória S.C.
+Vojvodina Novi Sad|FK Vojvodina
+Vélez Sársfield|Club Atlético Vélez Sársfield
+Wadi Degla|Wadi Degla SC
+Watford|Watford F.C.
+Western Sydney Wanderers|Western Sydney Wanderers FC
+Weston-super-Mare|Weston-super-Mare A.F.C.
+Wigan Athletic|Wigan Athletic F.C.
+Wisła Krakau|Wisła Kraków
+Wolverhampton Wanderers|Wolverhampton Wanderers F.C.
+Worksop Town|Worksop Town F.C.
+Wydad Casablanca|Wydad AC
+Yokohama F. Marinos|Yokohama F. Marinos
+Young Survivors|Young Survivors
+Ypiranga|Ypiranga Futebol Clube
+ZSKA Moskau|PFC CSKA Moscow
+ZSKA Sofia|PFC CSKA Sofia
+Zagłębie Lubin|Zagłębie Lubin
+Zenit St. Petersburg|FC Zenit Saint Petersburg
+`.trim().split('\n').map((l) => l.split('|'))));

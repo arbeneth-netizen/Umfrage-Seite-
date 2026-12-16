@@ -27,7 +27,7 @@ Joshua Kimmich | Mittelfeld | Deutschland | 2013–2015 RB Leipzig; 2015– FC B
 Florian Wirtz | Mittelfeld | Deutschland | 2020–2025 Bayer 04 Leverkusen; 2025– FC Liverpool (ca. 125 Mio. €)
 Niclas Füllkrug | Stürmer | Deutschland | 2011–2013 Werder Bremen; 2013–2014 SpVgg Greuther Fürth; 2014–2016 1. FC Nürnberg; 2016–2019 Hannover 96; 2019–2023 Werder Bremen; 2023–2024 Borussia Dortmund; 2024– West Ham United
 Leon Goretzka | Mittelfeld | Deutschland | 2012–2013 VfL Bochum; 2013–2018 FC Schalke 04; 2018– FC Bayern München (ablösefrei)
-Julian Draxler | Mittelfeld | Deutschland | 2011–2015 FC Schalke 04; 2015–2017 VfL Wolfsburg; 2017–2022 Paris Saint-Germain; L:2022–2023 Benfica Lissabon; 2023– Al-Ahli (Katar)
+Julian Draxler | Mittelfeld | Deutschland | 2011–2015 FC Schalke 04; 2015–2017 VfL Wolfsburg; 2017–2022 Paris Saint-Germain; L:2022–2023 Benfica Lissabon; 2023– Al-Ahli Doha
 Marc-André ter Stegen | Torwart | Deutschland | 2010–2014 Borussia Mönchengladbach; 2014– FC Barcelona
 Antonio Rüdiger | Verteidiger | Deutschland | 2011–2015 VfB Stuttgart; L:2015–2016 AS Rom; 2016–2017 AS Rom; 2017–2022 FC Chelsea; 2022– Real Madrid (ablösefrei)
 Mario Gomez | Stürmer | Deutschland | 2003–2009 VfB Stuttgart; 2009–2013 FC Bayern München (30 Mio. €); 2013–2015 AC Florenz; L:2015–2016 Beşiktaş; 2016–2018 VfL Wolfsburg; 2018–2020 VfB Stuttgart
@@ -97,7 +97,7 @@ Raheem Sterling | Flügel | England | 2012–2015 FC Liverpool; 2015–2022 Manc
 `;
 
 // In Objekte umwandeln: { name, pos, nation, stints: [{ club, years, loan, fee }] }
-const CAREERS = CAREER_SOURCE.split('\n')
+const CAREERS = (CAREER_SOURCE + (typeof CAREER_MORE === 'string' ? CAREER_MORE : '')).split('\n')
   .map((l) => l.split(' | '))
   .filter((p) => p.length === 4)
   .map(([name, pos, nation, list]) => ({
