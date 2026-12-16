@@ -667,6 +667,7 @@
 <script src="quiz-more2.js"></script>
 <script src="quiz-more3.js"></script>
 <script src="quiz-more4.js"></script>
+<script src="quiz-school.js"></script>
 <script src="quiz-final.js"></script>
 <script src="quiz.js"></script>
 <script>
@@ -685,7 +686,7 @@ let cfg = Object.assign(
   store.get('umfrage-setup', {})
 );
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
-cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
+cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
 cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {} }, cfg.career || {});
 const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
 let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Verein: data:image/... }
