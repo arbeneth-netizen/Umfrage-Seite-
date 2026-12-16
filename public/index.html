@@ -317,6 +317,11 @@
           <span id="wPer" class="hidden"></span><span id="wCode" class="hidden"></span>
           <div class="count-line"><strong id="wCount"></strong></div>
           <div class="progress"><div id="wBar" style="width:0"></div></div>
+          <div class="draw-row">
+            <span class="sec-label">Aussagen ziehen</span>
+            <div class="segmented" id="wPerSel"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
+            <button class="ghost small" id="wPeek" title="Nur für den Moderator">Fragen &amp; Antworten zeigen</button>
+          </div>
           <ul class="assign" id="wAssign"></ul>
           <div class="spacer"></div>
           <button class="big" id="drawBtn">Aussagen ziehen</button>
@@ -1290,14 +1295,29 @@ function handleInfo(info) {
   renderLobbyExtras();
 }
 
+// Fragen & Antworten sind standardmäßig verborgen (der Bildschirm ist oft für alle sichtbar)
+let peek = false;
 function renderAssign() {
   if (!state || state.mode !== 'said') return;
   const list = assignments.slice().sort((a, b) => a.done - b.done || a.name - b.name);
+  $('wPeek').textContent = peek ? 'Verbergen' : 'Fragen & Antworten zeigen';
+  $('wAssign').classList.toggle('peek', peek);
   $('wAssign').innerHTML = list
-    .map((a) => `<li class="${a.done ? 'done' : ''}"><span class="who" style="background:${colorFor(a.name)}">${esc(state.options[a.name])}</span>
-      <span class="prompt">${esc(a.prompt || '–')}</span><span class="st">${a.done ? '✓ beantwortet' : 'schreibt …'}</span></li>`)
+    .map((a) => `<li class="${a.done ? 'done' : ''}${a.kicked ? ' kicked' : ''}"><span class="who" style="background:${colorFor(a.name)}">${esc(state.options[a.name])}</span>
+      <span class="prompt">${peek ? `${esc(a.prompt || '–')}${a.answer ? `<span class="ans-line">„${esc(a.answer)}“</span>` : ''}` : ''}</span>
+      <span class="st">${a.kicked ? 'aussortiert' : a.done ? '✓ beantwortet' : 'schreibt …'}</span>
+      ${peek && a.done ? `<button class="ghost small kick-btn" data-kick="${a.name}" data-on="${a.kicked ? '' : '1'}">${a.kicked ? 'Zurückholen' : 'Kicken'}</button>` : ''}</li>`)
     .join('') || '<li class="muted">Noch niemand hat seinen Namen gewählt.</li>';
 }
+$('wPeek').onclick = () => {
+  if (!peek && !confirm('Fragen und Antworten werden angezeigt. Nur machen, wenn die Spieler deinen Bildschirm nicht sehen.')) return;
+  peek = !peek; renderAssign();
+};
+$('wAssign').onclick = (e) => {
+  const b = e.target.closest('[data-kick]'); if (!b) return;
+  send('host:kick', { name: +b.dataset.kick, on: !!b.dataset.on });
+};
+$('wPerSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) send('host:perRound', { n: +b.dataset.n }); };
 
 function renderLobbyExtras() {
   if (!state || state.mode === 'impostor') return;
@@ -1420,10 +1440,12 @@ function showGame(s) {
       $('wPer').textContent = s.perRound === 1 ? '1 Aussage' : `${s.perRound} Aussagen`;
       $('wCode').textContent = s.code;
       $('wCount').textContent = `${s.written}/${s.writers}`;
+      for (const b of $('wPerSel').children) b.classList.toggle('on', +b.dataset.n === s.perRound);
+      if (changed) peek = false;
       $('wBar').style.width = pct(s.written, s.writers);
       renderAssign();
       $('drawBtn').disabled = !s.written;
-      if (s.writers > 0 && s.written >= s.writers && cfg.settings.autoDraw) setTimeout(() => state === s && send('host:next', { from: 'writing' }), 1500);
+      if (s.writers > 0 && s.written >= s.writers && cfg.settings.autoDraw && !peek) setTimeout(() => state === s && !peek && send('host:next', { from: 'writing' }), 1500);
       break;
     case 'guess':
       $('gHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;

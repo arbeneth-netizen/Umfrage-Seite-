@@ -227,7 +227,13 @@ const hostInfo = (room) => ({
   questions: room.questions,
   submissions: room.submissions,
   assignments: room.mode === 'said'
-    ? [...room.claims].map(([pid, name]) => ({ name, prompt: room.assign.get(pid) ?? null, done: room.answers.has(pid) }))
+    ? [...room.claims].map(([pid, name]) => ({
+        name,
+        prompt: room.assign.get(pid) ?? null,
+        done: room.answers.has(pid),
+        answer: room.answers.get(pid) ?? null,
+        kicked: room.kickedAnswers.has(pid),
+      }))
     : [],
   ...(room.mode === 'quiz' ? { quiz: quiz.quizHostInfo(room) } : {}),
 });
@@ -306,6 +312,7 @@ function assignPrompt(room, pid) {
 }
 function startRound(room) {
   room.round++;
+  room.kickedAnswers = new Set();
   room.assign = new Map();
   room.answers = new Map();
   room.picks = [];
@@ -355,6 +362,7 @@ io.on('connection', (socket) => {
       picks: [],
       pickIdx: 0,
       promptQueue: [],
+      kickedAnswers: new Set(), // vom Moderator aussortierte Aussagen (Spieler merkt nichts)
       promptFallback: cleanList(payload?.fallbackPrompts, 1000, 200),
       usedFallback: new Set(),
       // Impostor
@@ -457,8 +465,11 @@ io.on('connection', (socket) => {
           break;
         case 'writing': {
           if (!room.answers.size) return ack?.({ error: 'Noch hat niemand eine Aussage abgeschickt.' });
-          const draw = Math.max(1, Math.min(room.perRound, room.answers.size - 1));
-          const entries = shuffle([...room.answers.entries()]).slice(0, draw);
+          const eligible = [...room.answers.entries()].filter(([pid]) => !room.kickedAnswers.has(pid));
+          if (!eligible.length) return ack?.({ error: 'Alle Aussagen wurden aussortiert.' });
+          // nie alle Antworten aufdecken – sonst wüsste man den Rest
+          const draw = Math.max(1, Math.min(room.perRound, room.answers.size - 1, eligible.length));
+          const entries = shuffle(eligible).slice(0, draw);
           room.picks = entries.map(([pid, text]) => ({
             pid,
             text,
@@ -562,6 +573,25 @@ io.on('connection', (socket) => {
       counts: tally(room, room.voteKey),
     });
   }
+
+  // "Wer hat's gesagt?": Aussage aussortieren / wieder zulassen
+  socket.on('host:kick', (payload, ack) => {
+    const room = hostRoom(payload);
+    if (!room || room.mode !== 'said' || room.phase !== 'writing') return ack?.({ error: 'Gerade nicht möglich.' });
+    const name = Number(payload?.name);
+    const pid = [...room.claims].find(([, n]) => n === name)?.[0];
+    if (!pid) return ack?.({ error: 'Spieler nicht gefunden.' });
+    if (payload?.on) room.kickedAnswers.add(pid); else room.kickedAnswers.delete(pid);
+    ack?.({ ok: true });
+    broadcast(room);
+  });
+  // Anzahl der gezogenen Aussagen ändern (gilt ab dem nächsten Ziehen)
+  socket.on('host:perRound', (payload) => {
+    const room = hostRoom(payload);
+    if (!room || room.mode !== 'said') return;
+    room.perRound = Math.min(4, Math.max(1, Number(payload?.n) || 1));
+    broadcast(room);
+  });
 
   socket.on('host:reveal', (payload) => {
     const room = hostRoom(payload);

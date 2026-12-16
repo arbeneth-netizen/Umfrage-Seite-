@@ -636,3 +636,12 @@ button.bad { background: #E63946; border-color: #E63946; }
 .wr-head .ok { color: var(--green); font-weight: 700; }
 .wr .wrong-list { padding-left: 18px; }
 .vote-btn.taken:not([disabled]) { opacity: .55; cursor: pointer; }
+
+/* Wer hat's gesagt: Ziehen-Auswahl, Aussagen kicken */
+.draw-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; }
+.draw-row .segmented button { padding: 7px 14px; font-size: 15px; }
+.draw-row #wPeek { margin-left: auto; }
+.assign li { grid-template-columns: auto 1fr auto auto; }
+.assign .ans-line { display: block; color: var(--text); font-weight: 600; margin-top: 4px; }
+.assign li.kicked { opacity: .5; border-style: dashed; }
+.assign li.kicked .st { color: var(--red); }
