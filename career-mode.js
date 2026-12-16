@@ -11,6 +11,15 @@ function shuffle(a) {
   return a;
 }
 
+const PATTERNS = ['plain', 'stripes', 'halves', 'band', 'hoops', 'sash', 'cross'];
+const COLOR_RE = /^(#[0-9a-f]{3,8}|hsl\([\d .%]+\))$/i;
+function cleanBadge(b) {
+  if (!b || typeof b !== 'object') return null;
+  const colors = (Array.isArray(b.colors) ? b.colors : []).slice(0, 2).map(String).filter((c) => COLOR_RE.test(c));
+  const img = typeof b.img === 'string' && /^https?:\/\/[^\s"'<>]{3,600}$/i.test(b.img) ? b.img : '';
+  return { colors: colors.length === 2 ? colors : ['#888888', '#ffffff'], short: String(b.short ?? '').slice(0, 6), pat: PATTERNS.includes(b.pat) ? b.pat : 'plain', img };
+}
+
 function cleanCareers(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -21,6 +30,7 @@ function cleanCareers(list) {
       years: String(s?.years ?? '').trim().slice(0, 20),
       fee: String(s?.fee ?? '').trim().slice(0, 40),
       loan: !!s?.loan,
+      badge: cleanBadge(s?.badge),
     })).filter((s) => s.club) : [];
     if (!name || !stints.length) continue;
     out.push({ name, pos: String(c?.pos ?? '').slice(0, 40), nation: String(c?.nation ?? '').slice(0, 60), stints, seen: !!c?.seen });
@@ -34,6 +44,7 @@ function initCareer(payload) {
     queue: [],
     cycled: false,
     autoFree: Math.min(120, Math.max(0, Number(payload?.autoFree) || 0)), // Sekunden, 0 = aus
+    crestOnly: !!payload?.crestOnly, // Spieler sehen nur Wappen, keine Vereinsnamen
     round: 0,
     current: null,
     unlocked: new Set(),
@@ -91,7 +102,11 @@ function reveal(room, solved) {
 function careerState(room, base) {
   const c = room.cr;
   const cur = c.current;
-  const unlocked = cur ? cur.stints.map((s, i) => ({ ...s, i })).filter((s) => c.unlocked.has(s.i)).map(({ club, years, loan }) => ({ club, years, loan })) : [];
+  // Bei "Nur Wappen": kein Vereinsname, kein Kürzel – nur Farben/Bild und Jahre
+  const pub = (s) => (c.crestOnly
+    ? { years: s.years, loan: s.loan, badge: s.badge ? { colors: s.badge.colors, pat: s.badge.pat, img: s.badge.img, short: '' } : null }
+    : { club: s.club, years: s.years, loan: s.loan, badge: s.badge });
+  const unlocked = cur ? cur.stints.filter((_, i) => c.unlocked.has(i)).map(pub) : [];
   return {
     ...base,
     claimed: [...room.claims.values()],
@@ -103,6 +118,7 @@ function careerState(room, base) {
     buzzers: c.queueBuzz.map((b) => b.name),
     scores: [...c.scores.entries()].map(([name, pts]) => ({ name, pts })).sort((a, b) => b.pts - a.pts),
     autoFree: c.autoFree,
+    crestOnly: c.crestOnly,
     summary: room.phase === 'end' ? c.history : null,
   };
 }
@@ -182,6 +198,11 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
       const pid = [...room.claims].find(([, n]) => n === Number(p.name))?.[0];
       if (pid) { c.locked.delete(pid); clearTimeout(c.timers.get(pid)); c.timers.delete(pid); }
     }
+    ack?.({ ok: true });
+  });
+  // Anzeige auf den Handys: Name + Wappen oder nur Wappen
+  host('host:crCrestOnly', (room, p, ack) => {
+    room.cr.crestOnly = !!p?.on;
     ack?.({ ok: true });
   });
   // Buzzer-Einstellung: automatisch frei nach X Sekunden (0 = aus)

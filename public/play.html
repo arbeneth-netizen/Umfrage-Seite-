@@ -562,7 +562,7 @@ function render(s) {
         $('cpList').innerHTML = careerListHTML(s.answer.stints, true);
       } else {
         $('cpSolved').innerHTML = '';
-        $('cpList').innerHTML = s.unlocked.length ? careerListHTML(s.unlocked, false) : '';
+        $('cpList').innerHTML = s.unlocked.length ? careerListHTML(s.unlocked, false, s.crestOnly) : '';
       }
       const first = s.buzzers[0];
       const lockedNow = me.buzzLocked || s.revealed || s.buzzers.includes(me.myName);

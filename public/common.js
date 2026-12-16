@@ -181,8 +181,37 @@ function scoreboardHTML(options, scores) {
 
 // Zusammenfassung am Spielende
 // Werdegang als Liste (chronologisch)
-function careerListHTML(stints, withFee) {
-  return `<div class="cp-list">${stints.map((st) => `<div class="cp-card${st.loan ? ' loan' : ''}"><span class="tl-years">${esc(st.years)}</span><b>${esc(st.club)}</b>${st.loan ? '<span class="tl-loan">Leihe</span>' : ''}${withFee && st.fee ? `<span class="tl-fee">${esc(st.fee)}</span>` : ''}</div>`).join('')}</div>`;
+// Eigenes Wappen-Schild aus Vereinsfarben (keine Original-Logos). badge = { colors, short, pat, img }
+let crestSeq = 0;
+const safeColor = (c, d) => (/^(#[0-9a-f]{3,8}|hsl\([\d .%]+\))$/i.test(String(c || '')) ? c : d);
+function crestHTML(badge, opts = {}) {
+  const b = badge || {};
+  const size = opts.size || 40;
+  if (b.img && /^https?:\/\//i.test(b.img)) return `<span class="crest" style="width:${size}px;height:${size * 1.2}px"><img src="${esc(b.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
+  const [c1, c2] = [safeColor(b.colors?.[0], '#888'), safeColor(b.colors?.[1], '#fff')];
+  const id = 'cr' + ++crestSeq;
+  const shape = 'M4 3H36V23C36 35 28 41.5 20 45.5C12 41.5 4 35 4 23Z';
+  const pats = {
+    stripes: `<rect x="10.4" y="0" width="6.4" height="48" fill="${c2}"/><rect x="23.2" y="0" width="6.4" height="48" fill="${c2}"/>`,
+    halves: `<rect x="20" y="0" width="20" height="48" fill="${c2}"/>`,
+    band: `<rect x="15" y="0" width="10" height="48" fill="${c2}"/>`,
+    hoops: `<rect x="0" y="11" width="40" height="7" fill="${c2}"/><rect x="0" y="25" width="40" height="7" fill="${c2}"/><rect x="0" y="39" width="40" height="7" fill="${c2}"/>`,
+    sash: `<path d="M-2 10L10 -2L42 34L30 46Z" fill="${c2}"/>`,
+    cross: `<rect x="16" y="0" width="8" height="48" fill="${c2}"/><rect x="0" y="16" width="40" height="8" fill="${c2}"/>`,
+  };
+  const t = String(b.short || '');
+  const fs = t.length >= 5 ? 6.2 : t.length === 4 ? 7.4 : 9;
+  const label = opts.hideText || !t ? '' : `<rect x="7" y="18" width="26" height="12" rx="3" fill="#fff" fill-opacity=".93"/><text x="20" y="26.9" text-anchor="middle" font-size="${fs}" font-weight="800" font-family="system-ui,-apple-system,sans-serif" fill="#1a1a1a">${esc(t)}</text>`;
+  return `<span class="crest" style="width:${size}px;height:${size * 1.2}px"><svg viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="40" height="48" fill="${c1}"/>${pats[b.pat] || ''}</g><path d="${shape}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>${label}</svg></span>`;
+}
+
+function careerListHTML(stints, withFee, crestOnly) {
+  return `<div class="cp-list">${stints
+    .map((st) => {
+      const nameless = crestOnly && !st.club;
+      return `<div class="cp-card${st.loan ? ' loan' : ''}${nameless ? ' crest-only' : ''}">${st.badge ? crestHTML(st.badge, { size: nameless ? 52 : 34, hideText: !st.club }) : ''}<span class="cp-txt"><span class="tl-years">${esc(st.years)}</span>${st.club ? `<b>${esc(st.club)}</b>` : ''}</span>${st.loan ? '<span class="tl-loan">Leihe</span>' : ''}${withFee && st.fee ? `<span class="tl-fee">${esc(st.fee)}</span>` : ''}</div>`;
+    })
+    .join('')}</div>`;
 }
 
 function summaryHTML(s) {
