@@ -17,6 +17,7 @@ const MODES = {
   said: { name: 'Wer hat’s gesagt?', emoji: '🕵️' },
   impostor: { name: 'Impostor', emoji: '🎭' },
   quiz: { name: 'Wer fliegt?', emoji: '🧠' },
+  career: { name: 'Wer ist der Spieler?', emoji: '⚽' },
 };
 
 // Logo: kleines Kreisdiagramm
@@ -45,6 +46,7 @@ const ICONS = {
   install: ICON('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
   play: ICON('<path d="M7 4l12 8-12 8z"/>'),
   quiz: ICON('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/>'),
+  ball: ICON('<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5L7 18.5M8 10L3.5 8.5"/>'),
   user: ICON('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
   impostor: ICON('<path d="M12 3c-4 0-7 3-7 7v9l2.5-2 2 2 2.5-2 2.5 2 2-2 2.5 2v-9c0-4-3-7-7-7z"/><path d="M9 10h.01M15 10h.01"/>'),
   cards: ICON('<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>'),
@@ -178,7 +180,16 @@ function scoreboardHTML(options, scores) {
 }
 
 // Zusammenfassung am Spielende
+// Werdegang als Liste (chronologisch)
+function careerListHTML(stints, withFee) {
+  return `<div class="cp-list">${stints.map((st) => `<div class="cp-card${st.loan ? ' loan' : ''}"><span class="tl-years">${esc(st.years)}</span><b>${esc(st.club)}</b>${st.loan ? '<span class="tl-loan">Leihe</span>' : ''}${withFee && st.fee ? `<span class="tl-fee">${esc(st.fee)}</span>` : ''}</div>`).join('')}</div>`;
+}
+
 function summaryHTML(s) {
+  if (s.mode === 'career') {
+    const rounds = (s.summary || []).map((h) => `<div class="score-row"><span class="rank">${h.round}.</span><b>${esc(h.name)}</b><span class="pts" style="font-size:15px">${h.by != null ? `${esc(s.options[h.by])} +${h.pts}` : '–'}</span></div>`).join('');
+    return scoreboardHTML(s.options, s.scores) + (rounds ? `<div class="scoreboard"><div class="sec-label">Gesuchte Spieler</div>${rounds}</div>` : '');
+  }
   if (s.mode === 'quiz') {
     const name = (i) => esc(s.options[i]);
     let html = s.winner != null

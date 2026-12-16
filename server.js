@@ -18,6 +18,7 @@ const express = require('express');
 const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const quiz = require('./quiz-mode');
+const career = require('./career-mode');
 
 const PORT = process.env.PORT || 3000;
 const MAX_QUESTIONS = 300;
@@ -124,6 +125,7 @@ function publicState(room) {
 
   if (room.mode === 'impostor') return impostorState(room, base);
   if (room.mode === 'quiz') return quiz.quizState(room, base, tally);
+  if (room.mode === 'career') return career.careerState(room, base);
 
   if (room.mode !== 'said') {
     const q = room.current;
@@ -231,6 +233,7 @@ const hostInfo = (room) => ({
     ? [...room.claims].map(([pid, name]) => ({ name, done: room.answers.has(pid) }))
     : [],
   ...(room.mode === 'quiz' ? { quiz: quiz.quizHostInfo(room) } : {}),
+  ...(room.mode === 'career' ? { career: career.careerHostInfo(room) } : {}),
 });
 const canSubmit = (room) => room.mode === 'open' || (room.mode === 'said' && room.allowSubmit);
 
@@ -247,6 +250,7 @@ function privateInfo(room, pid) {
     myVote: currentVotes(room)?.get(pid) ?? null,
     ...(room.mode === 'impostor' ? impostorPrivate(room, pid) : {}),
     ...(room.mode === 'quiz' ? quiz.quizPrivate(room, pid) : {}),
+    ...(room.mode === 'career' ? career.careerPrivate(room, pid) : {}),
   };
 }
 function impostorPrivate(room, pid) {
@@ -321,8 +325,8 @@ function startRound(room) {
 io.on('connection', (socket) => {
   // ================= Host =================
   socket.on('host:create', (payload, ack) => {
-    const mode = ['host', 'open', 'said', 'impostor', 'quiz'].includes(payload?.mode) ? payload.mode : 'host';
-    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?' }[mode];
+    const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career'].includes(payload?.mode) ? payload.mode : 'host';
+    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?' }[mode];
     const title = String(payload?.title || '').trim().slice(0, 120) || defaultTitle;
     const options = cleanList(payload?.options, 30, 40);
     const questions = cleanList(payload?.questions, MAX_QUESTIONS, 200);
@@ -333,6 +337,8 @@ io.on('connection', (socket) => {
     if (mode === 'impostor' && !words.length) return ack?.({ error: 'Bitte mindestens ein Wort-Deck auswählen.' });
     const qz = mode === 'quiz' ? quiz.initQuiz(payload, options.length) : null;
     if (qz && !qz.pool.length) return ack?.({ error: 'Bitte mindestens eine Fragen-Stufe auswählen.' });
+    const cr = mode === 'career' ? career.initCareer(payload) : null;
+    if (cr && !cr.pool.length) return ack?.({ error: 'Keine Fußballer ausgewählt.' });
 
     const code = newCode();
     const room = {
@@ -379,6 +385,7 @@ io.on('connection', (socket) => {
       result: null,
       scores: new Map(),
       qz,
+      cr,
       touched: Date.now(),
     };
     room._openVote = () => openVote(room);
@@ -411,6 +418,10 @@ io.on('connection', (socket) => {
 
     if (room.mode === 'quiz') {
       if (quiz.quizNext(room, ack)) broadcast(room);
+      return;
+    }
+    if (room.mode === 'career') {
+      if (career.careerNext(room, ack)) broadcast(room);
       return;
     }
     if (room.mode === 'impostor') {
@@ -631,6 +642,7 @@ io.on('connection', (socket) => {
     broadcast(room);
   });
 
+  career.registerCareer(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
   quiz.registerQuiz(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
 
   // ================= Spieler =================
@@ -655,7 +667,7 @@ io.on('connection', (socket) => {
   // Namen wählen ("Wer hat's gesagt?")
   socket.on('player:claim', (payload, ack) => {
     const room = playerRoom();
-    if (!room || !['said', 'impostor', 'quiz'].includes(room.mode)) return ack?.({ error: 'Nicht möglich.' });
+    if (!room || !['said', 'impostor', 'quiz', 'career'].includes(room.mode)) return ack?.({ error: 'Nicht möglich.' });
     if (room.mode === 'quiz' && room.phase !== 'lobby' && room.claims.has(socket.data.pid) && room.qz.players.includes(room.claims.get(socket.data.pid))) {
       return ack?.({ error: 'Während des Spiels kannst du deinen Namen nicht ändern.' });
     }

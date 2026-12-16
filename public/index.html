@@ -45,6 +45,7 @@
     <button class="nav-item" data-newmode="said"><span data-ico="said"></span>Wer hat’s gesagt?<span class="dotc" style="background:var(--purple)"></span></button>
     <button class="nav-item" data-newmode="impostor"><span data-ico="impostor"></span>Impostor<span class="dotc" style="background:#111114"></span></button>
     <button class="nav-item" data-newmode="quiz"><span data-ico="quiz"></span>Wer fliegt?<span class="dotc" style="background:#0F9D76"></span></button>
+    <button class="nav-item" data-newmode="career"><span data-ico="ball"></span>Wer ist der Spieler?<span class="dotc" style="background:#F26B1D"></span></button>
     <div class="label">App</div>
     <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
     <button class="nav-item" id="navDecks"><span data-ico="cards"></span>Wort-Decks</button>
@@ -91,11 +92,17 @@
         <span class="tile-desc">Einer kennt das Wort nicht.</span>
         <span class="tile-go">›</span>
       </button>
-      <button class="tile t-quiz wide" data-mode="quiz">
-        <span class="tile-badge">NEU</span>
+      <button class="tile t-quiz" data-mode="quiz">
         <span class="tile-ico" data-ico="quiz"></span>
         <span class="tile-name">Wer fliegt?</span>
         <span class="tile-desc">Quiz mit Moderator. Wer’s nicht weiß, verliert Leben.</span>
+        <span class="tile-go">›</span>
+      </button>
+      <button class="tile t-career" data-mode="career">
+        <span class="tile-badge">NEU</span>
+        <span class="tile-ico" data-ico="ball"></span>
+        <span class="tile-name">Wer ist der Spieler?</span>
+        <span class="tile-desc">Vereine aufdecken, buzzern, Fußballer erraten.</span>
         <span class="tile-go">›</span>
       </button>
     </div>
@@ -148,6 +155,7 @@
       <div class="help-mode"><div class="icon" data-ico="open" style="color:var(--blue);background:#e9f2fd"></div><div><b>Fragen-Mix</b><p>Alle tippen in der Lobby eigene Fragen ein. Du nimmst so viele ins Spiel, wie du willst.</p></div></div>
       <div class="help-mode"><div class="icon" data-ico="said" style="color:var(--purple);background:#f4ecf8"></div><div><b>Wer hat’s gesagt?</b><p>Jeder beantwortet eine Meinungsfrage. 1–4 Aussagen werden zitiert, ihr ratet, wer es war.</p></div></div>
       <div class="help-mode"><div class="icon" data-ico="quiz" style="color:#0F9D76;background:#e5f6f1"></div><div><b>Wer fliegt?</b><p>Du moderierst und liest vor – du spielst nicht mit. Jeder hat Leben. Pro Runde stellst du reihum Fragen (auf Zeit oder feste Anzahl) und tippst Richtig/Falsch. Danach stimmen alle ab, wer ein Leben verliert – wer alles richtig hatte, ist geschützt (du kannst ihn trotzdem freigeben). Die letzten zwei spielen ein Finale mit 10 Fragen am Handy, du vergibst die Punkte.</p></div></div>
+      <div class="help-mode"><div class="icon" data-ico="ball" style="color:#F26B1D;background:#fdf0e8"></div><div><b>Wer ist der Spieler?</b><p>Du siehst die komplette Karriere eines Fußballers und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer es weiß, buzzert. Je weniger Vereine sichtbar, desto mehr Punkte. Nach dem Auflösen gibt’s Bonusfragen (Position, Land, Ablösen) per +/–.</p></div></div>
       <div class="help-mode"><div class="icon" data-ico="impostor" style="color:#fff;background:#111114"></div><div><b>Impostor</b><p>Alle bekommen dasselbe Wort – nur die Impostor nicht (sie bekommen höchstens einen Tipp). Reihum sagt jeder einen passenden Begriff. Dann wird abgestimmt, wer rausfliegt. Kennt ein Impostor das Wort, ruft er es rein: richtig = Impostor gewinnen, falsch = er fliegt.</p></div></div>
     </div>
     <div class="panel" id="installHelp">
@@ -198,6 +206,12 @@
       <div class="toolbar"><button class="ghost small" id="editDecks">Decks bearbeiten / eigenes Deck</button></div>
     </div>
 
+    <!-- Fußballer (Wer ist der Spieler?) -->
+    <div class="panel hidden" id="careerSummary">
+      <div class="sec-row"><div class="sec-label">Fußballer</div><span class="count-pill" id="careerCount"></span></div>
+      <p class="hint" style="margin:6px 0 0">Werdegang ab dem ersten Herrenjahr (Stand 2025), Leihen und Rückkehrer getrennt.</p>
+    </div>
+
     <!-- Fragen (Wer fliegt?) -->
     <div class="panel hidden" id="quizSummary">
       <div class="sec-row"><div class="sec-label">Fragen</div><span class="count-pill" id="quizCount"></span></div>
@@ -211,6 +225,10 @@
 
     <div class="panel">
       <div class="sec-label">Optionen</div>
+      <div id="optCareer" class="hidden">
+        <div class="setting"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst erst, wenn alle einmal gebuzzert haben.</span></span>
+          <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
+      </div>
       <div id="optQuiz" class="hidden">
         <div class="setting"><span class="txt"><b>Leben</b></span>
           <div class="segmented" id="qLives"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div></div>
@@ -479,6 +497,30 @@
           <div class="row"><button class="big ghost" id="qrvPrev" style="flex:1">Zurück</button><button class="big" id="qrvNext" style="flex:2">Weiter</button></div>
         </div>
 
+        <!-- Wer ist der Spieler? -->
+        <div id="vCareer" class="hidden">
+          <div class="card stage">
+            <div class="qz-top"><span class="q-head" id="crHead"></span><span class="pts-pill" id="crPts"></span></div>
+            <div class="cr-answer"><span class="sec-label">Gesucht</span><b id="crName"></b><span class="muted" id="crMeta"></span></div>
+            <div class="timeline" id="crTimeline"></div>
+            <div id="crBuzz" class="buzz-panel"></div>
+            <div class="row" style="margin-top:12px">
+              <button class="big ghost" id="crRevealBtn" style="flex:1">Auflösen</button>
+              <button class="big" id="crNextBtn" style="flex:1">Nächster Spieler</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-row"><div class="sec-label">Buzzer</div><button class="ghost small" id="crFreeAll">Alle freigeben</button></div>
+            <div class="players-row" id="crLocks"></div>
+            <div class="setting" style="margin-top:6px"><span class="txt"><b>Automatisch wieder frei</b></span>
+              <div class="segmented" id="crAutoLive"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
+          </div>
+          <div class="card">
+            <div class="sec-label">Punkte</div>
+            <div class="qp-list" id="crScores" style="margin-top:8px"></div>
+          </div>
+        </div>
+
         <!-- Spielerliste (Runde, Voting, Gleichstand, Ergebnis) -->
         <div class="card hidden" id="qzPanel"><div class="qp-list" id="qzPlayers"></div></div>
 
@@ -581,6 +623,7 @@
 <script src="questions.js"></script>
 <script src="questions-more.js"></script>
 <script src="decks.js"></script>
+<script src="careers.js"></script>
 <script src="quiz-more.js"></script>
 <script src="quiz-more2.js"></script>
 <script src="quiz-final.js"></script>
@@ -602,6 +645,7 @@ let cfg = Object.assign(
 );
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
 cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
+cfg.career = Object.assign({ autoFree: 0 }, cfg.career || {});
 cfg.decks = Object.assign({ sel: ['fussballer', 'laender', 'essen'], extra: {}, removed: {}, custom: [] }, cfg.decks || {});
 const save = () => store.set('umfrage-setup', cfg);
 
@@ -619,7 +663,7 @@ function show(id) {
   current = id;
   for (const v of ['home', 'setup', 'game', 'settings', 'help']) $(v).classList.toggle('hidden', v !== id);
   const mode = id === 'game' && state ? state.mode : id === 'setup' ? cfg.mode : null;
-  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz');
+  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career');
   if (mode) document.body.classList.add(`m-${mode}`);
   $('modePill').classList.toggle('hidden', !mode);
   if (mode) $('modePill').textContent = MODES[mode].name;
@@ -709,7 +753,7 @@ $('resetAll').onclick = () => {
 };
 
 // ---------- Einrichtung ----------
-const isQuestionMode = (m) => m !== 'impostor' && m !== 'quiz';
+const isQuestionMode = (m) => !['impostor', 'quiz', 'career'].includes(m);
 function renderSetup() {
   const m = cfg.mode;
   $('setupEyebrow').textContent = MODES[m].name;
@@ -719,7 +763,11 @@ function renderSetup() {
   $('optImp').classList.toggle('hidden', m !== 'impostor');
   $('optQuiz').classList.toggle('hidden', m !== 'quiz');
   $('quizSummary').classList.toggle('hidden', m !== 'quiz');
-  $('hostPlaysRow').classList.toggle('hidden', m === 'quiz');
+  $('hostPlaysRow').classList.toggle('hidden', m === 'quiz' || m === 'career');
+  $('careerSummary').classList.toggle('hidden', m !== 'career');
+  $('optCareer').classList.toggle('hidden', m !== 'career');
+  for (const b of $('crAutoSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoFree);
+  if (m === 'career') { const fresh = CAREERS.filter((c) => !careerSeen.has(c.name)).length; $('careerCount').textContent = `${CAREERS.length} Spieler · ${fresh} neu`; }
   renderQuizSetup();
   for (const b of $('perRound').children) b.classList.toggle('on', +b.dataset.n === cfg.perRound);
   for (const b of $('impCount').children) b.classList.toggle('on', +b.dataset.n === cfg.impCount);
@@ -746,6 +794,11 @@ $('setupHints').onchange = () => { cfg.hints = $('setupHints').checked; save(); 
 $('setupHostPlays').onchange = () => { cfg.settings.hostPlays = $('setupHostPlays').checked; save(); };
 $('title').value = cfg.title;
 $('title').oninput = () => { cfg.title = $('title').value; save(); };
+
+// ---------- Wer ist der Spieler? (Einrichtung) ----------
+let careerSeen = new Set(store.get('career-seen', []));
+const careerPool = () => CAREERS.map((c) => ({ ...c, seen: careerSeen.has(c.name) }));
+$('crAutoSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.career.autoFree = +b.dataset.n; save(); renderSetup(); };
 
 // ---------- Wer fliegt? (Einrichtung) ----------
 // Gedächtnis: welche Fragen auf diesem Gerät schon gestellt wurden (damit sie sich nicht wiederholen)
@@ -1141,6 +1194,7 @@ let state = null;
 let submissions = [];
 let assignments = [];
 let qinfo = null; // Quiz: aktuelle Frage + Statistik pro Spieler (nur Host)
+let crinfo = null; // Wer ist der Spieler: kompletter Werdegang (nur Host)
 let qrFor = null;
 
 const joinUrl = (code) => `${location.origin}/play.html?r=${code}`;
@@ -1153,13 +1207,15 @@ $('startLobby').onclick = () => {
   if (m === 'impostor' && cfg.names.length < 3) return ($('setupErr').textContent = 'Für Impostor braucht ihr mindestens 3 Namen.');
   if ((m === 'host' || m === 'said') && !qs.length) return ($('setupErr').textContent = 'Bitte mindestens 1 Frage auswählen.');
   if (m === 'impostor' && !wordPool().length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.');
+  if (m === 'career' && cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Spieler eintragen.');
   if (m === 'quiz' && cfg.names.length < 3) return ($('setupErr').textContent = 'Für „Wer fliegt?“ braucht ihr mindestens 3 Spieler.');
   if (m === 'quiz' && !quizPool().length) return ($('setupErr').textContent = 'Bitte mindestens eine Fragen-Stufe auswählen.');
   const payload = {
     title: cfg.title, mode: m, options: cfg.names, questions: qs, perRound: cfg.perRound,
     allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hints: cfg.hints,
     quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
-    fallbackPrompts: m === 'said' ? PROMPTS : [], lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
+    fallbackPrompts: m === 'said' ? PROMPTS : [],
+    careers: m === 'career' ? careerPool() : [], autoFree: cfg.career.autoFree, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
   socket.emit('host:create', payload, (res) => {
     if (res.error) return ($('setupErr').textContent = res.error);
@@ -1169,7 +1225,7 @@ $('startLobby').onclick = () => {
       archiveSession(session.archiveId, res.state.title, m);
       for (const q of qs) if (customs().includes(q)) archiveAdd(session.archiveId, q, 'host');
     }
-    playing = !!cfg.settings.hostPlays && m !== 'quiz';
+    playing = !!cfg.settings.hostPlays && m !== 'quiz' && m !== 'career';
     handleInfo(res.info);
     showGame(res.state);
     show('game');
@@ -1244,7 +1300,7 @@ $('gsWrong').onclick = () => sendGuess(false);
 let playing = false;
 let paneTab = 'host';
 function updatePlayUI() {
-  const inGame = current === 'game' && session && state && state.mode !== 'quiz';
+  const inGame = current === 'game' && session && state && state.mode !== 'quiz' && state.mode !== 'career';
   $('playToggle').classList.toggle('hidden', !inGame);
   $('playToggle').classList.toggle('on', playing);
   $('playToggleTxt').textContent = playing ? 'Spielt mit' : 'Mitspielen';
@@ -1287,6 +1343,9 @@ function handleInfo(info) {
   submissions = info.submissions;
   assignments = info.assignments || [];
   qinfo = info.quiz || null;
+  crinfo = info.career || null;
+  if (crinfo?.current && !careerSeen.has(crinfo.current.name)) { careerSeen.add(crinfo.current.name); store.set('career-seen', [...careerSeen]); }
+  if (state?.mode === 'career' && state.phase === 'career') renderCareer();
   if (qinfo) markSeen([qinfo.current?.q, ...(qinfo.asked || [])]);
   if (state?.mode === 'quiz') { if (state.phase === 'round') renderQuizRound(); else renderQuizPlayers(); }
   if (session?.archiveId && (state?.mode || cfg.mode) !== 'impostor') {
@@ -1360,10 +1419,11 @@ function showGame(s) {
   $('gTitle').classList.toggle('hidden', !showHead);
   $('gEyebrow').classList.toggle('hidden', !showHead);
   $('newGame').classList.toggle('hidden', s.phase !== 'end');
-  const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vEnd'];
+  const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vEnd'];
   const imp = s.mode === 'impostor';
   const qz = s.mode === 'quiz';
-  const phaseView = qz ? {
+  const cr = s.mode === 'career';
+  const phaseView = cr ? { lobby: 'vLobby', career: 'vCareer', end: 'vEnd' }[s.phase] : qz ? {
     lobby: 'vLobby', round: 'vQRound', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
   }[s.phase] : {
     lobby: 'vLobby', voting: imp ? 'vImpVote' : 'vVoting', results: 'vResults', writing: 'vWriting', guess: 'vGuess', reveal: 'vReveal',
@@ -1393,7 +1453,8 @@ function showGame(s) {
       $('lobbyQsLabel').textContent = imp ? 'Wörter' : s.mode === 'said' ? 'Meinungsfragen' : 'Fragen';
       if (imp) $('lobbyQs').textContent = s.words;
       if (qz) { $('lobbyQs').textContent = s.maxLives; $('lobbyQsLabel').textContent = 'Leben'; }
-      $('lobbyEdit').classList.toggle('hidden', qz);
+      if (cr) { $('lobbyQs').textContent = CAREERS.length; $('lobbyQsLabel').textContent = 'Fußballer'; }
+      $('lobbyEdit').classList.toggle('hidden', qz || cr);
       $('orderCard').classList.toggle('hidden', !qz);
       if (qz) renderOrder();
       $('lobbyEdit').textContent = imp ? 'Decks bearbeiten' : 'Fragen bearbeiten';
@@ -1401,8 +1462,8 @@ function showGame(s) {
       $('subCard').classList.toggle('hidden', !subs);
       $('subTitle').textContent = s.mode === 'said' ? 'Eingereichte Fragen – schlechte rauskicken' : 'Eingereichte Fragen';
       $('takeAllSubs').classList.toggle('hidden', s.mode === 'said' || !submissions.some((x) => !isPicked(x.text)));
-      $('claimCard').classList.toggle('hidden', !(s.mode === 'said' || imp || qz));
-      if (s.mode === 'said' || imp || qz) $('claimRow').innerHTML = playerChips(s);
+      $('claimCard').classList.toggle('hidden', !(s.mode === 'said' || imp || qz || cr));
+      if (s.mode === 'said' || imp || qz || cr) $('claimRow').innerHTML = playerChips(s);
       renderLobbyExtras();
       break;
     }
@@ -1488,6 +1549,7 @@ function showGame(s) {
       if (changed) $('roResult').innerHTML = (s.result ? impResultHTML(s.options, s.result) : '') + scoreboardHTML(s.options, s.scores);
       break;
     case 'round': renderQuizRound(); break;
+    case 'career': renderCareer(); break;
     case 'vote':
       $('qvHead').textContent = `Runde ${s.round}`;
       $('qvVoted').textContent = `${s.voted}/${s.voters}`;
@@ -1520,6 +1582,73 @@ function showGame(s) {
       break;
   }
 }
+// ---------- Wer ist der Spieler? (Spielleitung) ----------
+function renderCareer() {
+  const s = state;
+  if (!s || s.mode !== 'career' || s.phase !== 'career') return;
+  const cur = crinfo?.current;
+  $('crHead').textContent = `Runde ${s.round}`;
+  if (!cur) return;
+  const unl = new Set(crinfo.unlockedIdx);
+  const allOpen = s.revealed || unl.size === cur.stints.length;
+  $('crPts').textContent = s.revealed ? (s.solved ? `+${s.solved.pts} für ${s.options[s.solved.name]}` : 'Aufgelöst') : `Richtig = ${crinfo.points} Punkte`;
+  $('crName').textContent = cur.name;
+  // Bonus-Infos erst, wenn alles aufgedeckt ist
+  $('crMeta').textContent = allOpen ? `${cur.pos} · ${cur.nation}` : '';
+  $('crTimeline').innerHTML = cur.stints
+    .map((st, i) => {
+      const open = unl.has(i);
+      return `<button class="tl-card${open ? ' open' : ''}${st.loan ? ' loan' : ''}" data-tl="${i}" ${s.revealed ? 'disabled' : ''}>
+        <span class="tl-years">${esc(st.years)}</span>
+        <span class="tl-club">${esc(st.club)}</span>
+        ${st.loan ? '<span class="tl-loan">Leihe</span>' : ''}
+        ${allOpen && st.fee ? `<span class="tl-fee">${esc(st.fee)}</span>` : ''}
+        <span class="tl-state">${open ? '✓ sichtbar' : 'Freischalten'}</span>
+      </button>`;
+    })
+    .join('');
+  // Buzzer-Panel
+  if (s.revealed) {
+    $('crBuzz').innerHTML = s.solved ? `<div class="buzz-win">✓ ${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}</div>` : '';
+  } else if (s.buzzers.length) {
+    const [first, ...rest] = s.buzzers;
+    $('crBuzz').innerHTML = `<div class="buzz-first" style="--c:${colorFor(first)}">🔔 ${esc(s.options[first])}</div>
+      ${rest.length ? `<div class="muted" style="text-align:center;margin:6px 0">Danach: ${rest.map((n) => esc(s.options[n])).join(', ')}</div>` : ''}
+      <div class="mark-row"><button class="big good" data-judge="1">Richtig (+${crinfo.points})</button><button class="big bad" data-judge="0">Falsch</button></div>`;
+  } else {
+    $('crBuzz').innerHTML = '<div class="muted" style="text-align:center;padding:8px">Noch niemand hat gebuzzert.</div>';
+  }
+  $('crRevealBtn').classList.toggle('hidden', s.revealed);
+  // Buzzer-Status
+  const locked = new Set(crinfo.lockedNames);
+  $('crLocks').innerHTML = s.claimed
+    .map((n) => `<button class="p-chip${locked.has(n) ? '' : ' in'}" data-free="${n}" style="${locked.has(n) ? '' : `background:${colorFor(n)}`}">${locked.has(n) ? '🔒 ' : ''}${esc(s.options[n])}</button>`)
+    .join('');
+  for (const b of $('crAutoLive').children) b.classList.toggle('on', +b.dataset.n === s.autoFree);
+  // Punkte (mit +/– für Bonusfragen)
+  const pts = new Map(s.scores.map((x) => [x.name, x.pts]));
+  $('crScores').innerHTML = s.claimed
+    .slice().sort((a, b) => (pts.get(b) || 0) - (pts.get(a) || 0))
+    .map((n) => `<div class="qp"><div class="qp-head"><span class="dot" style="background:${colorFor(n)}"></span><b>${esc(s.options[n])}</b>
+      <span class="qp-score" style="font-size:18px">${pts.get(n) || 0}</span>
+      <span class="lives-ctl"><button class="ghost small icon-btn" data-sc="-1" data-n="${n}">−</button><button class="ghost small icon-btn" data-sc="1" data-n="${n}">+</button></span></div></div>`)
+    .join('');
+}
+$('crTimeline').onclick = (e) => {
+  const b = e.target.closest('[data-tl]'); if (!b || b.disabled) return;
+  const i = +b.dataset.tl;
+  const open = crinfo.unlockedIdx.includes(i);
+  if (open && !confirm('Diesen Verein wieder verstecken?')) return;
+  send('host:crUnlock', { idx: i, hide: open });
+};
+$('crBuzz').onclick = (e) => { const b = e.target.closest('[data-judge]'); if (b) send('host:crJudge', { correct: b.dataset.judge === '1' }); };
+$('crRevealBtn').onclick = () => { if (confirm('Auflösen, ohne dass jemand Punkte bekommt?')) send('host:crReveal'); };
+$('crNextBtn').onclick = () => { if (state.revealed || confirm('Nächster Spieler, ohne aufzulösen?')) next(); };
+$('crFreeAll').onclick = () => send('host:crFree', {});
+$('crLocks').onclick = (e) => { const b = e.target.closest('[data-free]'); if (b) send('host:crFree', { name: +b.dataset.free }); };
+$('crAutoLive').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { cfg.career.autoFree = +b.dataset.n; save(); send('host:crAutoFree', { seconds: +b.dataset.n }); } };
+$('crScores').onclick = (e) => { const b = e.target.closest('[data-sc]'); if (b) send('host:crScore', { name: +b.dataset.n, delta: +b.dataset.sc }); };
+
 $('qzRestart').onclick = () => {
   $('qzRestartErr').textContent = '';
   send('host:quizRestart', {}, (res) => { if (res?.error) $('qzRestartErr').textContent = res.error; });

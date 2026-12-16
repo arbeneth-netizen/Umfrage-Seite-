@@ -223,6 +223,12 @@
       <div class="review-grid two" id="qrAns"></div>
     </div>
 
+    <!-- ===== Wer ist der Spieler? ===== -->
+    <div id="vCareerPlay" class="hidden">
+      <div id="cpSolved"></div>
+      <div id="cpList"></div>
+    </div>
+
     <div id="vEnd" class="hidden">
       <div class="eyebrow">Spiel vorbei</div>
       <h2 style="font-size:26px">Ergebnisse</h2>
@@ -232,6 +238,12 @@
 
   <p class="err center" id="connErr"></p>
 </main>
+
+<!-- Buzzer (Wer ist der Spieler?) – fest am unteren Rand -->
+<div class="buzz-bar">
+  <div class="buzz-status" id="cpStatus"></div>
+  <button class="buzzer" id="buzzBtn">BUZZ</button>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="common.js"></script>
@@ -389,7 +401,7 @@ function voteButtons(s) {
 function render(s) {
   const prev = state;
   state = s;
-  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz');
+  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career');
   document.body.classList.add(`m-${s.mode}`);
   $('vJoin').classList.add('hidden');
   $('vGame').classList.remove('hidden');
@@ -404,12 +416,15 @@ function render(s) {
   const said = s.mode === 'said';
   const imp = s.mode === 'impostor';
   const qz = s.mode === 'quiz';
+  const crm = s.mode === 'career';
+  document.body.classList.toggle('buzz-mode', crm && s.phase === 'career');
   if (imp && peekRound !== s.round) { peekRound = s.round; peek = false; }
   const needName = (said && (me.myName == null || wantRename) && ['lobby', 'writing', 'roundEnd'].includes(s.phase))
     || (imp && s.phase !== 'end' && (me.myName == null || (wantRename && ['lobby', 'roundOver'].includes(s.phase))))
-    || (qz && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby')));
+    || (qz && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby')))
+    || (crm && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby')));
   const needAck = said && s.phase === 'writing' && !needName && ackRound === null && !me.myAnswer;
-  const view = needName ? 'vClaim' : needAck ? 'vDisclaimer' : qz ? {
+  const view = needName ? 'vClaim' : needAck ? 'vDisclaimer' : crm ? { lobby: 'vLobby', career: 'vCareerPlay', end: 'vEnd' }[s.phase] : qz ? {
     lobby: 'vLobby', round: 'vQPlay', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
   }[s.phase] : imp ? {
     lobby: 'vLobby', roles: me.role ? 'vRole' : 'vImpOver', voting: 'vImpVote', kicked: 'vKicked', roundOver: 'vImpOver', end: 'vEnd',
@@ -418,7 +433,7 @@ function render(s) {
     guess: 'vGuess', reveal: 'vReveal', roundEnd: 'vRoundEnd', end: 'vEnd',
   }[s.phase];
   const changed = !prev || prev.phase !== s.phase || prev.voteKey !== s.voteKey || $(view).classList.contains('hidden');
-  for (const v of ['vClaim', 'vDisclaimer', 'vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRole', 'vImpVote', 'vKicked', 'vImpOver', 'vQPlay', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vEnd']) {
+  for (const v of ['vClaim', 'vDisclaimer', 'vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRole', 'vImpVote', 'vKicked', 'vImpOver', 'vQPlay', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareerPlay', 'vEnd']) {
     $(v).classList.toggle('hidden', v !== view);
     if (v === view && changed) { $(v).classList.remove('view'); void $(v).offsetWidth; $(v).classList.add('view'); }
   }
@@ -441,8 +456,8 @@ function render(s) {
       $('dHead').textContent = `Runde ${s.round}`;
       break;
     case 'vLobby':
-      $('lobbyHello').textContent = (said || imp || qz) && me.myName != null ? `Hi ${s.options[me.myName]}! 👋` : 'Du bist drin!';
-      $('changeName').classList.toggle('hidden', !(said || imp || qz));
+      $('lobbyHello').textContent = (said || imp || qz || crm) && me.myName != null ? `Hi ${s.options[me.myName]}! 👋` : 'Du bist drin!';
+      $('changeName').classList.toggle('hidden', !(said || imp || qz || crm));
       $('lobbyPlayers').textContent = `${s.players} Spieler in der Lobby` + (s.mode === 'open' ? ` · ${s.submissions} Fragen eingereicht` : '');
       $('subForm').classList.toggle('hidden', !s.allowSubmit);
       $('subTitle').textContent = said ? 'Eigene Frage vorschlagen' : 'Fragen einreichen';
@@ -539,6 +554,23 @@ function render(s) {
         ? '<div class="card waiting"><div class="emoji">⏳</div><h2>Nächste Runde bist du dabei</h2></div>'
         : (s.result ? impResultHTML(s.options, s.result) : '') + scoreboardHTML(s.options, s.scores);
       break;
+    case 'vCareerPlay': {
+      // Nur die freigeschalteten Vereine – chronologisch, ohne Gesamtzahl
+      if (s.revealed && s.answer) {
+        $('cpSolved').innerHTML = `<div class="cp-answer"><div class="sec-label">${s.solved ? `${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}` : 'Aufgelöst'}</div>
+          <div class="cp-name">${esc(s.answer.name)}</div><div class="muted">${esc(s.answer.pos)} · ${esc(s.answer.nation)}</div></div>`;
+        $('cpList').innerHTML = careerListHTML(s.answer.stints, true);
+      } else {
+        $('cpSolved').innerHTML = '';
+        $('cpList').innerHTML = s.unlocked.length ? careerListHTML(s.unlocked, false) : '';
+      }
+      const first = s.buzzers[0];
+      const lockedNow = me.buzzLocked || s.revealed || s.buzzers.includes(me.myName);
+      $('buzzBtn').disabled = lockedNow;
+      $('buzzBtn').classList.toggle('mine', me.buzzedFirst);
+      $('cpStatus').textContent = s.revealed ? '' : first != null ? (first === me.myName ? 'Du bist dran!' : `${s.options[first]} ist dran`) : me.buzzLocked ? 'Gesperrt' : '';
+      break;
+    }
     case 'vQPlay': {
       clockOffset = s.now - Date.now();
       $('qpRound').textContent = `Runde ${s.round}`;
@@ -631,6 +663,13 @@ function qTick() {
 }
 setInterval(qTick, 250);
 $('qvOptions').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) vote(+b.dataset.i); };
+$('buzzBtn').onclick = () => {
+  if ($('buzzBtn').disabled) return;
+  socket.emit('player:buzz', {}, (res) => {
+    if (res?.error) toast(res.error);
+    else if (navigator.vibrate) navigator.vibrate(60);
+  });
+};
 $('vQFinal').onsubmit = (e) => {
   e.preventDefault();
   if (!me.finalNext) return;
