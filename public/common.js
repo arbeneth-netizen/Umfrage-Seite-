@@ -223,6 +223,7 @@ const GLYPHS = {
   hush: '<path class="f" d="M2.5 12c1-2.5 4.5-7 9.5-7s8.5 4.5 9.5 7c-1 2.5-4.5 7-9.5 7s-8.5-4.5-9.5-7z"/><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.6 3.6M6.4 6.4C4.4 7.8 3 10 2.5 12c1 2.5 4.5 7 9.5 7 1.8 0 3.4-.6 4.8-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   cards: '<rect class="f" x="8" y="5" width="12" height="16" rx="2.5"/><path d="M6 17.5 4.2 7.6a2 2 0 0 1 1.6-2.3L12 4.2"/><rect x="8" y="5" width="12" height="16" rx="2.5"/><path d="M12 13l2-3 2 3-2 3z"/>',
   hourglass: '<path class="f" d="M7 3.5h10c0 4-2.2 6-5 8.5-2.8-2.5-5-4.5-5-8.5zM7 20.5h10c0-3-2.2-4.8-5-6.5-2.8 1.7-5 3.5-5 6.5z"/><path d="M5.5 3.5h13M5.5 20.5h13M7 3.5c0 4 2.2 6 5 8.5 2.8-2.5 5-4.5 5-8.5M7 20.5c0-3 2.2-5 5-8.5 2.8 3.5 5 5.5 5 8.5"/>',
+  x: '<path d="M7 7l10 10M17 7 7 17"/>',
   ballot: '<path class="f" d="M4 13h16v7H4z"/><path d="M4 13h16v7H4zM8 13V4h8v9M10.2 8.6l1.5 1.5 3-3"/>',
 };
 const GLYPH_COLOR = {
@@ -232,7 +233,7 @@ const GLYPH_COLOR = {
   briefcase: '#60A5FA', pin: '#FF4D6A', globe: '#2EE59D', city: '#60A5FA', paw: '#FB923C', star: '#FACC15', mic: '#F472B6',
   tag: '#22D3EE', hardhat: '#FACC15', clapper: '#C084FC', trophy: '#FACC15', box: '#FB923C', pencil: '#A78BFA', dice: '#22D3EE',
   popper: '#FF4D9D', quizq: '#14D9A8', crown: '#FACC15', bell: '#FACC15', lock: '#9CA3AF', trash: '#FF4D6A', camera: '#A78BFA',
-  check: '#2EE59D', hourglass: '#22D3EE', flag: '#22D3EE', hand: '#FACC15', hush: '#A78BFA', cards: '#A78BFA', ballot: '#8B5CF6',
+  check: '#2EE59D', x: '#9CA3AF', hourglass: '#22D3EE', flag: '#22D3EE', hand: '#FACC15', hush: '#A78BFA', cards: '#A78BFA', ballot: '#8B5CF6',
 };
 // Inhalte (Kategorien, Decks) bringen ein Emoji mit – hier zentral auf ein eigenes Icon abgebildet
 const EMOJI_GLYPH = {

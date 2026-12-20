@@ -1260,7 +1260,7 @@ $('qTime').oninput = () => { const v = Math.round(+$('qTime').value); if (v >= 1
 // ---------- Namen ----------
 function renderNames() {
   $('chips').innerHTML = cfg.names
-    .map((n, i) => `<span class="chip" style="background:${colorFor(i)}">${esc(n)}<button data-i="${i}" title="Entfernen">✕</button></span>`)
+    .map((n, i) => `<span class="chip" style="--c:${colorFor(i)}"><span class="chip-av" aria-hidden="true">${esc([...n.trim()][0] || '?').toUpperCase()}</span><span class="chip-name">${esc(n)}</span><button type="button" data-i="${i}" title="${esc(n)} entfernen" aria-label="${esc(n)} entfernen">${glyph('x')}</button></span>`)
     .join('');
   $('nameCount').textContent = cfg.names.length ? `(${cfg.names.length})` : '';
 }

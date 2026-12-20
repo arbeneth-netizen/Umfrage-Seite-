@@ -642,3 +642,27 @@
 [data-skin="arena"] .deck .gi-sm .gl { width: 15px; height: 15px; }
 [data-skin="arena"] .deck-name { hyphens: auto; overflow-wrap: normal; }
 [data-skin="arena"] .deck { align-content: center; }
+
+/* Namen in der Einrichtung: gleiche Sprache wie die Spieler-Avatare in der Lobby
+   (ruhige Fläche, Farbe nur im Avatar-Kreis statt vollflächig bunter Pillen) */
+[data-skin="arena"] .chips { gap: 8px; }
+[data-skin="arena"] .chip {
+  gap: 9px; padding: 5px 5px 5px 5px; border-radius: 14px; color: var(--text); font-size: 15px; font-weight: 600;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--t-fast), background-color var(--t-fast);
+}
+[data-skin="arena"] .chip:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); }
+[data-skin="arena"] .chip-av {
+  width: 28px; height: 28px; border-radius: 10px; flex: none; display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; color: #fff; font-family: var(--display);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c));
+  box-shadow: 0 4px 12px -5px var(--c);
+}
+[data-skin="arena"] .chip-name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-skin="arena"] .chip button {
+  width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 9px; margin-left: -2px;
+  background: transparent; color: var(--muted); box-shadow: none;
+}
+[data-skin="arena"] .chip button:hover { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); filter: none; }
+[data-skin="arena"] .chip button .gl { width: 15px; height: 15px; stroke-width: 2.2; }
+[data-skin="arena"] .icon-only.dark { color: var(--text); font-size: 22px; }
