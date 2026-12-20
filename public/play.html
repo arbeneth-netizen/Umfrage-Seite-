@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Votum" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     // Darstellung + Design sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen).
     // ?skin=arena|clean merkt sich die Wahl, ?look=…&theme=… gilt nur für diese Seite (Vergleichsansicht).
@@ -97,6 +97,7 @@
         <div class="roster" id="lobbyRoster"></div>
         <button class="ghost small hidden" id="changeName">Namen ändern</button>
       </div>
+      <div class="card howto-panel" id="lobbyHowto"></div>
 
       <form id="subForm" class="card hidden">
         <h2 id="subTitle">Deine Fragen einreichen</h2>
@@ -546,6 +547,7 @@ function render(s) {
       $('changeName').classList.toggle('hidden', !(said || imp || qz || crm));
       $('lobbyPlayers').textContent = `${s.players} ${s.players === 1 ? 'Spieler' : 'Spieler'} verbunden` + (s.mode === 'open' ? ` · ${s.submissions} Fragen eingereicht` : '');
       $('lobbyRoster').innerHTML = s.selfNamed ? rosterHTML(s, me.myName) : '';
+      if ($('lobbyHowto').dataset.mode !== s.mode) { $('lobbyHowto').dataset.mode = s.mode; $('lobbyHowto').innerHTML = howToHTML(s.mode); }
       $('subForm').classList.toggle('hidden', !s.allowSubmit);
       $('subTitle').textContent = said ? 'Eigene Frage vorschlagen' : 'Fragen einreichen';
       $('subHint').textContent = said

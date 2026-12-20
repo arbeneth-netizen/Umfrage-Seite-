@@ -18,7 +18,7 @@
 - **Bühne:** tiefes Indigo (#07051A), Aurora-Licht (Violett, Türkis, Pink) und feines Arena-Raster im Hintergrund.
 - **Farben:** Violett #8B5CF6 als Marke, Türkis #22D3EE/Blau als Licht-Akzente, Pink #F472B6/Orange #FB923C nur für Highlights
   (Gewinner, „Neu“, aktive Auswahl). Neon nur an aktiven Elementen, Stärke über `--neon` (hell schwächer).
-- **Schrift:** Unbounded für Überschriften und Zahlen, Inter für Text. Das Hauptlogo (votum-Zeichen + Schriftzug in Sora) bleibt unverändert.
+- **Schrift:** Lexend für Überschriften und Zahlen (gut lesbar, modern), Inter für Text. Das Hauptlogo (votum-Zeichen + Schriftzug in Sora) bleibt unverändert.
 - **Spielkarten:** Bildbereich mit eigener Identität – Klassisch = Party-Konfetti, Fragen-Mix = Blau/Türkis,
   Wer hat’s gesagt? = Violett-Punkte, Impostor = Nebel mit roter Glut und Scanlines, Wer fliegt? = Quiz-Show-Türkis,
   Wer ist der Spieler? = Rasen mit Mittelkreis und Flutlicht.
@@ -31,3 +31,11 @@
 ## Vollständig übernehmen (wenn es überzeugt)
 Am einfachsten: Standard auf Arena stellen – im Kopf-Skript von `index.html`/`play.html` und in `getSkin()` (common.js)
 `'arena'` als Vorgabe statt `'clean'`. Das Original bleibt dann weiter wählbar. Später kann `arena.css` in `style.css` aufgehen.
+
+## Feinschliff (Design, UX, Lesbarkeit)
+
+- **App-Gefühl am Handy:** kein seitliches Wischen mehr (die Ursache war die Kategorie-Leiste auf der Startseite), keine sichtbaren Scrollbalken. Pop-ups öffnen als Bottom-Sheet mit Griff, „Lobby starten“ hat auf dem Handy die volle Breite. Geprüft bei 320, 360 und 390 px.
+- **Einheitliche Spiel-Erklärung** (`GAME_INFO` / `howToHTML` / `openRules` in `common.js`): ein Kurzsatz auf der Karte, „So funktioniert’s“ in 4 Schritten (Einrichtung, Hilfe, Handy-Lobby) und „Spielregeln ansehen“ als Pop-up mit den Regeln im Detail.
+- **Fragen-Auswahl:** Tabs „Kategorien | Ausgewählt“, Kategorie-Karten mit Fortschritt, Kategorie-Ansicht mit Zurück-Knopf und „Alle auswählen/abwählen“, Fragen als Karten mit Haken, Suchtreffer mit Kategorie-Label.
+- **Typografie:** Lexend statt Unbounded, kräftigerer Kontrast bei Nebentexten, keine Großbuchstaben-Labels mehr.
+- **Ruhigere Knöpfe:** Das Leuchten gibt es nur noch bei der Hauptaktion. Gewählte Decks sind farbig getönt und tragen einen Haken statt eines weißen Blocks.

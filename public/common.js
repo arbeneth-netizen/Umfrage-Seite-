@@ -20,6 +20,154 @@ const MODES = {
   career: { name: 'Wer ist der Spieler?', emoji: '⚽' },
 };
 
+// ---------- Spielerklärungen: EINE Quelle für Spielkarte, Einrichtung, Hilfe und Handy-Lobby ----------
+// Jedes Spiel hat dieselbe Struktur: kurz (1 Satz) · so funktioniert's (4 Schritte) · ausführliche Regeln.
+// Nur echte Regeln dieser App – nichts erfinden.
+const GAME_INFO = {
+  host: {
+    title: 'Wer würde am ehesten …?',
+    players: '3–30 Spieler',
+    short: 'Geheim abstimmen, wer am ehesten … – und danach gemeinsam lachen.',
+    steps: [
+      'Du trägst die Namen eurer Runde ein und suchst Fragen aus.',
+      'Alle scannen den QR-Code – abgestimmt wird am eigenen Handy.',
+      'Zu jeder Frage tippt jeder geheim auf einen Namen.',
+      'Das Kreisdiagramm zeigt, wen die Gruppe gewählt hat.',
+    ],
+    rules: [
+      ['Vorbereitung', 'Trag die Namen ein, die zur Wahl stehen, und wähl Fragen aus über 500 Vorschlägen in Kategorien – oder schreib eigene. Die Reihenfolge kannst du jederzeit ändern oder mischen.'],
+      ['Abstimmen', 'Jede Stimme ist anonym: Niemand sieht, wer wen gewählt hat – auch du als Host nicht. Bis zur Auflösung darf jeder seine Stimme noch ändern.'],
+      ['Auflösung', 'Sobald alle abgestimmt haben, erscheint das Ergebnis automatisch (in den Einstellungen abschaltbar) – oder du löst selbst auf. Dann geht’s mit der nächsten Frage weiter.'],
+      ['Mitspielen', 'Mit „Mitspielen“ stimmt auch das Host-Gerät mit ab. Wer später dazukommt, scannt einfach den QR-Code.'],
+    ],
+  },
+  open: {
+    title: 'Fragen-Mix',
+    players: '3–30 Spieler',
+    short: 'Ihr schreibt die Fragen selbst – der Host mischt sie ins Spiel.',
+    steps: [
+      'Alle scannen den QR-Code und tippen in der Lobby eigene Fragen ein.',
+      'Du wählst als Host aus, welche Fragen ins Spiel kommen.',
+      'Zu jeder Frage stimmt jeder geheim am Handy ab.',
+      'Das Kreisdiagramm zeigt, wen die Gruppe gewählt hat.',
+    ],
+    rules: [
+      ['Fragen sammeln', 'In der Lobby kann jeder so viele Fragen einreichen, wie ihm einfallen. Du siehst sie gesammelt und nimmst die besten ins Spiel – zusätzlich kannst du Fragen aus dem Katalog ergänzen.'],
+      ['Namen', 'Wie beim Klassiker trägst du ein, wer zur Wahl steht.'],
+      ['Abstimmen & Auflösen', 'Abgestimmt wird anonym. Sobald alle gewählt haben, kommt das Ergebnis als Diagramm – danach die nächste Frage.'],
+    ],
+  },
+  said: {
+    title: 'Wer hat’s gesagt?',
+    players: '3–40 Spieler',
+    short: 'Anonyme Aussagen, ein Verdacht: Wer hat das geschrieben?',
+    steps: [
+      'Jeder bekommt am Handy eine Meinungsfrage und antwortet ehrlich.',
+      'Die App zieht 1–4 Aussagen und zeigt sie allen.',
+      'Ihr diskutiert – dann stimmt jeder ab, von wem die Aussage stammt.',
+      'Die Auflösung verrät, wer es wirklich war.',
+    ],
+    rules: [
+      ['Schreiben', 'Jeder trägt sich mit seinem Namen ein und bekommt eine eigene Meinungsfrage. Die Antwort sieht erst mal niemand.'],
+      ['Ziehen', 'Sobald alle geschrieben haben, werden Aussagen gezogen (automatisch oder per Knopf). Es werden nie alle aufgedeckt – der Rest bleibt geheim. Wie viele pro Runde (1–4), stellst du ein. Unpassende Aussagen kannst du vorher aussortieren.'],
+      ['Raten', 'Zuerst wird diskutiert, dann gibst du die Abstimmung frei und alle tippen auf den vermuteten Autor. Danach wird aufgelöst.'],
+      ['Eigene Fragen', 'Wenn du es erlaubst, können die Spieler in der Lobby auch eigene Meinungsfragen einreichen.'],
+    ],
+  },
+  impostor: {
+    title: 'Impostor',
+    players: '2–40 Spieler',
+    short: 'Alle kennen das Wort – nur einer nicht. Und der blufft.',
+    steps: [
+      'Jeder sieht am Handy das geheime Wort – der Impostor nur Hinweise.',
+      'Reihum sagt jeder einen Begriff, der zum Wort passt.',
+      'Dann stimmt ihr ab, wer rausfliegt.',
+      'Die Crew gewinnt, wenn alle Impostor enttarnt sind.',
+    ],
+    rules: [
+      ['Rollen', 'Alle bekommen dasselbe Wort aus den gewählten Decks. Die Impostor bekommen es nicht, sondern – je nach Stufe – 1 bis 3 Hinweiswörter. Wie viele Impostor es gibt, stellst du ein.'],
+      ['Begriffe sagen', 'Reihum nennt jeder einen passenden Begriff – nicht zu offensichtlich, sonst hat der Impostor leichtes Spiel.'],
+      ['Abstimmen', 'Die Gruppe stimmt ab, wer rausfliegt. Zu zweit entscheidet bei Gleichstand die Stimme der Crew.'],
+      ['Wort reinrufen', 'Glaubt ein Impostor, das Wort zu kennen, ruft er es rein: richtig – die Impostor gewinnen; falsch – er fliegt.'],
+      ['Gewinnen & Punkte', 'Die Crew gewinnt, wenn alle Impostor raus sind (+1 Punkt für jedes Crew-Mitglied). Die Impostor gewinnen, wenn sie in der Überzahl sind oder das Wort erraten (+2 Punkte für jeden Impostor).'],
+    ],
+  },
+  quiz: {
+    title: 'Wer fliegt?',
+    players: '2–40 Spieler',
+    short: 'Quizshow mit Leben: Wer patzt, muss zittern.',
+    steps: [
+      'Du moderierst: Du liest die Fragen vor und tippst Richtig oder Falsch.',
+      'Alle starten mit gleich vielen Leben.',
+      'Nach jeder Runde stimmt die Gruppe ab, wer ein Leben verliert.',
+      'Die letzten zwei spielen das große Finale.',
+    ],
+    rules: [
+      ['Moderation', 'Das Host-Gerät moderiert und spielt nicht mit. Die Fragen kommen aus den gewählten Stufen, die Lösung siehst nur du.'],
+      ['Runden', 'Pro Runde stellst du reihum Fragen – entweder auf Zeit oder eine feste Anzahl pro Spieler. Du wertest jede Antwort mit Richtig oder Falsch.'],
+      ['Wer verliert ein Leben?', 'Nach der Runde stimmen alle ab. Wer alles richtig hatte, ist geschützt – du kannst den Schutz aber aufheben. Wer keine Leben mehr hat, ist raus.'],
+      ['Finale', 'Die letzten zwei beantworten 10 Fragen am eigenen Handy, du vergibst die Punkte. Wer vorne liegt, gewinnt.'],
+    ],
+  },
+  career: {
+    title: 'Wer ist der Spieler?',
+    players: '2–40 Spieler',
+    short: 'Station für Station: Erkennst du den Fußballer als Erster?',
+    steps: [
+      'Nach und nach erscheinen die Vereine eines Fußballers – chronologisch.',
+      'Wer ihn erkennt, drückt am Handy den Buzzer.',
+      'Richtig geraten bringt Punkte – je früher, desto mehr.',
+      'Am Ende gewinnt, wer die meisten Fußballer erkannt hat.',
+    ],
+    rules: [
+      ['Mit Moderator', 'Du siehst die komplette Karriere und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer buzzert, sagt den Namen laut, du wertest. Nach dem Auflösen kannst du Bonuspunkte per +/– vergeben.'],
+      ['Automatisch', 'Ohne Moderator: Alle 5, 8 oder 10 Sekunden kommt die nächste Station – oder jemand drückt „Nächste Mannschaft“. Wer zuerst buzzert, hält den Timer an und tippt den Namen ein. Die App prüft die Antwort (Nachname reicht, kleine Tippfehler sind okay). Falsch? Dann ist der Buzzer bis zur nächsten Station gesperrt.'],
+      ['Punkte', '„Nach Vereinen“: Je weniger Stationen sichtbar sind, desto mehr Punkte. „1 Punkt“: Jeder erkannte Fußballer zählt gleich.'],
+      ['Nur Wappen', 'Für Profis: Die Spieler sehen nur die Wappen, keine Vereinsnamen.'],
+    ],
+  },
+};
+// Einheitlicher Erklär-Block: Kurz · So funktioniert's · Button für die ausführlichen Regeln
+function howToHTML(mode, { short = true } = {}) {
+  const g = GAME_INFO[mode];
+  if (!g) return '';
+  return `<div class="howto">
+    ${short ? `<p class="howto-short">${esc(g.short)}</p>` : ''}
+    <div class="howto-label">So funktioniert’s</div>
+    <ol class="howto-steps">${g.steps.map((t, i) => `<li><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
+    <button type="button" class="ghost small howto-more" data-rules="${mode}">Spielregeln ansehen</button>
+  </div>`;
+}
+// Ausführliche Regeln als Pop-up (Sheet) – gleich in Host-App und Handy-Ansicht
+function openRules(mode) {
+  const g = GAME_INFO[mode];
+  if (!g) return;
+  let ov = document.getElementById('rulesSheet');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'rulesSheet';
+    ov.className = 'overlay hidden';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('[data-close-rules]')) ov.classList.add('hidden'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ov.classList.add('hidden'); });
+    document.body.appendChild(ov);
+  }
+  ov.style.setProperty('--accent', `var(--mc-${mode})`);
+  ov.innerHTML = `<div class="sheet rules-sheet">
+    <div class="rules-head"><img src="/logos/${mode}.svg" alt="" width="52" height="52" /><div><h2>${esc(g.title)}</h2><span class="muted">${esc(g.players)}</span></div>
+      <button type="button" class="ghost icon-btn" data-close-rules aria-label="Schließen">✕</button></div>
+    <p class="howto-short">${esc(g.short)}</p>
+    <div class="howto-label">So funktioniert’s</div>
+    <ol class="howto-steps">${g.steps.map((t, i) => `<li><b>${i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
+    <div class="howto-label">Die Regeln im Detail</div>
+    <div class="rules-list">${g.rules.map(([h, t]) => `<section><h3>${esc(h)}</h3><p>${esc(t)}</p></section>`).join('')}</div>
+    <button type="button" class="big" data-close-rules>Alles klar</button>
+  </div>`;
+  ov.classList.remove('hidden');
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-rules]'); if (b) { e.preventDefault(); e.stopPropagation(); openRules(b.dataset.rules); } }, true);
+
 // Logo: kleines Kreisdiagramm
 const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
   <defs><linearGradient id="lgV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B6CFF"/><stop offset="1" stop-color="#5B3DF5"/></linearGradient></defs>
