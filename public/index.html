@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Votum – Partyspiele für eure Runde</title>
   <meta name="description" content="Anonyme Live-Abstimmung, Wer hat's gesagt? und Impostor – für eure Gruppe am Handy." />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#EEEFF4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0B11" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
@@ -13,10 +14,14 @@
   <meta name="apple-mobile-web-app-title" content="Votum" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Darstellung sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen)
+    (function () { try { var t = localStorage.getItem('votum-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="has-tabbar">
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -40,12 +45,12 @@
     <button class="nav-item hidden" id="navGame"><span data-ico="play"></span><span>Zurück zum laufenden Spiel<small id="navGameSub"></small></span></button>
     <button class="nav-item" data-nav="home"><span data-ico="home"></span>Start</button>
     <div class="label">Neues Spiel</div>
-    <button class="nav-item" data-newmode="host"><span data-ico="host"></span>Klassisch<span class="dotc" style="background:var(--red)"></span></button>
-    <button class="nav-item" data-newmode="open"><span data-ico="open"></span>Fragen-Mix<span class="dotc" style="background:var(--blue)"></span></button>
-    <button class="nav-item" data-newmode="said"><span data-ico="said"></span>Wer hat’s gesagt?<span class="dotc" style="background:var(--purple)"></span></button>
-    <button class="nav-item" data-newmode="impostor"><span data-ico="impostor"></span>Impostor<span class="dotc" style="background:#111114"></span></button>
-    <button class="nav-item" data-newmode="quiz"><span data-ico="quiz"></span>Wer fliegt?<span class="dotc" style="background:#0F9D76"></span></button>
-    <button class="nav-item" data-newmode="career"><span data-ico="ball"></span>Wer ist der Spieler?<span class="dotc" style="background:#F26B1D"></span></button>
+    <button class="nav-item" data-newmode="host"><span data-ico="host"></span>Klassisch<span class="dotc c-host"></span></button>
+    <button class="nav-item" data-newmode="open"><span data-ico="open"></span>Fragen-Mix<span class="dotc c-open"></span></button>
+    <button class="nav-item" data-newmode="said"><span data-ico="said"></span>Wer hat’s gesagt?<span class="dotc c-said"></span></button>
+    <button class="nav-item" data-newmode="impostor"><span data-ico="impostor"></span>Impostor<span class="dotc c-impostor"></span></button>
+    <button class="nav-item" data-newmode="quiz"><span data-ico="quiz"></span>Wer fliegt?<span class="dotc c-quiz"></span></button>
+    <button class="nav-item" data-newmode="career"><span data-ico="ball"></span>Wer ist der Spieler?<span class="dotc c-career"></span></button>
     <div class="label">App</div>
     <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
     <button class="nav-item" id="navDecks"><span data-ico="cards"></span>Wort-Decks</button>
@@ -56,14 +61,30 @@
   </nav>
 </div>
 
+<nav class="tabbar" id="tabbar" aria-label="Navigation">
+  <button data-tabnav="home" class="on"><span data-ico="home"></span>Spielen</button>
+  <button data-tabnav="join"><span data-ico="qr"></span>Beitreten</button>
+  <button data-tabnav="archive"><span data-ico="archive"></span>Archiv</button>
+  <button data-tabnav="settings"><span data-ico="settings"></span>Einstellungen</button>
+</nav>
+
 <main class="wrap" id="main">
 
   <!-- ============ STARTSEITE ============ -->
   <section id="home" class="view">
     <div class="home-head">
-      <h1>Was spielen wir?</h1>
+      <span class="eyebrow">Partyspiele · live am Handy</span>
+      <h1>Was spielen wir heute?</h1>
       <p class="muted">Ein Gerät startet, alle spielen am Handy mit.</p>
     </div>
+
+    <form class="join-card" id="homeJoin" autocomplete="off">
+      <span class="jc-ico" data-ico="qr"></span>
+      <input type="text" id="homeJoinCode" maxlength="4" placeholder="Code zum Mitspielen" autocapitalize="characters" enterkeyhint="go" aria-label="Spielcode" />
+      <button type="submit" class="small">Beitreten</button>
+    </form>
+
+    <div class="section-title"><h2>Spiel starten</h2><span class="muted" style="font-size:14px">6 Spiele</span></div>
 
     <button class="resume hidden" id="resumeCard"><span data-ico="play"></span><span><b>Laufendes Spiel fortsetzen</b><small id="resumeSub"></small></span><span class="chev">›</span></button>
 
@@ -72,30 +93,35 @@
         <span class="tile-ico" data-ico="host"></span>
         <span class="tile-name">Klassisch</span>
         <span class="tile-desc">Wer würde am ehesten …?</span>
+        <span class="tile-meta"><span>3–30 Spieler</span><span>Anonym</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-open" data-mode="open">
         <span class="tile-ico" data-ico="open"></span>
         <span class="tile-name">Fragen-Mix</span>
         <span class="tile-desc">Alle bringen Fragen mit.</span>
+        <span class="tile-meta"><span>3–30 Spieler</span><span>Eigene Fragen</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-said" data-mode="said">
         <span class="tile-ico" data-ico="said"></span>
         <span class="tile-name">Wer hat’s gesagt?</span>
         <span class="tile-desc">Aussage lesen, Autor erraten.</span>
+        <span class="tile-meta"><span>3–40 Spieler</span><span>Raten</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-impostor" data-mode="impostor">
         <span class="tile-ico" data-ico="impostor"></span>
         <span class="tile-name">Impostor</span>
         <span class="tile-desc">Einer kennt das Wort nicht.</span>
+        <span class="tile-meta"><span>4–40 Spieler</span><span>Bluffen</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-quiz" data-mode="quiz">
         <span class="tile-ico" data-ico="quiz"></span>
         <span class="tile-name">Wer fliegt?</span>
         <span class="tile-desc">Quiz mit Moderator. Wer’s nicht weiß, verliert Leben.</span>
+        <span class="tile-meta"><span>2–40 Spieler</span><span>Moderiert</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-career" data-mode="career">
@@ -103,6 +129,7 @@
         <span class="tile-ico" data-ico="ball"></span>
         <span class="tile-name">Wer ist der Spieler?</span>
         <span class="tile-desc">Vereine aufdecken, buzzern, Fußballer erraten.</span>
+        <span class="tile-meta"><span>2–40 Spieler</span><span>Fußball</span></span>
         <span class="tile-go">›</span>
       </button>
     </div>
@@ -118,6 +145,15 @@
   <section id="settings" class="view hidden">
     <h1 class="page-title">Einstellungen</h1>
     <p class="sub">Gilt für alle Spiele auf diesem Gerät.</p>
+
+    <div class="panel">
+      <div class="sec-label">Darstellung</div>
+      <div class="theme-pick" id="themePick">
+        <button type="button" class="theme-opt" data-theme-set="light"><span class="theme-swatch sw-light"></span>Hell</button>
+        <button type="button" class="theme-opt" data-theme-set="dark"><span class="theme-swatch sw-dark"></span>Dunkel</button>
+        <button type="button" class="theme-opt" data-theme-set="auto"><span class="theme-swatch sw-auto"></span>Automatisch</button>
+      </div>
+    </div>
 
     <div class="panel">
       <div class="sec-label">Spielablauf</div>
@@ -151,12 +187,12 @@
     <h1 class="page-title">So funktioniert’s</h1>
     <p class="sub">Ein Gerät startet das Spiel (Laptop, TV oder Handy), alle anderen scannen den QR-Code. Mit „Mitspielen“ spielt auch das Host-Gerät mit.</p>
     <div class="panel">
-      <div class="help-mode"><div class="icon" data-ico="host" style="color:var(--red);background:#fdecee"></div><div><b>Klassisch</b><p>Du wählst die Fragen. Alle stimmen anonym ab, wer am ehesten … – dann Kreisdiagramm.</p></div></div>
-      <div class="help-mode"><div class="icon" data-ico="open" style="color:var(--blue);background:#e9f2fd"></div><div><b>Fragen-Mix</b><p>Alle tippen in der Lobby eigene Fragen ein. Du nimmst so viele ins Spiel, wie du willst.</p></div></div>
-      <div class="help-mode"><div class="icon" data-ico="said" style="color:var(--purple);background:#f4ecf8"></div><div><b>Wer hat’s gesagt?</b><p>Jeder beantwortet eine Meinungsfrage. 1–4 Aussagen werden zitiert, ihr ratet, wer es war.</p></div></div>
-      <div class="help-mode"><div class="icon" data-ico="quiz" style="color:#0F9D76;background:#e5f6f1"></div><div><b>Wer fliegt?</b><p>Du moderierst und liest vor – du spielst nicht mit. Jeder hat Leben. Pro Runde stellst du reihum Fragen (auf Zeit oder feste Anzahl) und tippst Richtig/Falsch. Danach stimmen alle ab, wer ein Leben verliert – wer alles richtig hatte, ist geschützt (du kannst ihn trotzdem freigeben). Die letzten zwei spielen ein Finale mit 10 Fragen am Handy, du vergibst die Punkte.</p></div></div>
-      <div class="help-mode"><div class="icon" data-ico="ball" style="color:#F26B1D;background:#fdf0e8"></div><div><b>Wer ist der Spieler?</b><p>Du siehst die komplette Karriere eines Fußballers und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer es weiß, buzzert. Je weniger Vereine sichtbar, desto mehr Punkte. Nach dem Auflösen gibt’s Bonusfragen (Position, Land, Ablösen) per +/–.</p></div></div>
-      <div class="help-mode"><div class="icon" data-ico="impostor" style="color:#fff;background:#111114"></div><div><b>Impostor</b><p>Alle bekommen dasselbe Wort – nur die Impostor nicht (sie bekommen höchstens einen Tipp). Reihum sagt jeder einen passenden Begriff. Dann wird abgestimmt, wer rausfliegt. Kennt ein Impostor das Wort, ruft er es rein: richtig = Impostor gewinnen, falsch = er fliegt.</p></div></div>
+      <div class="help-mode"><div class="icon c-host" data-ico="host"></div><div><b>Klassisch</b><p>Du wählst die Fragen. Alle stimmen anonym ab, wer am ehesten … – dann Kreisdiagramm.</p></div></div>
+      <div class="help-mode"><div class="icon c-open" data-ico="open"></div><div><b>Fragen-Mix</b><p>Alle tippen in der Lobby eigene Fragen ein. Du nimmst so viele ins Spiel, wie du willst.</p></div></div>
+      <div class="help-mode"><div class="icon c-said" data-ico="said"></div><div><b>Wer hat’s gesagt?</b><p>Jeder beantwortet eine Meinungsfrage. 1–4 Aussagen werden zitiert, ihr ratet, wer es war.</p></div></div>
+      <div class="help-mode"><div class="icon c-quiz" data-ico="quiz"></div><div><b>Wer fliegt?</b><p>Du moderierst und liest vor – du spielst nicht mit. Jeder hat Leben. Pro Runde stellst du reihum Fragen (auf Zeit oder feste Anzahl) und tippst Richtig/Falsch. Danach stimmen alle ab, wer ein Leben verliert – wer alles richtig hatte, ist geschützt (du kannst ihn trotzdem freigeben). Die letzten zwei spielen ein Finale mit 10 Fragen am Handy, du vergibst die Punkte.</p></div></div>
+      <div class="help-mode"><div class="icon c-career" data-ico="ball"></div><div><b>Wer ist der Spieler?</b><p>Du siehst die komplette Karriere eines Fußballers und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer es weiß, buzzert. Je weniger Vereine sichtbar, desto mehr Punkte. Nach dem Auflösen gibt’s Bonusfragen (Position, Land, Ablösen) per +/–.</p></div></div>
+      <div class="help-mode"><div class="icon c-impostor" data-ico="impostor"></div><div><b>Impostor</b><p>Alle bekommen dasselbe Wort – nur die Impostor nicht (sie bekommen höchstens einen Tipp). Reihum sagt jeder einen passenden Begriff. Dann wird abgestimmt, wer rausfliegt. Kennt ein Impostor das Wort, ruft er es rein: richtig = Impostor gewinnen, falsch = er fliegt.</p></div></div>
     </div>
     <div class="panel" id="installHelp">
       <div class="sec-label">Als App installieren</div>
@@ -745,6 +781,11 @@ function show(id) {
   const mode = id === 'game' && state ? state.mode : id === 'setup' ? cfg.mode : null;
   document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career');
   if (mode) document.body.classList.add(`m-${mode}`);
+  // App-Navigation unten: nur auf den Hauptseiten, nicht im Spiel oder in der Einrichtung
+  const tabs = ['home', 'settings', 'help'].includes(id);
+  $('tabbar').classList.toggle('hidden', !tabs);
+  document.body.classList.toggle('has-tabbar', tabs);
+  for (const b of document.querySelectorAll('[data-tabnav]')) b.classList.toggle('on', b.dataset.tabnav === id);
   $('modePill').classList.toggle('hidden', !mode);
   if (mode) $('modePill').textContent = MODES[mode].name;
   if (id === 'home') renderHome();
@@ -759,6 +800,20 @@ for (const b of document.querySelectorAll('.tile')) b.onclick = () => startSetup
 $('backHome').onclick = () => show('home');
 $('resumeCard').onclick = () => show('game');
 $('homeArchive').onclick = () => $('navArchive').click();
+// Tab-Leiste & Schnell-Beitreten
+$('tabbar').onclick = (e) => {
+  const b = e.target.closest('[data-tabnav]'); if (!b) return;
+  const t = b.dataset.tabnav;
+  if (t === 'archive') return $('navArchive').click();
+  if (t === 'join') { show('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); return setTimeout(() => $('homeJoinCode').focus(), 250); }
+  show(t); window.scrollTo(0, 0);
+};
+$('homeJoin').onsubmit = (e) => {
+  e.preventDefault();
+  const c = $('homeJoinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length < 4) { $('homeJoinCode').focus(); return toast('Bitte den 4-stelligen Code eingeben.'); }
+  location.href = `/play.html?r=${c}`;
+};
 
 function renderHome() {
   const running = session && state && state.phase !== 'end';
@@ -1479,7 +1534,7 @@ $('dkBody').onsubmit = (e) => {
 renderNames(); renderSetup();
 
 // ---------- Spiel ----------
-const socket = io();
+const socket = io({ auth: (cb) => cb(session ? { role: 'host', code: session.code, token: session.token } : {}) });
 let session = store.get('umfrage-host', null); // { code, token, archiveId }
 let state = null;
 let submissions = [];
@@ -1581,7 +1636,7 @@ function openGuess() {
   gsPick = null;
   $('gsErr').textContent = '';
   $('gsGrid').classList.remove('has-choice');
-  $('gsGrid').innerHTML = state.alive.map((i) => `<button class="vote-btn" data-i="${i}" style="background:${colorFor(i)}">${esc(state.options[i])}</button>`).join('');
+  $('gsGrid').innerHTML = state.alive.map((i) => `<button class="vote-btn" data-i="${i}" style="--c:${colorFor(i)}">${esc(state.options[i])}</button>`).join('');
   $('gsRight').disabled = $('gsWrong').disabled = true;
   $('guessSheet').classList.remove('hidden');
 }
@@ -1642,7 +1697,7 @@ socket.on('connect', () => {
     if (first) { playing = !!cfg.settings.hostPlays; show('game'); }
   });
 });
-socket.on('state', (s) => { if (session && s.code === session.code) showGame(s); });
+socket.on('state', (s) => { if (session && s.code === session.code && !(state && state.code === s.code && s.rev < state.rev)) showGame(s); });
 socket.on('hostinfo', (info) => { if (session && info.code === session.code) handleInfo(info); });
 
 function handleInfo(info) {
@@ -1714,7 +1769,7 @@ function playerChips(s, doneList, aliveList) {
     })
     .join('');
 }
-const staticOptions = (s, only) => s.options.map((o, i) => (only && !only.includes(i) ? '' : `<div class="vote-btn static" style="background:${colorFor(i)}">${esc(o)}</div>`)).join('');
+const staticOptions = (s, only) => s.options.map((o, i) => (only && !only.includes(i) ? '' : `<div class="vote-btn static" style="--c:${colorFor(i)}">${esc(o)}</div>`)).join('');
 const pct = (a, b) => (b ? `${Math.min(100, (a / b) * 100)}%` : '0');
 
 function showGame(s) {
@@ -1885,7 +1940,7 @@ function showGame(s) {
       if (s.voters > 0 && s.voted >= s.voters && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
       break;
     case 'tie':
-      $('qtOptions').innerHTML = s.tie.map((i) => `<button class="vote-btn" data-i="${i}" style="background:${colorFor(i)}">${esc(s.options[i])}</button>`).join('');
+      $('qtOptions').innerHTML = s.tie.map((i) => `<button class="vote-btn" data-i="${i}" style="--c:${colorFor(i)}">${esc(s.options[i])}</button>`).join('');
       if (changed) $('qtChart').innerHTML = s.counts ? resultsHTML(s.options, s.counts) : '';
       break;
     case 'loss': {

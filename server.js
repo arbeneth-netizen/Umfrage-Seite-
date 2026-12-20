@@ -32,7 +32,11 @@ const ROOM_TTL_MS = 12 * 60 * 60 * 1000; // Räume nach 12 h Inaktivität lösch
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 5e6 }); // Platz für hochgeladene Wappen-Bilder
+const io = new Server(server, {
+  maxHttpBufferSize: 5e6, // Platz für hochgeladene Wappen-Bilder
+  pingInterval: 10000,    // tote Verbindungen nach ~18 s statt ~45 s erkennen
+  pingTimeout: 8000,
+});
 
 app.use(express.static(path.join(__dirname, 'public')));
 crests.mount(app);
@@ -302,12 +306,36 @@ function impostorPrivate(room, pid) {
   };
 }
 
+// Updates werden pro Raum gebündelt (max. alle 40 ms) und nur gesendet, wenn sich etwas geändert hat.
+// Vorher: jede Stimme = Gesamtzustand an alle + Einzelpaket an jeden Spieler (bei 40 Spielern ~1.600 Pakete pro Frage).
+const BROADCAST_MS = 40;
 function broadcast(room) {
   room.touched = Date.now();
-  io.to(room.code).emit('state', publicState(room));
-  io.to(room.code + ':host').emit('hostinfo', hostInfo(room));
-  for (const pid of room.players) io.to(`${room.code}:p:${pid}`).emit('private', privateInfo(room, pid));
+  if (room._bq) return;
+  room._bq = setTimeout(() => flush(room), BROADCAST_MS);
 }
+function flush(room) {
+  room._bq = null;
+  if (rooms.get(room.code) !== room) return;
+  const st = publicState(room);
+  const stJson = JSON.stringify(st);
+  if (stJson !== room._lastState) {
+    room._lastState = stJson;
+    room.rev = (room.rev || 0) + 1;
+    io.to(room.code).emit('state', { ...st, rev: room.rev });
+  }
+  const hi = JSON.stringify(hostInfo(room));
+  if (hi !== room._lastHost) { room._lastHost = hi; io.to(room.code + ':host').emit('hostinfo', JSON.parse(hi)); }
+  room._lastPriv ||= new Map();
+  for (const pid of room.players) {
+    const pj = JSON.stringify(privateInfo(room, pid));
+    if (room._lastPriv.get(pid) === pj) continue;
+    room._lastPriv.set(pid, pj);
+    io.to(`${room.code}:p:${pid}`).emit('private', JSON.parse(pj));
+  }
+}
+// Zustand sofort (für Antworten auf join/resume) – mit aktueller Versionsnummer
+const stateNow = (room) => ({ ...publicState(room), rev: room.rev || 0 });
 
 function hostRoom(payload) {
   const room = rooms.get(String(payload?.code || '').toUpperCase());
@@ -431,14 +459,15 @@ io.on('connection', (socket) => {
     room._openVote = () => openVote(room);
     rooms.set(code, room);
     socket.join([code, code + ':host']);
-    ack?.({ code, token: room.hostToken, state: publicState(room), info: hostInfo(room) });
+    ack?.({ code, token: room.hostToken, state: stateNow(room), info: hostInfo(room) });
   });
 
   socket.on('host:resume', (payload, ack) => {
     const room = hostRoom(payload);
     if (!room) return ack?.({ error: 'Spiel nicht mehr vorhanden.' });
     socket.join([room.code, room.code + ':host']);
-    ack?.({ state: publicState(room), info: hostInfo(room) });
+    room._lastHost = null; // neuer Host-Socket: nächste Host-Info sicher senden
+    ack?.({ state: stateNow(room), info: hostInfo(room) });
   });
 
   // Fragenliste in der Lobby ändern
@@ -717,11 +746,8 @@ io.on('connection', (socket) => {
     return room;
   }
 
-  socket.on('player:join', (payload, ack) => {
-    const room = rooms.get(String(payload?.code || '').trim().toUpperCase());
-    if (!room) return ack?.({ error: 'Diesen Spielcode gibt es nicht.' });
-    const pid = String(payload?.pid || '').slice(0, 64);
-    if (!pid) return ack?.({ error: 'Ungültiges Gerät.' });
+  // Spieler an Raum binden (beim Beitreten und automatisch beim Wiederverbinden)
+  function attach(room, pid) {
     if (socket.data.code !== room.code || socket.data.pid !== pid) {
       const old = detach();
       if (old && old !== room) { socket.leave([old.code, `${old.code}:p:${socket.data.pid}`]); broadcast(old); }
@@ -735,8 +761,26 @@ io.on('connection', (socket) => {
       room.lastSeen.delete(pid);
     }
     room.players.add(pid);
-    ack?.({ state: publicState(room), me: privateInfo(room, pid) });
+    room._lastPriv?.delete(pid); // neues Gerät/Tab bekommt sein Privat-Paket auf jeden Fall
     broadcast(room);
+  }
+  // Wiederverbinden: Das Handy schickt Code + Geräte-ID schon beim Verbindungsaufbau mit.
+  // So landen auch Aktionen, die während des Funklochs gepuffert wurden, im richtigen Raum.
+  {
+    const a = socket.handshake.auth || {};
+    const room = rooms.get(String(a.code || '').trim().toUpperCase());
+    const pid = String(a.pid || '').slice(0, 64);
+    if (room && pid && a.role === 'player') attach(room, pid);
+    if (a.role === 'host' && room && room.hostToken === a.token) socket.join([room.code, room.code + ':host']);
+  }
+
+  socket.on('player:join', (payload, ack) => {
+    const room = rooms.get(String(payload?.code || '').trim().toUpperCase());
+    if (!room) return ack?.({ error: 'Diesen Spielcode gibt es nicht.' });
+    const pid = String(payload?.pid || '').slice(0, 64);
+    if (!pid) return ack?.({ error: 'Ungültiges Gerät.' });
+    attach(room, pid);
+    ack?.({ state: stateNow(room), me: privateInfo(room, pid) });
   });
 
   socket.on('disconnect', () => {

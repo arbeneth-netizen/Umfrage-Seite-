@@ -1,0 +1,65 @@
+# Multiplayer-Architektur – Bestandsaufnahme, Plan, Umsetzung, Tests
+
+## 1. Bestandsaufnahme (wie es funktioniert)
+
+| Frage | Antwort |
+|---|---|
+| **Spielräume** | Node.js + Express + Socket.io. Alle Räume liegen im Arbeitsspeicher (`rooms`-Map). Der Host erstellt mit `host:create` einen Raum mit 4-stelligem Code und erhält ein geheimes **Host-Token**. Räume werden nach 12 h Inaktivität gelöscht. |
+| **Teilnehmer-Identität** | Jedes Handy bekommt beim ersten Besuch eine zufällige **Geräte-ID** (`localStorage: umfrage-pid`). Name, Rolle, Stimmen und Punkte hängen an dieser ID, nicht an der Verbindung. Darum gehen beim Neuladen oder bei einem neuen Socket keine Daten verloren. |
+| **Spielstand** | Nur der Server hat den Spielstand. Er ist die einzige Wahrheit („server-authoritative“). Clients senden nur Absichten (`player:vote`, `host:next` …). |
+| **Kommunikation** | Drei Kanäle: `state` (öffentlich, an alle im Raum), `hostinfo` (nur Moderator: Lösungen, Zuordnungen), `private` (pro Gerät: eigene Rolle, eigenes Wort, eigene Stimme). |
+| **Abstimmungen** | `player:vote` mit `key` (Nummer der aktuellen Abstimmung) und Option. Gespeichert als `Map(Geräte-ID → Option)`. Erneutes Abstimmen überschreibt die Stimme, statt sie doppelt zu zählen. Eine Stimme mit altem `key` wird abgelehnt. |
+| **Verbindungsabbrüche** | Offene Verbindungen werden pro Gerät gezählt. Nach dem Abbruch gilt ein Spieler noch **10 s** als da (Handy kurz gesperrt). Danach erscheint er beim Moderator als „getrennt“ und zählt bei „x/y abgestimmt“ nicht mehr mit. Das Spiel wartet nie auf getrennte Spieler. |
+| **Phasen-Synchronisation** | Nur der Moderator schaltet Phasen weiter. `host:next` hat einen `from`-Schutz: Ein Doppelklick schaltet nicht zwei Phasen weiter. |
+| **Gleichzeitige Aktionen** | Node verarbeitet Ereignisse nacheinander (Single-Thread), deshalb gibt es keine Race Conditions im Speicher. Map-Schlüssel pro Gerät verhindern doppelte Stimmen. Beim Buzzer zählt die Reihenfolge des Eingangs. |
+
+## 2. Gefundene Ursachen für Verzögerungen und Fehler
+
+1. **Update-Sturm.** Jede einzelne Aktion schickte den kompletten Zustand an alle, zusätzlich ein Einzelpaket an jeden Spieler. Bei 40 Spielern waren das pro Frage rund 40 × 41 ≈ **1.600 Pakete**. Schwache Handys und WLANs bekamen Rückstau, deshalb kam die Anzeige verzögert an.
+2. **Verlorene Stimmen im Funkloch.** Wer während eines Abbruchs abstimmte, dessen Stimme puffert Socket.io und sendet sie nach dem Wiederverbinden. Sie kam aber an, *bevor* das Handy sich wieder im Raum angemeldet hatte, und wurde mit „Nicht im Spiel“ abgelehnt.
+3. **Veraltete Pakete.** Nach dem Wiederverbinden konnten ältere Zustände nach neueren ankommen. Dann zeigte ein Gerät kurz einen falschen Stand.
+4. **Langsame Erkennung toter Verbindungen.** Mit den Standardwerten von Socket.io (Ping 25 s, Timeout 20 s) dauerte es bis zu 45 s, bis ein weggebrochenes Handy als getrennt galt.
+5. **Keine Rückmeldung bei Paketverlust.** Kam die Bestätigung einer Stimme nicht an, passierte für den Nutzer einfach nichts.
+
+## 3. Verbesserungsplan → Umsetzung
+
+| Problem | Lösung (umgesetzt) |
+|---|---|
+| Update-Sturm | **Gebündelte Updates.** Änderungen werden pro Raum gesammelt und höchstens alle 40 ms verschickt. Es wird nur gesendet, was sich wirklich geändert hat (Vergleich mit dem zuletzt gesendeten Stand). Private Pakete gehen nur an Geräte, deren Daten sich geändert haben. |
+| Verlorene Stimmen | **Anmeldung schon beim Verbindungsaufbau.** Das Handy schickt Code und Geräte-ID im Handshake (`auth`) mit, und der Server ordnet es sofort wieder zu. Gepufferte Aktionen landen so im richtigen Raum. Gilt auch für den Moderator (Host-Token). |
+| Veraltete Pakete | **Versionsnummer (`rev`).** Jeder Zustand bekommt eine fortlaufende Nummer. Geräte ignorieren Pakete mit kleinerer Nummer, deshalb zeigen alle Geräte denselben Stand. |
+| Langsame Erkennung | `pingInterval: 10 s`, `pingTimeout: 8 s`. Weggebrochene Verbindungen werden nach etwa 18 s erkannt. |
+| Keine Rückmeldung | **Zuverlässiges Senden.** Stimmen werden mit 5 s Zeitlimit gesendet und bei Ausbleiben der Antwort einmal wiederholt (das ist gefahrlos, weil Abstimmen idempotent ist). Sonst erscheint der Hinweis „Keine Verbindung – bitte nochmal tippen“. |
+
+Unverändert gut und beibehalten:
+- Identität über die Geräte-ID; „Spieler übernehmen“ bei Gerätewechsel.
+- Schonfrist von 10 s.
+- Moderator-Kontrolle über alle Phasen; Schutz vor Doppelklicks.
+- Ablehnung verspäteter Aktionen.
+
+## 4. Belastungstest
+
+`npm test` startet einen eigenen Server und simuliert **40 Handys** (`test/stress.js`, Anzahl über `PLAYERS=…` änderbar):
+- Alle 40 treten **gleichzeitig** bei.
+- 4 Abstimmungsrunden. Pro Runde gibt es zufällig verteilt:
+  - Doppelklicks,
+  - geänderte Stimmen,
+  - **Verbindungsabbruch während des Abstimmens**,
+  - **Seite neu laden** (neuer Socket, gleiche Geräte-ID),
+  - normales Abstimmen,
+  - alles gleichzeitig.
+- Verspätete Stimme aus der Vorrunde → muss abgelehnt werden.
+- Moderator lädt neu → Spiel läuft weiter.
+- Die Hälfte der Spieler verliert die Verbindung endgültig → Runde darf nicht blockieren.
+- Impostor: 12 Namen gleichzeitig, doppelter Name, Rolle und Name nach Wiederverbinden.
+
+**Geprüft wird:**
+- Stimmenzahl = erwartete Stimmen (keine verloren, keine doppelt).
+- Ergebnis exakt korrekt.
+- **Alle 40 Geräte haben dieselbe Versionsnummer und dasselbe Ergebnis wie der Moderator.**
+
+Ergebnis: alle Prüfungen bestanden.
+
+## 5. Bekannte Grenze
+
+Räume liegen im Arbeitsspeicher. Startet der Server neu (z. B. bei einem Deploy auf Render oder wenn ein kostenloser Render-Dienst einschläft), sind laufende Runden weg. Für den Spielabend heißt das: **nicht während einer laufenden Runde deployen.** Eine dauerhafte Speicherung (z. B. Redis) wäre der nächste Schritt, falls nötig.

@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>Mitspielen – Votum</title>
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#EEEFF4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0B11" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
@@ -12,7 +13,11 @@
   <meta name="apple-mobile-web-app-title" content="Votum" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Darstellung sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen)
+    (function () { try { var t = localStorage.getItem('votum-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -29,6 +34,9 @@
   <button class="nav-item" id="mLeave"><span data-ico="leave"></span>Spiel verlassen</button>
   <a class="nav-item" href="/" style="text-decoration:none"><span data-ico="host"></span>Selbst ein Spiel hosten</a>
   <button class="nav-item" id="mInstall"><span data-ico="install"></span>Als App installieren</button>
+  <div class="theme-row"><span class="sec-label">Darstellung</span>
+    <div class="segmented" id="themeSeg"><button type="button" data-theme-set="light">Hell</button><button type="button" data-theme-set="dark">Dunkel</button><button type="button" data-theme-set="auto">Auto</button></div>
+  </div>
 </div>
 
 <main class="wrap narrow">
@@ -40,8 +48,7 @@
       <p class="sub">Gib den Code ein, der beim Host auf dem Bildschirm steht.</p>
     </div>
     <form id="joinForm" class="card">
-      <input type="text" id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters"
-             style="text-transform:uppercase;font-size:34px;text-align:center;letter-spacing:.3em;font-weight:800;font-family:var(--display)" />
+      <input type="text" id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" class="join-code-input" />
       <div class="spacer"></div>
       <button class="big" type="submit">Beitreten</button>
       <p class="err" id="joinErr"></p>
@@ -290,7 +297,8 @@ function deviceId() {
 }
 const pid = deviceId();
 
-const socket = io();
+// Code + Geräte-ID schon beim Verbindungsaufbau mitschicken: der Server ordnet das Handy sofort wieder zu
+const socket = io({ auth: (cb) => cb({ role: 'player', code, pid }) });
 let code = (new URLSearchParams(location.search).get('r') || '').toUpperCase();
 let state = null;
 let me = {};           // private Infos vom Server (Name, Frage, Antwort, Stimme)
@@ -333,13 +341,21 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => { if (!socket.connected) socket.connect(); });
 socket.on('replaced', () => toast('Du spielst jetzt auf einem anderen Gerät weiter.'));
 socket.on('removed', () => toast('Der Moderator hat dich aus dem Spiel genommen.'));
-socket.on('state', (s) => { if (s.code === code) render(s); });
+// Veraltete Pakete (niedrigere Versionsnummer) ignorieren – alle Geräte zeigen denselben Stand
+socket.on('state', (s) => { if (s.code === code && !(state && state.code === s.code && s.rev < state.rev)) render(s); });
 socket.on('private', (p) => { if (p.code === code) { me = p; if (state) render(state); } });
 
 // ---------- Aktionen ----------
+// Wichtige Aktionen mit Zeitlimit senden und bei Funkloch einmal wiederholen (Abstimmen ist idempotent).
+function sendReliable(ev, data, cb, tries = 2) {
+  socket.timeout(5000).emit(ev, data, (err, res) => {
+    if (err) { if (tries > 1) return sendReliable(ev, data, cb, tries - 1); return toast('Keine Verbindung – bitte nochmal tippen.'); }
+    cb?.(res || {});
+  });
+}
 function vote(option) {
   if (!state || !['voting', 'guess', 'vote'].includes(state.phase)) return;
-  socket.emit('player:vote', { key: state.voteKey, option }, (res) => {
+  sendReliable('player:vote', { key: state.voteKey, option }, (res) => {
     if (res.error) toast(res.error);
     else if (navigator.vibrate) navigator.vibrate(15);
   });
@@ -439,7 +455,7 @@ function voteButtons(s) {
   const chosen = me.voteKey === s.voteKey ? me.myVote : null;
   return {
     chosen,
-    html: s.options.map((o, i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="background:${colorFor(i)}">${esc(o)}</button>`).join(''),
+    html: s.options.map((o, i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="--c:${colorFor(i)}">${esc(o)}</button>`).join(''),
   };
 }
 
@@ -573,7 +589,7 @@ function render(s) {
       const chosen = me.voteKey === s.voteKey ? me.myVote : null;
       $('ivOptions').innerHTML = out ? '' : s.alive
         .filter((i) => i !== me.myName)
-        .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="background:${colorFor(i)}">${esc(s.options[i])}</button>`)
+        .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="--c:${colorFor(i)}">${esc(s.options[i])}</button>`)
         .join('');
       $('ivOptions').classList.toggle('has-choice', chosen !== null);
       $('ivStatus').textContent = chosen !== null
@@ -631,7 +647,7 @@ function render(s) {
       $('qvOut').classList.toggle('hidden', can);
       const chosen = me.voteKey === s.voteKey ? me.myVote : null;
       $('qvOptions').innerHTML = can ? s.candidates.filter((i) => i !== me.myName)
-        .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="background:${colorFor(i)}">${esc(s.options[i])}</button>`).join('') : '';
+        .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="--c:${colorFor(i)}">${esc(s.options[i])}</button>`).join('') : '';
       $('qvOptions').classList.toggle('has-choice', chosen !== null);
       $('qvStatus').textContent = chosen !== null ? `✓ Abgestimmt · ${s.voted}/${s.voters}` : `${s.voted}/${s.voters}`;
       $('qvExplain').innerHTML = explainHTML(s);

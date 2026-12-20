@@ -21,14 +21,11 @@ const MODES = {
 };
 
 // Logo: kleines Kreisdiagramm
-const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 512 512" aria-hidden="true">
-  <rect width="512" height="512" rx="120" fill="#111114"/>
-  <g fill="none" stroke-width="62" transform="rotate(-90 256 256)">
-    <circle cx="256" cy="256" r="148" stroke="#E63946" stroke-dasharray="398 532"/>
-    <circle cx="256" cy="256" r="148" stroke="#1D7FE0" stroke-dasharray="258 672" stroke-dashoffset="-420"/>
-    <circle cx="256" cy="256" r="148" stroke="#F4A100" stroke-dasharray="208 722" stroke-dashoffset="-700"/>
-  </g>
-  <path d="M188 198 H228 L256 272 L284 198 H324 L276 318 H236 Z" fill="#fff"/>
+const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+  <defs><linearGradient id="lgV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B6CFF"/><stop offset="1" stop-color="#5B3DF5"/></linearGradient></defs>
+  <rect width="64" height="64" rx="18" fill="url(#lgV)"/>
+  <path d="M19 21 L32 45 L45 21" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45" cy="21" r="4.6" fill="#FFD25A"/>
 </svg>`;
 
 // Schlichte Linien-Icons
@@ -93,7 +90,7 @@ function pieSVG(counts, size = 260) {
   const total = counts.reduce((a, b) => a + b, 0);
   const r = size / 2, R = r - 2;
   if (total === 0) {
-    return `<svg viewBox="0 0 ${size} ${size}" class="pie"><circle cx="${r}" cy="${r}" r="${R}" fill="#f1f1f4"/>
+    return `<svg viewBox="0 0 ${size} ${size}" class="pie"><circle cx="${r}" cy="${r}" r="${R}" style="fill:var(--soft)"/>
       <text x="${r}" y="${r}" text-anchor="middle" dominant-baseline="middle" fill="#888" font-size="16" font-family="Inter, sans-serif">Keine Stimmen</text></svg>`;
   }
   let angle = -Math.PI / 2;
@@ -109,7 +106,7 @@ function pieSVG(counts, size = 260) {
     const a2 = angle + frac * 2 * Math.PI;
     const x1 = r + R * Math.cos(angle), y1 = r + R * Math.sin(angle);
     const x2 = r + R * Math.cos(a2), y2 = r + R * Math.sin(a2);
-    parts.push(`<path d="M${r},${r} L${x1},${y1} A${R},${R} 0 ${frac > 0.5 ? 1 : 0} 1 ${x2},${y2} Z" fill="${colorFor(i)}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`);
+    parts.push(`<path d="M${r},${r} L${x1},${y1} A${R},${R} 0 ${frac > 0.5 ? 1 : 0} 1 ${x2},${y2} Z" fill="${colorFor(i)}" style="stroke:var(--surface)" stroke-width="3" stroke-linejoin="round"/>`);
     if (frac >= 0.07) {
       const mid = angle + frac * Math.PI;
       const tx = r + r * 0.62 * Math.cos(mid), ty = r + r * 0.62 * Math.sin(mid);
@@ -153,7 +150,7 @@ function revealHTML(options, author, counts) {
     : right === total ? 'Alle lagen richtig! 🎯'
     : right === 0 ? 'Keiner hat’s erraten – Pokerface! 😎'
     : `${right} von ${total} lagen richtig.`;
-  return `<div class="reveal" style="background:${colorFor(author)}">
+  return `<div class="reveal" style="--c:${colorFor(author)}">
     <div class="small">Gesagt hat es …</div>
     <div class="name">${esc(options[author])}</div>
     <div class="verdict">${verdict}</div>
@@ -305,3 +302,23 @@ if ('serviceWorker' in navigator) {
     .observe(document.body, { childList: true, subtree: true, characterData: true });
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+
+// ---------- Darstellung: Hell / Dunkel / Automatisch ----------
+// Gespeichert in localStorage („votum-theme“). „auto“ folgt der Systemeinstellung des Geräts.
+function getTheme() { try { return localStorage.getItem('votum-theme') || 'auto'; } catch { return 'auto'; } }
+function applyTheme(t = getTheme()) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+  document.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('on', b.dataset.themeSet === t));
+}
+function setTheme(t) {
+  try { localStorage.setItem('votum-theme', t); } catch {}
+  applyTheme(t);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-theme-set]');
+  if (b) setTheme(b.dataset.themeSet);
+});
+// Andere Tabs/eingebettete Spieler-Ansicht übernehmen die Wahl sofort
+window.addEventListener('storage', (e) => { if (e.key === 'votum-theme') applyTheme(); });
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyTheme()); else applyTheme();

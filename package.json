@@ -4,12 +4,18 @@
   "description": "Anonyme Live-Abstimmung für die Gruppe – mit QR-Code-Lobby und Kreisdiagramm",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node test/stress.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "express": "^4.19.2",
     "qrcode": "^1.5.3",
     "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
   }
 }
