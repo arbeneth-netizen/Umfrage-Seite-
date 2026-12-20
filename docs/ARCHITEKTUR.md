@@ -88,3 +88,26 @@ damit nach Auflösung, Rundenwechsel oder Spielende nichts nachläuft.
 
 **Test:** `node test/auto.js` (läuft auch bei `npm test` mit) – bis zu 30 gleichzeitige Buzzer, Pause/Restzeit,
 Überspringen, falsche/richtige Antwort, Neuladen beim Antworten, Auto-Weiter, Impostor mit 2 Spielern.
+
+## 7. Quiz-Duell
+
+**Dateien.** `duel-mode.js` (Spiellogik, Socket-Ereignisse), `duel-bank.js` (Kategorien und Fragen als Textzeilen
+`Stufe | Frage | Antwort | Erklärung`, Medien per Präfix `[img:…]`, `[pix:…]`, `[est:Wert:Toleranz:Einheit]`,
+`[career:Name]`, `[video:URL]`, `[audio:URL]`), `duel-outlines.js` (vorberechnete Länderumrisse als SVG-Pfade),
+`duel-images.js` (Bilder von Wikipedia, serverseitig geholt und unter `/qimg/:key` ausgeliefert).
+Neue Kategorie = neuer Eintrag in `CATS` in `duel-bank.js`, sonst nichts.
+
+**Punkte nur auf dem Server.** Wertung, Abzug, Stehlen, Rundenwechsel und Sieger berechnet ausschließlich der Server.
+Lösung, Erklärung und Schätzwert gehen nur an den Moderator-Kanal (`code:host`); im öffentlichen Zustand
+erscheinen sie erst, wenn das Feld gewertet und geschlossen ist.
+
+**Genau ein Zug.** Jede Moderator-Aktion schickt die Versionsnummer `seq` mit; ein zweiter Klick mit alter `seq`
+wird abgelehnt. Ein Feld wählen darf nur das Team am Zug, und nur solange kein Feld gewählt ist – gleichzeitige
+Klicks verschiedener Geräte führen zu genau einem gewählten Feld.
+
+**Verbindung.** Teams hängen am Namen (Geräte-ID → Name), nicht an der Verbindung. Wer neu lädt, landet wieder
+in seinem Team; Nachzügler kommen ins kleinste Team (Einzelmodus: eigenes Team). Abbrüche blockieren nichts.
+
+**Test:** `node test/duel.js` (läuft bei `npm test` mit) – Teams wählen/wechseln, Umbenennen, Zuordnen, Zugreihenfolge,
+gleichzeitige Feldwahl, keine Lösung auf Handys, Doppelwertung, Abzüge, Stehlen, Rückgängig, Überspringen,
+Nachzügler, Wiederverbinden, mehrere Runden ohne Wiederholung, eigene Kategorien, Gleichstand mit Stechfrage, Revanche.

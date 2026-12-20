@@ -20,6 +20,9 @@ const { Server } = require('socket.io');
 const quiz = require('./quiz-mode');
 const career = require('./career-mode');
 const crests = require('./crests');
+const duel = require('./duel-mode');
+const duelImages = require('./duel-images');
+const duelBank = require('./duel-bank');
 
 const PORT = process.env.PORT || 3000;
 const MAX_QUESTIONS = 300;
@@ -27,7 +30,7 @@ const MAX_PLAYERS = 40;
 const GRACE_MS = 10 * 1000; // kurz weg (Handy gesperrt, Funkloch) zählt noch als verbunden
 // In diesen Modi tragen sich die Spieler selbst mit Namen ein.
 // "Wer würde am ehesten?" (host/open): Der Moderator gibt die Namen vor, Spieler stimmen nur ab.
-const SELF_NAMED = new Set(['said', 'impostor', 'quiz', 'career']);
+const SELF_NAMED = new Set(['said', 'impostor', 'quiz', 'career', 'duel']);
 const ROOM_TTL_MS = 12 * 60 * 60 * 1000; // Räume nach 12 h Inaktivität löschen
 
 const app = express();
@@ -40,6 +43,8 @@ const io = new Server(server, {
 
 app.use(express.static(path.join(__dirname, 'public')));
 crests.mount(app);
+duelImages.mount(app);
+app.get('/api/duel/catalog', (req, res) => res.set('Cache-Control', 'no-cache').json({ cats: duelBank.catalog() }));
 // fehlende Wappen einmal im Hintergrund von Wikipedia holen
 setTimeout(() => crests.fillMissing(), 5000).unref();
 
@@ -163,6 +168,7 @@ function publicState(room) {
   if (room.mode === 'impostor') return impostorState(room, base);
   if (room.mode === 'quiz') return quiz.quizState(room, base, tally);
   if (room.mode === 'career') return career.careerState(room, base);
+  if (room.mode === 'duel') return duel.duelState(room, base);
 
   if (room.mode !== 'said') {
     const q = room.current;
@@ -272,6 +278,7 @@ const hostInfo = (room) => ({
     : [],
   ...(room.mode === 'quiz' ? { quiz: quiz.quizHostInfo(room) } : {}),
   ...(room.mode === 'career' ? { career: career.careerHostInfo(room) } : {}),
+  ...(room.mode === 'duel' ? { duel: duel.duelHostInfo(room) } : {}),
 });
 const canSubmit = (room) => room.mode === 'open' || (room.mode === 'said' && room.allowSubmit);
 
@@ -289,6 +296,7 @@ function privateInfo(room, pid) {
     ...(room.mode === 'impostor' ? impostorPrivate(room, pid) : {}),
     ...(room.mode === 'quiz' ? quiz.quizPrivate(room, pid) : {}),
     ...(room.mode === 'career' ? career.careerPrivate(room, pid) : {}),
+    ...(room.mode === 'duel' ? duel.duelPrivate(room, pid) : {}),
   };
 }
 function impostorPrivate(room, pid) {
@@ -388,8 +396,8 @@ function startRound(room) {
 io.on('connection', (socket) => {
   // ================= Host =================
   socket.on('host:create', (payload, ack) => {
-    const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career'].includes(payload?.mode) ? payload.mode : 'host';
-    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?' }[mode];
+    const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel'].includes(payload?.mode) ? payload.mode : 'host';
+    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?', duel: 'Quiz-Duell' }[mode];
     const title = String(payload?.title || '').trim().slice(0, 120) || defaultTitle;
     // Bei Spielen mit Selbst-Anmeldung kommen die Namen von den Spielern selbst
     const options = SELF_NAMED.has(mode) ? [] : cleanList(payload?.options, 30, 40);
@@ -404,6 +412,7 @@ io.on('connection', (socket) => {
     const cr = mode === 'career' ? career.initCareer(payload) : null;
     if (cr) crests.fillMissing();
     if (cr && !cr.pool.length) return ack?.({ error: 'Keine Fußballer ausgewählt.' });
+    const du = mode === 'duel' ? duel.initDuel(payload) : null;
 
     const code = newCode();
     const room = {
@@ -454,6 +463,7 @@ io.on('connection', (socket) => {
       scores: new Map(),
       qz,
       cr,
+      du,
       touched: Date.now(),
     };
     room._openVote = () => openVote(room);
@@ -491,6 +501,10 @@ io.on('connection', (socket) => {
     }
     if (room.mode === 'career') {
       if (career.careerNext(room, ack)) broadcast(room);
+      return;
+    }
+    if (room.mode === 'duel') {
+      if (duel.duelNext(room, ack)) broadcast(room);
       return;
     }
     if (room.mode === 'impostor') {
@@ -732,6 +746,7 @@ io.on('connection', (socket) => {
     broadcast(room);
   });
 
+  duel.registerDuel(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
   career.registerCareer(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
   quiz.registerQuiz(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
 
@@ -857,6 +872,7 @@ io.on('connection', (socket) => {
     }
     room.claims.set(pid, target);
     room.players.add(pid);
+    if (room.du) duel.onJoin(room, target);
     if (room.mode === 'said' && room.phase === 'writing' && !room.assign.has(pid)) assignPrompt(room, pid);
     ack?.({ ok: true });
     broadcast(room);
@@ -957,6 +973,7 @@ function releaseName(room, pid) {
   room.options.splice(idx, 1);
   for (const [p, n] of room.claims) if (n > idx) room.claims.set(p, n - 1);
   if (room.qz) room.qz.order = room.qz.order.filter((n) => n !== idx).map((n) => (n > idx ? n - 1 : n));
+  if (room.du) duel.onRelease(room, idx);
 }
 // Spielstand von einem Gerät auf ein anderes übertragen (Rückkehr mit neuem Gerät)
 function transferPid(room, from, to) {

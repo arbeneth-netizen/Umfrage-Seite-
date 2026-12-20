@@ -18,6 +18,7 @@ const MODES = {
   impostor: { name: 'Impostor', emoji: '🎭' },
   quiz: { name: 'Wer fliegt?', emoji: '🧠' },
   career: { name: 'Wer ist der Spieler?', emoji: '⚽' },
+  duel: { name: 'Quiz-Duell', emoji: '🏆' },
 };
 
 // ---------- Spielerklärungen: EINE Quelle für Spielkarte, Einrichtung, Hilfe und Handy-Lobby ----------
@@ -130,6 +131,26 @@ const GAME_INFO = {
       ['Nur Wappen', 'Für Profis: Die Spieler sehen nur die Wappen, keine Vereinsnamen.'],
     ],
   },
+  duel: {
+    title: 'Quiz-Duell',
+    players: '2–40 Spieler · Teams oder Einzel',
+    short: 'Die Quizshow fürs Wohnzimmer: 5 Kategorien, 25 Felder, Teams gegeneinander.',
+    steps: [
+      'Alle scannen den QR-Code und wählen ihr Team – oder jeder spielt für sich.',
+      'Das Team am Zug sucht sich Kategorie und Punktwert aus.',
+      'Du öffnest die Frage, das Team antwortet, du wertest richtig oder falsch.',
+      'Nach allen Runden gewinnt das Team mit den meisten Punkten.',
+    ],
+    rules: [
+      ['Beitreten', 'Alle scannen den QR-Code und tragen ihren Namen ein. In der Lobby wählt jeder sein Team und kann bis zum Start wechseln. Du kannst Teams umbenennen und Spieler verschieben. Wer später kommt, landet automatisch im kleinsten Team.'],
+      ['Das Board', 'Pro Runde 5 Kategorien mit je 5 Feldern. Höhere Werte sind wirklich schwerer – nicht nur mehr Punkte. Gespielte Felder sind gesperrt.'],
+      ['Ein Zug', 'Nur das Team am Zug kann am Handy ein Feld wählen. Du öffnest es, alle sehen die Frage. Die Lösung siehst nur du – auf den Handys erscheint sie erst nach deiner Wertung.'],
+      ['Wertung', 'Richtig: Punkte fürs Team. Falsch: je nach Einstellung keine Strafe, halber oder voller Wert abgezogen oder ein fester Betrag. Danach ist das nächste Team dran. Verklickt? „Rückgängig“ nimmt die Wertung zurück.'],
+      ['Falsch beantwortet', 'Je nach Einstellung wird das Feld geschlossen, das nächste Team darf die Frage „stehlen“ (ohne Strafe) oder das Feld bleibt für später offen.'],
+      ['Antworten', 'Teamdiskussion: Das Team berät und antwortet gemeinsam. Einzelantwort: Pro Frage antwortet eine Person – reihum oder von dir bestimmt.'],
+      ['Runden & Ende', 'Jede Runde bringt ein neues Board mit neuen Kategorien und Fragen. Am Ende gewinnt das Team mit den meisten Punkten. Bei Gleichstand kannst du eine Stechfrage starten.'],
+    ],
+  },
 };
 // Einheitlicher Erklär-Block: Kurz · So funktioniert's · Button für die ausführlichen Regeln
 function howToHTML(mode, { short = true } = {}) {
@@ -224,6 +245,11 @@ const GLYPHS = {
   cards: '<rect class="f" x="8" y="5" width="12" height="16" rx="2.5"/><path d="M6 17.5 4.2 7.6a2 2 0 0 1 1.6-2.3L12 4.2"/><rect x="8" y="5" width="12" height="16" rx="2.5"/><path d="M12 13l2-3 2 3-2 3z"/>',
   hourglass: '<path class="f" d="M7 3.5h10c0 4-2.2 6-5 8.5-2.8-2.5-5-4.5-5-8.5zM7 20.5h10c0-3-2.2-4.8-5-6.5-2.8 1.7-5 3.5-5 6.5z"/><path d="M5.5 3.5h13M5.5 20.5h13M7 3.5c0 4 2.2 6 5 8.5 2.8-2.5 5-4.5 5-8.5M7 20.5c0-3 2.2-5 5-8.5 2.8 3.5 5 5.5 5 8.5"/>',
   x: '<path d="M7 7l10 10M17 7 7 17"/>',
+  bulb: '<path class="f" d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3zM9.5 19h5M10.5 21.5h3"/>',
+  music: '<path class="f" d="M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM9 9.5l11-2"/>',
+  flask: '<path class="f" d="M9.5 3h5v5.5l5 9A2 2 0 0 1 17.7 21H6.3a2 2 0 0 1-1.8-3.5l5-9z"/><path d="M9.5 3h5v5.5l5 9A2 2 0 0 1 17.7 21H6.3a2 2 0 0 1-1.8-3.5l5-9zM8.5 3h7M7 15h10"/>',
+  chip: '<rect class="f" x="6" y="6" width="12" height="12" rx="2"/><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 9.5h5v5h-5zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/>',
+  castle: '<path class="f" d="M4 21V9h3v2h2V9h6v2h2V9h3v12z"/><path d="M4 21V9h3v2h2V9h6v2h2V9h3v12zM10 21v-4a2 2 0 0 1 4 0v4M7 6V3M17 6V3M7 3l2 1-2 1M17 3l2 1-2 1"/>',
   ballot: '<path class="f" d="M4 13h16v7H4z"/><path d="M4 13h16v7H4zM8 13V4h8v9M10.2 8.6l1.5 1.5 3-3"/>',
 };
 const GLYPH_COLOR = {
@@ -234,6 +260,7 @@ const GLYPH_COLOR = {
   tag: '#22D3EE', hardhat: '#FACC15', clapper: '#C084FC', trophy: '#FACC15', box: '#FB923C', pencil: '#A78BFA', dice: '#22D3EE',
   popper: '#FF4D9D', quizq: '#14D9A8', crown: '#FACC15', bell: '#FACC15', lock: '#9CA3AF', trash: '#FF4D6A', camera: '#A78BFA',
   check: '#2EE59D', x: '#9CA3AF', hourglass: '#22D3EE', flag: '#22D3EE', hand: '#FACC15', hush: '#A78BFA', cards: '#A78BFA', ballot: '#8B5CF6',
+  bulb: '#FACC15', music: '#F472B6', flask: '#22D3EE', chip: '#94A3B8', castle: '#FB923C',
 };
 // Inhalte (Kategorien, Decks) bringen ein Emoji mit – hier zentral auf ein eigenes Icon abgebildet
 const EMOJI_GLYPH = {
@@ -486,6 +513,7 @@ function careerTableHTML(s) {
 }
 
 function summaryHTML(s) {
+  if (s.mode === 'duel' && s.duel && typeof duEndHTML === 'function') return duEndHTML(s);
   if (s.mode === 'career') {
     const rounds = (s.summary || []).map((h) => `<div class="score-row"><span class="rank">${h.round}.</span><b>${esc(h.name)}</b><span class="pts" style="font-size:15px">${h.by != null ? `${esc(s.options[h.by])} +${h.pts}` : '–'}</span></div>`).join('');
     const sc = s.scores || [];
