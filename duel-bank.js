@@ -12,6 +12,10 @@
 // Die Kategorie "Länderumrisse" wird automatisch aus duel-outlines.js gebaut.
 
 const OUTLINES = require('./duel-outlines');
+const FLAGS = require('./duel-flags');
+const crypto = require('crypto');
+// Stabile Frage-ID aus Kategorie + Fragetext: neue Zeilen verschieben keine bestehenden IDs
+const qid = (cat, text) => `${cat}-${crypto.createHash('sha1').update(text).digest('hex').slice(0, 10)}`;
 
 const CATS = [
   { id: 'laender', name: 'Länderumrisse', color: '#14B8A6', icon: 'globe', src: '' },
@@ -24,7 +28,7 @@ const CATS = [
 2 | Welches Land gewann die EM 2024? | Spanien | Finale 2:1 gegen England in Berlin.
 2 | Wie heißt das Stadion von Borussia Dortmund offiziell? | Signal Iduna Park | Früher und im Volksmund: Westfalenstadion.
 2 | [career:Robert Lewandowski] Wessen Karriere ist das? | Robert Lewandowski
-2 | Welcher Spieler hat die meisten Ballon-d’Or-Titel gewonnen? | Lionel Messi | 8 Titel.
+2 | [est:8:0:Titel] Wie oft gewann Lionel Messi den Ballon d’Or? | 8 Mal | Rekord – mehr als jeder andere Spieler.
 2 | Welcher Verein wurde 2024 ungeschlagen Deutscher Meister? | Bayer 04 Leverkusen | Unter Trainer Xabi Alonso.
 3 | Wer ist Rekordtorschütze der WM-Geschichte? | Miroslav Klose | 16 WM-Tore zwischen 2002 und 2014.
 3 | [career:Kevin De Bruyne] Wessen Karriere ist das? | Kevin De Bruyne
@@ -98,7 +102,7 @@ const CATS = [
 3 | Wie viele Felder hat ein Schachbrett? | 64
 3 | Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird? | Palindrom | Zum Beispiel „Rentner“ oder „Anna“.
 3 | Welches Edelgas leuchtet in klassischen Leuchtreklamen rot? | Neon
-3 | Wie viele Knochen hat ein erwachsener Mensch? | 206
+3 | Wie heißt der längste Knochen im menschlichen Körper? | Oberschenkelknochen | Auch Femur genannt.
 4 | Wie viele Herzen hat ein Oktopus? | 3
 4 | Was misst die Richterskala? | Die Stärke von Erdbeben
 4 | Wie heißt das kleinste „Teilchen“ des Lichts? | Photon
@@ -425,7 +429,7 @@ function parseLine(line, cat, n) {
   const lvl = Number(parts[0]);
   if (!(lvl >= 1 && lvl <= 5) || !parts[1] || !parts[2]) return null;
   let q = parts[1];
-  const out = { id: `${cat}-${n}`, cat, lvl, type: 'text', q: '', a: parts[2], x: parts[3] || '' };
+  const out = { id: qid(cat, line), cat, lvl, type: 'text', q: '', a: parts[2], x: parts[3] || '' };
   const m = q.match(MEDIA_RE);
   if (m) {
     q = q.slice(m[0].length);
@@ -441,11 +445,17 @@ function parseLine(line, cat, n) {
   return out;
 }
 
+CATS.push(...require('./duel-bank-more'));
+
 function build() {
   const cats = [];
   for (const c of CATS) {
     let questions;
-    if (c.id === 'laender') {
+    if (c.id === 'flaggen') {
+      questions = FLAGS.map(([code, name, lvl, hint]) => ({
+        id: `fl-${code}`, cat: c.id, lvl, type: 'flag', q: 'Zu welchem Land gehört diese Flagge?', a: name, x: hint || '', flag: `/flags/${code}.svg`,
+      }));
+    } else if (c.id === 'laender') {
       questions = OUTLINES.map((o) => ({
         id: o.id, cat: c.id, lvl: o.lvl, type: 'outline', q: 'Welches Land hat diesen Umriss?', a: o.a, x: '', shape: o.d,
       }));

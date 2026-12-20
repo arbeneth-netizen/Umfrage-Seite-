@@ -95,9 +95,13 @@ damit nach Auflösung, Rundenwechsel oder Spielende nichts nachläuft.
 `Stufe | Frage | Antwort | Erklärung`, Medien per Präfix `[img:…]`, `[pix:…]`, `[est:Wert:Toleranz:Einheit]`,
 `[career:Name]`, `[video:URL]`, `[audio:URL]`), `duel-outlines.js` (vorberechnete Länderumrisse als SVG-Pfade),
 `duel-images.js` (Bilder von Wikipedia, serverseitig geholt und unter `/qimg/:key` ausgeliefert).
-Neue Kategorie = neuer Eintrag in `CATS` in `duel-bank.js`, sonst nichts.
+Neue Kategorie = neuer Eintrag in `CATS` in `duel-bank.js` oder `duel-bank-more.js`, sonst nichts. Flaggen kommen aus
+`duel-flags.js` (Ländercode, Name, Stufe) mit SVGs in `public/flags/` (flag-icons, MIT). Frage-IDs sind ein Hash aus
+Kategorie und Zeilentext – neue Zeilen verschieben also keine bestehenden IDs. Beim Board-Bau gilt: zuerst unbenutzte
+Frage mit noch nicht vorgekommener Lösung (`answerKey`), dann unbenutzte Frage, erst zur Not Wiederholung.
+`test/duel-bank.js` prüft eindeutige IDs, Flaggen-Dateien, alle Stufen und Wiederholungsfreiheit über 4 Runden.
 
-**Punkte nur auf dem Server.** Wertung, Abzug, Stehlen, Rundenwechsel und Sieger berechnet ausschließlich der Server.
+**Punkte nur auf dem Server.** Wertung, Abzug, Klauen, Rundenwechsel und Sieger berechnet ausschließlich der Server.
 Lösung, Erklärung und Schätzwert gehen nur an den Moderator-Kanal (`code:host`); im öffentlichen Zustand
 erscheinen sie erst, wenn das Feld gewertet und geschlossen ist.
 
@@ -105,7 +109,7 @@ erscheinen sie erst, wenn das Feld gewertet und geschlossen ist.
 wird abgelehnt. Ein Feld wählen darf nur das Team am Zug, und nur solange kein Feld gewählt ist – gleichzeitige
 Klicks verschiedener Geräte führen zu genau einem gewählten Feld.
 
-**Steal-Buzzer.** Nach einer falschen Antwort geht die Frage in `stealReady`; der Moderator öffnet mit
+**Klauen per Buzzer.** Nach einer falschen Antwort geht die Frage in `stealReady`; der Moderator öffnet mit
 `host:duelSteal` die Phase `steal`. Der erste `player:duelBuzz` eines berechtigten Teams (nicht das ursprüngliche,
 nicht schon versucht) setzt `stealTeam` und schaltet zurück auf `question` – weil Node Ereignisse nacheinander
 verarbeitet, gibt es genau einen Gewinner, alle späteren bekommen „… war schneller“. Minuspunkte kommen aus
@@ -115,5 +119,5 @@ verarbeitet, gibt es genau einen Gewinner, alle späteren bekommen „… war sc
 in seinem Team; Nachzügler kommen ins kleinste Team (Einzelmodus: eigenes Team). Abbrüche blockieren nichts.
 
 **Test:** `node test/duel.js` (läuft bei `npm test` mit) – Teams wählen/wechseln, Umbenennen, Zuordnen, Zugreihenfolge,
-gleichzeitige Feldwahl, keine Lösung auf Handys, Steal-Buzzer (gleichzeitiges Buzzern, niemand buzzert, erneutes Stehlen), alle Minuspunkt-Kombinationen, Doppelwertung, Abzüge, Stehlen, Rückgängig, Überspringen,
+gleichzeitige Feldwahl, keine Lösung auf Handys, Steal-Buzzer (gleichzeitiges Buzzern, niemand buzzert, erneutes Klauen), alle Minuspunkt-Kombinationen, Doppelwertung, Abzüge, Klauen, Rückgängig, Überspringen,
 Nachzügler, Wiederverbinden, mehrere Runden ohne Wiederholung, eigene Kategorien, Gleichstand mit Stechfrage, Revanche.

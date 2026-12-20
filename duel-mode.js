@@ -93,6 +93,7 @@ function initDuel(payload) {
     cur: null,
     seq: 0,
     used: new Set(),
+    usedAnswers: new Set(),
     usedCats: new Set(),
     stats: new Map(), // Name-Index -> { right, wrong, pts }
     log: [],
@@ -141,16 +142,30 @@ function catById(du, id) {
 const allCats = (du) => [...du.custom, ...BANK];
 
 // Frage für eine Kategorie und Stufe: unbenutzt, gleiche Stufe; sonst nächste Stufe; zur Not wiederholen
+// Antwort-Schlüssel: dieselbe Lösung soll in einem Spiel nicht zweimal vorkommen
+// (z. B. „Albert Einstein“ bei „Wer ist das?“ und „Wer bin ich?“). Zahlen und Kurzantworten zählen nicht.
+function answerKey(q) {
+  const k = String(q.a || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/^(der|die|das|ein|eine|den|dem|mit dem|aus)\s+/, '').replace(/[^a-z0-9äöüß]/g, '');
+  return k.length > 2 && !/^\d+$/.test(k) ? k : null;
+}
+function markUsed(du, q) {
+  du.used.add(q.id);
+  const k = answerKey(q);
+  if (k) du.usedAnswers.add(k);
+}
 function pickQuestion(du, cat, lvl, exclude) {
   const qs = cat.questions.filter((q) => !exclude?.has(q.id));
   const tryLvls = [lvl, lvl - 1, lvl + 1, lvl - 2, lvl + 2, lvl - 3, lvl + 3, lvl - 4, lvl + 4].filter((l) => l >= 1 && l <= 5);
-  for (const l of tryLvls) {
-    const fresh = qs.filter((q) => q.lvl === l && !du.used.has(q.id));
-    if (fresh.length) return shuffle(fresh)[0];
-  }
-  for (const l of tryLvls) {
-    const any = qs.filter((q) => q.lvl === l);
-    if (any.length) return shuffle(any)[0];
+  const tiers = [
+    (q) => !du.used.has(q.id) && !du.usedAnswers.has(answerKey(q)), // neu, Lösung noch nicht vorgekommen
+    (q) => !du.used.has(q.id), // neu
+    () => true,
+  ];
+  for (const ok of tiers) {
+    for (const l of tryLvls) {
+      const list = qs.filter((q) => q.lvl === l && ok(q));
+      if (list.length) return shuffle(list)[0];
+    }
   }
   return qs[0] || null;
 }
@@ -174,7 +189,7 @@ function buildBoard(room) {
       id, name: cat.name, color: cat.color, icon: cat.icon,
       cells: r.values.map((v, row) => {
         const q = pickQuestion(du, cat, row + 1);
-        if (q) { du.used.add(q.id); if (q.wiki) titles.push(q.wiki); }
+        if (q) { markUsed(du, q); if (q.wiki) titles.push(q.wiki); }
         return { v, q, state: 'open', by: null, ok: null };
       }),
     };
@@ -196,6 +211,7 @@ function publicQuestion(q, extra) {
     if (q.type === 'image' && q.cat === 'helden') out.crop = true; // Titelschrift auf Comic-Covern abschneiden
   }
   if (q.type === 'outline') out.shape = q.shape;
+  if (q.type === 'flag') out.flag = q.flag;
   if (q.type === 'estimate') out.unit = q.est.unit;
   if (q.type === 'career') {
     const c = CAREERS.get(q.player);
@@ -521,7 +537,7 @@ function startTiebreak(room) {
   }
   if (!q) q = shuffle(allCats(du).flatMap((c) => c.questions.filter((x) => x.type === 'text')))[0];
   if (!q) return false;
-  du.used.add(q.id);
+  markUsed(du, q);
   const cat = catById(du, q.cat);
   du.cur = { col: -1, row: -1, value: 0, q, team: null, attempt: 'tiebreak', cat: { name: cat.name, color: cat.color, icon: cat.icon }, unpix: 0 };
   du.stage = 'tiebreak';
@@ -677,7 +693,7 @@ function registerDuel(socket, { hostRoom, playerRoom, broadcast }) {
     const ex = new Set([du.cur.q.id, ...(prefer ? cat.questions.filter((q) => q.wiki).map((q) => q.id) : [])]);
     const q = pickQuestion(du, cat, du.cur.q.lvl, ex);
     if (!q) return ack?.({ error: 'Keine andere Frage in dieser Kategorie.' }), false;
-    du.used.add(q.id);
+    markUsed(du, q);
     du.cur.q = q;
     du.cur.unpix = 0;
     if (du.cur.col >= 0) du.board[du.cur.col].cells[du.cur.row].q = q;
@@ -795,4 +811,4 @@ function registerDuel(socket, { hostRoom, playerRoom, broadcast }) {
   });
 }
 
-module.exports = { initDuel, duelState, duelHostInfo, duelPrivate, duelNext, registerDuel, onJoin, onRelease, parseCustom };
+module.exports = { initDuel, duelState, duelHostInfo, duelPrivate, duelNext, registerDuel, onJoin, onRelease, parseCustom, _test: { buildBoard, answerKey } };

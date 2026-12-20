@@ -168,7 +168,7 @@ button.du-cell:active { transform: scale(.97); }
 .du-sol.hidden-ans:not(.peek)::after { content: "Antippen zum Aufdecken"; position: absolute; left: 0; right: 0; top: 44px; text-align: center; font-weight: 700; font-size: 14px; color: var(--qs-text); }
 @keyframes duPop { from { opacity: 0; transform: translateY(6px); } }
 /* Wer ist gefragt? */
-.du-who { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 16px -22px -20px; padding: 11px 16px; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--tc) 22%, #070B26); color: var(--qs-text); font-size: 15px; border-top: 1px solid color-mix(in srgb, var(--tc) 45%, transparent); }
+.du-who { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; text-align: left; gap: 10px; margin: 16px -22px -20px; padding: 11px 16px; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--tc) 22%, #070B26); color: var(--qs-text); font-size: 15px; border-top: 1px solid color-mix(in srgb, var(--tc) 45%, transparent); }
 .du-who b { color: #fff; }
 .du-who.steal { background: rgba(255, 255, 255, .04); border-top-color: rgba(43, 60, 158, .7); }
 .du-who.steal.live { background: linear-gradient(90deg, rgba(249, 115, 22, .25), rgba(242, 201, 76, .2)); border-top-color: rgba(249, 115, 22, .6); }
@@ -246,6 +246,66 @@ button.du-cell:active { transform: scale(.97); }
 .du-adj-row .sw, .du-rank-row .sw, .du-tcol-head .sw, .du-name-in .sw, .du-pick-team .sw { width: 12px; height: 12px; border-radius: 4px; background: var(--tc); flex: none; }
 .du-adj-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .du-adj-row .pts { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; margin-right: 4px; }
+
+/* ---------- Buzzer-Moment ---------- */
+.du-buzzwin {
+  position: relative; overflow: hidden; text-align: center; padding: 16px 14px 14px; border-radius: 12px; color: #fff;
+  background: radial-gradient(ellipse 120% 90% at 50% 0%, color-mix(in srgb, var(--tc) 55%, transparent), transparent 70%), linear-gradient(180deg, #121A4D, #080D2E);
+  box-shadow: inset 0 0 0 2px var(--qs-gold), 0 0 0 1px rgba(242, 201, 76, .25), 0 16px 40px -18px color-mix(in srgb, var(--tc) 80%, transparent);
+}
+.du-buzzwin .bw-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--qs-gold); }
+.du-buzzwin .bw-label .gl { width: 16px; height: 16px; }
+.du-buzzwin .bw-name { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.15; margin: 6px 0 8px; text-shadow: 0 0 24px color-mix(in srgb, var(--tc) 70%, transparent); overflow-wrap: anywhere; }
+.du-buzzwin .bw-sub { display: inline-flex; max-width: 100%; text-align: left; line-height: 1.3; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #DCE3FF; padding: 5px 12px; border-radius: 99px; background: color-mix(in srgb, var(--tc) 28%, rgba(255, 255, 255, .04)); }
+.du-buzzwin .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent); animation: duBlink 1.4s ease-in-out infinite; }
+.du-buzzwin.mine .bw-name { font-size: 30px; }
+/* Einblendung: kurzer Lichtschweif + leichtes Einskalieren, nur beim ersten Erscheinen */
+.du-buzzwin.enter { animation: duBwIn .55s cubic-bezier(.2, .9, .3, 1.25) both; }
+.du-buzzwin.enter::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 236, 170, .55) 48%, transparent 66%); transform: translateX(-110%); animation: duSweep .9s ease-out .25s both; pointer-events: none; }
+.du-buzzwin.enter .bw-name { animation: duBwName .6s cubic-bezier(.2, .9, .3, 1.3) .1s both; }
+@keyframes duBwIn { from { opacity: 0; transform: scale(.9); box-shadow: inset 0 0 0 2px var(--qs-gold), 0 0 60px 10px rgba(242, 201, 76, .7); } }
+@keyframes duBwName { from { opacity: 0; transform: translateY(8px) scale(.94); letter-spacing: .04em; } }
+@keyframes duSweep { to { transform: translateX(110%); } }
+.du-buzzlock { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
+.du-buzzlock .gl { width: 26px; height: 26px; color: var(--muted); flex: none; }
+.du-buzzlock b { display: block; font-family: var(--display); font-size: 17px; color: var(--text); }
+.du-buzzlock span { font-size: 14px; }
+.du-buzzlock.enter { animation: duLock .45s ease both; }
+@keyframes duLock { 0% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+.du-team.flash { animation: duFlash 1s ease-out both, duPulse 1.2s ease-in-out 1s infinite; }
+@keyframes duFlash { 0% { box-shadow: inset 0 0 0 2px var(--qs-gold), 0 0 0 0 rgba(242, 201, 76, .9); transform: scale(1.04); } 100% { box-shadow: inset 0 0 0 2px var(--tc), 0 0 0 14px rgba(242, 201, 76, 0); transform: none; } }
+.du-team.r-locked { opacity: .55; }
+.du-team.r-locked .du-tag { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.du-team.r-steal .du-tag { background: var(--qs-gold); color: #1A1340; }
+
+/* Pult: Klau-Phase und Info "Bei Falsch" */
+.du-buzzpanel { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.du-buzzpanel.live { background: linear-gradient(180deg, rgba(249, 115, 22, .14), rgba(242, 201, 76, .06)); box-shadow: inset 0 0 0 1px rgba(249, 115, 22, .55); }
+.bp-head { display: flex; align-items: center; gap: 10px; }
+.bp-head .gl { width: 22px; height: 22px; color: #F97316; flex: none; }
+.bp-head b { display: block; font-family: var(--display); font-size: 17px; }
+.bp-head span { font-size: 13px; color: var(--muted); }
+.bp-teams { display: flex; flex-wrap: wrap; gap: 6px; }
+.bp-team { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 6px; font-size: 13.5px; font-weight: 700; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 50%, transparent); }
+.bp-team i { width: 8px; height: 8px; border-radius: 50%; background: var(--tc); }
+.du-buzzpanel.live .bp-team i { animation: duBlink 1s ease-in-out infinite; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent); }
+.bp-rule { display: flex; gap: 14px; font-size: 13px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
+.bp-rule b { font-family: var(--display); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bp-rule b.ok { color: var(--green); } .bp-rule b.no { color: var(--red); }
+.du-next-info { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.du-next-info .small { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.du-next-info b { font-family: var(--display); font-size: 15px; }
+.du-next-info span:last-child { font-size: 13px; color: var(--text-2); }
+
+/* Flaggen */
+.du-flag { display: grid; place-items: center; padding: 18px; background: rgba(255, 255, 255, .03); }
+.du-flag img { display: block; width: min(420px, 100%); height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 16px 34px -16px rgba(0, 0, 0, .8); }
+
+/* Feinschliff: Auswahl und Wertung */
+button.du-cell:focus-visible { outline: 2px solid var(--qs-gold); outline-offset: 2px; }
+.du-cell.s-done { transition: background .4s; }
+.du-judge button:hover { filter: brightness(1.06); }
+.du-q-body .du-media + .du-q-text { margin-top: 4px; }
 
 /* ---------- Handy: Buzzer ---------- */
 #dpBuzz:empty { display: none; }
@@ -405,6 +465,9 @@ button.du-cell:active { transform: scale(.97); }
   .du-result { padding: 10px 12px; gap: 10px; }
   .du-result .nm { font-size: 16px; }
   .du-delta { font-size: 21px; }
+  .du-flag { padding: 10px; }
+  .du-buzzwin .bw-name { font-size: 24px; }
+  .du-media { margin-left: -4px; margin-right: -4px; }
 }
 @media (max-width: 380px) {
   .du-cat span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -412,5 +475,5 @@ button.du-cell:active { transform: scale(.97); }
   .du-cell b { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .du-cell.cur, .du-cell.s-picked, .du-board-wrap.can .du-cell.s-open, .du-winner::before, .du-crown, .du-team.r-steal, .du-team.r-buzz, .du-buzzer.live .ring, .du-buzzdot { animation: none; }
+  .du-cell.cur, .du-cell.s-picked, .du-board-wrap.can .du-cell.s-open, .du-winner::before, .du-crown, .du-team.r-steal, .du-team.r-buzz, .du-buzzer.live .ring, .du-buzzdot, .du-buzzwin.enter, .du-buzzwin.enter::after, .du-buzzwin.enter .bw-name, .du-team.flash, .du-buzzlock.enter { animation: none; }
 }

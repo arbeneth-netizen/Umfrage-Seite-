@@ -82,17 +82,17 @@ function duSetupRender() {
   const pW = duPenOn(D, 'wrong') ? duPenOf(D.penWrongKind, D.penWrongAmt, ex) : 0;
   const pS = duPenOn(D, 'steal') ? duPenOf(D.penStealKind, D.penStealAmt, ex) : 0;
   html += `<div class="panel"><div class="sec-label">Falsche Antworten</div>
-    <div class="setting col"><span class="txt"><b>Nach einer falschen Antwort</b><span>${{ close: 'Feld ist gespielt, die Lösung wird gezeigt.', steal: 'Du startest den Steal-Buzzer: das schnellste andere Team darf antworten.', open: 'Lösung bleibt geheim, das Feld kann später erneut gewählt werden.' }[D.afterWrong]}</span></span>${seg('afterWrong', [['close', 'Feld schließen'], ['steal', 'Steal-Buzzer'], ['open', 'Feld bleibt offen']], D.afterWrong)}</div>
-    ${steal ? `<div class="setting"><span class="txt"><b>Steal falsch beantwortet</b><span>${D.stealAgain ? 'Die übrigen Teams dürfen erneut buzzern.' : 'Feld wird geschlossen – kein zweiter Steal.'}</span></span>${seg('stealAgain', [['false', 'Schließen'], ['true', 'Weiter stehlen']], String(D.stealAgain))}</div>` : ''}
+    <div class="setting col"><span class="txt"><b>Nach einer falschen Antwort</b><span>${{ close: 'Feld ist gespielt, die Lösung wird gezeigt.', steal: 'Du gibst den Buzzer frei: das schnellste andere Team darf die Frage klauen.', open: 'Lösung bleibt geheim, das Feld kann später erneut gewählt werden.' }[D.afterWrong]}</span></span>${seg('afterWrong', [['close', 'Feld schließen'], ['steal', 'Klauen per Buzzer'], ['open', 'Feld bleibt offen']], D.afterWrong)}</div>
+    ${steal ? `<div class="setting"><span class="txt"><b>Geklaute Frage falsch beantwortet</b><span>${D.stealAgain ? 'Die übrigen Teams dürfen erneut buzzern.' : 'Feld wird geschlossen – kein zweites Klauen.'}</span></span>${seg('stealAgain', [['false', 'Schließen'], ['true', 'Weiter klauen']], String(D.stealAgain))}</div>` : ''}
     <div class="setting col"><span class="txt"><b>Minuspunkte</b></span>${seg('penMode', steal
-      ? [['none', 'Keine'], ['wrong', 'Nur normale Fehler'], ['steal', 'Nur Steal-Fehler'], ['both', 'Beide']]
+      ? [['none', 'Keine'], ['wrong', 'Nur normale Fehler'], ['steal', 'Nur beim Klauen'], ['both', 'Beide']]
       : [['none', 'Keine'], ['wrong', 'Bei falscher Antwort']], D.penMode)}</div>
     ${duPenOn(D, 'wrong') ? penRow('Wrong', steal ? 'Normale falsche Antwort' : 'Pro falscher Antwort') : ''}
-    ${steal && duPenOn(D, 'steal') ? penRow('Steal', 'Falsche Steal-Antwort') : ''}
+    ${steal && duPenOn(D, 'steal') ? penRow('Steal', 'Falsch beim Klauen') : ''}
     <div class="du-rules"><div class="du-rules-h">So wird gewertet <span>Beispiel 300er-Frage</span></div>
       <div class="du-rule"><span>Richtig</span><b class="ok">+${ex}</b></div>
       <div class="du-rule"><span>Falsch</span><b class="${pW ? 'no' : 'zero'}">${fmt(pW)}</b></div>
-      ${steal ? `<div class="du-rule"><span>Gestohlen (richtig)</span><b class="ok">+${ex}</b></div><div class="du-rule"><span>Steal falsch</span><b class="${pS ? 'no' : 'zero'}">${fmt(pS)}</b></div>` : ''}
+      ${steal ? `<div class="du-rule"><span>Geklaut und richtig</span><b class="ok">+${ex}</b></div><div class="du-rule"><span>Geklaut und falsch</span><b class="${pS ? 'no' : 'zero'}">${fmt(pS)}</b></div>` : ''}
     </div>
   </div>`;
 
@@ -118,7 +118,7 @@ function duSetupRender() {
       <p class="hint" style="margin:8px 0">${sel.length}/5 gewählt${sel.length < 5 ? ` – ${5 - sel.length} ${5 - sel.length === 1 ? 'wird' : 'werden'} zufällig ergänzt` : ''}.</p>
       <div class="du-catgrid">${duCatalog.map((c) => {
         const on = sel.includes(c.id);
-        return `<button type="button" class="du-catpick${on ? ' on' : ''}${usedElsewhere.has(c.id) ? ' used' : ''}" data-ducat="${c.id}" style="--cc:${c.color}">${gicon(c.icon)}<span class="nm">${esc(c.name)}</span><span class="ct">${c.count} Fragen${c.types.some((t) => ['image', 'pixel', 'outline'].includes(t)) ? ' · Bilder' : ''}${usedElsewhere.has(c.id) ? ' · andere Runde' : ''}</span></button>`;
+        return `<button type="button" class="du-catpick${on ? ' on' : ''}${usedElsewhere.has(c.id) ? ' used' : ''}" data-ducat="${c.id}" style="--cc:${c.color}">${gicon(c.icon)}<span class="nm">${esc(c.name)}</span><span class="ct">${c.count} Fragen${c.types.some((t) => ['image', 'pixel', 'outline', 'flag'].includes(t)) ? ' · Bilder' : ''}${usedElsewhere.has(c.id) ? ' · andere Runde' : ''}</span></button>`;
       }).join('') || '<p class="muted">Kategorien werden geladen …</p>'}</div>`;
   } else {
     html += `<div class="du-catlist">${duCatalog.map((c) => `<span class="du-catchip" style="--cc:${c.color}">${gicon(c.icon)}${esc(c.name)}</span>`).join('')}</div>`;
@@ -266,7 +266,7 @@ function duRenderGame() {
   const pw = d.penWrong?.on ? (d.penWrong.kind === 'half' ? '½ Wert' : d.penWrong.kind === 'full' ? 'voller Wert' : duPts(d.penWrong.amount)) : null;
   const ps = steal && d.penSteal?.on ? (d.penSteal.kind === 'half' ? '½ Wert' : d.penSteal.kind === 'full' ? 'voller Wert' : duPts(d.penSteal.amount)) : null;
   $('duRound').innerHTML = `<span class="du-round-n">Runde ${d.round}<small>/${d.roundsTotal}</small></span>${d.board ? `<span class="muted">${d.board.flatMap((x) => x.cells).filter((x) => x.state === 'done').length}/25 gespielt</span>` : ''}
-    <span class="du-rulechips"><span>Fehler ${pw ? `−${pw}` : '±0'}</span>${steal ? `<span>Steal-Fehler ${ps ? `−${ps}` : '±0'}</span>` : ''}${vals.length ? `<span>${duPts(vals[0])}–${duPts(vals[4])}</span>` : ''}</span>`;
+    <span class="du-rulechips"><span>Fehler ${pw ? `−${pw}` : '±0'}</span>${steal ? `<span>Klau-Fehler ${ps ? `−${ps}` : '±0'}</span>` : ''}${vals.length ? `<span>${duPts(vals[0])}–${duPts(vals[4])}</span>` : ''}</span>`;
   $('duScores').innerHTML = duScoresHTML(s);
   duAnimateScores($('duScores'));
 
@@ -320,24 +320,29 @@ function duModHTML(s) {
       const pen = duPenText(d, st, c.value);
       const who = d.answerMode === 'single' && !st
         ? `<div class="du-answerer">${team.members.map((n) => `<button type="button" class="du-tp${n === c.answerer ? ' on' : ''}" data-act="answerer" data-name="${n}" style="--tc:${team.color}">${esc(s.options[n] || '')}</button>`).join('')}</div>` : '';
-      const buzzer = st && c.buzzedBy != null ? ` · ${esc(s.options[c.buzzedBy] || '')}` : '';
-      return `${imgNote}${head(team, st ? `Stiehlt${buzzer}` : 'Antwortet')}${who}
+      // Was passiert bei "Falsch"? – füllt den Platz mit der Information, die der Moderator jetzt braucht
+      const others = d.teams.map((x, i) => i).filter((i) => i !== c.team && (d.teamMode === 'solo' || d.teams[i].members.length));
+      const ifWrong = !st ? `<div class="du-next-info"><span class="small">Bei Falsch</span><b>${pen ? `${esc(team.name)} −${duPts(pen)}` : 'Kein Abzug'}</b><span>${d.afterWrong === 'steal' ? `danach dürfen ${others.length === 1 ? esc(duTeam(s, others[0]).name) : `${others.length} Teams`} per Buzzer klauen${d.penSteal?.on ? ` (Fehler −${duPts(duPenText(d, true, c.value))})` : ''}` : d.afterWrong === 'open' ? 'Feld bleibt für später offen' : 'Feld wird geschlossen'}</span></div>` : '';
+      return `${imgNote}${st ? duBuzzWinHTML(s, 'host') : head(team, 'Antwortet')}${who}
         <div class="du-judge">
           <button class="du-right" data-act="right">${glyph('check')}<span>Richtig</span><small>+${duPts(c.value)}</small></button>
           <button class="du-wrong" data-act="wrong">${glyph('x')}<span>Falsch</span><small>${pen ? `−${duPts(pen)}` : '±0'}</small></button>
         </div>
+        ${ifWrong}
         ${tools([c.question?.type === 'pixel' ? '<button class="ghost small" data-act="unpix">Bild schärfer</button>' : '', !st && !c.result ? '<button class="ghost small" data-act="swap">Tauschen</button>' : '', '<button class="ghost small" data-act="close">Frage schließen</button>', undo])}`;
     }
-    case 'stealReady': {
-      const n = (c.eligible || []).length;
-      return `<div class="du-stealinfo"><b>Steal möglich</b><span>${n} ${n === 1 ? 'Team darf' : 'Teams dürfen'} buzzern${d.penSteal?.on ? ` · Fehler ${duPts(-duPenText(d, true, c.value))}` : ''}</span></div>
-        <button class="du-act steal" data-act="stealstart">${glyph('bolt')}Steal-Buzzer starten</button>
-        ${tools(['<button class="ghost small" data-act="close">Frage schließen</button>', undo])}`;
+    case 'stealReady':
+    case 'steal': {
+      const live = d.stage === 'steal';
+      const el = c.eligible || [];
+      return `<div class="du-buzzpanel${live ? ' live' : ''}">
+          <div class="bp-head">${live ? '<span class="du-buzzdot"></span>' : glyph('bolt')}<div><b>${live ? 'Buzzer offen' : 'Frage klauen?'}</b><span>${live ? 'Wer zuerst drückt, darf antworten' : `${el.length} ${el.length === 1 ? 'Team darf' : 'Teams dürfen'} buzzern`}</span></div></div>
+          <div class="bp-teams">${el.map((i) => `<span class="bp-team" style="--tc:${duTeam(s, i).color}"><i></i>${esc(duTeam(s, i).name)}</span>`).join('')}</div>
+          <div class="bp-rule"><span>Richtig <b class="ok">+${duPts(c.value)}</b></span><span>Falsch <b class="${d.penSteal?.on ? 'no' : ''}">${d.penSteal?.on ? `−${duPts(duPenText(d, true, c.value))}` : '±0'}</b></span></div>
+        </div>
+        ${live ? '<button class="du-act stop" data-act="stealend">Buzzer schließen</button>' : `<button class="du-act steal" data-act="stealstart">${glyph('bolt')}Buzzer freigeben</button>`}
+        ${tools([live ? '' : '<button class="ghost small" data-act="close">Frage schließen</button>', undo])}`;
     }
-    case 'steal':
-      return `<div class="du-buzzlive"><span class="du-buzzdot"></span><div><b>Buzzer offen</b><span>${(c.eligible || []).map((i) => esc(duTeam(s, i).name)).join(' · ')}</span></div></div>
-        <button class="du-act stop" data-act="stealend">Steal beenden</button>
-        ${tools([undo])}`;
     case 'reveal': {
       const done = d.board.every((x) => x.cells.every((y) => y.state === 'done'));
       const nt = duTeam(s, nextAfter(s, c.team));
