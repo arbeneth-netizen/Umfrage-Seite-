@@ -13,14 +13,25 @@
   <meta name="apple-mobile-web-app-title" content="Votum" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script>
-    // Darstellung sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen)
-    (function () { try { var t = localStorage.getItem('votum-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+    // Darstellung + Design sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen).
+    // ?skin=arena|clean merkt sich die Wahl, ?look=…&theme=… gilt nur für diese Seite (Vergleichsansicht).
+    (function () { try {
+      var q = new URLSearchParams(location.search), r = document.documentElement, s = q.get('skin');
+      if (s === 'arena' || s === 'clean') localStorage.setItem('votum-skin', s);
+      if ((q.get('look') || localStorage.getItem('votum-skin')) === 'arena') r.setAttribute('data-skin', 'arena');
+      var t = q.get('theme') || localStorage.getItem('votum-theme');
+      if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
+    } catch (e) {} })();
   </script>
   <link rel="stylesheet" href="style.css" />
+  <!-- Design-Test „Game Arena“: wirkt nur mit data-skin="arena" -->
+  <link rel="stylesheet" href="arena.css" />
 </head>
 <body>
+<!-- Ladeanimation (nur Game Arena) – verschwindet beim ersten Spielstand -->
+<div class="boot-loader" id="bootLoader" aria-hidden="true"><div class="bl-ring"></div><span>Verbinde mit der Arena …</span></div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -36,6 +47,9 @@
   <button class="nav-item" id="mInstall"><span data-ico="install"></span>Als App installieren</button>
   <div class="theme-row"><span class="sec-label">Darstellung</span>
     <div class="segmented" id="themeSeg"><button type="button" data-theme-set="light">Hell</button><button type="button" data-theme-set="dark">Dunkel</button><button type="button" data-theme-set="auto">Auto</button></div>
+  </div>
+  <div class="theme-row"><span class="sec-label">Design</span>
+    <div class="segmented"><button type="button" data-skin-set="clean">Clean</button><button type="button" data-skin-set="arena">Arena (Test)</button></div>
   </div>
 </div>
 
@@ -353,6 +367,7 @@ window.addEventListener('online', () => { if (!socket.connected) socket.connect(
 socket.on('replaced', () => toast('Du spielst jetzt auf einem anderen Gerät weiter.'));
 socket.on('removed', () => toast('Der Moderator hat dich aus dem Spiel genommen.'));
 // Veraltete Pakete (niedrigere Versionsnummer) ignorieren – alle Geräte zeigen denselben Stand
+setTimeout(() => $('bootLoader').classList.add('gone'), 2500); // spätestens dann weg (z. B. ohne Code)
 socket.on('state', (s) => { if (s.code === code && !(state && state.code === s.code && s.rev < state.rev)) render(s); });
 socket.on('private', (p) => { if (p.code === code) { me = p; if (state) render(state); } });
 
@@ -471,6 +486,7 @@ function voteButtons(s) {
 }
 
 function render(s) {
+  $('bootLoader').classList.add('gone');
   const prev = state;
   state = s;
   document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career');
@@ -628,7 +644,7 @@ function render(s) {
     case 'vCareerPlay': {
       // Nur die freigeschalteten Vereine – chronologisch, ohne Gesamtzahl
       if (s.revealed && s.answer) {
-        $('cpSolved').innerHTML = `<div class="cp-answer"><div class="sec-label">${s.solved ? `${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}` : 'Aufgelöst'}</div>
+        $('cpSolved').innerHTML = `<div class="cp-answer${s.solved ? ' win' : ''}"><div class="sec-label">${s.solved ? `${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}` : 'Aufgelöst'}</div>
           <div class="cp-name">${esc(s.answer.name)}</div><div class="muted">${esc(s.answer.pos)} · ${esc(s.answer.nation)}</div></div>`;
         $('cpList').innerHTML = careerListHTML(s.answer.stints, true);
         $('cpList').dataset.key = 'rev';

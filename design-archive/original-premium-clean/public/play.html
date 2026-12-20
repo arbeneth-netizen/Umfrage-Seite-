@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Mitspielen – Votum</title>
+  <meta name="theme-color" content="#EEEFF4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0B11" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Votum" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Darstellung sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen)
+    (function () { try { var t = localStorage.getItem('votum-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="logo"><span id="logoMark"></span>votum</span>
+    <span class="grow"></span>
+    <span class="pill hidden" id="codePill"></span>
+    <button class="icon-only" id="menuBtn" aria-label="Menü"></button>
+  </div>
+</header>
+<div class="menu-pop hidden" id="menuPop">
+  <button class="nav-item" id="mLeave"><span data-ico="leave"></span>Spiel verlassen</button>
+  <a class="nav-item" href="/" style="text-decoration:none"><span data-ico="host"></span>Selbst ein Spiel hosten</a>
+  <button class="nav-item" id="mInstall"><span data-ico="install"></span>Als App installieren</button>
+  <div class="theme-row"><span class="sec-label">Darstellung</span>
+    <div class="segmented" id="themeSeg"><button type="button" data-theme-set="light">Hell</button><button type="button" data-theme-set="dark">Dunkel</button><button type="button" data-theme-set="auto">Auto</button></div>
+  </div>
+</div>
+
+<main class="wrap narrow">
+
+  <!-- Code eingeben (falls ohne QR-Code geöffnet) -->
+  <section id="vJoin" class="view hidden">
+    <div class="hero" style="padding-bottom:10px">
+      <h1>Mitspielen 🎉</h1>
+      <p class="sub">Gib den Code ein, der beim Host auf dem Bildschirm steht.</p>
+    </div>
+    <form id="joinForm" class="card">
+      <input type="text" id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" class="join-code-input" />
+      <div class="spacer"></div>
+      <button class="big" type="submit">Beitreten</button>
+      <p class="err" id="joinErr"></p>
+    </form>
+  </section>
+
+  <section id="vGame" class="hidden">
+    <div class="game-head" id="gTop"><img class="game-logo" id="gLogo" alt="" width="44" height="44" /><div><div class="eyebrow" id="gEyebrow"></div>
+    <h1 id="gTitle"></h1></div></div>
+    <div class="spacer"></div>
+
+    <!-- Name eintragen (alle Spiele außer "Wer würde am ehesten?") -->
+    <form id="vClaim" class="card name-card hidden" autocomplete="off">
+      <div class="name-ico" aria-hidden="true">👋</div>
+      <h2>Wie heißt du?</h2>
+      <p class="real-name">Bitte benutze deinen echten Namen!</p>
+      <input type="text" id="nameField" maxlength="20" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" />
+      <div class="spacer"></div>
+      <button class="big" type="submit" id="nameBtn">Beitreten</button>
+      <button class="ghost small hidden" type="button" id="nameCancel" style="margin-top:10px">Abbrechen</button>
+      <p class="err" id="claimErr"></p>
+      <p class="hint center" id="claimHint"></p>
+    </form>
+
+    <!-- Lobby -->
+    <div id="vLobby" class="hidden">
+      <div class="card waiting">
+        <div class="emoji">✅</div>
+        <h2 style="margin-top:8px" id="lobbyHello">Du bist drin!</h2>
+        <p class="muted">Gleich geht’s los<span class="dots"></span></p>
+        <p><b id="lobbyPlayers"></b></p>
+        <div class="roster" id="lobbyRoster"></div>
+        <button class="ghost small hidden" id="changeName">Namen ändern</button>
+      </div>
+
+      <form id="subForm" class="card hidden">
+        <h2 id="subTitle">Deine Fragen einreichen</h2>
+        <p class="hint" id="subHint">Anonym – niemand sieht, von wem die Frage kommt. Mehrere? Jede in eine neue Zeile.</p>
+        <textarea id="subInput" maxlength="2000" placeholder="Wer würde am ehesten …?"></textarea>
+        <div class="spacer"></div>
+        <button class="big accent" type="submit">Einreichen</button>
+        <p class="err" id="subErr"></p>
+        <ul class="mine" id="mine"></ul>
+      </form>
+    </div>
+
+    <!-- Abstimmen (Klassisch / Fragen-Mix) -->
+    <div id="vVoting" class="hidden">
+      <div class="q-head" id="vqHead"></div>
+      <div class="q-big" id="vqText"></div>
+      <div class="vote-grid" id="vqOptions"></div>
+      <p class="center muted" id="vqStatus" style="margin-top:16px"></p>
+    </div>
+
+    <!-- Ergebnis -->
+    <div id="vResults" class="hidden">
+      <div class="q-head" id="rqHead"></div>
+      <div class="q-big" id="rqText"></div>
+      <div id="rqResults"></div>
+
+    </div>
+
+    <!-- Schreiben ("Wer hat's gesagt?") -->
+    <div id="vDisclaimer" class="hidden">
+      <div class="q-head" id="dHead"></div>
+      <div class="disclaimer">
+        <ul class="rules-short">
+          <li>Sei ehrlich</li>
+          <li>Werd konkret</li>
+          <li>Übertreiben erlaubt</li>
+          <li>Bleibt fair</li>
+        </ul>
+        <button class="big" type="button" id="dOk">Los geht’s</button>
+      </div>
+    </div>
+
+    <form id="vWriting" class="hidden">
+      <div class="q-head" id="wHead"></div>
+      <div class="q-big" id="wPrompt"></div>
+      <textarea id="wInput" maxlength="300" placeholder="Deine Meinung …"></textarea>
+      <div class="row" style="justify-content:space-between;margin:6px 0 14px"><span class="muted" id="wLen">0 / 300</span><span class="muted" id="wProgress"></span></div>
+      <button class="big accent" type="submit" id="wBtn">Abschicken</button>
+      <p class="err" id="wErr"></p>
+      <p class="center muted hidden" id="wSent" style="margin-top:14px">✓ Abgeschickt</p>
+    </form>
+
+    <!-- Raten ("Wer hat's gesagt?") -->
+    <div id="vGuess" class="hidden">
+      <div class="q-head" id="gHead"></div>
+      <div class="secret hidden" id="gSecret">🤫 Deine Aussage</div>
+      <div id="gQuote" style="margin-top:8px"></div>
+      <div class="vote-grid" id="gOptions"></div>
+      <p class="center muted" id="gStatus" style="margin-top:16px"></p>
+    </div>
+
+    <!-- Auflösung -->
+    <div id="vReveal" class="hidden">
+      <div class="q-head" id="xHead"></div>
+      <div id="xQuote" style="margin-top:8px"></div>
+      <div id="xReveal"></div>
+      <div id="xResults"></div>
+    </div>
+
+    <!-- Rundenende -->
+    <div id="vRoundEnd" class="card waiting hidden">
+      <div class="emoji">🎉</div>
+      <h2 style="margin-top:8px">Runde geschafft</h2>
+    </div>
+
+    <!-- Ende -->
+    <!-- ===== Impostor ===== -->
+    <div id="vRole" class="hidden">
+      <div class="q-head" id="roleHead"></div>
+      <div class="secret hidden" id="outBanner">Du bist raus</div>
+      <div class="role-card covered" id="roleCard"></div>
+      <div class="spacer"></div>
+      <button class="big" id="coverBtn">Verdecken</button>
+      <div class="rule hidden" id="impRule">Wort erkannt? <b>Reinrufen!</b> Falsch = raus.</div>
+      <p class="center muted" id="roleStatus" style="margin-top:14px"></p>
+    </div>
+
+    <div id="vImpVote" class="hidden">
+      <div class="q-head" id="ivHead"></div>
+      <div class="q-big">Wer ist der Impostor?</div>
+      <div class="secret hidden" id="ivOut">Du bist raus</div>
+      <div class="vote-grid" id="ivOptions"></div>
+      <p class="center muted" id="ivStatus" style="margin-top:16px"></p>
+    </div>
+
+    <div id="vKicked" class="hidden">
+      <div class="q-head" id="kHead"></div>
+      <div id="kBanner"></div>
+      <div id="kResult"></div>
+      <div id="kChart"></div>
+
+    </div>
+
+    <div id="vImpOver" class="hidden">
+      <div class="q-head" id="ioHead"></div>
+      <div id="ioResult"></div>
+
+    </div>
+
+    <!-- ===== Wer fliegt? ===== -->
+    <div id="vQPlay" class="hidden">
+      <div class="qz-top"><span class="q-head" id="qpRound"></span><span class="timer" id="qpTimer"></span></div>
+      <div class="secret hidden" id="qpOut">Du bist raus</div>
+      <div class="turn-card" id="qpTurn"></div>
+      <div class="qp-hearts" id="qpHearts"></div>
+    </div>
+
+    <div id="vQVote" class="hidden">
+      <div class="q-big">Wer verliert ein Leben?</div>
+      <div class="secret hidden" id="qvOut">Du stimmst nicht mit ab</div>
+      <div class="vote-grid" id="qvOptions"></div>
+      <p class="center muted" id="qvStatus" style="margin-top:16px"></p>
+      <div id="qvExplain"></div>
+      <div class="wrongs" id="qvWrongs"></div>
+    </div>
+
+    <div id="vQTie" class="card waiting hidden">
+      <div class="emoji">⚖️</div>
+      <h2>Gleichstand</h2>
+    </div>
+
+    <div id="vQLoss" class="hidden">
+      <div id="qlBanner"></div>
+      <div class="qp-hearts" id="qlHearts"></div>
+    </div>
+
+    <form id="vQFinal" class="hidden">
+      <div class="qz-top"><span class="q-head" id="qfHead"></span></div>
+      <div id="qfAsk">
+        <div class="q-big" id="qfQ"></div>
+        <input type="text" id="qfInput" maxlength="200" autocomplete="off" placeholder="Deine Antwort" />
+        <div class="spacer"></div>
+        <button class="big" type="submit">Weiter</button>
+      </div>
+      <div class="card waiting hidden" id="qfWait"><div class="emoji" id="qfEmoji">✅</div><h2 id="qfWaitTitle">Fertig</h2><p class="muted" id="qfWaitSub"></p></div>
+    </form>
+
+    <div id="vQReview" class="hidden">
+      <div class="qz-top"><span class="q-head" id="qrHead"></span><span class="score-big" id="qrScore"></span></div>
+      <div class="q-big" id="qrQ" style="font-size:24px"></div>
+      <div class="solution"><span class="sec-label">Lösung</span><b id="qrSol"></b></div>
+      <div class="review-grid two" id="qrAns"></div>
+    </div>
+
+    <!-- ===== Wer ist der Spieler? ===== -->
+    <div id="vCareerPlay" class="hidden">
+      <!-- Automatischer Modus: Countdown, Überspringen, Antwortfeld -->
+      <div id="cpAuto" class="cp-auto hidden">
+        <div class="cp-timebar"><i id="cpBar"></i></div>
+        <div class="cp-autorow"><span id="cpTime" class="cp-time"></span><button type="button" class="ghost small" id="cpSkip">Nächste Mannschaft ⏭</button></div>
+        <div id="cpWrong" class="ca-msg wrong hidden"></div>
+        <form id="cpAnswer" class="cp-answer-form hidden" autocomplete="off">
+          <div class="sec-label">Du bist dran – wer ist es? <span id="cpAnsLeft"></span></div>
+          <div class="row"><input type="text" id="cpInput" maxlength="60" autocapitalize="words" spellcheck="false" placeholder="Name des Spielers" enterkeyhint="send"><button type="submit">Prüfen</button></div>
+        </form>
+        <button type="button" class="big hidden" id="cpNext">Weiter</button>
+      </div>
+      <div id="cpSolved"></div>
+      <div id="cpList"></div>
+    </div>
+
+    <div id="vEnd" class="hidden">
+      <div class="eyebrow">Spiel vorbei</div>
+      <h2 style="font-size:26px">Ergebnisse</h2>
+      <div id="endSummary"></div>
+    </div>
+  </section>
+
+</main>
+<div class="conn-banner hidden" id="connErr" role="status"></div>
+
+<!-- Buzzer (Wer ist der Spieler?) – fest am unteren Rand -->
+<div class="buzz-bar">
+  <div class="buzz-status" id="cpStatus"></div>
+  <button class="buzzer" id="buzzBtn">BUZZ</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+$('logoMark').innerHTML = LOGO_SVG;
+// Eingebettet beim Host ("Host spielt mit")
+const EMBED = new URLSearchParams(location.search).get('embed') === '1';
+if (EMBED) document.body.classList.add('embed');
+$('menuBtn').innerHTML = ICONS.menu;
+for (const el of document.querySelectorAll('[data-ico]')) el.innerHTML = ICONS[el.dataset.ico];
+$('menuBtn').onclick = (e) => { e.stopPropagation(); $('menuPop').classList.toggle('hidden'); };
+document.addEventListener('click', (e) => { if (!e.target.closest('#menuPop')) $('menuPop').classList.add('hidden'); });
+$('mLeave').onclick = () => {
+  if (!confirm('Spiel verlassen?')) return;
+  const go = () => { location.href = '/play.html'; };
+  if (socket.connected && code) { socket.emit('player:leave', {}, go); setTimeout(go, 800); } else go();
+};
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+$('mInstall').onclick = () => {
+  $('menuPop').classList.add('hidden');
+  if (installEvt) { installEvt.prompt(); installEvt = null; }
+  else alert('iPhone: In Safari auf „Teilen“ → „Zum Home-Bildschirm“.\nAndroid: Im Chrome-Menü (⋮) → „App installieren“.');
+};
+// Hinweis vor dem Schreiben: einmal pro Runde bestätigen
+let ackRound = null;
+$('dOk').onclick = () => { ackRound = state.round; render(state); setTimeout(() => $('wInput').focus(), 50); };
+
+// Anonyme Geräte-ID: nur damit jeder einmal pro Frage abstimmt
+function deviceId() {
+  try {
+    let id = localStorage.getItem('umfrage-pid');
+    if (!id) { id = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); localStorage.setItem('umfrage-pid', id); }
+    return id;
+  } catch { return (window.__pid ||= String(Math.random()).slice(2) + Date.now()); }
+}
+const pid = deviceId();
+
+// Code + Geräte-ID schon beim Verbindungsaufbau mitschicken: der Server ordnet das Handy sofort wieder zu
+const socket = io({ auth: (cb) => cb({ role: 'player', code, pid }) });
+let code = (new URLSearchParams(location.search).get('r') || '').toUpperCase();
+let state = null;
+let me = {};           // private Infos vom Server (Name, Frage, Antwort, Stimme)
+let wantRename = false;
+let mine = [];
+
+function join() {
+  socket.emit('player:join', { code, pid }, (res) => {
+    if (res.error) {
+      $('vGame').classList.add('hidden');
+      $('vJoin').classList.remove('hidden');
+      $('joinErr').textContent = res.error;
+      return;
+    }
+    history.replaceState(null, '', `?r=${code}`);
+    me = res.me;
+    render(res.state);
+  });
+}
+$('joinForm').onsubmit = (e) => {
+  e.preventDefault();
+  code = $('codeInput').value.trim().toUpperCase();
+  if (code) join();
+};
+
+// Verbindung: bei Abbruch automatisch neu verbinden – Name und Spielstand hängen an der Geräte-ID
+let connTimer = null;
+function connBanner(text) {
+  clearTimeout(connTimer);
+  if (!text) { $('connErr').classList.add('hidden'); return; }
+  // kurze Aussetzer nicht sofort anzeigen
+  connTimer = setTimeout(() => { $('connErr').textContent = text; $('connErr').classList.remove('hidden'); }, 1200);
+}
+socket.on('connect', () => { connBanner(''); if (code) join(); else $('vJoin').classList.remove('hidden'); });
+socket.on('disconnect', () => { connBanner('Verbindung weg – verbinde neu …'); });
+// Handy entsperrt / Tab wieder sichtbar: sofort neu verbinden
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !socket.connected) socket.connect();
+});
+window.addEventListener('online', () => { if (!socket.connected) socket.connect(); });
+socket.on('replaced', () => toast('Du spielst jetzt auf einem anderen Gerät weiter.'));
+socket.on('removed', () => toast('Der Moderator hat dich aus dem Spiel genommen.'));
+// Veraltete Pakete (niedrigere Versionsnummer) ignorieren – alle Geräte zeigen denselben Stand
+socket.on('state', (s) => { if (s.code === code && !(state && state.code === s.code && s.rev < state.rev)) render(s); });
+socket.on('private', (p) => { if (p.code === code) { me = p; if (state) render(state); } });
+
+// ---------- Aktionen ----------
+// Wichtige Aktionen mit Zeitlimit senden und bei Funkloch einmal wiederholen (Abstimmen ist idempotent).
+function sendReliable(ev, data, cb, tries = 2) {
+  socket.timeout(5000).emit(ev, data, (err, res) => {
+    if (err) { if (tries > 1) return sendReliable(ev, data, cb, tries - 1); return toast('Keine Verbindung – bitte nochmal tippen.'); }
+    cb?.(res || {});
+  });
+}
+function vote(option) {
+  if (!state || !['voting', 'guess', 'vote'].includes(state.phase)) return;
+  sendReliable('player:vote', { key: state.voteKey, option }, (res) => {
+    if (res.error) toast(res.error);
+    else if (navigator.vibrate) navigator.vibrate(15);
+  });
+}
+$('vqOptions').onclick = $('gOptions').onclick = (e) => {
+  const b = e.target.closest('button[data-i]');
+  if (b) vote(+b.dataset.i);
+};
+
+const lastName = () => { try { return localStorage.getItem('umfrage-name') || ''; } catch { return ''; } };
+let sendingName = false;
+function sendName(name, takeover) {
+  sendingName = true;
+  $('nameBtn').disabled = true;
+  socket.emit('player:name', { name, takeover }, (res) => {
+    sendingName = false;
+    $('nameBtn').disabled = false;
+    if (res?.takeover) {
+      if (confirm(`„${res.name}“ ist gerade nicht verbunden. Bist du das? Dann spielst du auf diesem Gerät weiter.`)) sendName(name, true);
+      else $('claimErr').textContent = 'Wähle bitte einen anderen Namen (z. B. mit Anfangsbuchstabe des Nachnamens).';
+      return;
+    }
+    if (res?.error) { $('claimErr').textContent = res.error; return; }
+    try { localStorage.setItem('umfrage-name', name); } catch {}
+    wantRename = false;
+    if (res?.rejoined) toast('Willkommen zurück!');
+    if (navigator.vibrate) navigator.vibrate(15);
+    if (state) render(state);
+  });
+}
+$('vClaim').onsubmit = (e) => {
+  e.preventDefault();
+  if (sendingName) return;
+  $('claimErr').textContent = '';
+  const name = $('nameField').value.replace(/\s+/g, ' ').trim();
+  if (name.length < 2) { $('claimErr').textContent = 'Bitte gib deinen Namen ein.'; return; }
+  sendName(name, false);
+};
+$('nameCancel').onclick = () => { wantRename = false; render(state); };
+$('changeName').onclick = () => { wantRename = true; nameFilled = false; render(state); };
+let nameFilled = false;
+
+$('wInput').oninput = () => { $('wLen').textContent = `${$('wInput').value.length} / 300`; };
+$('vWriting').onsubmit = (e) => {
+  e.preventDefault();
+  $('wErr').textContent = '';
+  socket.emit('player:answer', { text: $('wInput').value }, (res) => {
+    if (res.error) $('wErr').textContent = res.error;
+    else toast('Abgeschickt ✓');
+  });
+};
+
+function renderMine() {
+  $('mine').innerHTML = mine.length
+    ? `<li class="muted" style="background:none;padding:0">Von dir eingereicht (${mine.length}):</li>` + mine.map((t) => `<li>✅ ${esc(t)}</li>`).join('')
+    : '';
+}
+$('subForm').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('subInput').value.trim();
+  $('subErr').textContent = '';
+  if (!text) return;
+  socket.emit('player:submit', { text }, (res) => {
+    if (res.error) return ($('subErr').textContent = res.error);
+    mine.push(...res.added);
+    $('subInput').value = '';
+    renderMine();
+    toast('Eingereicht ✓');
+  });
+};
+
+// ---------- Impostor: Karte aufdecken / verdecken ----------
+let peek = false;      // Wort gerade sichtbar?
+let peekRound = null;
+$('roleCard').onclick = () => { if (me.role) $('coverBtn').click(); };
+$('coverBtn').onclick = () => {
+  if (peek) { peek = false; socket.emit('player:cover', { covered: true }); render(state); }
+  else { peek = true; render(state); }
+};
+$('ivOptions').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) vote(+b.dataset.i); };
+
+function roleCardHTML() {
+  if (!peek) {
+    return `${ICONS.eye}<div class="rc-word" style="font-size:24px;margin-top:12px">${me.covered ? 'Verdeckt ✓' : 'Tippen'}</div>`;
+  }
+  if (me.role === 'impostor') {
+    // Hinweiswörter je nach Schwierigkeit (1–3)
+    const hints = me.hints?.length ? me.hints : me.hint ? [me.hint] : [];
+    const tip = hints.length ? `<div class="rc-hints"><span class="rc-label">${hints.length === 1 ? 'Hinweis' : 'Hinweise'}</span>${hints.map((h) => `<span class="rc-hint">${esc(h)}</span>`).join('')}</div>` : '';
+    return `${ICONS.impostor}<div class="rc-word">Impostor</div>${tip}`;
+  }
+  return `<div class="rc-word">${esc(me.word || '')}</div><div class="rc-sub">${esc(me.deck || '')}</div>`;
+}
+
+// ---------- Darstellung ----------
+function voteButtons(s) {
+  const chosen = me.voteKey === s.voteKey ? me.myVote : null;
+  return {
+    chosen,
+    html: s.options.map((o, i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="--c:${colorFor(i)}">${esc(o)}</button>`).join(''),
+  };
+}
+
+function render(s) {
+  const prev = state;
+  state = s;
+  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career');
+  document.body.classList.add(`m-${s.mode}`);
+  $('vJoin').classList.add('hidden');
+  $('vGame').classList.remove('hidden');
+  $('gTitle').textContent = s.title;
+  $('gEyebrow').textContent = MODES[s.mode].name;
+  if (!$('gLogo').src.endsWith(`/logos/${s.mode}.svg`)) $('gLogo').src = `/logos/${s.mode}.svg`;
+  const showHead = s.phase === 'lobby' || s.phase === 'end';
+  $('gEyebrow').classList.toggle('hidden', !showHead);
+  $('gTitle').classList.toggle('hidden', !showHead);
+  $('gTop').classList.toggle('hidden', !showHead);
+  $('codePill').textContent = `Code ${s.code}`;
+  $('codePill').classList.remove('hidden');
+
+  const said = s.mode === 'said';
+  const imp = s.mode === 'impostor';
+  const qz = s.mode === 'quiz';
+  const crm = s.mode === 'career';
+  document.body.classList.toggle('buzz-mode', crm && s.phase === 'career');
+  if (imp && peekRound !== s.round) { peekRound = s.round; peek = false; }
+  // Spiele mit Selbst-Anmeldung: Name eintragen (auch nach Spielstart – Nachzügler)
+  const needName = s.selfNamed && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby'));
+  const needAck = said && s.phase === 'writing' && !needName && ackRound === null && !me.myAnswer;
+  const view = needName ? 'vClaim' : needAck ? 'vDisclaimer' : crm ? { lobby: 'vLobby', career: 'vCareerPlay', end: 'vEnd' }[s.phase] : qz ? {
+    lobby: 'vLobby', round: 'vQPlay', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
+  }[s.phase] : imp ? {
+    lobby: 'vLobby', roles: me.role ? 'vRole' : 'vImpOver', voting: 'vImpVote', kicked: 'vKicked', roundOver: 'vImpOver', end: 'vEnd',
+  }[s.phase] : {
+    lobby: 'vLobby', voting: 'vVoting', results: 'vResults', writing: 'vWriting',
+    guess: 'vGuess', reveal: 'vReveal', roundEnd: 'vRoundEnd', end: 'vEnd',
+  }[s.phase];
+  const changed = !prev || prev.phase !== s.phase || prev.voteKey !== s.voteKey || $(view).classList.contains('hidden');
+  for (const v of ['vClaim', 'vDisclaimer', 'vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRole', 'vImpVote', 'vKicked', 'vImpOver', 'vQPlay', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareerPlay', 'vEnd']) {
+    $(v).classList.toggle('hidden', v !== view);
+    if (v === view && changed) { $(v).classList.remove('view'); void $(v).offsetWidth; $(v).classList.add('view'); }
+  }
+
+  switch (view) {
+    case 'vClaim':
+      $('claimHint').textContent = s.phase !== 'lobby' ? 'Das Spiel läuft schon – du steigst direkt ein.'
+        : said ? 'Deine Stimmen bleiben anonym.' : '';
+      $('nameCancel').classList.toggle('hidden', me.myName == null);
+      $('nameBtn').textContent = me.myName == null ? 'Beitreten' : 'Speichern';
+      if (!nameFilled) {
+        nameFilled = true;
+        $('nameField').value = me.myName != null ? s.options[me.myName] : lastName();
+        if (!EMBED) setTimeout(() => $('nameField').focus(), 80);
+      }
+      break;
+    case 'vDisclaimer':
+      $('dHead').textContent = `Runde ${s.round}`;
+      break;
+    case 'vLobby':
+      $('lobbyHello').textContent = (said || imp || qz || crm) && me.myName != null ? `Hi ${s.options[me.myName]}! 👋` : 'Du bist drin!';
+      $('changeName').classList.toggle('hidden', !(said || imp || qz || crm));
+      $('lobbyPlayers').textContent = `${s.players} ${s.players === 1 ? 'Spieler' : 'Spieler'} verbunden` + (s.mode === 'open' ? ` · ${s.submissions} Fragen eingereicht` : '');
+      $('lobbyRoster').innerHTML = s.selfNamed ? rosterHTML(s, me.myName) : '';
+      $('subForm').classList.toggle('hidden', !s.allowSubmit);
+      $('subTitle').textContent = said ? 'Eigene Frage vorschlagen' : 'Fragen einreichen';
+      $('subHint').textContent = said
+        ? 'Anonym. Mehrere? Jede in eine neue Zeile.'
+        : 'Anonym. Mehrere? Jede in eine neue Zeile.';
+      $('subInput').placeholder = said ? 'Was hältst du ehrlich von …?' : 'Wer würde am ehesten …?';
+      renderMine();
+      break;
+    case 'vVoting': {
+      $('vqHead').textContent = `${s.index + 1}/${s.totalQuestions}`;
+      $('vqText').textContent = s.question;
+      const vb = voteButtons(s);
+      $('vqOptions').innerHTML = vb.html;
+      $('vqOptions').classList.toggle('has-choice', vb.chosen !== null);
+      $('vqStatus').textContent = vb.chosen !== null
+        ? `✓ Abgestimmt · ${s.voted}/${s.players}`
+        : `${s.voted}/${s.players}`;
+      break;
+    }
+    case 'vResults':
+      $('rqHead').textContent = `${s.index + 1}/${s.totalQuestions}`;
+      $('rqText').textContent = s.question;
+      if (changed) $('rqResults').innerHTML = resultsHTML(s.options, s.counts);
+      break;
+    case 'vWriting':
+      $('wHead').textContent = `Runde ${s.round}`;
+      $('wPrompt').textContent = me.prompt || '…';
+      if (changed) { $('wInput').value = me.myAnswer || ''; $('wInput').oninput(); }
+      $('wSent').classList.toggle('hidden', !me.myAnswer);
+      $('wBtn').textContent = me.myAnswer ? 'Änderung abschicken' : 'Abschicken';
+      $('wProgress').textContent = `${s.written}/${s.writers}`;
+      break;
+    case 'vGuess': {
+      $('gHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;
+      $('gSecret').classList.toggle('hidden', !me.isMine);
+      if (changed) $('gQuote').innerHTML = bigQuoteHTML(s.prompt, s.quote);
+      const vb = voteButtons(s);
+      // Abstimmen erst, wenn der Moderator freigibt
+      $('gOptions').innerHTML = s.voteOpen ? vb.html : '';
+      $('gOptions').classList.toggle('has-choice', s.voteOpen && vb.chosen !== null);
+      $('gStatus').textContent = !s.voteOpen ? 'Diskutiert!'
+        : vb.chosen !== null ? `✓ Getippt · ${s.voted}/${s.players}` : `${s.voted}/${s.players}`;
+      if (s.voteOpen && prev && !prev.voteOpen && navigator.vibrate) navigator.vibrate(40);
+      break;
+    }
+    case 'vReveal':
+      $('xHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;
+      if (changed) {
+        $('xQuote').innerHTML = quoteHTML(s.prompt, s.quote);
+        $('xReveal').innerHTML = revealHTML(s.options, s.author, s.counts);
+        $('xResults').innerHTML = resultsHTML(s.options, s.counts);
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      }
+      break;
+    case 'vRole': {
+      $('roleHead').textContent = `Runde ${s.round}`;
+      $('outBanner').classList.toggle('hidden', me.alive !== false);
+      const card = $('roleCard');
+      card.className = `role-card ${peek ? me.role : 'covered'}`;
+      card.innerHTML = roleCardHTML();
+      $('coverBtn').textContent = peek ? 'Verdecken' : me.covered ? 'Nochmal ansehen' : 'Aufdecken';
+      $('impRule').classList.toggle('hidden', !(peek && me.role === 'impostor'));
+      $('roleStatus').textContent = `${s.covered.length}/${s.alive.length} verdeckt`;
+      break;
+    }
+    case 'vImpVote': {
+      $('ivHead').textContent = `Runde ${s.round}`;
+      const out = me.alive === false || me.myName == null || !s.alive.includes(me.myName);
+      $('ivOut').classList.toggle('hidden', !out);
+      const chosen = me.voteKey === s.voteKey ? me.myVote : null;
+      $('ivOptions').innerHTML = out ? '' : s.alive
+        .filter((i) => i !== me.myName)
+        .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="--c:${colorFor(i)}">${esc(s.options[i])}</button>`)
+        .join('');
+      $('ivOptions').classList.toggle('has-choice', chosen !== null);
+      $('ivStatus').textContent = chosen !== null
+        ? `✓ Abgestimmt · ${s.voted}/${s.voters}`
+        : `${s.voted}/${s.voters}`;
+      break;
+    }
+    case 'vKicked':
+      $('kHead').textContent = `Runde ${s.round}`;
+      if (changed) {
+        $('kBanner').innerHTML = kickedHTML(s.options, s.kicked);
+        $('kResult').innerHTML = s.result ? impResultHTML(s.options, s.result) + scoreboardHTML(s.options, s.scores) : '';
+        $('kChart').innerHTML = s.counts ? resultsHTML(s.options, s.counts) : '';
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      }
+      break;
+    case 'vImpOver':
+      $('ioHead').textContent = s.phase === 'roles' ? `Runde ${s.round} läuft` : `Runde ${s.round}`;
+      $('ioResult').innerHTML = s.phase === 'roles'
+        ? '<div class="card waiting"><div class="emoji">⏳</div><h2>Nächste Runde bist du dabei</h2></div>'
+        : (s.result ? impResultHTML(s.options, s.result) : '') + scoreboardHTML(s.options, s.scores);
+      break;
+    case 'vCareerPlay': {
+      // Nur die freigeschalteten Vereine – chronologisch, ohne Gesamtzahl
+      if (s.revealed && s.answer) {
+        $('cpSolved').innerHTML = `<div class="cp-answer"><div class="sec-label">${s.solved ? `${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}` : 'Aufgelöst'}</div>
+          <div class="cp-name">${esc(s.answer.name)}</div><div class="muted">${esc(s.answer.pos)} · ${esc(s.answer.nation)}</div></div>`;
+        $('cpList').innerHTML = careerListHTML(s.answer.stints, true);
+        $('cpList').dataset.key = 'rev';
+      } else {
+        $('cpSolved').innerHTML = '';
+        // Nur neu zeichnen, wenn eine Mannschaft dazukommt – die neueste wird hervorgehoben
+        const key = `${s.round}:${s.unlocked.length}`;
+        if ($('cpList').dataset.key !== key) {
+          $('cpList').innerHTML = s.unlocked.length ? careerListHTML(s.unlocked, false, s.crestOnly) : '';
+          const cards = $('cpList').querySelectorAll('.cp-card');
+          if (cards.length) cards[cards.length - 1].classList.add('latest');
+        }
+        $('cpList').dataset.key = key;
+      }
+      const first = s.buzzers[0];
+      cpRenderAuto(s, first);
+      const lockedNow = me.buzzLocked || s.revealed || s.buzzers.includes(me.myName) || (s.auto && first != null);
+      $('buzzBtn').disabled = lockedNow;
+      $('buzzBtn').classList.toggle('mine', me.buzzedFirst);
+      $('cpStatus').textContent = s.revealed ? '' : first != null ? (first === me.myName ? 'Du bist dran!' : `${s.options[first]} ist dran`) : me.buzzLocked ? 'Gesperrt' : s.auto ? 'Buzzern, sobald du es weißt' : '';
+      document.body.classList.toggle('buzz-answering', !!(s.auto && me.buzzedFirst && !s.revealed));
+      break;
+    }
+    case 'vQPlay': {
+      clockOffset = s.now - Date.now();
+      $('qpRound').textContent = `Runde ${s.round}`;
+      $('qpOut').classList.toggle('hidden', !(me.inGame && !me.alive));
+      const t = s.turn;
+      $('qpTurn').className = `turn-card${me.isTurn ? ' me' : ''}`;
+      $('qpTurn').innerHTML = s.roundDone ? '<b>Runde vorbei</b>'
+        : me.isTurn ? '<span>Du bist dran!</span>'
+        : t != null ? `<span class="small">Dran ist</span><b style="color:${colorFor(t)}">${esc(s.options[t])}</b>` : '';
+      $('qpHearts').innerHTML = heartsHTML(s);
+      qTick();
+      break;
+    }
+    case 'vQVote': {
+      const can = me.inGame && me.alive;
+      $('qvOut').classList.toggle('hidden', can);
+      const chosen = me.voteKey === s.voteKey ? me.myVote : null;
+      $('qvOptions').innerHTML = can ? s.candidates.filter((i) => i !== me.myName)
+        .map((i) => `<button class="vote-btn${chosen === i ? ' chosen' : ''}" data-i="${i}" style="--c:${colorFor(i)}">${esc(s.options[i])}</button>`).join('') : '';
+      $('qvOptions').classList.toggle('has-choice', chosen !== null);
+      $('qvStatus').textContent = chosen !== null ? `✓ Abgestimmt · ${s.voted}/${s.voters}` : `${s.voted}/${s.voters}`;
+      $('qvExplain').innerHTML = explainHTML(s);
+      $('qvWrongs').innerHTML = wrongsHTML(s);
+      break;
+    }
+    case 'vQLoss': {
+      const l = s.loss;
+      if (changed) $('qlBanner').innerHTML = `<div class="verdict" style="--c:${colorFor(l.name)}"><div class="name">${esc(s.options[l.name])}</div><div class="sub2">${l.out ? 'ist raus' : `−1 ♥ · noch ${l.lives}`}</div></div>`;
+      $('qlHearts').innerHTML = heartsHTML(s);
+      break;
+    }
+    case 'vQFinal': {
+      const fin = me.finalist >= 0;
+      $('qfHead').textContent = fin && me.finalNext ? `Finale · ${me.finalNext.idx + 1}/10` : 'Finale';
+      $('qfAsk').classList.toggle('hidden', !(fin && me.finalNext));
+      $('qfWait').classList.toggle('hidden', !!(fin && me.finalNext));
+      if (fin && me.finalNext) {
+        if ($('qfQ').dataset.idx !== String(me.finalNext.idx)) {
+          $('qfQ').dataset.idx = me.finalNext.idx;
+          $('qfQ').textContent = me.finalNext.q;
+          $('qfInput').value = '';
+          setTimeout(() => $('qfInput').focus(), 50);
+        }
+      } else {
+        $('qfEmoji').textContent = fin ? '✅' : '🏁';
+        $('qfWaitTitle').textContent = fin ? 'Fertig' : s.finalists.map((n) => s.options[n]).join(' vs ');
+        $('qfWaitSub').textContent = s.finalists.map((n, i) => `${s.options[n]} ${s.finalProgress[i]}/10`).join(' · ');
+      }
+      break;
+    }
+    case 'vQReview': {
+      const r = s.review;
+      $('qrHead').textContent = `${r.idx + 1}/10`;
+      $('qrScore').textContent = `${s.finalScore[0]} : ${s.finalScore[1]}`;
+      $('qrQ').textContent = r.q;
+      $('qrSol').textContent = r.a;
+      $('qrAns').innerHTML = s.finalists.map((n, i) => {
+        const won = r.point === i || r.point === 'both';
+        return `<div class="ans-box${won ? ' won' : ''}"><span class="who" style="background:${colorFor(n)}">${esc(s.options[n])}</span><span class="ans">${esc(r.answers[i])}</span></div>`;
+      }).join('');
+      break;
+    }
+    case 'vEnd':
+      if (changed) $('endSummary').innerHTML = summaryHTML(s);
+      break;
+  }
+}
+
+// ---------- Wer fliegt? ----------
+let clockOffset = 0;
+// Falsch beantwortete Fragen der Runde (pro Spieler)
+function wrongsHTML(s) {
+  return (s.wrongs || [])
+    .filter((x) => x.wrong.length)
+    .sort((a, b) => b.wrong.length - a.wrong.length)
+    .map((x) => `<div class="wr"><div class="wr-head"><span class="dot" style="background:${colorFor(x.name)}"></span><b>${esc(s.options[x.name])}</b><span class="no">✗ ${x.wrong.length}</span><span class="ok">✓ ${x.right}</span></div>
+      <ul class="wrong-list">${x.wrong.map((w) => `<li>${esc(w.q)} <b>→ ${esc(w.a)}</b></li>`).join('')}</ul></div>`)
+    .join('');
+}
+function heartsHTML(s) {
+  return s.qPlayers
+    .map((n, i) => `<span class="hp${s.lives[i] ? '' : ' out'}${n === me.myName ? ' mine' : ''}"><span class="dot" style="background:${colorFor(n)}"></span>${esc(s.options[n])} <b>${'♥'.repeat(s.lives[i])}<i>${'♥'.repeat(Math.max(0, s.maxLives - s.lives[i]))}</i></b></span>`)
+    .join('');
+}
+function qTick() {
+  if (!state || state.mode !== 'quiz' || state.phase !== 'round') return;
+  if (state.roundType !== 'time') { $('qpTimer').textContent = `${state.asked}/${state.askTotal}`; return; }
+  const t = state.timer;
+  const left = Math.max(0, Math.ceil(t.running ? (t.endsAt - (Date.now() + clockOffset)) / 1000 : t.remaining));
+  $('qpTimer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+}
+setInterval(qTick, 250);
+$('qvOptions').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) vote(+b.dataset.i); };
+$('buzzBtn').onclick = () => {
+  if ($('buzzBtn').disabled) return;
+  socket.emit('player:buzz', {}, (res) => {
+    if (res?.error) toast(res.error);
+    else {
+      if (navigator.vibrate) navigator.vibrate(60);
+      if (state?.auto) setTimeout(() => $('cpInput').focus(), 60);
+    }
+  });
+};
+// ===== Wer ist der Spieler? – automatischer Modus (Server-Zeit) =====
+let crOffset = 0, cpWasAnswering = false;
+function cpRenderAuto(s, first) {
+  const on = !!s.auto;
+  $('cpAuto').classList.toggle('hidden', !on);
+  if (!on) return;
+  crOffset = s.now - Date.now();
+  const answering = me.buzzedFirst && !s.revealed;
+  $('cpAnswer').classList.toggle('hidden', !answering);
+  if (answering && !cpWasAnswering) { $('cpInput').value = ''; setTimeout(() => $('cpInput').focus(), 60); }
+  cpWasAnswering = answering;
+  $('cpSkip').classList.toggle('hidden', s.revealed);
+  $('cpSkip').disabled = first != null;
+  $('cpNext').classList.toggle('hidden', !s.revealed);
+  const w = s.lastWrong;
+  $('cpWrong').classList.toggle('hidden', !w || s.revealed);
+  if (w) $('cpWrong').textContent = `✗ ${s.options[w.name]}: „${w.text}“ ist falsch`;
+  cpTick();
+}
+function cpTick() {
+  const s = state;
+  if (!s || s.mode !== 'career' || !s.auto || s.phase !== 'career') return;
+  const now = Date.now() + crOffset;
+  const t = s.tick;
+  let txt = '', frac = 0;
+  if (s.revealed) {
+    const left = Math.max(0, Math.ceil((s.advanceAt - now) / 1000));
+    txt = s.advanceAt ? `Nächster Spieler in ${left} s` : '';
+    $('cpNext').textContent = s.advanceAt ? `Weiter (${left})` : 'Weiter';
+  } else if (s.buzzers.length) {
+    const left = Math.max(0, Math.ceil((s.answerEndsAt - now) / 1000));
+    txt = `⏸ ${s.options[s.buzzers[0]]} antwortet … ${left} s`;
+    $('cpAnsLeft').textContent = `· noch ${left} s`;
+    frac = t ? t.remaining / t.total : 0;
+  } else if (t) {
+    const ms = t.running ? Math.max(0, t.endsAt - now) : t.remaining;
+    frac = ms / t.total;
+    txt = `Nächste Mannschaft in ${Math.ceil(ms / 1000)} s`;
+  }
+  $('cpTime').textContent = txt;
+  $('cpBar').style.transform = `scaleX(${s.revealed ? 0 : frac.toFixed(3)})`;
+  $('cpBar').parentElement.classList.toggle('paused', !!s.buzzers.length);
+}
+setInterval(cpTick, 200);
+$('cpSkip').onclick = () => {
+  socket.emit('player:crSkip', { seen: state.unlocked.length }, (res) => { if (res?.error) toast(res.error); });
+};
+$('cpNext').onclick = () => {
+  socket.emit('player:crNext', { round: state.round }, (res) => { if (res?.error) toast(res.error); });
+};
+$('cpAnswer').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('cpInput').value.trim();
+  if (!text) return;
+  socket.emit('player:crAnswer', { text }, (res) => {
+    if (res?.error) toast(res.error);
+    else if (res && !res.correct) { toast('Leider falsch'); if (navigator.vibrate) navigator.vibrate([40, 60, 40]); }
+  });
+};
+$('vQFinal').onsubmit = (e) => {
+  e.preventDefault();
+  if (!me.finalNext) return;
+  socket.emit('player:finalAnswer', { idx: me.finalNext.idx, text: $('qfInput').value });
+};
+</script>
+</body>
+</html>

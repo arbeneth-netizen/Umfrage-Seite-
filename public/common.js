@@ -339,7 +339,11 @@ if ('serviceWorker' in navigator) {
 
 // ---------- Darstellung: Hell / Dunkel / Automatisch ----------
 // Gespeichert in localStorage („votum-theme“). „auto“ folgt der Systemeinstellung des Geräts.
-function getTheme() { try { return localStorage.getItem('votum-theme') || 'auto'; } catch { return 'auto'; } }
+// Vergleichsansicht: ?look=arena|clean und ?theme=light|dark gelten nur für diese Seite
+const LOOK_Q = new URLSearchParams(location.search);
+const LOOK_THEME = ['light', 'dark'].includes(LOOK_Q.get('theme')) ? LOOK_Q.get('theme') : null;
+const LOOK_SKIN = ['arena', 'clean'].includes(LOOK_Q.get('look')) ? LOOK_Q.get('look') : null;
+function getTheme() { if (LOOK_THEME) return LOOK_THEME; try { return localStorage.getItem('votum-theme') || 'auto'; } catch { return 'auto'; } }
 function applyTheme(t = getTheme()) {
   const root = document.documentElement;
   if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
@@ -354,5 +358,51 @@ document.addEventListener('click', (e) => {
   if (b) setTheme(b.dataset.themeSet);
 });
 // Andere Tabs/eingebettete Spieler-Ansicht übernehmen die Wahl sofort
-window.addEventListener('storage', (e) => { if (e.key === 'votum-theme') applyTheme(); });
+window.addEventListener('storage', (e) => { if (e.key === 'votum-theme') applyTheme(); if (e.key === 'votum-skin') applySkin(); });
+
+// ---------- Design: „Premium Clean“ (Original) oder „Game Arena“ (Test) ----------
+function getSkin() { if (LOOK_SKIN) return LOOK_SKIN; try { return localStorage.getItem('votum-skin') === 'arena' ? 'arena' : 'clean'; } catch { return 'clean'; } }
+function applySkin(sk = getSkin()) {
+  const root = document.documentElement;
+  if (sk === 'arena') root.setAttribute('data-skin', 'arena'); else root.removeAttribute('data-skin');
+  document.querySelectorAll('[data-skin-set]').forEach((b) => b.classList.toggle('on', b.dataset.skinSet === sk));
+}
+function setSkin(sk) { try { localStorage.setItem('votum-skin', sk); } catch {} applySkin(sk); }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-skin-set]'); if (b) setSkin(b.dataset.skinSet); });
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applySkin()); else applySkin();
+
+// Erfolgs-Animation (nur Game Arena): kleines Konfetti, wenn ein Treffer/Gewinn eingeblendet wird.
+// Läuft über einen Beobachter, damit die Spiellogik unverändert bleibt.
+function celebrate(el) {
+  if (document.documentElement.dataset.skin !== 'arena' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = el.getBoundingClientRect();
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  box.style.left = `${r.left + r.width / 2}px`; box.style.top = `${r.top + Math.min(r.height, 120) / 2}px`;
+  const cols = ['#A78BFA', '#22D3EE', '#F472B6', '#FB923C', '#FACC15', '#34D399'];
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement('i');
+    const a = (Math.PI * 2 * i) / 26 + Math.random() * .4, d = 70 + Math.random() * 90;
+    p.style.setProperty('--x', `${Math.cos(a) * d}px`); p.style.setProperty('--y', `${Math.sin(a) * d - 40}px`);
+    p.style.setProperty('--r', `${Math.random() * 540 - 270}deg`); p.style.background = cols[i % cols.length];
+    p.style.animationDelay = `${Math.random() * 80}ms`;
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 1300);
+}
+let lastCheer = { key: '', t: 0 };
+const CELEBRATE_SEL = '.verdict:not(.neutral), .win'; // .win = jemand hat richtig geraten
+new MutationObserver((list) => {
+  for (const m of list) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    const hit = n.matches?.(CELEBRATE_SEL) ? n : n.querySelector?.(CELEBRATE_SEL);
+    if (!hit || !hit.offsetParent) continue;
+    // Ansichten werden bei jedem Update neu gezeichnet – derselbe Treffer jubelt nur einmal
+    const key = hit.textContent.trim().slice(0, 80);
+    if (key === lastCheer.key && Date.now() - lastCheer.t < 20000) continue;
+    lastCheer = { key, t: Date.now() };
+    celebrate(hit);
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyTheme()); else applyTheme();

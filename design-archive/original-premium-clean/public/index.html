@@ -1,0 +1,2276 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Votum – Partyspiele für eure Runde</title>
+  <meta name="description" content="Anonyme Live-Abstimmung, Wer hat's gesagt? und Impostor – für eure Gruppe am Handy." />
+  <meta name="theme-color" content="#EEEFF4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0B11" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Votum" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Darstellung sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen)
+    (function () { try { var t = localStorage.getItem('votum-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="has-tabbar">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-only" id="menuBtn" aria-label="Menü öffnen"></button>
+    <a class="logo" href="/" id="logo"><span id="logoMark"></span>votum</a>
+    <span class="grow"></span>
+    <span class="pill hidden" id="modePill"></span>
+    <button class="play-toggle hidden" id="playToggle" title="Dieses Gerät spielt mit"><span data-ico="user"></span><span id="playToggleTxt">Mitspielen</span></button>
+  </div>
+  <div class="pane-tabs hidden" id="paneTabs">
+    <button data-tab="host" class="on">Spielleitung</button>
+    <button data-tab="player">Ich spiele</button>
+  </div>
+</header>
+
+<!-- ============ MENÜ ============ -->
+<div id="drawerWrap" class="hidden">
+  <div class="drawer-bg" id="drawerBg"></div>
+  <nav class="drawer" aria-label="Menü">
+    <div class="drawer-head"><span class="logo"><span class="logoMark2"></span>votum</span><button class="icon-only" id="drawerClose" aria-label="Menü schließen"></button></div>
+    <button class="nav-item hidden" id="navGame"><span data-ico="play"></span><span>Zurück zum laufenden Spiel<small id="navGameSub"></small></span></button>
+    <button class="nav-item" data-nav="home"><span data-ico="home"></span>Start</button>
+    <div class="label">Neues Spiel</div>
+    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" />Klassisch<span class="dotc c-host"></span></button>
+    <button class="nav-item" data-newmode="open"><img class="nav-logo" src="/logos/open.svg" alt="" width="24" height="24" />Fragen-Mix<span class="dotc c-open"></span></button>
+    <button class="nav-item" data-newmode="said"><img class="nav-logo" src="/logos/said.svg" alt="" width="24" height="24" />Wer hat’s gesagt?<span class="dotc c-said"></span></button>
+    <button class="nav-item" data-newmode="impostor"><img class="nav-logo" src="/logos/impostor.svg" alt="" width="24" height="24" />Impostor<span class="dotc c-impostor"></span></button>
+    <button class="nav-item" data-newmode="quiz"><img class="nav-logo" src="/logos/quiz.svg" alt="" width="24" height="24" />Wer fliegt?<span class="dotc c-quiz"></span></button>
+    <button class="nav-item" data-newmode="career"><img class="nav-logo" src="/logos/career.svg" alt="" width="24" height="24" />Wer ist der Spieler?<span class="dotc c-career"></span></button>
+    <div class="label">App</div>
+    <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
+    <button class="nav-item" id="navDecks"><span data-ico="cards"></span>Wort-Decks</button>
+    <button class="nav-item" data-nav="settings"><span data-ico="settings"></span>Einstellungen</button>
+    <button class="nav-item" data-nav="help"><span data-ico="help"></span>So funktioniert’s</button>
+    <button class="nav-item" id="navInstall"><span data-ico="install"></span>Als App installieren</button>
+    <div class="foot">Votum · Partyspiele für eure Runde</div>
+  </nav>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Navigation">
+  <button data-tabnav="home" class="on"><span data-ico="home"></span>Spielen</button>
+  <button data-tabnav="join"><span data-ico="qr"></span>Beitreten</button>
+  <button data-tabnav="archive"><span data-ico="archive"></span>Archiv</button>
+  <button data-tabnav="settings"><span data-ico="settings"></span>Einstellungen</button>
+</nav>
+
+<main class="wrap" id="main">
+
+  <!-- ============ STARTSEITE ============ -->
+  <section id="home" class="view">
+    <div class="hero-card">
+      <div class="hero-text">
+        <span class="hero-eyebrow"><span class="live-dot"></span>Multiplayer · live am Handy</span>
+        <h1>Euer Spieleabend.<br><span class="hero-hl">Ein Code. Alle dabei.</span></h1>
+        <p>Ein Gerät startet das Spiel, alle anderen scannen den QR-Code – kein Download, kein Konto.</p>
+        <form class="join-card" id="homeJoin" autocomplete="off">
+          <span class="jc-ico" data-ico="qr"></span>
+          <input type="text" id="homeJoinCode" maxlength="4" placeholder="Spielcode" autocapitalize="characters" enterkeyhint="go" aria-label="Spielcode" />
+          <button type="submit" class="small">Beitreten</button>
+        </form>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="/logos/career.svg" alt="" class="ha ha1" /><img src="/logos/impostor.svg" alt="" class="ha ha2" /><img src="/logos/host.svg" alt="" class="ha ha3" />
+        <img src="/logos/quiz.svg" alt="" class="ha ha4" /><img src="/logos/said.svg" alt="" class="ha ha5" /><img src="/logos/open.svg" alt="" class="ha ha6" />
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Spielbibliothek</h2><span class="muted">6 Spiele</span></div>
+
+    <button class="resume hidden" id="resumeCard"><span data-ico="play"></span><span><b>Laufendes Spiel fortsetzen</b><small id="resumeSub"></small></span><span class="chev">›</span></button>
+
+    <div class="tiles">
+      <button class="tile t-host" data-mode="host">
+        <img class="tile-logo" src="/logos/host.svg" alt="" width="56" height="56" />
+        <span class="tile-name">Klassisch</span>
+        <span class="tile-desc">Wer würde am ehesten …?</span>
+        <span class="tile-meta"><span>3–30 Spieler</span><span>Anonym</span></span>
+        <span class="tile-go">›</span>
+      </button>
+      <button class="tile t-open" data-mode="open">
+        <img class="tile-logo" src="/logos/open.svg" alt="" width="56" height="56" />
+        <span class="tile-name">Fragen-Mix</span>
+        <span class="tile-desc">Alle bringen Fragen mit.</span>
+        <span class="tile-meta"><span>3–30 Spieler</span><span>Eigene Fragen</span></span>
+        <span class="tile-go">›</span>
+      </button>
+      <button class="tile t-said" data-mode="said">
+        <img class="tile-logo" src="/logos/said.svg" alt="" width="56" height="56" />
+        <span class="tile-name">Wer hat’s gesagt?</span>
+        <span class="tile-desc">Aussage lesen, Autor erraten.</span>
+        <span class="tile-meta"><span>3–40 Spieler</span><span>Raten</span></span>
+        <span class="tile-go">›</span>
+      </button>
+      <button class="tile t-impostor" data-mode="impostor">
+        <img class="tile-logo" src="/logos/impostor.svg" alt="" width="56" height="56" />
+        <span class="tile-name">Impostor</span>
+        <span class="tile-desc">Einer kennt das Wort nicht.</span>
+        <span class="tile-meta"><span>2–40 Spieler</span><span>Bluffen</span></span>
+        <span class="tile-go">›</span>
+      </button>
+      <button class="tile t-quiz" data-mode="quiz">
+        <img class="tile-logo" src="/logos/quiz.svg" alt="" width="56" height="56" />
+        <span class="tile-name">Wer fliegt?</span>
+        <span class="tile-desc">Quiz mit Moderator. Wer’s nicht weiß, verliert Leben.</span>
+        <span class="tile-meta"><span>2–40 Spieler</span><span>Moderiert</span></span>
+        <span class="tile-go">›</span>
+      </button>
+      <button class="tile t-career" data-mode="career">
+        <span class="tile-badge">NEU</span>
+        <img class="tile-logo" src="/logos/career.svg" alt="" width="56" height="56" />
+        <span class="tile-name">Wer ist der Spieler?</span>
+        <span class="tile-desc">Vereine aufdecken, buzzern, Fußballer erraten.</span>
+        <span class="tile-meta"><span>2–40 Spieler</span><span>Fußball</span></span>
+        <span class="tile-go">›</span>
+      </button>
+    </div>
+
+    <div class="home-links">
+      <button class="link-btn" id="homeArchive"><span data-ico="archive"></span>Archiv</button>
+      <button class="link-btn" data-nav="settings"><span data-ico="settings"></span>Einstellungen</button>
+      <button class="link-btn" data-nav="help"><span data-ico="help"></span>Hilfe</button>
+    </div>
+  </section>
+
+  <!-- ============ EINSTELLUNGEN ============ -->
+  <section id="settings" class="view hidden">
+    <h1 class="page-title">Einstellungen</h1>
+    <p class="sub">Gilt für alle Spiele auf diesem Gerät.</p>
+
+    <div class="panel">
+      <div class="sec-label">Darstellung</div>
+      <div class="theme-pick" id="themePick">
+        <button type="button" class="theme-opt" data-theme-set="light"><span class="theme-swatch sw-light"></span>Hell</button>
+        <button type="button" class="theme-opt" data-theme-set="dark"><span class="theme-swatch sw-dark"></span>Dunkel</button>
+        <button type="button" class="theme-opt" data-theme-set="auto"><span class="theme-swatch sw-auto"></span>Automatisch</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-label">Spielablauf</div>
+      <label class="setting"><span class="txt"><b>Dieses Gerät spielt mit</b><span>Standard für neue Spiele. Im Spiel jederzeit oben über „Mitspielen“ umschaltbar.</span></span>
+        <span class="switch"><input type="checkbox" data-set="hostPlays" /><span></span></span></label>
+      <label class="setting"><span class="txt"><b>Ergebnis automatisch zeigen</b><span>Sobald alle abgestimmt haben.</span></span>
+        <span class="switch"><input type="checkbox" data-set="autoReveal" /><span></span></span></label>
+      <label class="setting"><span class="txt"><b>Aussagen automatisch ziehen</b><span>„Wer hat’s gesagt?“: sobald alle geschrieben haben.</span></span>
+        <span class="switch"><input type="checkbox" data-set="autoDraw" /><span></span></span></label>
+      <label class="setting"><span class="txt"><b>Spieler dürfen Fragen einreichen</b><span>„Wer hat’s gesagt?“: eigene Meinungsfragen in der Lobby.</span></span>
+        <span class="switch"><input type="checkbox" data-set="allowSubmit" /><span></span></span></label>
+    </div>
+
+    <div class="panel">
+      <div class="sec-label">Daten</div>
+      <p class="hint">Archiv, Namen, Fragen und Decks liegen nur in diesem Browser. Mit einer Sicherung nimmst du sie auf ein anderes Gerät mit.</p>
+      <div class="toolbar">
+        <button class="ghost small" id="exportData">Sicherung herunterladen</button>
+        <button class="ghost small" id="importData">Sicherung laden</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+        <button class="ghost small" id="clearArchive">Archiv leeren</button>
+        <button class="ghost small" id="clearSeen">Gespielte Quizfragen zurücksetzen</button>
+        <button class="ghost small" id="resetAll">Alles zurücksetzen</button>
+      </div>
+      <p class="muted" id="dataInfo" style="font-size:14px;margin-bottom:0"></p>
+    </div>
+  </section>
+
+  <!-- ============ HILFE ============ -->
+  <section id="help" class="view hidden">
+    <h1 class="page-title">So funktioniert’s</h1>
+    <p class="sub">Ein Gerät startet das Spiel (Laptop, TV oder Handy), alle anderen scannen den QR-Code. Mit „Mitspielen“ spielt auch das Host-Gerät mit.</p>
+    <div class="panel">
+      <div class="help-mode"><img class="help-logo" src="/logos/host.svg" alt="" width="44" height="44" /><div><b>Klassisch</b><p>Du wählst die Fragen. Alle stimmen anonym ab, wer am ehesten … – dann Kreisdiagramm.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/open.svg" alt="" width="44" height="44" /><div><b>Fragen-Mix</b><p>Alle tippen in der Lobby eigene Fragen ein. Du nimmst so viele ins Spiel, wie du willst.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/said.svg" alt="" width="44" height="44" /><div><b>Wer hat’s gesagt?</b><p>Jeder beantwortet eine Meinungsfrage. 1–4 Aussagen werden zitiert, ihr ratet, wer es war.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/quiz.svg" alt="" width="44" height="44" /><div><b>Wer fliegt?</b><p>Du moderierst und liest vor – du spielst nicht mit. Jeder hat Leben. Pro Runde stellst du reihum Fragen (auf Zeit oder feste Anzahl) und tippst Richtig/Falsch. Danach stimmen alle ab, wer ein Leben verliert – wer alles richtig hatte, ist geschützt (du kannst ihn trotzdem freigeben). Die letzten zwei spielen ein Finale mit 10 Fragen am Handy, du vergibst die Punkte.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/career.svg" alt="" width="44" height="44" /><div><b>Wer ist der Spieler?</b><p>Du siehst die komplette Karriere eines Fußballers und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer es weiß, buzzert. Je weniger Vereine sichtbar, desto mehr Punkte. Nach dem Auflösen gibt’s Bonusfragen (Position, Land, Ablösen) per +/–.<br><b>Automatisch:</b> Ohne Moderator – das Gerät zeigt alle 5/8/10 Sekunden die nächste Station, wer buzzert, tippt den Namen ein und die App prüft die Antwort.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/impostor.svg" alt="" width="44" height="44" /><div><b>Impostor</b><p>Ab 2 Spielern. Alle bekommen dasselbe Wort – nur die Impostor nicht (sie bekommen je nach Stufe 1–3 Hinweiswörter). Zu zweit entscheidet bei Gleichstand die Stimme der Crew. Reihum sagt jeder einen passenden Begriff. Dann wird abgestimmt, wer rausfliegt. Kennt ein Impostor das Wort, ruft er es rein: richtig = Impostor gewinnen, falsch = er fliegt.</p></div></div>
+    </div>
+    <div class="panel" id="installHelp">
+      <div class="sec-label">Als App installieren</div>
+      <p class="muted" style="margin:0"><b>iPhone/iPad:</b> In Safari auf „Teilen“ → „Zum Home-Bildschirm“.<br><b>Android:</b> Chrome-Menü (⋮) → „App installieren“.</p>
+    </div>
+  </section>
+
+  <!-- ============ EINRICHTUNG ============ -->
+  <section id="setup" class="view hidden">
+    <div class="setup-head">
+      <button class="icon-only" id="backHome" aria-label="Zurück"></button>
+      <div>
+        <div class="eyebrow" id="setupEyebrow"></div>
+        <h1 class="page-title" style="margin:0">Neues Spiel</h1>
+      </div>
+      <img class="setup-logo" id="setupLogo" alt="" width="52" height="52" />
+    </div>
+
+    <div class="panel">
+      <input type="text" id="title" class="title-input" maxlength="120" placeholder="Überschrift, z. B. Mannschaftsabend" />
+    </div>
+
+    <div class="panel hidden" id="selfJoinInfo">
+      <div class="sec-label">Spieler</div>
+      <p class="hint" style="margin:6px 0 0">Die Spieler scannen den QR-Code und tragen ihren echten Namen selbst ein – auch nach dem Start noch.</p>
+    </div>
+
+    <div class="panel" id="namesPanel">
+      <div class="sec-row"><div class="sec-label"><span id="namesLabel">Namen zum Abstimmen</span> <span id="nameCount"></span></div>
+        <div class="row" style="gap:6px"><button type="button" class="ghost small" id="pasteNames">Mehrere einfügen</button><button type="button" class="ghost small" id="clearNames">Leeren</button></div></div>
+      <form id="nameForm" class="add-row">
+        <input type="text" id="nameInput" maxlength="40" placeholder="Name hinzufügen …" autocomplete="off" />
+        <button type="submit" class="icon-only dark" aria-label="Hinzufügen">＋</button>
+      </form>
+      <div id="chips" class="chips"></div>
+    </div>
+
+    <!-- Fragen (Klassisch, Fragen-Mix, Wer hat's gesagt?) -->
+    <div class="panel" id="qSummary">
+      <div class="sec-row"><div class="sec-label" id="qSumLabel">Fragen</div><span class="count-pill" id="qSumCount"></span></div>
+      
+      <ul class="preview" id="qPreview"></ul>
+      <div class="toolbar">
+        <button class="small" id="openPicker">Fragen auswählen</button>
+        <button class="ghost small" id="openArchive2">Aus dem Archiv</button>
+      </div>
+    </div>
+
+    <!-- Wort-Decks (Impostor) -->
+    <div class="panel hidden" id="deckSummary">
+      <div class="sec-row"><div class="sec-label">Wort-Decks</div><span class="count-pill" id="wordCount"></span></div>
+      <div class="deck-grid" id="deckGrid"></div>
+      <div class="toolbar"><button class="ghost small" id="editDecks">Decks bearbeiten / eigenes Deck</button></div>
+    </div>
+
+    <!-- Fußballer (Wer ist der Spieler?) -->
+    <div class="panel hidden" id="careerSummary">
+      <div class="sec-row"><div class="sec-label">Fußballer</div><span class="count-pill" id="careerCount"></span></div>
+      <p class="hint" style="margin:6px 0 0">Werdegang ab dem ersten Herrenjahr, Leihen und Rückkehrer getrennt.</p>
+    </div>
+
+    <!-- Fragen (Wer fliegt?) -->
+    <div class="panel hidden" id="quizSummary">
+      <div class="sec-row"><div class="sec-label">Fragen</div><span class="count-pill" id="quizCount"></span></div>
+      <div class="level-chips" id="levelChips"></div>
+      <details class="sel-details" style="margin-top:12px">
+        <summary>Eigene Fragen <span id="quizOwnCount"></span></summary>
+        <p class="muted" style="font-size:14px;margin:8px 0">Eine pro Zeile: <b>Frage | Lösung</b></p>
+        <textarea id="quizOwn" placeholder="Wie heißt unser Trainer mit Nachnamen? | Müller"></textarea>
+      </details>
+    </div>
+
+    <div class="panel">
+      <div class="sec-label">Optionen</div>
+      <div id="optCareer" class="hidden">
+        <div class="setting"><span class="txt"><b>Ablauf</b><span id="crModeInfo"></span></span>
+          <div class="segmented" id="crModeSel"><button type="button" data-v="host">Mit Moderator</button><button type="button" data-v="auto">Automatisch</button></div></div>
+        <div class="setting" id="crSecRow"><span class="txt"><b>Nächste Mannschaft nach</b><span>Der Timer startet nach jeder Mannschaft neu. Buzzern pausiert ihn.</span></span>
+          <div class="segmented" id="crSecSel"><button type="button" data-n="5">5 s</button><button type="button" data-n="8">8 s</button><button type="button" data-n="10">10 s</button></div></div>
+        <div class="setting" id="crAutoFreeRow"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst erst, wenn alle einmal gebuzzert haben.</span></span>
+          <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
+        <div class="setting"><span class="txt"><b>Punkte</b><span id="crScoreInfo"></span></span>
+          <div class="segmented" id="crScoreSel"><button type="button" data-v="one">1 Punkt</button><button type="button" data-v="clubs">Nach Vereinen</button></div></div>
+        <div class="setting"><span class="txt"><b>Spieler sehen</b><span>Du siehst immer Name + Wappen.</span></span>
+          <div class="segmented" id="crCrestSel"><button type="button" data-v="0">Name + Wappen</button><button type="button" data-v="1">Nur Wappen</button></div></div>
+        <div class="setting"><span class="txt"><b>Wappen-Bilder</b><span id="crCrestInfo">Original-Wappen laden oder Farbschilde nutzen.</span></span>
+          <button type="button" class="ghost small" id="crCrestEdit">Bearbeiten</button></div>
+      </div>
+      <div id="optQuiz" class="hidden">
+        <div class="setting"><span class="txt"><b>Leben</b></span>
+          <div class="segmented" id="qLives"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div></div>
+        <div class="setting"><span class="txt"><b>Runde</b></span>
+          <div class="segmented" id="qType"><button type="button" data-v="time">Auf Zeit</button><button type="button" data-v="count">Feste Anzahl</button></div></div>
+        <div class="setting" id="qTimeRow"><span class="txt"><b>Zeit pro Runde</b></span>
+          <div class="row" style="gap:6px"><div class="segmented" id="qTimePre"><button type="button" data-n="60">1:00</button><button type="button" data-n="120">2:00</button><button type="button" data-n="180">3:00</button></div>
+          <input type="number" id="qTime" min="10" max="1800" step="5" class="num-input" /><span class="muted">Sek.</span></div></div>
+        <div class="setting hidden" id="qCountRow"><span class="txt"><b>Fragen pro Spieler</b></span>
+          <div class="segmented" id="qPer"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div></div>
+      </div>
+      <div id="optSaid" class="hidden">
+        <div class="setting"><span class="txt"><b>Aussagen pro Runde</b></span>
+          <div class="segmented" id="perRound"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
+        <label class="setting"><span class="txt"><b>Spieler reichen Fragen ein</b></span>
+          <span class="switch"><input type="checkbox" id="setupAllowSubmit" /><span></span></span></label>
+      </div>
+      <div id="optImp" class="hidden">
+        <div class="setting"><span class="txt"><b>Impostor</b></span>
+          <div class="segmented" id="impCount"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>
+        <div class="setting"><span class="txt"><b>Hinweise für Impostor</b><span id="hintInfo"></span></span>
+          <div class="segmented" id="hintSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="1">Leicht</button><button type="button" data-n="2">Mittel</button><button type="button" data-n="3">Schwer</button></div></div>
+      </div>
+      <label class="setting" id="hostPlaysRow"><span class="txt"><b>Ich spiele auf diesem Gerät mit</b></span>
+        <span class="switch"><input type="checkbox" id="setupHostPlays" /><span></span></span></label>
+    </div>
+
+    <div class="actionbar">
+      <div class="actionbar-inner">
+        <p class="err" id="setupErr" style="flex:1"></p>
+        <button id="startLobby" style="padding:16px 28px;font-size:17px">Lobby starten</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SPIEL ============ -->
+  <section id="game" class="view hidden">
+    <div class="game-layout">
+      <div id="hostPane">
+        <div class="game-head" id="gTop"><img class="game-logo" id="gLogo" alt="" width="48" height="48" /><div><div class="eyebrow" id="gEyebrow"></div>
+        <h1 id="gTitle" class="page-title"></h1></div></div>
+        <div class="spacer"></div>
+
+        <!-- Lobby -->
+        <div id="vLobby" class="hidden">
+          <div class="card">
+            <div class="lobby">
+              <div class="qr" id="qrBox" title="Groß anzeigen"><img id="qrImg" alt="QR-Code zum Beitreten" /></div>
+              <div>
+                <div class="eyebrow">Scannen oder Code eingeben</div>
+                <div class="muted hidden" id="lobbyHost"></div>
+                <div class="code" id="lobbyCode"></div>
+                <div class="stats">
+                  <div><div class="big-num" id="lobbyPlayers">0</div><div class="muted">Spieler</div></div>
+                  <div><div class="big-num" id="lobbyQs">0</div><div class="muted" id="lobbyQsLabel">Fragen</div></div>
+                </div>
+                <button class="big" id="startGame">Spiel starten</button>
+                <div class="toolbar"><button class="ghost small" id="lobbyEdit">Fragen bearbeiten</button></div>
+                <p class="err" id="lobbyErr"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hidden" id="claimCard">
+            <div class="sec-row"><h2 style="margin:0">Dabei <small id="claimCount"></small></h2></div>
+            <p class="hint" id="claimHint" style="margin:6px 0 10px">Noch niemand da – sobald jemand seinen Namen eingibt, erscheint er hier.</p>
+            <div class="roster" id="claimRow"></div>
+          </div>
+
+          <div class="card hidden" id="orderCard">
+            <h2>Reihenfolge</h2>
+            <ol class="order-list" id="orderList"></ol>
+          </div>
+
+          <div class="card hidden" id="subCard">
+            <div class="card-head"><h2><span id="subTitle">Eingereichte Fragen</span> <small id="subCount"></small></h2>
+              <button class="ghost small hidden" id="takeAllSubs">Alle übernehmen</button></div>
+            <div class="empty" id="noSubs">Noch nichts eingereicht.</div>
+            <ul class="q-list" id="subList"></ul>
+          </div>
+        </div>
+
+        <!-- Klassisch / Fragen-Mix -->
+        <div id="vVoting" class="card stage hidden">
+          <div class="q-head" id="vqHead"></div>
+          <div class="q-big" id="vqText"></div>
+          <div class="count-line"><strong id="vqVoted"></strong><span id="vqCode" class="hidden"></span></div>
+          <div class="progress"><div id="vqBar" style="width:0"></div></div>
+          <div class="vote-grid" id="vqOptions"></div>
+          <div class="spacer"></div>
+          <button class="big" id="reveal">Ergebnis zeigen</button>
+        </div>
+        <div id="vResults" class="card stage hidden">
+          <div class="q-head" id="rqHead"></div>
+          <div class="q-big" id="rqText"></div>
+          <div id="rqResults"></div>
+          <div class="spacer"></div>
+          <button class="big" id="next">Nächste Frage</button>
+        </div>
+
+        <!-- Wer hat's gesagt? -->
+        <div id="vWriting" class="card stage hidden">
+          <div class="q-head" id="wHead"></div>
+          <div class="q-big">Alle schreiben</div>
+          <span id="wPer" class="hidden"></span><span id="wCode" class="hidden"></span>
+          <div class="count-line"><strong id="wCount"></strong></div>
+          <div class="progress"><div id="wBar" style="width:0"></div></div>
+          <div class="draw-row">
+            <span class="sec-label">Aussagen ziehen</span>
+            <div class="segmented" id="wPerSel"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
+          </div>
+          <ul class="assign" id="wAssign"></ul>
+          <div class="spacer"></div>
+          <button class="big" id="drawBtn">Aussagen ziehen</button>
+          <p class="err" id="wErr"></p>
+        </div>
+        <div id="vGuess" class="card stage hidden">
+          <div class="q-head" id="gHead"></div>
+          <div id="gQuote"></div>
+          <button class="big" id="openVoteBtn">Abstimmung freigeben</button>
+          <div id="gVoteArea" class="hidden">
+            <div class="count-line"><strong id="gVoted"></strong></div>
+            <div class="progress"><div id="gBar" style="width:0"></div></div>
+            <div class="vote-grid" id="gOptions"></div>
+            <div class="spacer"></div>
+            <button class="big" id="solveBtn">Auflösen</button>
+          </div>
+        </div>
+        <div id="vReveal" class="card stage hidden">
+          <div class="q-head" id="xHead"></div>
+          <div id="xQuote" style="margin-top:8px"></div>
+          <div id="xReveal"></div>
+          <div id="xResults"></div>
+          <div class="spacer"></div>
+          <button class="big" id="xNext"></button>
+        </div>
+        <div id="vRoundEnd" class="card stage hidden">
+          <div class="q-head" id="reHead"></div>
+          <div class="q-big">Runde geschafft</div>
+          <div id="reRecap"></div>
+          <div class="spacer"></div>
+          <div class="row"><button class="big" id="nextRound" style="flex:2">Nächste Runde</button><button class="big ghost" id="finishBtn" style="flex:1">Beenden</button></div>
+          <p class="err" id="reErr"></p>
+        </div>
+
+        <!-- Impostor -->
+        <div id="vRoles" class="card stage hidden">
+          <div class="q-head" id="iHead"></div>
+          <div class="q-big">Wort ansehen &amp; verdecken</div>
+          <div class="count-line"><strong id="iCovered"></strong><span id="iCode" class="hidden"></span></div>
+          <div class="progress"><div id="iBar" style="width:0"></div></div>
+          <div class="players-row" id="iRow"></div>
+          <div class="spacer"></div>
+          <button class="big" id="toVote">Zur Abstimmung</button>
+          <div class="toolbar">
+            <button class="ghost small" id="guessBtn">Wort reingerufen</button>
+            <button class="ghost small" id="endRoundBtn">Runde beenden</button>
+          </div>
+          <p class="err" id="iErr"></p>
+        </div>
+        <div id="vImpVote" class="card stage hidden">
+          <div class="q-head" id="ivHead"></div>
+          <div class="q-big">Wer ist der Impostor?</div>
+          <div class="count-line"><strong id="ivVoted"></strong></div>
+          <div class="progress"><div id="ivBar" style="width:0"></div></div>
+          <div class="vote-grid" id="ivOptions"></div>
+          <div class="spacer"></div>
+          <button class="big" id="ivSolve">Auflösen</button>
+          <div class="toolbar"><button class="ghost small" id="guessBtn2">Wort reingerufen</button></div>
+        </div>
+        <div id="vKicked" class="card stage hidden">
+          <div class="q-head" id="kHead"></div>
+          <div id="kBanner"></div>
+          <div id="kResult"></div>
+          <div id="kChart"></div>
+          <div class="spacer"></div>
+          <div class="row">
+            <button class="big" id="kNext" style="flex:2"></button>
+            <button class="big ghost" id="kEnd" style="flex:1"></button>
+          </div>
+          <p class="err" id="kErr"></p>
+        </div>
+        <div id="vRoundOver" class="card stage hidden">
+          <div class="q-head" id="roHead"></div>
+          <div id="roResult"></div>
+          <div class="spacer"></div>
+          <div class="row">
+            <button class="big" id="roNext" style="flex:2">Neue Runde</button>
+            <button class="big ghost" id="roFinish" style="flex:1">Spiel beenden</button>
+          </div>
+          <div class="toolbar"><button class="ghost small" id="roDecks">Decks bearbeiten</button></div>
+          <p class="err" id="roErr"></p>
+        </div>
+
+        <!-- Wer fliegt? -->
+        <div id="vQRound" class="hidden">
+          <div class="card stage">
+            <div class="qz-top">
+              <span class="q-head" id="qzRound"></span>
+              <div class="timer-box" id="qzTimerBox">
+                <span class="timer" id="qzTimer">0:00</span>
+                <button class="small" id="qzTimerBtn">Start</button>
+                <button class="ghost small" id="qzTimerAdd">+30 s</button>
+              </div>
+              <span class="timer hidden" id="qzCountInfo"></span>
+            </div>
+            <div id="qzAsk">
+              <div class="to-chip" id="qzTo"></div>
+              <div class="q-big" id="qzQ"></div>
+              <div class="solution"><span class="sec-label">Lösung</span><b id="qzA"></b><span class="lvl" id="qzLvl"></span></div>
+              <div class="mark-row">
+                <button class="big good" id="qzRight">Richtig</button>
+                <button class="big bad" id="qzWrong">Falsch</button>
+              </div>
+              <div class="toolbar"><button class="ghost small" id="qzSkip">Andere Frage</button><button class="ghost small" id="qzEnd">Runde beenden</button></div>
+            </div>
+            <div id="qzDone" class="hidden">
+              <div class="q-big" id="qzDoneTitle">Runde vorbei</div>
+              <button class="big" id="qzToVote">Zum Voting</button>
+              <p class="err" id="qzErr"></p>
+              <div id="qzExplain"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="vQVote" class="card stage hidden">
+          <div class="q-head" id="qvHead"></div>
+          <div class="q-big">Wer verliert ein Leben?</div>
+          <div class="count-line"><strong id="qvVoted"></strong></div>
+          <div class="progress"><div id="qvBar" style="width:0"></div></div>
+          <div class="vote-grid" id="qvOptions"></div>
+          <div class="spacer"></div>
+          <button class="big" id="qvSolve">Auflösen</button>
+          <div id="qvExplain"></div>
+        </div>
+
+        <div id="vQTie" class="card stage hidden">
+          <div class="q-big">Gleichstand</div>
+          <div class="vote-grid" id="qtOptions"></div>
+          <div class="spacer"></div>
+          <div id="qtChart"></div>
+        </div>
+
+        <div id="vQLoss" class="card stage hidden">
+          <div id="qlBanner"></div>
+          <div class="qp-hearts" id="qlHearts"></div>
+          <div id="qlChart"></div>
+          <div class="spacer"></div>
+          <button class="big" id="qlNext"></button>
+        </div>
+
+        <div id="vQFinal" class="card stage hidden">
+          <div class="q-big">Finale</div>
+          <div class="final-duo" id="qfDuo"></div>
+          <div class="spacer"></div>
+          <button class="big" id="qfEval">Auswerten</button>
+        </div>
+
+        <div id="vQReview" class="card stage hidden">
+          <div class="qz-top"><span class="q-head" id="qrvHead"></span><span class="score-big" id="qrvScore"></span></div>
+          <div class="q-big" id="qrvQ" style="font-size:clamp(22px,3.6vw,32px)"></div>
+          <div class="review-grid">
+            <button class="ans-box" id="qrvA"></button>
+            <div class="sol-box"><span class="sec-label">Lösung</span><b id="qrvSol"></b></div>
+            <button class="ans-box" id="qrvB"></button>
+          </div>
+          <div class="toolbar" style="justify-content:center"><button class="ghost small" id="qrvBoth">Beide</button><button class="ghost small" id="qrvNone">Keiner</button></div>
+          <div class="spacer"></div>
+          <div class="row"><button class="big ghost" id="qrvPrev" style="flex:1">Zurück</button><button class="big" id="qrvNext" style="flex:2">Weiter</button></div>
+        </div>
+
+        <!-- Wer ist der Spieler? -->
+        <div id="vCareer" class="hidden">
+          <div class="card stage">
+            <div class="qz-top"><span class="q-head" id="crHead"></span><span class="pts-pill" id="crPts"></span></div>
+            <div class="cr-answer"><span class="sec-label">Gesucht</span><b id="crName"></b><span class="muted" id="crMeta"></span></div>
+            <div class="timeline" id="crTimeline"></div>
+            <div id="crBuzz" class="buzz-panel"></div>
+            <div class="row" style="margin-top:12px">
+              <button class="big ghost" id="crRevealBtn" style="flex:1">Auflösen</button>
+              <button class="big" id="crNextBtn" style="flex:1">Nächster Spieler</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-row"><div class="sec-label">Buzzer</div><button class="ghost small" id="crFreeAll">Alle freigeben</button></div>
+            <div class="players-row" id="crLocks"></div>
+            <div class="setting" style="margin-top:6px"><span class="txt"><b>Automatisch wieder frei</b></span>
+              <div class="segmented" id="crAutoLive"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
+            <div class="setting"><span class="txt"><b>Handys zeigen</b></span>
+              <div class="segmented" id="crCrestLive"><button type="button" data-v="0">Name + Wappen</button><button type="button" data-v="1">Nur Wappen</button></div></div>
+          </div>
+          <div class="card">
+            <div class="sec-label">Punkte</div>
+            <div class="qp-list" id="crScores" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <!-- Wer ist der Spieler? – Automatischer Modus (dieses Gerät moderiert selbst, sieht die Lösung NICHT) -->
+        <div id="vCrAuto" class="hidden">
+          <div class="card stage ca-card">
+            <div class="qz-top"><span class="q-head" id="caHead"></span><span class="pts-pill" id="caPts"></span></div>
+            <div class="ca-stage">
+              <div class="ca-current" id="caCurrent"></div>
+              <div class="ca-clock" id="caClock"></div>
+            </div>
+            <div id="caBuzz" class="ca-buzz"></div>
+            <div class="ca-actions">
+              <button class="big" id="caSkip"><span data-ico="next"></span>Nächste Mannschaft</button>
+              <button class="big hidden" id="caNext">Nächster Spieler</button>
+            </div>
+            <div class="sec-label ca-label" id="caListLabel">Bisherige Stationen</div>
+            <div id="caList"></div>
+          </div>
+          <div class="card">
+            <div class="sec-label">Punkte</div>
+            <div id="caScores" style="margin-top:6px"></div>
+          </div>
+        </div>
+
+        <!-- Verbundene Spieler (im laufenden Spiel) -->
+        <div class="card roster-card hidden" id="rosterCard">
+          <div class="sec-row"><div class="sec-label">Spieler <span id="rosterCount"></span></div><button class="ghost small" id="rosterQr">QR für Nachzügler</button></div>
+          <div class="roster" id="rosterRow"></div>
+        </div>
+
+        <!-- Spielerliste (Runde, Voting, Gleichstand, Ergebnis) -->
+        <div class="card hidden" id="qzPanel"><div class="qp-list" id="qzPlayers"></div></div>
+
+        <!-- Ende -->
+        <div id="vEnd" class="card hidden">
+          <button class="big hidden" id="qzRestart" style="margin-bottom:18px">Nochmal spielen – gleiche Spieler, neue Fragen</button>
+          <p class="err" id="qzRestartErr"></p>
+          <div class="eyebrow">Spiel vorbei</div>
+          <h2 style="font-size:28px">Alle Ergebnisse</h2>
+          <div id="endSummary"></div>
+        </div>
+
+        <div class="toolbar game-foot">
+          <button class="ghost small" id="showQr"><span data-ico="qr"></span>QR-Code</button>
+          <button class="ghost small" id="endGame">Beenden</button>
+          <button class="ghost small hidden" id="newGame">Neues Spiel</button>
+        </div>
+      </div>
+
+      <aside id="playerPane" class="hidden">
+        
+        <iframe id="playerFrame" title="Spieler-Ansicht"></iframe>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FRAGEN-AUSWAHL ============ -->
+<div class="overlay hidden" id="pickerSheet">
+  <div class="sheet wide">
+    <div class="sheet-head">
+      <h2 id="qTitle" style="margin:0;flex:1">Fragen</h2>
+      <span class="count-pill" id="qCount"></span>
+      <button class="small" id="pickerDone">Fertig</button>
+    </div>
+    <form id="qForm" class="add-row">
+      <input type="text" id="qInput" maxlength="200" autocomplete="off" />
+      <button type="submit" class="icon-only dark" aria-label="Hinzufügen">＋</button>
+    </form>
+    <div class="toolbar">
+      <button type="button" class="ghost small" id="openArchive">Aus dem Archiv</button>
+      <button type="button" class="ghost small" id="random10">10 zufällige</button>
+      <button type="button" class="ghost small" id="shuffleSel">Mischen</button>
+      <button type="button" class="ghost small" id="clearSel">Auswahl leeren</button>
+    </div>
+    <details class="sel-details" id="selDetails">
+      <summary>Im Spiel <span id="selCount"></span></summary>
+      <div class="empty" id="noSelected">Noch nichts ausgewählt.</div>
+      <ul id="selectedList" class="q-list selected-list"></ul>
+    </details>
+    <input type="text" id="qSearch" placeholder="Durchsuchen …" autocomplete="off" style="margin-top:12px" />
+    <div class="cat-chips" id="catChips"></div>
+    <div class="toolbar" id="catTools" style="margin-top:6px"></div>
+    <ul id="suggestList" class="q-list"></ul>
+  </div>
+</div>
+
+<!-- ============ DECKS ============ -->
+<div class="overlay hidden" id="deckSheet">
+  <div class="sheet wide">
+    <div class="sheet-head">
+      <button class="ghost small hidden" id="dkBack">←</button>
+      <h2 id="dkTitle" style="margin:0;flex:1">Wort-Decks</h2>
+      <button class="small" id="dkDone">Fertig</button>
+    </div>
+    <div id="dkBody"></div>
+  </div>
+</div>
+
+<!-- ============ WAPPEN ============ -->
+<div class="overlay hidden" id="crestSheet">
+  <div class="sheet wide">
+    <div class="sheet-head">
+      <h2 style="margin:0;flex:1">Wappen</h2>
+      <button class="small" id="csDone">Fertig</button>
+    </div>
+    <p class="hint" style="margin:0 0 10px">Lädt die Original-Wappen von Wikipedia auf dieses Gerät. Einzelne Vereine kannst du mit 📷 (Screenshot) oder einem Bild-Link ändern.</p>
+    <div class="cs-auto">
+      <button type="button" id="csAuto">Alle Wappen automatisch laden</button>
+      <button type="button" class="ghost small" id="csClear">Alle entfernen</button>
+      <span class="muted" id="csAutoMsg"></span>
+    </div>
+    <input type="search" id="csSearch" placeholder="Verein suchen" style="margin-bottom:10px" />
+    <div id="csList" class="crest-list"></div>
+  </div>
+</div>
+
+<!-- ============ WAPPEN ZUSCHNEIDEN ============ -->
+<div class="overlay hidden" id="cropSheet">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="cropTitle" style="margin:0;flex:1"></h2><button class="ghost small icon-btn" id="cropCancel">✕</button></div>
+    <div class="crop-box"><canvas id="cropCanvas" width="600" height="600"></canvas></div>
+    <div class="crop-zoom"><span>−</span><input type="range" id="cropZoom" min="1" max="10" step="0.01" value="1" /><span>+</span></div>
+    <label class="crop-opt"><input type="checkbox" id="cropBg" checked /> Hintergrund entfernen</label>
+    <p class="hint" style="text-align:center;margin:6px 0 12px">Wappen mit dem Finger in den Rahmen schieben, mit dem Regler zoomen.</p>
+    <button class="big" id="cropOk" style="width:100%">Übernehmen</button>
+  </div>
+</div>
+<input type="file" accept="image/*" id="crestFile" hidden />
+
+<!-- ============ ARCHIV ============ -->
+<div class="overlay hidden" id="archive">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="ghost small hidden" id="arBack">←</button>
+      <h2 id="arTitle" style="margin:0;flex:1">Archiv</h2>
+      <button class="ghost small icon-btn" id="arClose">✕</button>
+    </div>
+    <div id="arBody"></div>
+  </div>
+</div>
+
+<!-- ============ WORT REINGERUFEN ============ -->
+<div class="overlay hidden" id="guessSheet">
+  <div class="sheet">
+    <div class="sheet-head"><h2 style="margin:0;flex:1">Wer hat’s reingerufen?</h2><button class="ghost small icon-btn" id="gsClose">✕</button></div>
+    <div class="vote-grid" id="gsGrid"></div>
+    <div class="spacer"></div>
+    <div class="row">
+      <button class="big" id="gsRight" style="flex:1" disabled>Richtig</button>
+      <button class="big ghost" id="gsWrong" style="flex:1" disabled>Falsch</button>
+    </div>
+    <p class="err" id="gsErr"></p>
+  </div>
+</div>
+
+<!-- QR groß -->
+<div class="qr-full hidden" id="qrFull" role="dialog" aria-label="QR-Code zum Beitreten">
+  <div class="qr-full-card">
+    <div class="eyebrow">Scannen zum Mitspielen</div>
+    <img id="qrFullImg" alt="QR-Code" />
+    <div class="code" id="qrFullCode"></div>
+    <div class="muted qr-url" id="qrFullUrl"></div>
+    <div class="muted" style="font-size:13px;margin-top:10px">Tippen zum Schließen</div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="common.js"></script>
+<script src="questions.js"></script>
+<script src="questions-more.js"></script>
+<script src="decks.js"></script>
+<script src="decks-hints.js"></script>
+<script src="careers-more.js"></script>
+<script src="careers.js"></script>
+<script src="clubs.js"></script>
+<script src="quiz-more.js"></script>
+<script src="quiz-more2.js"></script>
+<script src="quiz-more3.js"></script>
+<script src="quiz-more4.js"></script>
+<script src="quiz-school.js"></script>
+<script src="quiz-sprache.js"></script>
+<script src="quiz-more5.js"></script>
+<script src="quiz-final.js"></script>
+<script src="quiz.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const lc = (s) => s.toLowerCase();
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- Lokaler Speicher ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+let cfg = Object.assign(
+  { title: '', mode: 'host', names: [], custom: [], selected: [], saidCustom: [], saidSelected: [], perRound: 2, impCount: 1, hints: true, hintLevel: null },
+  store.get('umfrage-setup', {})
+);
+cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
+cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
+cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8 }, cfg.career || {});
+if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
+const SELF_NAMED = ['said', 'impostor', 'quiz', 'career']; // Spieler tragen sich selbst ein
+const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
+let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Verein: data:image/... }
+// Zentral auf dem Server gespeicherte Wappen { Verein: key } – stehen jedem Gerät sofort zur Verfügung
+let serverCrests = {};
+function loadServerCrests() {
+  fetch('/api/crests').then((r) => r.json()).then((d) => { serverCrests = d.crests || {}; if (current === 'setup') renderSetup(); }).catch(() => {});
+}
+loadServerCrests();
+cfg.decks = Object.assign({ sel: ['fussballer', 'laender', 'essen'], extra: {}, removed: {}, custom: [] }, cfg.decks || {});
+const save = () => store.set('umfrage-setup', cfg);
+
+// Icons & Logo
+for (const el of document.querySelectorAll('[data-ico]')) el.innerHTML = ICONS[el.dataset.ico] || '';
+$('logoMark').innerHTML = LOGO_SVG;
+for (const el of document.querySelectorAll('.logoMark2')) el.innerHTML = LOGO_SVG;
+$('menuBtn').innerHTML = ICONS.menu;
+$('drawerClose').innerHTML = ICONS.close;
+$('backHome').innerHTML = ICONS.back;
+
+// ---------- Ansichten ----------
+let current = 'home';
+function show(id) {
+  current = id;
+  for (const v of ['home', 'setup', 'game', 'settings', 'help']) $(v).classList.toggle('hidden', v !== id);
+  const mode = id === 'game' && state ? state.mode : id === 'setup' ? cfg.mode : null;
+  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career');
+  if (mode) document.body.classList.add(`m-${mode}`);
+  // App-Navigation unten: nur auf den Hauptseiten, nicht im Spiel oder in der Einrichtung
+  const tabs = ['home', 'settings', 'help'].includes(id);
+  $('tabbar').classList.toggle('hidden', !tabs);
+  document.body.classList.toggle('has-tabbar', tabs);
+  for (const b of document.querySelectorAll('[data-tabnav]')) b.classList.toggle('on', b.dataset.tabnav === id);
+  $('modePill').classList.toggle('hidden', !mode);
+  if (mode) $('modePill').innerHTML = `<img src="/logos/${mode}.svg" alt="" width="18" height="18" />${esc(MODES[mode].name)}`;
+  if (mode && $('setupLogo')) $('setupLogo').src = `/logos/${mode}.svg`;
+  if (id === 'home') renderHome();
+  updatePlayUI();
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+$('logo').onclick = (e) => { e.preventDefault(); show('home'); };
+
+function startSetup(mode) { cfg.mode = mode; save(); renderSetup(); show('setup'); }
+for (const b of document.querySelectorAll('.tile')) b.onclick = () => startSetup(b.dataset.mode);
+$('backHome').onclick = () => show('home');
+$('resumeCard').onclick = () => show('game');
+$('homeArchive').onclick = () => $('navArchive').click();
+// Tab-Leiste & Schnell-Beitreten
+$('tabbar').onclick = (e) => {
+  const b = e.target.closest('[data-tabnav]'); if (!b) return;
+  const t = b.dataset.tabnav;
+  if (t === 'archive') return $('navArchive').click();
+  if (t === 'join') { show('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); return setTimeout(() => $('homeJoinCode').focus(), 250); }
+  show(t); window.scrollTo(0, 0);
+};
+$('homeJoin').onsubmit = (e) => {
+  e.preventDefault();
+  const c = $('homeJoinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length < 4) { $('homeJoinCode').focus(); return toast('Bitte den 4-stelligen Code eingeben.'); }
+  location.href = `/play.html?r=${c}`;
+};
+
+function renderHome() {
+  const running = session && state && state.phase !== 'end';
+  $('resumeCard').classList.toggle('hidden', !running);
+  if (running) $('resumeSub').textContent = `${MODES[state.mode].name} · Code ${state.code}`;
+}
+
+// ---------- Menü ----------
+function openMenu() {
+  $('navGame').classList.toggle('hidden', !session || !state);
+  if (state) $('navGameSub').textContent = `${MODES[state.mode].name} · Code ${state.code}`;
+  for (const b of document.querySelectorAll('.nav-item[data-nav]')) b.classList.toggle('on', b.dataset.nav === current);
+  $('drawerWrap').classList.remove('hidden');
+}
+function closeMenu() { $('drawerWrap').classList.add('hidden'); }
+$('menuBtn').onclick = openMenu;
+$('drawerClose').onclick = closeMenu;
+$('drawerBg').onclick = closeMenu;
+$('navGame').onclick = () => show('game');
+for (const b of document.querySelectorAll('[data-nav]')) b.onclick = () => { if (b.dataset.nav === 'settings') renderSettings(); show(b.dataset.nav); };
+for (const b of document.querySelectorAll('.nav-item[data-newmode]')) {
+  b.onclick = () => {
+    if (session && state && state.phase !== 'end' && !confirm('Es läuft noch ein Spiel. Trotzdem ein neues einrichten? (Das laufende kannst du über das Menü wieder öffnen.)')) return;
+    startSetup(b.dataset.newmode);
+  };
+}
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+$('navInstall').onclick = () => {
+  if (installEvt) { installEvt.prompt(); installEvt = null; closeMenu(); }
+  else { show('help'); $('installHelp').scrollIntoView({ behavior: 'smooth' }); }
+};
+
+// ---------- Einstellungen ----------
+function renderSettings() {
+  for (const i of document.querySelectorAll('[data-set]')) i.checked = !!cfg.settings[i.dataset.set];
+  const n = archive.reduce((a, x) => a + x.questions.length, 0);
+  $('dataInfo').textContent = `Archiv: ${archive.filter((x) => x.questions.length).length} Sessions · ${n} Fragen · ${cfg.names.length} Namen · ${cfg.decks.custom.length} eigene Decks · ${quizSeen.size} Quizfragen schon gespielt`;
+}
+for (const i of document.querySelectorAll('[data-set]')) i.onchange = () => { cfg.settings[i.dataset.set] = i.checked; save(); };
+$('exportData').onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: 'votum', version: 2, setup: cfg, archive, crests: crestImgs }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `votum-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('importData').onclick = () => $('importFile').click();
+$('importFile').onchange = async () => {
+  const f = $('importFile').files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.app !== 'votum') throw new Error();
+    for (const sess of data.archive || []) if (!archive.some((x) => x.id === sess.id)) archive.push(sess);
+    archive.sort((a, b) => b.date - a.date);
+    saveArchive();
+    if (data.setup && confirm('Auch Namen, Fragen, Decks und Einstellungen aus der Sicherung übernehmen?')) {
+      cfg = Object.assign(cfg, data.setup); save(); $('title').value = cfg.title; renderNames(); renderSetup();
+    }
+    if (data.crests && typeof data.crests === 'object') { Object.assign(crestImgs, data.crests); saveCrestImgs(); }
+    toast('Sicherung geladen ✓');
+  } catch { toast('Das ist keine gültige Votum-Sicherung.'); }
+  $('importFile').value = '';
+  renderSettings();
+};
+$('clearSeen').onclick = () => { if (confirm('Alle Quizfragen wieder als „neu“ markieren?')) { quizSeen = new Set(); saveSeen(); renderSettings(); toast('Zurückgesetzt'); } };
+$('clearArchive').onclick = () => { if (confirm('Wirklich das komplette Archiv löschen?')) { archive = []; saveArchive(); renderSettings(); toast('Archiv geleert'); } };
+$('resetAll').onclick = () => {
+  if (!confirm('Alles zurücksetzen? Namen, Fragen, Decks, Wappen, Archiv und Einstellungen werden gelöscht.')) return;
+  for (const k of ['umfrage-setup', 'umfrage-archiv', 'umfrage-host', 'career-crest-img']) store.del(k);
+  location.reload();
+};
+
+// ---------- Einrichtung ----------
+const isQuestionMode = (m) => !['impostor', 'quiz', 'career'].includes(m);
+function renderSetup() {
+  const m = cfg.mode;
+  $('setupEyebrow').textContent = MODES[m].name;
+  $('qSummary').classList.toggle('hidden', !isQuestionMode(m));
+  $('deckSummary').classList.toggle('hidden', m !== 'impostor');
+  $('optSaid').classList.toggle('hidden', m !== 'said');
+  $('optImp').classList.toggle('hidden', m !== 'impostor');
+  $('optQuiz').classList.toggle('hidden', m !== 'quiz');
+  $('quizSummary').classList.toggle('hidden', m !== 'quiz');
+  $('hostPlaysRow').classList.toggle('hidden', m === 'quiz' || m === 'career');
+  $('careerSummary').classList.toggle('hidden', m !== 'career');
+  $('optCareer').classList.toggle('hidden', m !== 'career');
+  // Namen gibt der Moderator nur bei "Wer würde am ehesten?" vor – sonst melden sich die Spieler selbst an
+  $('namesPanel').classList.toggle('hidden', SELF_NAMED.includes(m));
+  $('selfJoinInfo').classList.toggle('hidden', !SELF_NAMED.includes(m));
+  for (const b of $('crScoreSel').children) b.classList.toggle('on', b.dataset.v === cfg.career.scoring);
+  const crAuto = cfg.career.flow === 'auto';
+  for (const b of $('crModeSel').children) b.classList.toggle('on', b.dataset.v === (crAuto ? 'auto' : 'host'));
+  for (const b of $('crSecSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoSec);
+  $('crModeInfo').textContent = crAuto ? 'Dieses Gerät moderiert selbst: Mannschaften kommen per Timer, Antworten werden automatisch geprüft.' : 'Du deckst die Vereine auf und bewertest die Antworten.';
+  $('crSecRow').classList.toggle('hidden', !crAuto);
+  $('crAutoFreeRow').classList.toggle('hidden', crAuto);
+  $('crScoreInfo').textContent = cfg.career.scoring === 'one' ? 'Jeder richtig erratene Spieler = 1 Punkt.' : 'Versteckte Vereine + 1 – früh raten lohnt sich.';
+  for (const b of $('hintSel').children) b.classList.toggle('on', +b.dataset.n === cfg.hintLevel);
+  $('hintInfo').textContent = ['Impostor bekommt keinen Hinweis.', '1 Hinweiswort', '2 Hinweiswörter', '3 Hinweiswörter'][cfg.hintLevel];
+  for (const b of $('crAutoSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoFree);
+  for (const b of $('crCrestSel').children) b.classList.toggle('on', (b.dataset.v === '1') === !!cfg.career.crestOnly);
+  const ownCrests = new Set([...Object.keys(cfg.career.crests), ...Object.keys(crestImgs), ...Object.keys(serverCrests)].filter((c) => ALL_CLUBS.includes(c))).size;
+  $('crCrestInfo').textContent = ownCrests ? `${ownCrests} von ${ALL_CLUBS.length} Wappen verfügbar – zentral gespeichert, Handys laden sie automatisch.` : 'Original-Wappen laden oder Farbschilde nutzen.';
+  if (m === 'career') { const fresh = CAREERS.filter((c) => !careerSeen.has(c.name)).length; $('careerCount').textContent = `${CAREERS.length} Spieler · ${fresh} neu`; }
+  renderQuizSetup();
+  for (const b of $('perRound').children) b.classList.toggle('on', +b.dataset.n === cfg.perRound);
+  for (const b of $('impCount').children) b.classList.toggle('on', +b.dataset.n === cfg.impCount);
+  $('setupAllowSubmit').checked = !!cfg.settings.allowSubmit;
+  $('setupHostPlays').checked = !!cfg.settings.hostPlays;
+  pickTarget = 'setup';
+  renderQSummary();
+  renderDeckGrid();
+}
+function renderQSummary() {
+  if (!isQuestionMode(cfg.mode)) return;
+  const P = pool();
+  const list = cfg[P.sel];
+  $('qSumLabel').textContent = P.said ? 'Meinungsfragen' : 'Fragen';
+  $('qSumCount').textContent = `${list.length} ausgewählt`;
+  $('qPreview').innerHTML = list.slice(0, 4).map((q) => `<li>${esc(q)}</li>`).join('') + (list.length > 4 ? `<li class="muted">+ ${list.length - 4} weitere</li>` : '');
+  $('openPicker').textContent = list.length ? 'Auswahl bearbeiten' : 'Fragen auswählen';
+}
+$('perRound').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.perRound = +b.dataset.n; save(); renderSetup(); };
+$('impCount').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.impCount = +b.dataset.n; save(); renderSetup(); };
+$('setupAllowSubmit').onchange = () => { cfg.settings.allowSubmit = $('setupAllowSubmit').checked; save(); };
+$('hintSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.hintLevel = +b.dataset.n; cfg.hints = cfg.hintLevel > 0; save(); renderSetup(); };
+$('crModeSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.flow = b.dataset.v; save(); renderSetup(); };
+$('crSecSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.career.autoSec = +b.dataset.n; save(); renderSetup(); };
+$('crScoreSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.scoring = b.dataset.v; save(); renderSetup(); };
+$('setupHostPlays').onchange = () => { cfg.settings.hostPlays = $('setupHostPlays').checked; save(); };
+$('title').value = cfg.title;
+$('title').oninput = () => { cfg.title = $('title').value; save(); };
+
+// ---------- Wer ist der Spieler? (Einrichtung) ----------
+let careerSeen = new Set(store.get('career-seen', []));
+// Wappen: eigenes Bild (falls hinterlegt) oder Schild in Vereinsfarben
+// Hochgeladene Wappen liegen getrennt (größer), damit die Einstellungen nie am Speicherplatz scheitern
+const saveCrestImgs = () => {
+  try { localStorage.setItem('career-crest-img', JSON.stringify(crestImgs)); return true; }
+  catch { alert('Der Speicher auf diesem Gerät ist voll – das Bild konnte nicht gespeichert werden.'); crestImgs = store.get('career-crest-img', {}); return false; }
+};
+const badgeFor = (club) => ({ ...clubStyle(club), img: crestImgs[club] || cfg.career.crests[club] || (serverCrests[club] ? `/crest/${serverCrests[club]}` : '') });
+// Bilder werden einmal gesammelt geschickt (nicht pro Station), Links stecken im Wappen selbst
+const careerPool = () => CAREERS.map((c) => ({ ...c, seen: careerSeen.has(c.name), stints: c.stints.map((st) => ({ ...st, badge: { ...clubStyle(st.club), img: cfg.career.crests[st.club] || '' } })) }));
+$('crCrestSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.crestOnly = b.dataset.v === '1'; save(); renderSetup(); };
+function renderCrests() {
+  const q = $('csSearch').value.trim().toLowerCase();
+  $('csList').innerHTML = ALL_CLUBS.filter((c) => !q || c.toLowerCase().includes(q))
+    .map((c) => crestRowHTML(c))
+    .join('');
+}
+function crestRowHTML(c) {
+  const up = !!crestImgs[c];
+  return `<div class="crest-row" data-row="${esc(c)}">${crestHTML(badgeFor(c), { size: 30 })}<span class="cs-name">${esc(c)}</span>
+    <input type="url" inputmode="url" data-club="${esc(c)}" value="${esc(up ? '' : cfg.career.crests[c] || '')}" placeholder="${up ? 'Eigenes Bild ✓' : 'Bild-Link'}" ${up ? 'disabled' : ''} />
+    <span class="cs-btns"><button type="button" class="ghost small icon-btn" data-upload="${esc(c)}" title="Screenshot wählen">📷</button>${up || cfg.career.crests[c] ? `<button type="button" class="ghost small icon-btn" data-clear="${esc(c)}" title="Entfernen">✕</button>` : ''}</span></div>`;
+}
+const refreshCrestRow = (c) => { const row = [...$('csList').children].find((r) => r.dataset.row === c); if (row) row.outerHTML = crestRowHTML(c); };
+let cropClub = null, cropImg = null, crop = { z: 1, x: 0, y: 0 };
+$('csList').onclick = (e) => {
+  const up = e.target.closest('[data-upload]');
+  if (up) { cropClub = up.dataset.upload; $('crestFile').value = ''; $('crestFile').click(); return; }
+  const cl = e.target.closest('[data-clear]');
+  if (cl) { const c = cl.dataset.clear; delete crestImgs[c]; delete cfg.career.crests[c]; saveCrestImgs(); save(); refreshCrestRow(c); }
+};
+$('crestFile').onchange = () => {
+  const f = $('crestFile').files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => { cropImg = img; crop = { z: 1, x: 0, y: 0 }; $('cropZoom').value = 1; $('cropTitle').textContent = cropClub; $('cropSheet').classList.remove('hidden'); drawCrop(); };
+  img.onerror = () => alert('Das Bild konnte nicht geladen werden.');
+  img.src = url;
+};
+// Zuschneiden: Bild wird im quadratischen Rahmen verschoben und gezoomt
+// Zeichnet das Bild; out = nur der Rahmen-Ausschnitt (für das gespeicherte Wappen)
+const FRAME = 0.09;
+function cropDraw(ctx, size, out) {
+  const k = out ? size / (600 * (1 - 2 * FRAME)) : size / 600;
+  const off = out ? -600 * FRAME * k : 0;
+  const base = Math.min(600 / cropImg.width, 600 / cropImg.height);
+  const sc = base * crop.z * k;
+  ctx.clearRect(0, 0, size, size);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(cropImg, off + 300 * k + crop.x * k - (cropImg.width * sc) / 2, off + 300 * k + crop.y * k - (cropImg.height * sc) / 2, cropImg.width * sc, cropImg.height * sc);
+  if ($('cropBg').checked) removeBg(ctx, size);
+}
+// Hintergrund entfernen: vom Rand aus alle Pixel, die der Randfarbe ähneln, durchsichtig machen
+function removeBg(ctx, size) {
+  const im = ctx.getImageData(0, 0, size, size), d = im.data;
+  const seen = new Uint8Array(size * size), stack = [];
+  const ref = [0, size - 1, size * (size - 1), size * size - 1].map((i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
+  const near = (i) => d[i * 4 + 3] < 20 || ref.some((r) => Math.abs(d[i * 4] - r[0]) + Math.abs(d[i * 4 + 1] - r[1]) + Math.abs(d[i * 4 + 2] - r[2]) < 60);
+  for (let i = 0; i < size; i++) stack.push(i, size * (size - 1) + i, i * size, i * size + size - 1);
+  while (stack.length) {
+    const i = stack.pop();
+    if (seen[i]) continue;
+    seen[i] = 1;
+    if (!near(i)) continue;
+    d[i * 4 + 3] = 0;
+    const x = i % size, y = (i / size) | 0;
+    if (x > 0) stack.push(i - 1); if (x < size - 1) stack.push(i + 1);
+    if (y > 0) stack.push(i - size); if (y < size - 1) stack.push(i + size);
+  }
+  ctx.putImageData(im, 0, 0);
+}
+function drawCrop() { cropDraw($('cropCanvas').getContext('2d', { willReadFrequently: true }), 600); }
+$('cropBg').onchange = drawCrop;
+$('cropZoom').oninput = () => { crop.z = +$('cropZoom').value; drawCrop(); };
+$('cropCanvas').onwheel = (e) => { e.preventDefault(); crop.z = Math.min(10, Math.max(1, crop.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); $('cropZoom').value = crop.z; drawCrop(); };
+{
+  const pts = new Map(); let pinch = null;
+  const cv = $('cropCanvas');
+  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+  cv.onpointermove = (e) => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const k = 600 / cv.clientWidth;
+    if (pts.size === 1) { crop.x += (e.clientX - p.x) * k; crop.y += (e.clientY - p.y) * k; }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch) { crop.z = Math.min(10, Math.max(1, crop.z * (d / pinch))); $('cropZoom').value = crop.z; }
+      pinch = d;
+    }
+    drawCrop();
+  };
+  cv.onpointerup = cv.onpointercancel = (e) => { pts.delete(e.pointerId); pinch = null; };
+}
+const closeCrop = () => { $('cropSheet').classList.add('hidden'); if (cropImg) URL.revokeObjectURL(cropImg.src); cropImg = null; };
+$('cropCancel').onclick = closeCrop;
+$('cropOk').onclick = () => {
+  const out = document.createElement('canvas'); out.width = out.height = 128;
+  cropDraw(out.getContext('2d', { willReadFrequently: true }), 128, true);
+  let data = out.toDataURL('image/webp', 0.88); // mit Transparenz
+  if (!data.startsWith('data:image/webp')) data = out.toDataURL('image/png');
+  crestImgs[cropClub] = data; delete cfg.career.crests[cropClub];
+  cfg.career.own = [...new Set([...(cfg.career.own || []), cropClub])];
+  if (saveCrestImgs()) save();
+  refreshCrestRow(cropClub);
+  closeCrop();
+}
+$('crCrestEdit').onclick = () => { $('csSearch').value = ''; renderCrests(); $('crestSheet').classList.remove('hidden'); };
+$('csSearch').oninput = renderCrests;
+$('csList').onchange = (e) => {
+  const inp = e.target.closest('[data-club]'); if (!inp) return;
+  const v = inp.value.trim();
+  if (v && !/^https?:\/\/\S+$/i.test(v)) { inp.value = ''; alert('Bitte einen Link mit https:// einfügen.'); return; }
+  if (v) cfg.career.crests[inp.dataset.club] = v; else delete cfg.career.crests[inp.dataset.club];
+  save();
+  refreshCrestRow(inp.dataset.club);
+};
+// Original-Wappen automatisch von Wikipedia laden (Vereinsartikel → Seitenbild), verkleinert speichern
+const WIKI_API = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&action=query&prop=pageimages&piprop=thumbnail&pithumbsize=160&pilicense=any&redirects=1';
+async function wikiThumbs(titles) {
+  const r = await fetch(`${WIKI_API}&titles=${encodeURIComponent(titles.join('|'))}`);
+  const q = (await r.json()).query || {};
+  const hop = new Map([...(q.normalized || []), ...(q.redirects || [])].map((x) => [x.from, x.to]));
+  const byTitle = new Map(Object.values(q.pages || {}).filter((pg) => pg.thumbnail).map((pg) => [pg.title, pg.thumbnail.source]));
+  const out = new Map();
+  for (const t of titles) { let x = t; for (let i = 0; i < 4 && hop.has(x); i++) x = hop.get(x); if (byTitle.has(x)) out.set(t, byTitle.get(x)); }
+  return out;
+}
+async function wikiSearchThumb(club) {
+  const r = await fetch(`${WIKI_API.replace('&redirects=1', '')}&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(club + ' football club')}`);
+  const pg = Object.values((await r.json()).query?.pages || {})[0];
+  const src = pg?.thumbnail?.source || '';
+  return /logo|crest|badge|emblem|escudo|wappen|\.svg/i.test(src) ? src : '';
+}
+// Bild verkleinert als data-URL (verrät auf den Handys keinen Dateinamen); klappt das nicht, bleibt der Link
+function shrinkImage(src) {
+  return new Promise((res) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const k = Math.min(120 / img.width, 120 / img.height);
+        c.getContext('2d').drawImage(img, 64 - (img.width * k) / 2, 64 - (img.height * k) / 2, img.width * k, img.height * k);
+        let d = c.toDataURL('image/webp', 0.9);
+        if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+        res(d);
+      } catch { res(null); }
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+let autoBusy = false;
+$('csAuto').onclick = async () => {
+  if (autoBusy) return;
+  const todo = ALL_CLUBS.filter((c) => !crestImgs[c] && !cfg.career.crests[c]);
+  if (!todo.length) { $('csAutoMsg').textContent = 'Alle Vereine haben schon ein Wappen.'; return; }
+  autoBusy = true; $('csAuto').disabled = true;
+  const msg = (t) => ($('csAutoMsg').textContent = t);
+  const found = new Map(); const missing = [];
+  try {
+    msg('Suche Wappen …');
+    for (let i = 0; i < todo.length; i += 50) {
+      const part = todo.slice(i, i + 50);
+      const th = await wikiThumbs(part.map((c) => CLUB_WIKI[c] || c));
+      part.forEach((c) => { const src = th.get(CLUB_WIKI[c] || c); if (src) found.set(c, src); else missing.push(c); });
+    }
+    for (const c of missing.splice(0)) { const src = await wikiSearchThumb(c).catch(() => ''); if (src) found.set(c, src); else missing.push(c); }
+    const imgs = {}, links = {}; let n = 0;
+    const list = [...found];
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (list.length) {
+        const [c, src] = list.shift();
+        const d = await shrinkImage(src);
+        if (d) imgs[c] = d; else links[c] = src;
+        msg(`Lade Wappen … ${++n}/${found.size}`);
+      }
+    }));
+    Object.assign(crestImgs, imgs);
+    if (!saveCrestImgs()) { for (const c of Object.keys(imgs)) delete crestImgs[c]; Object.assign(links, Object.fromEntries(Object.keys(imgs).map((c) => [c, found.get(c)]))); }
+    Object.assign(cfg.career.crests, links); save();
+    msg(`${found.size} Wappen geladen${missing.length ? ` · ${missing.length} nicht gefunden (Farbschild bleibt)` : ' ✓'}`);
+  } catch {
+    msg('Wikipedia ist gerade nicht erreichbar – bitte später nochmal versuchen.');
+  }
+  autoBusy = false; $('csAuto').disabled = false;
+  renderCrests();
+};
+$('csClear').onclick = () => {
+  if (!confirm('Alle eigenen Wappen entfernen? Dann gibt es wieder die Farbschilde.')) return;
+  crestImgs = {}; cfg.career.crests = {}; saveCrestImgs(); save(); renderCrests(); $('csAutoMsg').textContent = '';
+};
+const closeCrests = () => { $('crestSheet').classList.add('hidden'); renderSetup(); };
+$('csDone').onclick = closeCrests;
+$('crestSheet').onclick = (e) => { if (e.target === $('crestSheet')) closeCrests(); };
+$('crAutoSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.career.autoFree = +b.dataset.n; save(); renderSetup(); };
+
+// ---------- Wer fliegt? (Einrichtung) ----------
+// Gedächtnis: welche Fragen auf diesem Gerät schon gestellt wurden (damit sie sich nicht wiederholen)
+let quizSeen = new Set(store.get('quiz-seen', []));
+const saveSeen = () => store.set('quiz-seen', [...quizSeen].slice(-8000));
+function markSeen(list) {
+  let added = false;
+  for (const q of list) if (q && !quizSeen.has(q)) { quizSeen.add(q); added = true; }
+  if (added) saveSeen();
+}
+function quizOwn() {
+  return cfg.quiz.own.split('\n').map((l) => l.split('|')).filter((x) => x.length >= 2 && x[0].trim() && x.slice(1).join('|').trim())
+    .map((x) => ({ q: x[0].trim(), a: x.slice(1).join('|').trim(), d: 'eigene' }));
+}
+function quizPool() {
+  const finalsOnly = new Set(QUIZ_FINALS.map((x) => x.q));
+  return [...QUIZ.filter((x) => cfg.quiz.levels.includes(x.d) && !finalsOnly.has(x.q)), ...quizOwn()].map((x) => ({ ...x, seen: quizSeen.has(x.q) }));
+}
+const finalPool = () => QUIZ_FINALS.map((x) => ({ ...x, seen: quizSeen.has(x.q) }));
+function renderQuizSetup() {
+  if (cfg.mode !== 'quiz') return;
+  const z = cfg.quiz;
+  $('levelChips').innerHTML = QUIZ_LEVELS
+    .map((l) => `<button type="button" class="deck${z.levels.includes(l.id) ? ' on' : ''}" data-lvl="${l.id}"><span class="dot" style="background:${l.color}"></span><span class="deck-name">${l.name}</span><span class="deck-n">${QUIZ.filter((x) => x.d === l.id).length}</span></button>`)
+    .join('');
+  const pl = quizPool();
+  const fresh = pl.filter((x) => !x.seen).length;
+  $('quizCount').textContent = `${pl.length} Fragen · ${fresh} neu`;
+  $('quizOwnCount').textContent = quizOwn().length ? `(${quizOwn().length})` : '';
+  for (const b of $('qLives').children) b.classList.toggle('on', +b.dataset.n === z.lives);
+  for (const b of $('qType').children) b.classList.toggle('on', b.dataset.v === z.type);
+  for (const b of $('qTimePre').children) b.classList.toggle('on', +b.dataset.n === z.time);
+  for (const b of $('qPer').children) b.classList.toggle('on', +b.dataset.n === z.per);
+  if (document.activeElement !== $('qTime')) $('qTime').value = z.time;
+  $('qTimeRow').classList.toggle('hidden', z.type !== 'time');
+  $('qCountRow').classList.toggle('hidden', z.type !== 'count');
+}
+$('levelChips').onclick = (e) => {
+  const b = e.target.closest('[data-lvl]'); if (!b) return;
+  const l = cfg.quiz.levels;
+  cfg.quiz.levels = l.includes(b.dataset.lvl) ? l.filter((x) => x !== b.dataset.lvl) : [...l, b.dataset.lvl];
+  save(); renderQuizSetup();
+};
+$('quizOwn').value = cfg.quiz.own;
+$('quizOwn').oninput = () => { cfg.quiz.own = $('quizOwn').value; save(); renderQuizSetup(); };
+const segN = (id, key) => { $(id).onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.quiz[key] = +b.dataset.n; save(); renderQuizSetup(); }; };
+segN('qLives', 'lives'); segN('qTimePre', 'time'); segN('qPer', 'per');
+$('qType').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.quiz.type = b.dataset.v; save(); renderQuizSetup(); };
+$('qTime').oninput = () => { const v = Math.round(+$('qTime').value); if (v >= 10 && v <= 1800) { cfg.quiz.time = v; save(); renderQuizSetup(); } };
+
+// ---------- Namen ----------
+function renderNames() {
+  $('chips').innerHTML = cfg.names
+    .map((n, i) => `<span class="chip" style="background:${colorFor(i)}">${esc(n)}<button data-i="${i}" title="Entfernen">✕</button></span>`)
+    .join('');
+  $('nameCount').textContent = cfg.names.length ? `(${cfg.names.length})` : '';
+}
+function addNames(list) {
+  for (const raw of list) {
+    const n = raw.trim().slice(0, 40);
+    if (n && !cfg.names.some((x) => lc(x) === lc(n))) cfg.names.push(n);
+  }
+  save(); renderNames();
+}
+$('nameForm').onsubmit = (e) => { e.preventDefault(); addNames([$('nameInput').value]); $('nameInput').value = ''; $('nameInput').focus(); };
+$('chips').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; cfg.names.splice(+b.dataset.i, 1); save(); renderNames(); };
+$('pasteNames').onclick = () => { const t = prompt('Namen eingeben – getrennt durch Komma oder Zeilenumbruch:'); if (t) addNames(t.split(/[,\n;]/)); };
+$('clearNames').onclick = () => { if (cfg.names.length && confirm('Alle Namen löschen?')) { cfg.names = []; save(); renderNames(); } };
+
+// ---------- Archiv (Daten) ----------
+let archive = store.get('umfrage-archiv', []);
+const saveArchive = () => store.set('umfrage-archiv', archive);
+function archiveSession(id, title, mode) {
+  let s = archive.find((x) => x.id === id);
+  if (!s) { s = { id, title: title || 'Ohne Titel', mode, date: Date.now(), questions: [] }; archive.unshift(s); saveArchive(); }
+  return s;
+}
+function archiveAdd(id, text, src) {
+  const s = archive.find((x) => x.id === id);
+  if (!s || s.questions.some((q) => lc(q.t) === lc(text))) return;
+  s.questions.push({ t: text, src });
+  saveArchive();
+}
+
+// ---------- Fragen-Auswahl (Fenster) ----------
+let pickTarget = 'setup'; // 'setup' -> gespeicherte Auswahl | 'lobby' -> Fragen des laufenden Spiels
+let lobbyQs = [];
+let activeCat = null;
+
+function pool() {
+  const mode = pickTarget === 'lobby' && state ? state.mode : cfg.mode;
+  return mode === 'said'
+    ? { cats: PROMPT_CATEGORIES, all: PROMPTS, sel: 'saidSelected', custom: 'saidCustom', said: true }
+    : { cats: CATEGORIES, all: SUGGESTIONS, sel: 'selected', custom: 'custom', said: false };
+}
+const customs = () => cfg[pool().custom];
+const pickList = () => (pickTarget === 'lobby' ? lobbyQs : cfg[pool().sel]);
+function setPickList(list) {
+  if (pickTarget === 'lobby') {
+    lobbyQs = list;
+    if (session) socket.emit('host:questions', { ...session, questions: list });
+    renderLobbyExtras();
+  } else {
+    cfg[pool().sel] = list;
+    save();
+    renderQSummary();
+  }
+  renderPicker();
+  if (!$('archive').classList.contains('hidden')) renderArchive();
+}
+const isPicked = (q) => pickList().some((x) => lc(x) === lc(q));
+const togglePick = (q) => setPickList(isPicked(q) ? pickList().filter((x) => lc(x) !== lc(q)) : [...pickList(), q]);
+function addPicks(qs) {
+  const list = pickList().slice();
+  for (const q of qs) if (!list.some((x) => lc(x) === lc(q))) list.push(q);
+  setPickList(list);
+}
+function openPicker(target) {
+  pickTarget = target;
+  activeCat = null;
+  $('qSearch').value = '';
+  renderPicker();
+  $('pickerSheet').classList.remove('hidden');
+}
+$('openPicker').onclick = () => openPicker('setup');
+$('lobbyEdit').onclick = () => { if (state?.mode === 'impostor') openDecks(true); else openPicker('lobby'); };
+$('pickerDone').onclick = () => $('pickerSheet').classList.add('hidden');
+$('pickerSheet').onclick = (e) => { if (e.target === $('pickerSheet')) $('pickerSheet').classList.add('hidden'); };
+
+function renderPicker() {
+  const P = pool();
+  const list = pickList();
+  $('qTitle').textContent = P.said ? 'Meinungsfragen' : 'Fragen';
+  $('qInput').placeholder = P.said ? 'Eigene Meinungsfrage, z. B. Was hältst du von …?' : 'Eigene Frage, z. B. Wer würde am ehesten …?';
+  $('selectedList').innerHTML = list
+    .map((q, i) => `<li class="q-item on"><span class="q-text">${esc(q)}</span>
+      <button class="ghost small icon-btn" data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Nach oben">↑</button>
+      <button class="ghost small icon-btn" data-rm="${i}" title="Rausnehmen">✕</button></li>`)
+    .join('');
+  $('noSelected').classList.toggle('hidden', list.length > 0);
+  $('qCount').textContent = `${list.length} im Spiel`;
+  $('selCount').textContent = `(${list.length})`;
+
+  const cats = [...(customs().length ? [{ id: 'own', name: 'Eigene', emoji: '✏️', questions: customs() }] : []), ...P.cats];
+  if (!cats.some((c) => c.id === activeCat)) activeCat = cats[0].id;
+  const search = lc($('qSearch').value.trim());
+  $('catChips').innerHTML = cats
+    .map((c) => {
+      const n = c.questions.filter(isPicked).length;
+      return `<button type="button" class="cat${!search && c.id === activeCat ? ' on' : ''}" data-cat="${c.id}">${c.emoji} ${esc(c.name)}${n ? ` <span class="badge">${n}</span>` : ''}</button>`;
+    })
+    .join('');
+  let shown, cat = null;
+  if (search) shown = [...new Set([...customs(), ...P.all])].filter((q) => lc(q).includes(search));
+  else { cat = cats.find((c) => c.id === activeCat); shown = cat.questions; }
+  $('catTools').innerHTML = cat
+    ? `<button type="button" class="ghost small" id="catAll">＋ Alle aus „${esc(cat.name)}“</button>`
+    : `<span class="muted">${shown.length} Treffer</span>`;
+  $('suggestList').innerHTML = shown
+    .map((q) => {
+      const on = isPicked(q), own = customs().includes(q);
+      return `<li class="q-item${on ? ' on' : ''}" data-q="${esc(q)}"><span class="box"></span>
+        <span class="q-text">${esc(q)}</span>
+        ${own ? '<button class="ghost small icon-btn del" title="Eigene Frage löschen">🗑</button>' : ''}</li>`;
+    })
+    .join('') || '<li class="empty">Keine Fragen gefunden.</li>';
+}
+$('catChips').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; activeCat = b.dataset.cat; $('qSearch').value = ''; renderPicker(); };
+$('catTools').onclick = (e) => {
+  if (!e.target.closest('#catAll')) return;
+  const cats = [{ id: 'own', questions: customs() }, ...pool().cats];
+  addPicks(cats.find((c) => c.id === activeCat).questions);
+};
+$('qSearch').oninput = renderPicker;
+$('suggestList').onclick = (e) => {
+  const li = e.target.closest('li[data-q]'); if (!li) return;
+  const q = li.dataset.q;
+  if (e.target.closest('.del')) { cfg[pool().custom] = customs().filter((x) => x !== q); save(); renderPicker(); }
+  else togglePick(q);
+};
+$('selectedList').onclick = (e) => {
+  const up = e.target.closest('[data-up]'), rm = e.target.closest('[data-rm]');
+  const list = pickList().slice();
+  if (up) { const i = +up.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; }
+  else if (rm) list.splice(+rm.dataset.rm, 1);
+  else return;
+  setPickList(list);
+};
+$('qForm').onsubmit = (e) => {
+  e.preventDefault();
+  const q = $('qInput').value.trim().slice(0, 200);
+  if (!q) return;
+  if (!customs().some((x) => lc(x) === lc(q)) && !pool().all.some((x) => lc(x) === lc(q))) customs().unshift(q);
+  save();
+  if (pickTarget === 'lobby' && session?.archiveId) archiveAdd(session.archiveId, q, 'host');
+  $('qInput').value = '';
+  addPicks([q]);
+};
+$('random10').onclick = () => addPicks(shuffle(pool().all.filter((q) => !isPicked(q))).slice(0, 10));
+$('shuffleSel').onclick = () => setPickList(shuffle(pickList().slice()));
+$('clearSel').onclick = () => { if (!pickList().length || confirm('Alle ausgewählten Fragen rausnehmen?')) setPickList([]); };
+
+// ---------- Archiv-Fenster ----------
+let arView = null;
+const fmtDate = (t) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+function renderArchive() {
+  const s = arView && archive.find((x) => x.id === arView);
+  $('arBack').classList.toggle('hidden', !s);
+  if (!s) {
+    arView = null;
+    $('arTitle').textContent = 'Archiv';
+    const list = archive.filter((x) => x.questions.length);
+    $('arBody').innerHTML = list.length
+      ? `<p class="muted" style="margin-top:0">Wähle eine Session, um Fragen daraus zu übernehmen.</p><ul class="q-list">${list
+          .map((x) => `<li class="q-item session" data-s="${esc(x.id)}"><span class="step" style="background:var(--soft);color:var(--text)">${ICONS[x.mode] || ICONS.archive}</span><span class="q-text"><b>${esc(x.title)}</b><br><span class="muted">${fmtDate(x.date)} · ${x.questions.length} ${x.questions.length === 1 ? 'Frage' : 'Fragen'}</span></span><span class="chev">›</span></li>`)
+          .join('')}</ul>`
+      : '<div class="empty">Noch leer. Jede Frage, die du oder die Spieler eintippen, landet hier automatisch – sortiert nach Session.</div>';
+    return;
+  }
+  $('arTitle').textContent = s.title;
+  const all = s.questions.every((q) => isPicked(q.t));
+  $('arBody').innerHTML = `<p class="muted" style="margin-top:0">${fmtDate(s.date)} · Tippe auf eine Frage, um sie ins Spiel zu nehmen.</p>
+    <div class="toolbar" style="margin-bottom:10px">
+      <button class="small" id="arAll" ${all ? 'disabled' : ''}>Alle übernehmen</button>
+      <button class="ghost small" id="arDel">Session löschen</button>
+    </div>
+    <ul class="q-list">${s.questions
+      .map((q, i) => `<li class="q-item${isPicked(q.t) ? ' on' : ''}" data-i="${i}"><span class="box"></span>
+        <span class="q-text">${esc(q.t)}</span><span class="tag">${q.src === 'spieler' ? 'Spieler' : 'Host'}</span></li>`)
+      .join('')}</ul>`;
+}
+function openArchive() { arView = null; renderArchive(); $('archive').classList.remove('hidden'); }
+$('openArchive').onclick = openArchive;
+$('openArchive2').onclick = () => { pickTarget = 'setup'; openArchive(); };
+$('navArchive').onclick = () => {
+  closeMenu();
+  const inLobbyPicker = current === 'game' && state?.phase === 'lobby' && state.mode !== 'impostor';
+  if (inLobbyPicker) pickTarget = 'lobby';
+  else {
+    if (current !== 'setup' || !isQuestionMode(cfg.mode)) { if (!isQuestionMode(cfg.mode)) cfg.mode = 'host'; renderSetup(); show('setup'); }
+    pickTarget = 'setup';
+  }
+  openArchive();
+};
+$('arClose').onclick = () => $('archive').classList.add('hidden');
+$('archive').onclick = (e) => { if (e.target === $('archive')) $('archive').classList.add('hidden'); };
+$('arBack').onclick = () => { arView = null; renderArchive(); };
+$('arBody').onclick = (e) => {
+  const sess = e.target.closest('[data-s]');
+  if (sess) { arView = sess.dataset.s; return renderArchive(); }
+  const s = archive.find((x) => x.id === arView); if (!s) return;
+  if (e.target.closest('#arAll')) { addPicks(s.questions.map((q) => q.t)); toast('Fragen übernommen ✓'); }
+  else if (e.target.closest('#arDel')) {
+    if (!confirm(`Session „${s.title}“ aus dem Archiv löschen?`)) return;
+    archive = archive.filter((x) => x !== s); saveArchive(); arView = null;
+  } else {
+    const li = e.target.closest('[data-i]'); if (!li) return;
+    togglePick(s.questions[+li.dataset.i].t);
+  }
+  renderArchive();
+};
+
+// ---------- Wort-Decks ----------
+function allDecks() {
+  return [
+    ...DECKS.map((d) => ({ ...d, builtin: true })),
+    ...cfg.decks.custom.map((d) => ({ id: d.id, name: d.name, emoji: '✏️', words: d.words.map((w) => ({ w, h: d.name })), builtin: false })),
+  ];
+}
+function deckWords(d) {
+  const removed = new Set((cfg.decks.removed[d.id] || []).map(lc));
+  const extra = (cfg.decks.extra[d.id] || []).map((w) => ({ w, h: d.name }));
+  return [...d.words.filter((x) => !removed.has(lc(x.w))), ...extra];
+}
+// Hinweiswörter für den Impostor (passend, aber nicht zu offensichtlich); Fallback: Gruppe + Deck
+function hintWords(w, group, deck) {
+  const own = typeof DECK_HINTS === 'object' ? DECK_HINTS[w] : null;
+  const list = own ? own.split(',').map((t) => t.trim()).filter(Boolean) : [];
+  for (const x of [group, deck]) if (x && list.length < 3 && !list.includes(x)) list.push(x);
+  return list.slice(0, 3);
+}
+function wordPool() {
+  const out = [];
+  for (const d of allDecks()) if (cfg.decks.sel.includes(d.id)) for (const x of deckWords(d)) out.push({ w: x.w, d: d.name, h: x.h, hs: hintWords(x.w, x.h, d.name) });
+  return out;
+}
+function renderDeckGrid() {
+  const decks = allDecks();
+  $('deckGrid').innerHTML = decks
+    .map((d) => `<button type="button" class="deck${cfg.decks.sel.includes(d.id) ? ' on' : ''}" data-deck="${d.id}"><span class="deck-emoji">${d.emoji}</span><span class="deck-name">${esc(d.name)}</span><span class="deck-n">${deckWords(d).length}</span></button>`)
+    .join('');
+  $('wordCount').textContent = `${wordPool().length} Wörter`;
+}
+$('deckGrid').onclick = (e) => {
+  const b = e.target.closest('[data-deck]'); if (!b) return;
+  const id = b.dataset.deck;
+  cfg.decks.sel = cfg.decks.sel.includes(id) ? cfg.decks.sel.filter((x) => x !== id) : [...cfg.decks.sel, id];
+  save(); renderDeckGrid();
+};
+
+let dkView = null; // null = Liste, sonst Deck-ID
+let decksLive = false; // true = Änderungen gehen an das laufende Spiel
+function openDecks(live) { decksLive = !!live; dkView = null; renderDecks(); $('deckSheet').classList.remove('hidden'); }
+$('editDecks').onclick = () => openDecks(false);
+$('navDecks').onclick = () => { closeMenu(); openDecks(current === 'game' && state?.mode === 'impostor'); };
+$('roDecks').onclick = () => openDecks(true);
+$('dkBack').onclick = () => { dkView = null; renderDecks(); };
+$('dkDone').onclick = closeDecks;
+$('deckSheet').onclick = (e) => { if (e.target === $('deckSheet')) closeDecks(); };
+function closeDecks() {
+  $('deckSheet').classList.add('hidden');
+  renderDeckGrid();
+  if (decksLive && session && state?.mode === 'impostor') {
+    socket.emit('host:words', { ...session, words: wordPool(), impostorCount: cfg.impCount, hintLevel: cfg.hintLevel });
+    toast('Decks aktualisiert – gilt ab der nächsten Runde');
+  }
+}
+function renderDecks() {
+  const decks = allDecks();
+  const d = dkView && decks.find((x) => x.id === dkView);
+  $('dkBack').classList.toggle('hidden', !d);
+  if (!d) {
+    dkView = null;
+    $('dkTitle').textContent = 'Wort-Decks';
+    $('dkBody').innerHTML = `<p class="muted" style="margin-top:0">Haken setzen = Deck ist im Spiel. Tippe auf „Bearbeiten“, um Wörter zu entfernen oder eigene hinzuzufügen.</p>
+      <ul class="q-list">${decks
+        .map((x) => `<li class="q-item${cfg.decks.sel.includes(x.id) ? ' on' : ''}" data-dsel="${x.id}"><span class="box"></span>
+          <span class="q-text"><b>${x.emoji} ${esc(x.name)}</b> <span class="muted">· ${deckWords(x).length} Wörter</span></span>
+          <button class="ghost small" data-dedit="${x.id}">Bearbeiten</button></li>`)
+        .join('')}</ul>
+      <div class="toolbar"><button class="small" id="dkNew">＋ Eigenes Deck erstellen</button></div>
+      <p class="muted" style="font-size:14px">Insgesamt ${wordPool().length} Wörter im Spiel.</p>`;
+    return;
+  }
+  $('dkTitle').textContent = `${d.emoji} ${d.name}`;
+  const removed = new Set((cfg.decks.removed[d.id] || []).map(lc));
+  const extra = cfg.decks.extra[d.id] || [];
+  const words = d.builtin ? d.words : [];
+  $('dkBody').innerHTML = `<form class="add-row" id="dkAdd"><input type="text" id="dkInput" maxlength="300" placeholder="Wörter hinzufügen (mehrere mit Komma trennen)" autocomplete="off" />
+      <button type="submit" class="icon-only dark">＋</button></form>
+    <p class="muted" style="font-size:14px">Tippe auf ein Wort, um es zu entfernen bzw. wieder aufzunehmen.</p>
+    <div class="word-chips">
+      ${(d.builtin ? extra : d.words.map((x) => x.w)).map((w) => `<button type="button" class="word own" data-wdel="${esc(w)}">${esc(w)} ✕</button>`).join('')}
+      ${words.map((x) => `<button type="button" class="word${removed.has(lc(x.w)) ? ' off' : ''}" data-wtog="${esc(x.w)}" title="${esc(x.h)}">${esc(x.w)}</button>`).join('')}
+    </div>
+    ${d.builtin ? '' : '<div class="toolbar"><button class="ghost small" id="dkRename">Umbenennen</button><button class="ghost small" id="dkDelete">Deck löschen</button></div>'}`;
+}
+$('dkBody').onclick = (e) => {
+  const sel = e.target.closest('[data-dsel]'), edit = e.target.closest('[data-dedit]');
+  if (edit) { dkView = edit.dataset.dedit; return renderDecks(); }
+  if (sel) {
+    const id = sel.dataset.dsel;
+    cfg.decks.sel = cfg.decks.sel.includes(id) ? cfg.decks.sel.filter((x) => x !== id) : [...cfg.decks.sel, id];
+    save(); return renderDecks();
+  }
+  if (e.target.closest('#dkNew')) {
+    const name = prompt('Name des neuen Decks:'); if (!name || !name.trim()) return;
+    const id = 'c' + Date.now();
+    cfg.decks.custom.push({ id, name: name.trim().slice(0, 40), words: [] });
+    cfg.decks.sel.push(id);
+    save(); dkView = id; return renderDecks();
+  }
+  const custom = cfg.decks.custom.find((x) => x.id === dkView);
+  const tog = e.target.closest('[data-wtog]'), del = e.target.closest('[data-wdel]');
+  if (tog) {
+    const w = tog.dataset.wtog, r = cfg.decks.removed[dkView] || [];
+    cfg.decks.removed[dkView] = r.some((x) => lc(x) === lc(w)) ? r.filter((x) => lc(x) !== lc(w)) : [...r, w];
+  } else if (del) {
+    const w = del.dataset.wdel;
+    if (custom) custom.words = custom.words.filter((x) => x !== w);
+    else cfg.decks.extra[dkView] = (cfg.decks.extra[dkView] || []).filter((x) => x !== w);
+  } else if (e.target.closest('#dkRename') && custom) {
+    const n = prompt('Neuer Name:', custom.name); if (n && n.trim()) custom.name = n.trim().slice(0, 40);
+  } else if (e.target.closest('#dkDelete') && custom) {
+    if (!confirm(`Deck „${custom.name}“ löschen?`)) return;
+    cfg.decks.custom = cfg.decks.custom.filter((x) => x !== custom);
+    cfg.decks.sel = cfg.decks.sel.filter((x) => x !== custom.id);
+    dkView = null;
+  } else return;
+  save(); renderDecks();
+};
+$('dkBody').onsubmit = (e) => {
+  if (e.target.id !== 'dkAdd') return;
+  e.preventDefault();
+  const words = $('dkInput').value.split(/[,\n]/).map((w) => w.trim().slice(0, 60)).filter(Boolean);
+  if (!words.length) return;
+  const custom = cfg.decks.custom.find((x) => x.id === dkView);
+  const list = custom ? custom.words : (cfg.decks.extra[dkView] ||= []);
+  for (const w of words) if (!list.some((x) => lc(x) === lc(w))) list.push(w);
+  save(); renderDecks();
+  setTimeout(() => $('dkInput')?.focus(), 0);
+};
+
+renderNames(); renderSetup();
+
+// ---------- Spiel ----------
+const socket = io({ auth: (cb) => cb(session ? { role: 'host', code: session.code, token: session.token } : {}) });
+let session = store.get('umfrage-host', null); // { code, token, archiveId }
+let state = null;
+let submissions = [];
+let assignments = [];
+let qinfo = null; // Quiz: aktuelle Frage + Statistik pro Spieler (nur Host)
+let crinfo = null; // Wer ist der Spieler: kompletter Werdegang (nur Host)
+let qrFor = null;
+
+const joinUrl = (code) => `${location.origin}/play.html?r=${code}`;
+
+$('startLobby').onclick = () => {
+  $('setupErr').textContent = '';
+  const m = cfg.mode;
+  const qs = isQuestionMode(m) ? cfg[pool().sel] : [];
+  const selfNamed = SELF_NAMED.includes(m);
+  if (!selfNamed && cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Namen eintragen.');
+  if ((m === 'host' || m === 'said') && !qs.length) return ($('setupErr').textContent = 'Bitte mindestens 1 Frage auswählen.');
+  if (m === 'impostor' && !wordPool().length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.');
+  if (m === 'quiz' && !quizPool().length) return ($('setupErr').textContent = 'Bitte mindestens eine Fragen-Stufe auswählen.');
+  const payload = {
+    title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
+    allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hintLevel: cfg.hintLevel,
+    scoring: cfg.career.scoring, auto: m === 'career' && cfg.career.flow === 'auto', autoSec: cfg.career.autoSec,
+    quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
+    fallbackPrompts: m === 'said' ? PROMPTS : [],
+    careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestsToSend() : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
+  };
+  socket.emit('host:create', payload, (res) => {
+    if (res.error) return ($('setupErr').textContent = res.error);
+    session = { code: res.code, token: res.token, archiveId: `${res.code}-${Date.now()}` };
+    if (m === 'career') setTimeout(loadServerCrests, 1500);
+    store.set('umfrage-host', session);
+    if (isQuestionMode(m)) {
+      archiveSession(session.archiveId, res.state.title, m);
+      for (const q of qs) if (customs().includes(q)) archiveAdd(session.archiveId, q, 'host');
+    }
+    playing = !!cfg.settings.hostPlays && m !== 'quiz' && m !== 'career';
+    handleInfo(res.info);
+    showGame(res.state);
+    show('game');
+  });
+};
+
+// Nur Wappen schicken, die der Server noch nicht hat oder die hier selbst zugeschnitten wurden
+function crestsToSend() {
+  const own = new Set(cfg.career.own || []);
+  return Object.fromEntries(Object.entries(crestImgs).filter(([club]) => own.has(club) || !serverCrests[club]));
+}
+const send = (ev, extra, cb) => session && socket.emit(ev, { ...session, ...extra }, cb);
+const next = (errEl) => send('host:next', { from: state.phase }, (res) => { if (res?.error && errEl) $(errEl).textContent = res.error; });
+$('startGame').onclick = () => { $('lobbyErr').textContent = ''; next('lobbyErr'); };
+$('next').onclick = () => next();
+$('reveal').onclick = () => send('host:reveal');
+$('drawBtn').onclick = () => { $('wErr').textContent = ''; next('wErr'); };
+$('solveBtn').onclick = () => send('host:reveal');
+$('openVoteBtn').onclick = () => send('host:openVote');
+$('xNext').onclick = () => next();
+$('nextRound').onclick = () => { $('reErr').textContent = ''; next('reErr'); };
+$('finishBtn').onclick = () => send('host:end');
+$('toVote').onclick = () => {
+  if (state.covered.length < state.alive.length && !confirm('Noch nicht alle haben verdeckt. Trotzdem abstimmen?')) return;
+  next('iErr');
+};
+$('ivSolve').onclick = () => send('host:reveal');
+$('endRoundBtn').onclick = () => { if (confirm('Runde beenden und Wort + Impostor auflösen?')) send('host:endRound'); };
+$('kNext').onclick = () => { $('kErr').textContent = ''; next('kErr'); };
+$('kEnd').onclick = () => {
+  if (state.result) { if (confirm('Spiel beenden?')) send('host:end'); }
+  else if (confirm('Runde beenden und Wort + Impostor auflösen?')) send('host:endRound');
+};
+$('roNext').onclick = () => { $('roErr').textContent = ''; next('roErr'); };
+$('roFinish').onclick = () => send('host:end');
+$('endGame').onclick = () => { if (confirm('Spiel jetzt beenden und Gesamtergebnis zeigen?')) send('host:end'); };
+$('newGame').onclick = () => {
+  if (state && state.phase !== 'end' && !confirm('Laufendes Spiel verlassen?')) return;
+  store.del('umfrage-host'); session = null; state = null; submissions = [];
+  playing = false;
+  renderSetup();
+  show('setup');
+};
+const openQr = () => { $('qrFull').classList.remove('hidden', 'qr-in'); void $('qrFull').offsetWidth; $('qrFull').classList.add('qr-in'); };
+$('qrBox').onclick = openQr;
+$('showQr').onclick = openQr;
+$('rosterQr').onclick = openQr;
+// Spieler entfernen (Lobby, oder getrennte Spieler im Spiel)
+function rosterRemove(e) {
+  const b = e.target.closest('[data-rm]'); if (!b || !state) return;
+  const name = state.options[+b.dataset.rm];
+  if (!confirm(`${name} entfernen?`)) return;
+  send('host:removePlayer', { name: +b.dataset.rm }, (res) => { if (res?.error) toast(res.error); });
+}
+$('claimRow').onclick = rosterRemove;
+$('rosterRow').onclick = rosterRemove;
+$('qrFull').onclick = () => $('qrFull').classList.add('hidden');
+
+// Wort reingerufen
+let gsPick = null;
+function openGuess() {
+  gsPick = null;
+  $('gsErr').textContent = '';
+  $('gsGrid').classList.remove('has-choice');
+  $('gsGrid').innerHTML = state.alive.map((i) => `<button class="vote-btn" data-i="${i}" style="--c:${colorFor(i)}">${esc(state.options[i])}</button>`).join('');
+  $('gsRight').disabled = $('gsWrong').disabled = true;
+  $('guessSheet').classList.remove('hidden');
+}
+$('guessBtn').onclick = openGuess;
+$('guessBtn2').onclick = openGuess;
+$('gsClose').onclick = () => $('guessSheet').classList.add('hidden');
+$('gsGrid').onclick = (e) => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  gsPick = +b.dataset.i;
+  for (const x of $('gsGrid').children) x.classList.toggle('chosen', x === b);
+  $('gsGrid').classList.add('has-choice');
+  $('gsRight').disabled = $('gsWrong').disabled = false;
+};
+function sendGuess(correct) {
+  send('host:guess', { option: gsPick, correct }, (res) => {
+    if (res?.error) return ($('gsErr').textContent = res.error);
+    $('guessSheet').classList.add('hidden');
+  });
+}
+$('gsRight').onclick = () => sendGuess(true);
+$('gsWrong').onclick = () => sendGuess(false);
+
+// ---------- Host spielt mit ----------
+let playing = false;
+let paneTab = 'host';
+function updatePlayUI() {
+  const inGame = current === 'game' && session && state && state.mode !== 'quiz' && state.mode !== 'career';
+  $('playToggle').classList.toggle('hidden', !inGame);
+  $('playToggle').classList.toggle('on', playing);
+  $('playToggleTxt').textContent = playing ? 'Spielt mit' : 'Mitspielen';
+  const active = inGame && playing;
+  document.body.classList.toggle('playing', !!active);
+  $('playerPane').classList.toggle('hidden', !active);
+  $('paneTabs').classList.toggle('hidden', !active);
+  document.body.classList.toggle('tab-player', !!active && paneTab === 'player');
+  for (const b of $('paneTabs').children) b.classList.toggle('on', b.dataset.tab === paneTab);
+  if (active) {
+    const src = `/play.html?r=${state.code}&embed=1`;
+    if ($('playerFrame').dataset.src !== src) { $('playerFrame').dataset.src = src; $('playerFrame').src = src; }
+  } else if (!session && $('playerFrame').dataset.src) {
+    $('playerFrame').dataset.src = ''; $('playerFrame').src = 'about:blank';
+  }
+}
+$('playToggle').onclick = () => {
+  playing = !playing;
+  if (playing) paneTab = window.innerWidth < 1100 ? 'player' : 'host';
+  updatePlayUI();
+  if (playing) toast('Dieses Gerät spielt jetzt mit');
+};
+$('paneTabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; paneTab = b.dataset.tab; updatePlayUI(); window.scrollTo(0, 0); };
+
+socket.on('connect', () => {
+  if (session) socket.emit('host:resume', session, (res) => {
+    if (res.error) { store.del('umfrage-host'); session = null; renderHome(); return; }
+    const first = !state;
+    handleInfo(res.info);
+    showGame(res.state);
+    if (first) { playing = !!cfg.settings.hostPlays; show('game'); }
+  });
+});
+socket.on('state', (s) => { if (session && s.code === session.code && !(state && state.code === s.code && s.rev < state.rev)) showGame(s); });
+socket.on('hostinfo', (info) => { if (session && info.code === session.code) handleInfo(info); });
+
+function handleInfo(info) {
+  if (!info) return;
+  lobbyQs = info.questions;
+  submissions = info.submissions;
+  assignments = info.assignments || [];
+  qinfo = info.quiz || null;
+  crinfo = info.career || null;
+  if (crinfo?.current && !careerSeen.has(crinfo.current.name)) { careerSeen.add(crinfo.current.name); store.set('career-seen', [...careerSeen]); }
+  if (state?.mode === 'career' && state.phase === 'career' && !state.auto) renderCareer();
+  if (qinfo) markSeen([qinfo.current?.q, ...(qinfo.asked || [])]);
+  if (state?.mode === 'quiz') { if (state.phase === 'round') renderQuizRound(); else renderQuizPlayers(); }
+  if (session?.archiveId && (state?.mode || cfg.mode) !== 'impostor') {
+    archiveSession(session.archiveId, state?.title || cfg.title, state?.mode || cfg.mode);
+    for (const s of submissions) archiveAdd(session.archiveId, s.text, 'spieler');
+  }
+  if (pickTarget === 'lobby' && !$('pickerSheet').classList.contains('hidden')) renderPicker();
+  renderAssign();
+  renderLobbyExtras();
+}
+
+// Während der Runde sieht der Moderator nur, WER fertig ist – keine Fragen, keine Antworten
+function renderAssign() {
+  if (!state || state.mode !== 'said') return;
+  const list = assignments.slice().sort((a, b) => a.done - b.done || a.name - b.name);
+  $('wAssign').innerHTML = list
+    .map((a) => `<li class="${a.done ? 'done' : ''}"><span class="who" style="background:${colorFor(a.name)}">${esc(state.options[a.name])}</span>
+      <span class="prompt"></span><span class="st">${a.done ? '✓ fertig' : 'schreibt …'}</span></li>`)
+    .join('') || '<li class="muted">Noch niemand hat seinen Namen gewählt.</li>';
+}
+$('wPerSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) send('host:perRound', { n: +b.dataset.n }); };
+
+function renderLobbyExtras() {
+  if (!state || state.mode === 'impostor') return;
+  if (!['quiz', 'career'].includes(state.mode)) $('lobbyQs').textContent = lobbyQs.length;
+  $('subCount').textContent = submissions.length ? `(${submissions.length})` : '';
+  $('noSubs').classList.toggle('hidden', submissions.length > 0);
+  const p = pickTarget; pickTarget = 'lobby';
+  $('takeAllSubs').classList.toggle('hidden', state.mode === 'said' || !submissions.some((s) => !isPicked(s.text)));
+  $('subList').innerHTML = submissions
+    .slice().reverse()
+    .map((s) => {
+      const on = isPicked(s.text);
+      const said = state.mode === 'said';
+      return `<li class="q-item${on ? ' on' : ''}${said && !on ? ' kicked-q' : ''}" data-sub="${s.id}"><span class="box"></span>
+        <span class="q-text">${esc(s.text)}</span>${said
+          ? `<button class="ghost small">${on ? 'Kicken' : 'Zurückholen'}</button>`
+          : `<span class="tag">${on ? 'im Spiel' : 'übernehmen'}</span>`}</li>`;
+    })
+    .join('');
+  pickTarget = p;
+}
+$('subList').onclick = (e) => {
+  const li = e.target.closest('[data-sub]'); if (!li) return;
+  const s = submissions.find((x) => x.id === +li.dataset.sub);
+  if (s) { pickTarget = 'lobby'; togglePick(s.text); }
+};
+$('takeAllSubs').onclick = () => { pickTarget = 'lobby'; addPicks(submissions.map((s) => s.text)); };
+
+// Namens-Chips: farbig = dabei, ✓ = fertig, durchgestrichen = raus
+function playerChips(s, doneList, aliveList) {
+  return s.options
+    .map((o, i) => {
+      const inGame = s.claimed.includes(i);
+      const out = aliveList && inGame && !aliveList.includes(i);
+      const done = doneList && doneList.includes(i);
+      return `<span class="p-chip${inGame && !out ? ' in' : ''}${done ? ' done' : ''}${out ? ' out' : ''}" style="${inGame && !out ? `background:${colorFor(i)}` : ''}">${esc(o)}</span>`;
+    })
+    .join('');
+}
+const staticOptions = (s, only) => s.options.map((o, i) => (only && !only.includes(i) ? '' : `<div class="vote-btn static" style="--c:${colorFor(i)}">${esc(o)}</div>`)).join('');
+const pct = (a, b) => (b ? `${Math.min(100, (a / b) * 100)}%` : '0');
+
+function showGame(s) {
+  const prev = state;
+  state = s;
+  $('gTitle').textContent = s.title;
+  $('gEyebrow').textContent = `${MODES[s.mode].name} · Code ${s.code}`;
+  $('gLogo').src = `/logos/${s.mode}.svg`;
+  // Während des Spiels: Kopfbereich ausblenden – nur in Lobby und am Ende sichtbar
+  const showHead = s.phase === 'lobby' || s.phase === 'end';
+  $('gTitle').classList.toggle('hidden', !showHead);
+  $('gEyebrow').classList.toggle('hidden', !showHead);
+  $('gTop').classList.toggle('hidden', !showHead);
+  $('newGame').classList.toggle('hidden', s.phase !== 'end');
+  const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vCrAuto', 'vEnd'];
+  const imp = s.mode === 'impostor';
+  const qz = s.mode === 'quiz';
+  const cr = s.mode === 'career';
+  const phaseView = cr ? { lobby: 'vLobby', career: s.auto ? 'vCrAuto' : 'vCareer', end: 'vEnd' }[s.phase] : qz ? {
+    lobby: 'vLobby', round: 'vQRound', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
+  }[s.phase] : {
+    lobby: 'vLobby', voting: imp ? 'vImpVote' : 'vVoting', results: 'vResults', writing: 'vWriting', guess: 'vGuess', reveal: 'vReveal',
+    roundEnd: 'vRoundEnd', roles: 'vRoles', kicked: 'vKicked', roundOver: 'vRoundOver', end: 'vEnd',
+  }[s.phase];
+  const changed = !prev || prev.phase !== s.phase || prev.voteKey !== s.voteKey || prev.round !== s.round || (qz && prev.review?.idx !== s.review?.idx);
+  for (const v of views) {
+    $(v).classList.toggle('hidden', v !== phaseView);
+    if (v === phaseView && changed) { $(v).classList.remove('view'); void $(v).offsetWidth; $(v).classList.add('view'); }
+  }
+  if (s.phase !== 'lobby') $('pickerSheet').classList.add('hidden');
+  if (!['roles', 'voting'].includes(s.phase)) $('guessSheet').classList.add('hidden');
+  $('endGame').classList.toggle('hidden', s.phase === 'end');
+  if (current === 'game') { $('modePill').innerHTML = `<img src="/logos/${s.mode}.svg" alt="" width="18" height="18" />${esc(MODES[s.mode].name)}`; updatePlayUI(); }
+  const allVoted = s.players > 0 && s.voted >= s.players;
+  // QR-Code + Beitritts-Link sind in jeder Phase verfügbar (Nachzügler)
+  if (qrFor !== s.code) {
+    qrFor = s.code;
+    $('qrImg').src = $('qrFullImg').src = `/qr.svg?u=${encodeURIComponent(joinUrl(s.code))}`;
+    $('qrFullCode').textContent = s.code;
+    $('qrFullUrl').textContent = `${location.host}/play.html`;
+  }
+  $('showQr').classList.toggle('hidden', s.phase === 'end');
+  const showRoster = s.selfNamed && !['lobby', 'end'].includes(s.phase);
+  $('rosterCard').classList.toggle('hidden', !showRoster);
+  if (showRoster) {
+    const on = s.presence.filter((x) => x === 1).length;
+    $('rosterCount').textContent = `${on}/${s.presence.filter((x) => x >= 0).length} verbunden`;
+    $('rosterRow').innerHTML = rosterHTML(s, null, 'offline');
+  }
+
+  $('qzPanel').classList.toggle('hidden', !(qz && ['round', 'vote', 'tie', 'loss'].includes(s.phase)));
+  if (qz) renderQuizPlayers();
+
+  switch (s.phase) {
+    case 'lobby': {
+      $('lobbyHost').textContent = `${location.host}/play.html`;
+      $('lobbyCode').textContent = s.code;
+      $('lobbyPlayers').textContent = s.players;
+      $('lobbyQsLabel').textContent = imp ? 'Wörter' : s.mode === 'said' ? 'Meinungsfragen' : 'Fragen';
+      if (imp) $('lobbyQs').textContent = s.words;
+      if (qz) { $('lobbyQs').textContent = s.maxLives; $('lobbyQsLabel').textContent = 'Leben'; }
+      if (cr) { $('lobbyQs').textContent = CAREERS.length; $('lobbyQsLabel').textContent = 'Fußballer'; }
+      $('lobbyEdit').classList.toggle('hidden', qz || cr);
+      $('orderCard').classList.toggle('hidden', !qz);
+      if (qz) renderOrder();
+      $('lobbyEdit').textContent = imp ? 'Decks bearbeiten' : 'Fragen bearbeiten';
+      const subs = s.mode === 'open' || (s.mode === 'said' && s.allowSubmit);
+      $('subCard').classList.toggle('hidden', !subs);
+      $('subTitle').textContent = s.mode === 'said' ? 'Eingereichte Fragen – schlechte rauskicken' : 'Eingereichte Fragen';
+      $('takeAllSubs').classList.toggle('hidden', s.mode === 'said' || !submissions.some((x) => !isPicked(x.text)));
+      $('claimCard').classList.toggle('hidden', !s.selfNamed);
+      if (s.selfNamed) {
+        const n = s.presence.filter((x) => x >= 0).length;
+        $('claimCount').textContent = n ? `(${n})` : '';
+        $('claimHint').classList.toggle('hidden', n > 0);
+        $('claimRow').innerHTML = rosterHTML(s, null, 'all');
+      }
+      renderLobbyExtras();
+      break;
+    }
+    case 'voting':
+      if (imp) {
+        $('ivHead').textContent = `Runde ${s.round}`;
+        $('ivVoted').textContent = `${s.voted}/${s.voters}`;
+        $('ivBar').style.width = pct(s.voted, s.voters);
+        $('ivOptions').innerHTML = staticOptions(s, s.alive);
+        if (s.voters > 0 && s.voted >= s.voters && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
+        break;
+      }
+      $('vqHead').textContent = `${s.index + 1}/${s.totalQuestions}`;
+      $('vqText').textContent = s.question;
+      $('vqCode').textContent = s.code;
+      $('vqVoted').textContent = `${s.voted}/${s.players}`;
+      $('vqBar').style.width = pct(s.voted, s.players);
+      $('vqOptions').innerHTML = staticOptions(s);
+      if (allVoted && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
+      break;
+    case 'results':
+      $('rqHead').textContent = `${s.index + 1}/${s.totalQuestions}`;
+      $('rqText').textContent = s.question;
+      if (changed) $('rqResults').innerHTML = resultsHTML(s.options, s.counts);
+      $('next').textContent = s.index + 1 >= s.totalQuestions ? 'Gesamtergebnis' : 'Nächste Frage';
+      break;
+    case 'writing':
+      $('wHead').textContent = `Runde ${s.round}`;
+      $('wPer').textContent = s.perRound === 1 ? '1 Aussage' : `${s.perRound} Aussagen`;
+      $('wCode').textContent = s.code;
+      $('wCount').textContent = `${s.written}/${s.writers}`;
+      for (const b of $('wPerSel').children) b.classList.toggle('on', +b.dataset.n === s.perRound);
+
+      $('wBar').style.width = pct(s.written, s.writers);
+      renderAssign();
+      $('drawBtn').disabled = !s.written;
+      if (s.writers > 0 && s.written >= s.writers && cfg.settings.autoDraw) setTimeout(() => state === s && send('host:next', { from: 'writing' }), 1500);
+      break;
+    case 'guess':
+      $('gHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;
+      if (changed) $('gQuote').innerHTML = bigQuoteHTML(s.prompt, s.quote);
+      $('openVoteBtn').classList.toggle('hidden', s.voteOpen);
+      $('gVoteArea').classList.toggle('hidden', !s.voteOpen);
+      $('gVoted').textContent = `${s.voted}/${s.players}`;
+      $('gBar').style.width = pct(s.voted, s.players);
+      $('gOptions').innerHTML = staticOptions(s);
+      break;
+    case 'reveal':
+      $('xHead').textContent = `${s.pickIndex + 1}/${s.picksTotal}`;
+      if (changed) {
+        $('xQuote').innerHTML = quoteHTML(s.prompt, s.quote);
+        $('xReveal').innerHTML = revealHTML(s.options, s.author, s.counts);
+        $('xResults').innerHTML = resultsHTML(s.options, s.counts);
+      }
+      $('xNext').textContent = s.pickIndex + 1 < s.picksTotal ? 'Nächste Aussage' : 'Runde abschließen';
+      break;
+    case 'roundEnd':
+      $('reHead').textContent = `Runde ${s.round}`;
+      $('reRecap').innerHTML = (s.roundRecap || [])
+        .map((x) => `<div class="summary-item">${quoteHTML(x.prompt, x.quote)}<div class="author-line" style="color:${colorFor(x.author)}">→ ${esc(s.options[x.author])}</div></div>`)
+        .join('');
+      break;
+    case 'roles':
+      $('iHead').textContent = `Runde ${s.round}`;
+      $('iCode').textContent = s.code;
+      $('iCovered').textContent = `${s.covered.length}/${s.alive.length} verdeckt`;
+      $('iBar').style.width = pct(s.covered.length, s.alive.length);
+      $('iRow').innerHTML = playerChips(s, s.covered, s.alive);
+      $('toVote').textContent = 'Abstimmen';
+      break;
+    case 'kicked':
+      $('kHead').textContent = `Runde ${s.round}`;
+      if (changed) {
+        $('kBanner').innerHTML = kickedHTML(s.options, s.kicked);
+        $('kResult').innerHTML = s.result ? impResultHTML(s.options, s.result) + scoreboardHTML(s.options, s.scores) : '';
+        $('kChart').innerHTML = s.counts ? resultsHTML(s.options, s.counts) : '';
+      }
+      $('kNext').textContent = s.result ? 'Neue Runde' : 'Weiterspielen';
+      $('kEnd').textContent = s.result ? 'Spiel beenden' : 'Runde beenden';
+      break;
+    case 'roundOver':
+      $('roHead').textContent = `Runde ${s.round}`;
+      if (changed) $('roResult').innerHTML = (s.result ? impResultHTML(s.options, s.result) : '') + scoreboardHTML(s.options, s.scores);
+      break;
+    case 'round': renderQuizRound(); break;
+    case 'career': if (s.auto) renderCrAuto(); else renderCareer(); break;
+    case 'vote':
+      $('qvHead').textContent = `Runde ${s.round}`;
+      $('qvVoted').textContent = `${s.voted}/${s.voters}`;
+      $('qvBar').style.width = pct(s.voted, s.voters);
+      $('qvOptions').innerHTML = staticOptions(s, s.candidates);
+      if (changed) $('qvExplain').innerHTML = explainHTML(s);
+      if (s.voters > 0 && s.voted >= s.voters && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
+      break;
+    case 'tie':
+      $('qtOptions').innerHTML = s.tie.map((i) => `<button class="vote-btn" data-i="${i}" style="--c:${colorFor(i)}">${esc(s.options[i])}</button>`).join('');
+      if (changed) $('qtChart').innerHTML = s.counts ? resultsHTML(s.options, s.counts) : '';
+      break;
+    case 'loss': {
+      const l = s.loss;
+      if (changed) {
+        $('qlBanner').innerHTML = `<div class="verdict" style="--c:${colorFor(l.name)}"><div class="small">${l.byVote ? 'Abstimmung' : 'Einziger Kandidat'}</div><div class="name">${esc(s.options[l.name])}</div><div class="sub2">${l.out ? 'ist raus' : `−1 ♥ · noch ${l.lives}`}</div></div>`;
+        $('qlChart').innerHTML = s.counts ? resultsHTML(s.options, s.counts) : '';
+      }
+      $('qlHearts').innerHTML = heartsRow(s);
+      $('qlNext').textContent = s.alive.length > 2 ? 'Nächste Runde' : s.alive.length === 2 ? 'Zum Finale' : 'Ergebnis';
+      break;
+    }
+    case 'final':
+      $('qfDuo').innerHTML = s.finalists.map((n, i) => `<div class="duo" style="--c:${colorFor(n)}"><b>${esc(s.options[n])}</b><span>${s.finalProgress[i]}/10</span></div>`).join('<span class="vs">vs</span>');
+      $('qfEval').disabled = false;
+      break;
+    case 'review': renderReview(); break;
+    case 'end':
+      if (changed) $('endSummary').innerHTML = summaryHTML(s);
+      $('qzRestart').classList.toggle('hidden', !qz);
+      break;
+  }
+}
+// ---------- Wer ist der Spieler? (Spielleitung) ----------
+// ---------- Wer ist der Spieler? – Automatischer Modus (Anzeige-Gerät) ----------
+// Nur öffentliche Daten: das Gerät spielt quasi mit und kennt die Lösung nicht.
+let caOffset = 0;
+function renderCrAuto() {
+  const s = state;
+  if (!s || s.mode !== 'career' || s.phase !== 'career' || !s.auto) return;
+  caOffset = s.now - Date.now();
+  $('caHead').textContent = `Runde ${s.round}`;
+  $('caPts').textContent = s.scoring === 'one' ? 'Richtig = 1 Punkt' : 'Früh raten = mehr Punkte';
+  const list = s.revealed && s.answer ? s.answer.stints : s.unlocked;
+  const latest = s.revealed ? null : s.unlocked[s.unlocked.length - 1];
+  const key = `${s.round}:${s.unlocked.length}:${s.revealed}`;
+  if ($('caCurrent').dataset.key !== key) {
+    $('caCurrent').dataset.key = key;
+    $('caCurrent').innerHTML = s.revealed && s.answer
+      ? `<div class="ca-solution"><span class="sec-label">Gesucht war</span><b>${esc(s.answer.name)}</b><span class="muted">${esc(s.answer.pos)} · ${esc(s.answer.nation)}</span></div>`
+      : latest ? `<div class="ca-club"><span class="ca-no">Station ${s.unlocked.length}</span>${latest.badge ? crestHTML(latest.badge, { size: 64, hideText: !latest.club }) : ''}<span class="ca-years">${esc(latest.years)}</span>${latest.club ? `<b>${esc(latest.club)}</b>` : ''}${latest.loan ? '<span class="tl-loan">Leihe</span>' : ''}</div>` : '';
+    const prev = s.revealed ? list : s.unlocked.slice(0, -1);
+    $('caList').innerHTML = prev.length ? careerListHTML(prev, s.revealed, s.crestOnly && !s.revealed) : '';
+    $('caListLabel').classList.toggle('hidden', !prev.length);
+    $('caListLabel').textContent = s.revealed ? 'Kompletter Werdegang' : 'Bisherige Stationen';
+  }
+  const first = s.buzzers[0];
+  $('caBuzz').innerHTML = s.revealed
+    ? (s.solved ? `<div class="buzz-first" style="--c:${colorFor(s.solved.name)}">🎉 ${esc(s.options[s.solved.name])} · +${s.solved.pts}</div>` : '<div class="ca-msg">Niemand hat’s gewusst.</div>')
+    : first != null ? `<div class="buzz-first" style="--c:${colorFor(first)}">🔔 ${esc(s.options[first])} antwortet …<span class="ca-answer-left" id="caAnsLeft"></span></div>`
+    : s.lastWrong ? `<div class="ca-msg wrong">✗ ${esc(s.options[s.lastWrong.name])}: „${esc(s.lastWrong.text)}“ ist falsch</div>`
+    : '<div class="ca-msg">Wer’s weiß, buzzert am Handy!</div>';
+  $('caSkip').classList.toggle('hidden', s.revealed);
+  $('caSkip').disabled = first != null;
+  $('caNext').classList.toggle('hidden', !s.revealed);
+  // Punkte mit richtig/falsch
+  $('caScores').innerHTML = careerTableHTML(s);
+  caTick();
+}
+function caTick() {
+  const s = state;
+  if (!s || s.mode !== 'career' || s.phase !== 'career' || !s.auto) return;
+  const now = Date.now() + caOffset;
+  if (s.revealed) {
+    const left = Math.max(0, Math.ceil((s.advanceAt - now) / 1000));
+    $('caClock').innerHTML = clockHTML(left, 10, true, 'weiter');
+    $('caNext').textContent = left ? `Nächster Spieler (${left})` : 'Nächster Spieler';
+    return;
+  }
+  const t = s.tick;
+  const ms = !t ? 0 : t.running ? Math.max(0, t.endsAt - now) : t.remaining;
+  $('caClock').innerHTML = clockHTML(Math.ceil(ms / 1000), (t?.total || 8000) / 1000, t?.running, t?.running ? 'nächste' : 'pausiert', ms / (t?.total || 1));
+  const a = $('caAnsLeft'); if (a && s.answerEndsAt) a.textContent = ` ${Math.max(0, Math.ceil((s.answerEndsAt - now) / 1000))} s`;
+}
+setInterval(caTick, 200);
+$('caSkip').onclick = () => send('host:crSkip', { seen: state.unlocked.length }, (r) => r?.error && toast(r.error));
+$('caNext').onclick = () => next();
+
+function renderCareer() {
+  const s = state;
+  if (!s || s.mode !== 'career' || s.phase !== 'career') return;
+  const cur = crinfo?.current;
+  $('crHead').textContent = `Runde ${s.round}`;
+  if (!cur) return;
+  const unl = new Set(crinfo.unlockedIdx);
+  const allOpen = s.revealed || unl.size === cur.stints.length;
+  $('crPts').textContent = s.revealed ? (s.solved ? `+${s.solved.pts} für ${s.options[s.solved.name]}` : 'Aufgelöst') : `Richtig = ${crinfo.points} Punkte`;
+  $('crName').textContent = cur.name;
+  // Bonus-Infos erst, wenn alles aufgedeckt ist
+  $('crMeta').textContent = allOpen ? `${cur.pos} · ${cur.nation}` : '';
+  $('crTimeline').innerHTML = cur.stints
+    .map((st, i) => {
+      const open = unl.has(i);
+      return `<button class="tl-card${open ? ' open' : ''}${st.loan ? ' loan' : ''}" data-tl="${i}" ${s.revealed ? 'disabled' : ''}>
+        <span class="tl-top">${crestHTML(badgeFor(st.club), { size: 30 })}<span class="tl-years">${esc(st.years)}</span></span>
+        <span class="tl-club">${esc(st.club)}</span>
+        ${st.loan ? '<span class="tl-loan">Leihe</span>' : ''}
+        ${allOpen && st.fee ? `<span class="tl-fee">${esc(st.fee)}</span>` : ''}
+        <span class="tl-state">${open ? '✓ sichtbar' : 'Freischalten'}</span>
+      </button>`;
+    })
+    .join('');
+  // Buzzer-Panel
+  if (s.revealed) {
+    $('crBuzz').innerHTML = s.solved ? `<div class="buzz-win">✓ ${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}</div>` : '';
+  } else if (s.buzzers.length) {
+    const [first, ...rest] = s.buzzers;
+    $('crBuzz').innerHTML = `<div class="buzz-first" style="--c:${colorFor(first)}">🔔 ${esc(s.options[first])}</div>
+      ${rest.length ? `<div class="muted" style="text-align:center;margin:6px 0">Danach: ${rest.map((n) => esc(s.options[n])).join(', ')}</div>` : ''}
+      <div class="mark-row"><button class="big good" data-judge="1">Richtig (+${crinfo.points})</button><button class="big bad" data-judge="0">Falsch</button></div>`;
+  } else {
+    $('crBuzz').innerHTML = '<div class="muted" style="text-align:center;padding:8px">Noch niemand hat gebuzzert.</div>';
+  }
+  $('crRevealBtn').classList.toggle('hidden', s.revealed);
+  // Buzzer-Status
+  const locked = new Set(crinfo.lockedNames);
+  $('crLocks').innerHTML = s.claimed
+    .map((n) => `<button class="p-chip${locked.has(n) ? '' : ' in'}" data-free="${n}" style="${locked.has(n) ? '' : `background:${colorFor(n)}`}">${locked.has(n) ? '🔒 ' : ''}${esc(s.options[n])}</button>`)
+    .join('');
+  for (const b of $('crAutoLive').children) b.classList.toggle('on', +b.dataset.n === s.autoFree);
+  for (const b of $('crCrestLive').children) b.classList.toggle('on', (b.dataset.v === '1') === !!s.crestOnly);
+  // Punkte (mit +/– für Bonusfragen)
+  const pts = new Map(s.scores.map((x) => [x.name, x.pts]));
+  $('crScores').innerHTML = s.claimed
+    .slice().sort((a, b) => (pts.get(b) || 0) - (pts.get(a) || 0))
+    .map((n) => `<div class="qp"><div class="qp-head"><span class="dot" style="background:${colorFor(n)}"></span><b>${esc(s.options[n])}</b>
+      <span class="qp-score" style="font-size:18px">${pts.get(n) || 0}</span>
+      <span class="lives-ctl"><button class="ghost small icon-btn" data-sc="-1" data-n="${n}">−</button><button class="ghost small icon-btn" data-sc="1" data-n="${n}">+</button></span></div></div>`)
+    .join('');
+}
+$('crTimeline').onclick = (e) => {
+  const b = e.target.closest('[data-tl]'); if (!b || b.disabled) return;
+  const i = +b.dataset.tl;
+  const open = crinfo.unlockedIdx.includes(i);
+  if (open && !confirm('Diesen Verein wieder verstecken?')) return;
+  send('host:crUnlock', { idx: i, hide: open });
+};
+$('crBuzz').onclick = (e) => { const b = e.target.closest('[data-judge]'); if (b) send('host:crJudge', { correct: b.dataset.judge === '1', name: state.buzzers[0] }); };
+$('crRevealBtn').onclick = () => { if (confirm('Auflösen, ohne dass jemand Punkte bekommt?')) send('host:crReveal'); };
+$('crNextBtn').onclick = () => { if (state.revealed || confirm('Nächster Spieler, ohne aufzulösen?')) next(); };
+$('crCrestLive').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { cfg.career.crestOnly = b.dataset.v === '1'; save(); send('host:crCrestOnly', { on: cfg.career.crestOnly }); } };
+$('crFreeAll').onclick = () => send('host:crFree', {});
+$('crLocks').onclick = (e) => { const b = e.target.closest('[data-free]'); if (b) send('host:crFree', { name: +b.dataset.free }); };
+$('crAutoLive').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { cfg.career.autoFree = +b.dataset.n; save(); send('host:crAutoFree', { seconds: +b.dataset.n }); } };
+$('crScores').onclick = (e) => { const b = e.target.closest('[data-sc]'); if (b) send('host:crScore', { name: +b.dataset.n, delta: +b.dataset.sc }); };
+
+$('qzRestart').onclick = () => {
+  $('qzRestartErr').textContent = '';
+  send('host:quizRestart', {}, (res) => { if (res?.error) $('qzRestartErr').textContent = res.error; });
+};
+
+// ---------- Wer fliegt? (Spielleitung) ----------
+let clockOffset = 0;
+function timerLeft(s) {
+  const t = s.timer;
+  return t.running ? Math.max(0, (t.endsAt - (Date.now() + clockOffset)) / 1000) : t.remaining;
+}
+const fmtTime = (sec) => { const t = Math.max(0, Math.ceil(sec)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function tick() {
+  if (!state || state.mode !== 'quiz' || state.phase !== 'round' || state.roundType !== 'time') return;
+  const left = timerLeft(state);
+  $('qzTimer').textContent = fmtTime(left);
+  $('qzTimerBox').classList.toggle('low', left <= 10);
+  $('qzTimerBox').classList.toggle('up', state.timeUp);
+}
+setInterval(tick, 250);
+
+function heartsRow(s) {
+  return s.qPlayers
+    .map((n, i) => `<span class="hp${s.lives[i] ? '' : ' out'}"><span class="dot" style="background:${colorFor(n)}"></span>${esc(s.options[n])} <b>${'♥'.repeat(s.lives[i])}<i>${'♥'.repeat(Math.max(0, s.maxLives - s.lives[i]))}</i></b></span>`)
+    .join('');
+}
+function renderQuizRound() {
+  const s = state;
+  clockOffset = s.now - Date.now();
+  $('qzRound').textContent = s.game > 1 ? `Spiel ${s.game} · Runde ${s.round}` : `Runde ${s.round}`;
+  const timed = s.roundType === 'time';
+  $('qzTimerBox').classList.toggle('hidden', !timed);
+  $('qzCountInfo').classList.toggle('hidden', timed);
+  $('qzCountInfo').textContent = `${s.asked}/${s.askTotal}`;
+  $('qzTimerBtn').textContent = s.timer.running ? 'Pause' : 'Start';
+  $('qzTimerBtn').disabled = s.timeUp;
+  const cur = qinfo?.current;
+  $('qzAsk').classList.toggle('hidden', !cur);
+  $('qzDone').classList.toggle('hidden', !!cur);
+  $('qzDoneTitle').textContent = s.timeUp ? 'Zeit abgelaufen' : 'Runde vorbei';
+  $('qzExplain').innerHTML = cur ? '' : explainHTML(s);
+  if (cur) {
+    $('qzTo').innerHTML = `<span style="background:${colorFor(cur.to)}">${esc(s.options[cur.to])}</span>`;
+    $('qzQ').textContent = cur.q;
+    $('qzA').textContent = cur.a;
+    const lvl = QUIZ_LEVELS.find((l) => l.id === cur.d);
+    $('qzLvl').textContent = lvl ? lvl.name : 'Eigene';
+    $('qzLvl').style.background = lvl ? lvl.color : '#535C68';
+  }
+  tick();
+  renderQuizPlayers();
+}
+function renderQuizPlayers() {
+  if (!state || state.mode !== 'quiz' || !qinfo) return;
+  if (['round', 'vote', 'tie', 'loss'].includes(state.phase)) {
+    const cur = state.phase === 'round' ? qinfo.current : null;
+    $('qzPlayers').innerHTML = qinfo.stats
+      .map((p) => {
+        const i = state.qPlayers.indexOf(p.name);
+        const lives = state.lives[i] || 0;
+        return `<div class="qp${p.alive ? '' : ' out'}${cur && cur.to === p.name ? ' turn' : ''}">
+          <div class="qp-head"><span class="dot" style="background:${colorFor(p.name)}"></span><b>${esc(state.options[p.name])}</b>
+            <span class="hearts">${'♥'.repeat(lives)}<i>${'♥'.repeat(Math.max(0, state.maxLives - lives))}</i></span>
+            <span class="lives-ctl"><button class="ghost small icon-btn" data-life="-1" data-n="${p.name}" title="Leben abziehen" ${lives ? '' : 'disabled'}>−</button><button class="ghost small icon-btn" data-life="1" data-n="${p.name}" title="Leben geben">+</button></span>
+            <span class="qp-score"><span class="ok">✓ ${p.right}</span> <span class="no">✗ ${p.wrong.length}</span></span>
+            ${p.alive ? `<label class="switch small-switch" title="Zum Voting frei"><input type="checkbox" data-avail="${p.name}" ${p.avail ? 'checked' : ''} ${['round', 'vote'].includes(state.phase) ? '' : 'disabled'} /><span></span></label>` : '<span class="switch-ph"></span>'}</div>
+          ${p.wrong.length ? `<ul class="wrong-list">${p.wrong.map((w) => `<li>${esc(w.q)} <b>→ ${esc(w.a)}</b></li>`).join('')}</ul>` : ''}
+        </div>`;
+      })
+      .join('');
+  }
+}
+$('qzPlayers').onclick = (e) => {
+  const b = e.target.closest('[data-life]'); if (!b) return;
+  send('host:lives', { name: +b.dataset.n, delta: +b.dataset.life });
+};
+$('qzPlayers').onchange = (e) => {
+  const c = e.target.closest('[data-avail]'); if (!c) return;
+  send('host:avail', { name: +c.dataset.avail, on: c.checked });
+};
+// seq: Schutz vor Doppelklick – die Bewertung gilt nur für die Frage, die gerade angezeigt wird
+$('qzRight').onclick = () => send('host:mark', { correct: true, seq: qinfo?.current?.seq });
+$('qzWrong').onclick = () => send('host:mark', { correct: false, seq: qinfo?.current?.seq });
+$('qzSkip').onclick = () => send('host:skipq', { seq: qinfo?.current?.seq });
+$('qzEnd').onclick = () => { if (confirm('Runde jetzt beenden?')) send('host:quizEndRound'); };
+$('qzTimerBtn').onclick = () => send('host:timer', { action: state.timer.running ? 'pause' : 'start' });
+$('qzTimerAdd').onclick = () => send('host:timer', { action: 'add', seconds: 30 });
+$('qzToVote').onclick = () => { $('qzErr').textContent = ''; next('qzErr'); };
+$('qvSolve').onclick = () => send('host:reveal');
+$('qtOptions').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b && confirm(`${state.options[+b.dataset.i]} verliert ein Leben?`)) send('host:pickLoser', { name: +b.dataset.i }); };
+$('qlNext').onclick = () => next();
+$('qfEval').onclick = () => {
+  const done = state.finalProgress.every((n) => n >= 10);
+  if (!done && !confirm('Noch nicht beide fertig. Trotzdem auswerten?')) return;
+  next();
+};
+
+// Reihenfolge in der Lobby (im Uhrzeigersinn)
+function renderOrder() {
+  const s = state;
+  $('orderList').innerHTML = s.order
+    .map((n, k) => `<li class="${s.claimed.includes(n) ? '' : 'off'}"><span class="dot" style="background:${colorFor(n)}"></span><span class="q-text">${esc(s.options[n])}</span>
+      <button class="ghost small icon-btn" data-oup="${k}" ${k === 0 ? 'disabled' : ''}>↑</button><button class="ghost small icon-btn" data-odn="${k}" ${k === s.order.length - 1 ? 'disabled' : ''}>↓</button></li>`)
+    .join('');
+}
+$('orderList').onclick = (e) => {
+  const up = e.target.closest('[data-oup]'), dn = e.target.closest('[data-odn]');
+  const o = state.order.slice();
+  const k = up ? +up.dataset.oup : dn ? +dn.dataset.odn : -1; if (k < 0) return;
+  const j = up ? k - 1 : k + 1;
+  [o[k], o[j]] = [o[j], o[k]];
+  send('host:order', { order: o });
+};
+
+// Finale auswerten
+function renderReview() {
+  const s = state, r = s.review, [a, b] = s.finalists;
+  $('qrvHead').textContent = `${r.idx + 1}/10`;
+  $('qrvScore').textContent = `${s.finalScore[0]} : ${s.finalScore[1]}`;
+  $('qrvQ').textContent = r.q;
+  $('qrvSol').textContent = r.a;
+  const got = (i) => r.point === i || r.point === 'both';
+  $('qrvA').innerHTML = `<span class="who" style="background:${colorFor(a)}">${esc(s.options[a])}</span><span class="ans">${esc(r.answers[0])}</span>`;
+  $('qrvB').innerHTML = `<span class="who" style="background:${colorFor(b)}">${esc(s.options[b])}</span><span class="ans">${esc(r.answers[1])}</span>`;
+  $('qrvA').classList.toggle('won', got(0));
+  $('qrvB').classList.toggle('won', got(1));
+  $('qrvPrev').disabled = r.idx === 0;
+  $('qrvNext').textContent = r.idx < 9 ? 'Weiter' : 'Ergebnis';
+}
+function toggleAward(i) {
+  const p = state.review.point;
+  const has = [p === 0 || p === 'both', p === 1 || p === 'both'];
+  has[i] = !has[i];
+  send('host:award', { who: has[0] && has[1] ? 'both' : has[0] ? 0 : has[1] ? 1 : 'none' });
+}
+$('qrvA').onclick = () => toggleAward(0);
+$('qrvB').onclick = () => toggleAward(1);
+$('qrvBoth').onclick = () => send('host:award', { who: 'both' });
+$('qrvNone').onclick = () => send('host:award', { who: 'none' });
+$('qrvPrev').onclick = () => send('host:reviewGo', { idx: state.review.idx - 1 });
+$('qrvNext').onclick = () => next();
+</script>
+</body>
+</html>
