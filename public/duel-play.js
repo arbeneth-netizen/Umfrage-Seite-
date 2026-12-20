@@ -20,12 +20,34 @@ document.addEventListener('click', (e) => {
 
 let duPlayKey = '';
 let duPlayStage = '';
+let duBuzzSent = ''; // Frage-Kennung, für die schon gebuzzert wurde
+function duBuzz() {
+  const d = state?.duel;
+  if (!d || d.stage !== 'steal') return;
+  const k = `${d.round}|${d.cur?.col}|${d.cur?.row}|${(d.cur?.tried || []).length}`;
+  if (duBuzzSent === k) return;
+  duBuzzSent = k;
+  const btn = document.querySelector('.du-buzzer');
+  if (btn) btn.classList.add('pressed');
+  if (navigator.vibrate) navigator.vibrate(40);
+  socket.emit('player:duelBuzz', {}, (res) => {
+    if (res?.error) { toast(res.error); if (!res.late) duBuzzSent = ''; }
+    else if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+  });
+}
+function duBuzzerHTML(s) {
+  const d = s.duel;
+  if (!me.duelCanBuzz) return '';
+  const live = d.stage === 'steal';
+  return `<button type="button" class="du-buzzer${live ? ' live' : ''}" ${live ? '' : 'disabled'} aria-label="Buzzer"><span class="ring"></span><span class="cap">${live ? 'BUZZ!' : 'Gleich …'}</span></button>
+    <p class="du-buzz-hint">${live ? 'Wer zuerst drückt, darf antworten.' : 'Der Moderator gibt den Buzzer gleich frei.'}</p>`;
+}
 function duPlayRender(s) {
   const d = s.duel, c = d.cur;
   const root = $('vDuelPlay');
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = '<div id="dpScores"></div><div id="dpStatus"></div><div id="dpMain"></div>';
+    root.innerHTML = '<div id="dpScores"></div><div id="dpStatus"></div><div id="dpBuzz"></div><div id="dpMain"></div>';
     root.addEventListener('click', (e) => {
       const cell = e.target.closest('button.du-cell');
       if (!cell) return;
@@ -34,6 +56,8 @@ function duPlayRender(s) {
         else if (navigator.vibrate) navigator.vibrate(25);
       });
     });
+    // Buzzer reagiert schon beim Berühren, nicht erst beim Loslassen
+    root.addEventListener('pointerdown', (e) => { if (e.target.closest('.du-buzzer.live')) { e.preventDefault(); duBuzz(); } });
   }
   const mine = me.duelTeam;
   $('dpScores').innerHTML = duScoresHTML(s, { compact: true, myTeam: mine });
@@ -42,32 +66,39 @@ function duPlayRender(s) {
   // Statuszeile: Wer ist dran, was passiert gerade
   const turn = duTeam(s, d.turn);
   const myTurn = mine != null && mine === d.turn;
+  const solo = d.teamMode === 'solo';
   let st = '';
-  if (d.stage === 'board') st = myTurn ? `<div class="du-status mine" style="--tc:${turn.color}"><b>${d.teamMode === 'solo' ? 'Du bist dran!' : 'Ihr seid dran!'}</b><span>Wählt ein Feld auf dem Board.</span></div>`
+  if (d.stage === 'board') st = myTurn ? `<div class="du-status mine" style="--tc:${turn.color}"><b>${solo ? 'Du bist dran!' : 'Ihr seid dran!'}</b><span>Wählt ein Feld auf dem Board.</span></div>`
     : `<div class="du-status" style="--tc:${turn.color}"><span class="dot"></span><span><b>${esc(turn.name)}</b> wählt ein Feld …</span></div>`;
   else if (d.stage === 'picked') st = `<div class="du-status" style="--tc:${turn.color}"><span class="dot"></span><span><b>${esc(c.cat.name)}</b> für <b>${duPts(c.value)}</b> – gleich geht’s los</span></div>`;
   else if (d.stage === 'question') {
     const t = c.attempt === 'steal' ? c.stealTeam : c.team;
     const tm = duTeam(s, t);
     const meAns = c.answerer != null && c.answerer === me.myName;
-    st = meAns ? `<div class="du-status mine" style="--tc:${tm.color}"><b>Du antwortest!</b><span>Sag deine Antwort laut.</span></div>`
-      : mine === t ? `<div class="du-status mine" style="--tc:${tm.color}"><b>${c.attempt === 'steal' ? 'Ihr dürft stehlen!' : d.teamMode === 'solo' ? 'Deine Frage!' : 'Eure Frage!'}</b><span>${c.answerer != null ? `${esc(s.options[c.answerer] || '')} antwortet.` : d.teamMode === 'teams' ? 'Beratet euch und antwortet laut.' : 'Sag deine Antwort laut.'}</span></div>` : '';
+    if (meAns) st = `<div class="du-status mine" style="--tc:${tm.color}"><b>Du antwortest!</b><span>Sag deine Antwort laut.</span></div>`;
+    else if (mine === t) st = `<div class="du-status mine" style="--tc:${tm.color}"><b>${c.attempt === 'steal' ? (solo ? 'Du stiehlst!' : 'Ihr stehlt!') : solo ? 'Deine Frage!' : 'Eure Frage!'}</b><span>${c.answerer != null ? `${esc(s.options[c.answerer] || '')} antwortet.` : solo ? 'Sag deine Antwort laut.' : 'Beratet euch und antwortet laut.'}</span></div>`;
+    else if (c.attempt === 'steal') st = `<div class="du-status" style="--tc:${tm.color}"><span class="dot"></span><span><b>${esc(tm.name)}</b> war am schnellsten und stiehlt.</span></div>`;
+  } else if (d.stage === 'stealReady' || d.stage === 'steal') {
+    if (!me.duelCanBuzz) st = `<div class="du-status"><span>${(c.tried || []).includes(mine) ? 'Falsch – jetzt dürfen die anderen stehlen.' : 'Die anderen Teams können stehlen.'}</span></div>`;
   } else if (d.stage === 'roundEnd') st = '<div class="du-status"><span>Runde beendet – Zwischenstand</span></div>';
   else if (d.stage === 'tie') st = '<div class="du-status"><span>Gleichstand! Der Moderator entscheidet über eine Stechfrage.</span></div>';
   $('dpStatus').innerHTML = st;
+  const bz = duBuzzerHTML(s);
+  if ($('dpBuzz').dataset.k !== `${bz.length}|${d.stage}`) { $('dpBuzz').innerHTML = bz; $('dpBuzz').dataset.k = `${bz.length}|${d.stage}`; if (bz && d.stage === 'steal' && navigator.vibrate) navigator.vibrate([20, 30, 20]); }
 
-  const showQ = ['question', 'reveal', 'tiebreak', 'tiebreakDone'].includes(d.stage);
-  const key = showQ ? `q|${d.round}|${c?.col}|${c?.row}|${c?.question?.q}|${c?.question?.img}|${c?.question?.blocks}|${c?.answer}|${c?.stealTeam}|${c?.answerer}|${d.stage}|${c?.result?.delta}`
+  const showQ = ['question', 'stealReady', 'steal', 'reveal', 'tiebreak', 'tiebreakDone'].includes(d.stage);
+  const key = showQ ? `q|${d.round}|${c?.col}|${c?.row}|${c?.question?.q}|${c?.question?.img}|${c?.question?.blocks}|${c?.answer}|${c?.stealTeam}|${c?.answerer}|${d.stage}|${JSON.stringify(c?.result)}`
     : `${d.stage}|${JSON.stringify(d.board)}|${c?.col}|${c?.row}|${myTurn}|${d.stage === 'roundEnd' || d.stage === 'tie' ? d.seq : ''}`;
   if (key === duPlayKey) return;
   duPlayKey = key;
   let html;
-  if (showQ) html = duQuestionHTML(s) + (['reveal', 'tiebreakDone'].includes(d.stage) ? duResultHTML(s) : '');
+  if (showQ) html = duQuestionHTML(s) + (['reveal', 'tiebreakDone', 'stealReady', 'steal'].includes(d.stage) || (d.stage === 'question' && c?.result) ? duResultHTML(s) : '');
   else if (d.stage === 'roundEnd') html = `<div class="card"><div class="eyebrow">Runde ${d.round} von ${d.roundsTotal}</div><h2>Zwischenstand</h2>${duStandingsHTML(s)}</div>`;
   else if (d.stage === 'tie') html = `<div class="card">${duStandingsHTML(s)}</div>`;
   else html = `<div class="du-board-wrap${myTurn && d.stage === 'board' ? ' can' : ''}">${duBoardHTML(s, { clickable: myTurn && d.stage === 'board' })}</div>`;
   $('dpMain').innerHTML = html;
-  if (duPlayStage !== d.stage) { $('dpMain').classList.remove('du-enter'); void $('dpMain').offsetWidth; $('dpMain').classList.add('du-enter'); }
+  const qSame = showQ && ['question', 'stealReady', 'steal', 'reveal'].includes(duPlayStage);
+  if (duPlayStage !== d.stage && !qSame) { $('dpMain').classList.remove('du-enter'); void $('dpMain').offsetWidth; $('dpMain').classList.add('du-enter'); }
   duPlayStage = d.stage;
   duPixelate($('dpMain'));
   if (d.stage === 'board' && myTurn && navigator.vibrate) navigator.vibrate([30, 40, 30]);

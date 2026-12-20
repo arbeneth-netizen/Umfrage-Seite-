@@ -70,7 +70,8 @@ function initDuel(payload) {
       values: [0, 1, 2, 3, 4].map((i) => clampInt(r?.values?.[i], 1, 100000, (i + 1) * 100)),
       cats: Array.isArray(r?.cats) ? r.cats.map(String).slice(0, 5) : [],
     }));
-  const pk = ['none', 'half', 'full', 'custom'].includes(d.penalty?.kind) ? d.penalty.kind : 'none';
+  // Minuspunkte: getrennt für normale Fehler und Steal-Fehler (altes Format "penalty" wird übernommen)
+  const legacy = d.penalty && !d.penWrong ? (d.penalty.kind === 'none' || !d.penalty.kind ? { on: false } : { on: true, kind: d.penalty.kind === 'custom' ? 'fixed' : d.penalty.kind, amount: d.penalty.amount }) : null;
   const custom = parseCustom(d.custom);
   return {
     teamMode,
@@ -78,8 +79,10 @@ function initDuel(payload) {
     teamOf: new Map(), // Name-Index -> Team-Index
     answerMode: d.answerMode === 'single' ? 'single' : 'team',
     singlePick: d.singlePick === 'host' ? 'host' : 'rotate',
-    penalty: { kind: pk, amount: clampInt(d.penalty?.amount, 0, 100000, 0) },
+    penWrong: cleanPen(legacy || d.penWrong),
+    penSteal: cleanPen(d.penSteal),
     afterWrong: ['close', 'steal', 'open'].includes(d.afterWrong) ? d.afterWrong : 'close',
+    stealAgain: !!d.stealAgain,
     catMode: d.catMode === 'manual' ? 'manual' : 'random',
     rounds,
     custom,
@@ -98,6 +101,10 @@ function initDuel(payload) {
     winner: null,
     tiebreakWinner: null,
   };
+}
+function cleanPen(x) {
+  const kind = ['half', 'full', 'fixed'].includes(x?.kind) ? x.kind : 'fixed';
+  return { on: !!x?.on, kind, amount: clampInt(x?.amount, 0, 100000, 100) };
 }
 const newTeam = (name, color) => ({ name, color, score: 0, right: 0, wrong: 0, rot: 0 });
 
@@ -206,8 +213,9 @@ function duelState(room, base) {
   const cur = du.cur && {
     col: du.cur.col, row: du.cur.row, value: du.cur.value, attempt: du.cur.attempt,
     team: du.cur.team, pickedBy: du.cur.pickedBy ?? null, stealTeam: du.cur.stealTeam ?? null, answerer: du.cur.answerer ?? null,
+    buzzedBy: du.cur.buzzedBy ?? null, tried: du.cur.tried || [], eligible: du.cur.tried ? eligibleSteal(du) : [],
     cat: du.cur.cat,
-    question: ['question', 'reveal', 'tiebreak', 'tiebreakDone'].includes(du.stage) ? publicQuestion(du.cur.q, du.cur) : null,
+    question: ['question', 'stealReady', 'steal', 'reveal', 'tiebreak', 'tiebreakDone'].includes(du.stage) ? publicQuestion(du.cur.q, du.cur) : null,
     result: du.cur.result || null,
     answer: solved ? du.cur.q.a : null,
     explain: solved ? du.cur.q.x : null,
@@ -223,8 +231,10 @@ function duelState(room, base) {
       teamMode: du.teamMode,
       answerMode: du.answerMode,
       singlePick: du.singlePick,
-      penalty: du.penalty,
+      penWrong: du.penWrong,
+      penSteal: du.penSteal,
       afterWrong: du.afterWrong,
+      stealAgain: du.stealAgain,
       catMode: du.catMode,
       roundsTotal: du.rounds.length,
       round: du.roundIdx + 1,
@@ -270,6 +280,7 @@ function duelPrivate(room, pid) {
   return {
     duelTeam: myTeam,
     duelCanPick: room.phase === 'duel' && du.stage === 'board' && myTeam != null && myTeam === du.turn,
+    duelCanBuzz: room.phase === 'duel' && ['stealReady', 'steal'].includes(du.stage) && myTeam != null && eligibleSteal(du).includes(myTeam),
   };
 }
 
@@ -334,7 +345,21 @@ function openCell(room) {
   return true;
 }
 
-const penaltyFor = (du, value) => ({ none: 0, half: Math.round(value / 2), full: value, custom: du.penalty.amount }[du.penalty.kind] || 0);
+const penaltyFor = (pen, value) => (!pen.on ? 0 : pen.kind === 'half' ? Math.round(value / 2) : pen.kind === 'full' ? value : pen.amount);
+// Teams, die in der Steal-Phase noch buzzern dürfen: haben Spieler, haben es bei dieser Frage noch nicht versucht
+function eligibleSteal(du) {
+  const tried = new Set(du.cur?.tried || []);
+  return du.teams.map((t, i) => i).filter((i) => !tried.has(i) && (du.teamMode === 'solo' || membersOf(du, i).length));
+}
+function closeField(du, right, t) {
+  const c = du.cur;
+  const cell = du.board[c.col].cells[c.row];
+  cell.state = 'done';
+  cell.by = right ? t : null;
+  cell.ok = right;
+  c.closed = true;
+  du.stage = 'reveal';
+}
 
 function snapshot(du) {
   return JSON.stringify({
@@ -358,44 +383,75 @@ function judge(room, right) {
   const steal = c.attempt === 'steal';
   const t = steal ? c.stealTeam : c.team;
   const team = du.teams[t];
-  const cell = du.board[c.col].cells[c.row];
   let delta = 0;
   if (right) {
     delta = c.value;
     team.right++;
   } else {
-    delta = steal ? 0 : -penaltyFor(du, c.value);
+    delta = -penaltyFor(steal ? du.penSteal : du.penWrong, c.value);
     team.wrong++;
   }
   team.score += delta;
   if (c.answerer != null) { const st = statOf(du, c.answerer); if (right) st.right++; else st.wrong++; st.pts += delta; }
   du.log.push({ team: t, cat: c.cat.name, value: c.value, ok: right, delta, steal });
   c.result = { ok: right, team: t, delta, steal, answerer: c.answerer ?? null, prev: c.result || null };
+  du.undo = snap;
+  du.seq++;
 
-  if (!right && !steal && du.afterWrong === 'steal') {
-    const st = nextTeam(du, c.team);
-    if (st !== c.team) {
-      c.attempt = 'steal';
-      c.stealTeam = st;
-      c.answerer = du.singlePick === 'rotate' ? answererFor(room, st) : (du.answerMode === 'single' ? membersOf(du, st)[0] ?? null : null);
-      du.undo = snap;
-      du.seq++;
+  if (right) { closeField(du, true, t); return true; }
+  if (du.afterWrong === 'steal') {
+    c.tried = [...(c.tried || []), t];
+    // Nach dem ersten Fehler immer, nach einem Steal-Fehler nur wenn erlaubt
+    if ((!steal || du.stealAgain) && eligibleSteal(du).length) {
+      c.attempt = 'stealWait';
+      c.stealTeam = null; c.buzzedBy = null; c.answerer = null;
+      du.stage = 'stealReady';
       return true;
     }
   }
-  if (!right && !steal && du.afterWrong === 'open') {
+  if (!steal && du.afterWrong === 'open') {
+    const cell = du.board[c.col].cells[c.row];
     cell.state = 'open'; cell.by = null; cell.ok = null;
     c.closed = false;
-  } else {
-    cell.state = 'done';
-    cell.by = right ? t : null;
-    cell.ok = right;
-    c.closed = true;
+    du.stage = 'reveal';
+    return true;
   }
-  du.stage = 'reveal';
-  du.undo = snap;
+  closeField(du, false, null);
+  return true;
+}
+
+// Steal-Buzzer: Moderator gibt frei, das erste gültige Buzzern gewinnt
+function stealOpen(room) {
+  const du = room.du;
+  if (du.stage !== 'stealReady' || !eligibleSteal(du).length) return false;
+  du.stage = 'steal';
+  du.cur.buzzOpenedAt = Date.now();
   du.seq++;
   return true;
+}
+// Steal beenden bzw. Frage ohne Wertung schließen: Feld ist gespielt, Lösung wird gezeigt
+function closeQuestion(room) {
+  const du = room.du;
+  if (!['question', 'stealReady', 'steal'].includes(du.stage) || !du.cur || du.cur.col < 0) return false;
+  if (du.stage === 'question' && !du.cur.result) du.undo = snapshot(du);
+  closeField(du, false, null);
+  du.seq++;
+  return true;
+}
+function buzz(room, n) {
+  const du = room.du;
+  if (du.stage !== 'steal' || !du.cur) return { error: 'Buzzer ist gerade nicht frei.' };
+  const t = du.teamOf.get(n);
+  if (t == null || !eligibleSteal(du).includes(t)) return { error: 'Dein Team darf diese Frage nicht stehlen.' };
+  const c = du.cur;
+  c.attempt = 'steal';
+  c.stealTeam = t;
+  c.buzzedBy = n;
+  c.buzzMs = Date.now() - (c.buzzOpenedAt || Date.now());
+  c.answerer = du.answerMode === 'single' ? n : null;
+  du.stage = 'question';
+  du.seq++;
+  return { ok: true };
 }
 
 function finishRound(room) {
@@ -582,9 +638,18 @@ function registerDuel(socket, { hostRoom, playerRoom, broadcast }) {
     if (stale(room, p)) return ack?.({ error: 'Schon gewertet.' }), false;
     if (!judge(room, !!p.right)) return ack?.({ error: 'Gerade nicht möglich.' }), false;
   });
+  host('host:duelSteal', (room, p, ack) => {
+    if (stale(room, p)) return ack?.({ error: 'Schon erledigt.' }), false;
+    const ok = p.action === 'end' ? closeQuestion(room) : stealOpen(room);
+    if (!ok) return ack?.({ error: 'Gerade nicht möglich.' }), false;
+  });
+  host('host:duelClose', (room, p, ack) => {
+    if (stale(room, p)) return ack?.({ error: 'Schon erledigt.' }), false;
+    if (!closeQuestion(room)) return ack?.({ error: 'Gerade nicht möglich.' }), false;
+  });
   host('host:duelUndo', (room, p, ack) => {
     const du = room.du;
-    if (!du.undo || !['reveal', 'question'].includes(du.stage)) return ack?.({ error: 'Nichts rückgängig zu machen.' }), false;
+    if (!du.undo || !['reveal', 'question', 'stealReady', 'steal'].includes(du.stage)) return ack?.({ error: 'Nichts rückgängig zu machen.' }), false;
     restore(du, du.undo);
     du.undo = null;
     du.seq++;
@@ -699,6 +764,20 @@ function registerDuel(socket, { hostRoom, playerRoom, broadcast }) {
     const t = Number(payload?.team);
     if (!du.teams[t]) return ack?.({ error: 'Team gibt es nicht.' });
     du.teamOf.set(n, t);
+    ack?.({ ok: true });
+    broadcast(room);
+  });
+  socket.on('player:duelBuzz', (payload, ack) => {
+    const room = playerRoom();
+    if (!room || room.mode !== 'duel' || room.phase !== 'duel') return ack?.({ error: 'Nicht möglich.' });
+    const n = room.claims.get(socket.data.pid);
+    if (n == null) return ack?.({ error: 'Nicht möglich.' });
+    const res = buzz(room, n);
+    if (res.error) {
+      const c = room.du.cur;
+      if (c?.attempt === 'steal' && c.stealTeam != null) return ack?.({ error: `${room.du.teams[c.stealTeam].name} war schneller.`, late: true });
+      return ack?.(res);
+    }
     ack?.({ ok: true });
     broadcast(room);
   });

@@ -105,9 +105,15 @@ erscheinen sie erst, wenn das Feld gewertet und geschlossen ist.
 wird abgelehnt. Ein Feld wählen darf nur das Team am Zug, und nur solange kein Feld gewählt ist – gleichzeitige
 Klicks verschiedener Geräte führen zu genau einem gewählten Feld.
 
+**Steal-Buzzer.** Nach einer falschen Antwort geht die Frage in `stealReady`; der Moderator öffnet mit
+`host:duelSteal` die Phase `steal`. Der erste `player:duelBuzz` eines berechtigten Teams (nicht das ursprüngliche,
+nicht schon versucht) setzt `stealTeam` und schaltet zurück auf `question` – weil Node Ereignisse nacheinander
+verarbeitet, gibt es genau einen Gewinner, alle späteren bekommen „… war schneller“. Minuspunkte kommen aus
+`penWrong` bzw. `penSteal` (`{ on, kind: half|full|fixed, amount }`).
+
 **Verbindung.** Teams hängen am Namen (Geräte-ID → Name), nicht an der Verbindung. Wer neu lädt, landet wieder
 in seinem Team; Nachzügler kommen ins kleinste Team (Einzelmodus: eigenes Team). Abbrüche blockieren nichts.
 
 **Test:** `node test/duel.js` (läuft bei `npm test` mit) – Teams wählen/wechseln, Umbenennen, Zuordnen, Zugreihenfolge,
-gleichzeitige Feldwahl, keine Lösung auf Handys, Doppelwertung, Abzüge, Stehlen, Rückgängig, Überspringen,
+gleichzeitige Feldwahl, keine Lösung auf Handys, Steal-Buzzer (gleichzeitiges Buzzern, niemand buzzert, erneutes Stehlen), alle Minuspunkt-Kombinationen, Doppelwertung, Abzüge, Stehlen, Rückgängig, Überspringen,
 Nachzügler, Wiederverbinden, mehrere Runden ohne Wiederholung, eigene Kategorien, Gleichstand mit Stechfrage, Revanche.

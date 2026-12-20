@@ -16,10 +16,29 @@ let duinfo = null; // Host-Infos: Lösung der aktuellen Frage
 function duDefaults() {
   cfg.duel = Object.assign({
     teamMode: 'teams', teamCount: 2, teamNames: [], answerMode: 'team', singlePick: 'rotate',
-    penaltyKind: 'none', penaltyAmount: 100, afterWrong: 'close', catMode: 'random',
+    penMode: null, penWrongKind: 'half', penWrongAmt: 100, penStealKind: '100', penStealAmt: 100, afterWrong: 'steal', stealAgain: false, catMode: 'random',
     roundCount: 2, preset: 'classic', customValues: [], cats: [], custom: '', hideAnswer: false,
   }, cfg.duel || {});
+  const D = cfg.duel;
+  if (D.penMode == null) { // alte Einstellung "Punktabzug" übernehmen
+    const k = D.penaltyKind;
+    D.penMode = k && k !== 'none' ? 'wrong' : 'none';
+    if (k && k !== 'none') { D.penWrongKind = k; D.penWrongAmt = D.penaltyAmount || 100; }
+  }
 }
+// Minuspunkte: Art → konkrete Zahl für einen Feldwert
+const DU_PEN_KINDS = [['half', '½ Wert'], ['full', 'Voller Wert'], ['50', '50'], ['100', '100'], ['200', '200'], ['custom', 'Eigener']];
+function duPenOf(kind, amt, value) {
+  if (kind === 'half') return Math.round(value / 2);
+  if (kind === 'full') return value;
+  if (kind === 'custom') return Math.max(0, Math.round(+amt) || 0);
+  return +kind || 0;
+}
+function duPenSpec(kind, amt) {
+  if (kind === 'half' || kind === 'full') return { kind };
+  return { kind: 'fixed', amount: duPenOf(kind, amt, 0) };
+}
+const duPenOn = (D, which) => D.penMode === 'both' || D.penMode === which;
 fetch('/api/duel/catalog').then((r) => r.json()).then((d) => { duCatalog = d.cats || []; if (typeof current !== 'undefined' && current === 'setup' && cfg.mode === 'duel') duSetupRender(); }).catch(() => {});
 
 function duRoundValues(r) {
@@ -49,12 +68,32 @@ function duSetupRender() {
   if (D.answerMode === 'single') html += `<div class="setting"><span class="txt"><b>Wer antwortet?</b><span>${D.singlePick === 'rotate' ? 'Automatisch reihum innerhalb des Teams.' : 'Du bestimmst bei jeder Frage, wer antwortet.'}</span></span>${seg('singlePick', [['rotate', 'Reihum'], ['host', 'Ich wähle']], D.singlePick)}</div>`;
   html += '</div>';
 
-  // Wertung
+  // Falsche Antworten, Steal, Minuspunkte
+  const steal = D.afterWrong === 'steal';
+  if (!steal && D.penMode === 'steal') D.penMode = 'none';
+  if (!steal && D.penMode === 'both') D.penMode = 'wrong';
+  const penRow = (k, label) => {
+    const kind = D[`pen${k}Kind`], amt = D[`pen${k}Amt`];
+    return `<div class="du-penrow"><span class="lbl">${label}</span><div class="segmented du-seg du-seg-sm" data-k="pen${k}Kind">${DU_PEN_KINDS.map(([v, t]) => `<button type="button" data-v="${v}" class="${kind === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      ${kind === 'custom' ? `<input type="number" class="num-input" data-pen="${k}" min="0" max="100000" step="10" value="${amt}" aria-label="Eigene Minuspunkte" />` : ''}</div>`;
+  };
+  const ex = 300;
+  const fmt = (n) => (n ? `−${n}` : '±0');
+  const pW = duPenOn(D, 'wrong') ? duPenOf(D.penWrongKind, D.penWrongAmt, ex) : 0;
+  const pS = duPenOn(D, 'steal') ? duPenOf(D.penStealKind, D.penStealAmt, ex) : 0;
   html += `<div class="panel"><div class="sec-label">Falsche Antworten</div>
-    <div class="setting col"><span class="txt"><b>Punktabzug</b></span>${seg('penaltyKind', [['none', 'Keiner'], ['half', 'Halber Wert'], ['full', 'Voller Wert'], ['custom', 'Eigener']], D.penaltyKind)}</div>
-    ${D.penaltyKind === 'custom' ? `<div class="setting"><span class="txt"><b>Abzug pro falscher Antwort</b></span><input type="number" class="num-input" id="duPenAmt" min="0" max="100000" step="50" value="${D.penaltyAmount}" /></div>` : ''}
-    <div class="du-example"><span>Beispiel 300er-Frage:</span><b class="ok">richtig +300</b><b class="no">falsch ${pen300 ? `−${pen300}` : '±0'}</b></div>
-    <div class="setting col"><span class="txt"><b>Feld nach falscher Antwort</b><span>${{ close: 'Feld ist gespielt, Lösung wird gezeigt.', steal: 'Das nächste Team darf die Frage stehlen – ohne Abzug bei Fehler.', open: 'Lösung bleibt geheim, das Feld kann später erneut gewählt werden.' }[D.afterWrong]}</span></span>${seg('afterWrong', [['close', 'Schließen'], ['steal', 'Stehlen'], ['open', 'Bleibt offen']], D.afterWrong)}</div>
+    <div class="setting col"><span class="txt"><b>Nach einer falschen Antwort</b><span>${{ close: 'Feld ist gespielt, die Lösung wird gezeigt.', steal: 'Du startest den Steal-Buzzer: das schnellste andere Team darf antworten.', open: 'Lösung bleibt geheim, das Feld kann später erneut gewählt werden.' }[D.afterWrong]}</span></span>${seg('afterWrong', [['close', 'Feld schließen'], ['steal', 'Steal-Buzzer'], ['open', 'Feld bleibt offen']], D.afterWrong)}</div>
+    ${steal ? `<div class="setting"><span class="txt"><b>Steal falsch beantwortet</b><span>${D.stealAgain ? 'Die übrigen Teams dürfen erneut buzzern.' : 'Feld wird geschlossen – kein zweiter Steal.'}</span></span>${seg('stealAgain', [['false', 'Schließen'], ['true', 'Weiter stehlen']], String(D.stealAgain))}</div>` : ''}
+    <div class="setting col"><span class="txt"><b>Minuspunkte</b></span>${seg('penMode', steal
+      ? [['none', 'Keine'], ['wrong', 'Nur normale Fehler'], ['steal', 'Nur Steal-Fehler'], ['both', 'Beide']]
+      : [['none', 'Keine'], ['wrong', 'Bei falscher Antwort']], D.penMode)}</div>
+    ${duPenOn(D, 'wrong') ? penRow('Wrong', steal ? 'Normale falsche Antwort' : 'Pro falscher Antwort') : ''}
+    ${steal && duPenOn(D, 'steal') ? penRow('Steal', 'Falsche Steal-Antwort') : ''}
+    <div class="du-rules"><div class="du-rules-h">So wird gewertet <span>Beispiel 300er-Frage</span></div>
+      <div class="du-rule"><span>Richtig</span><b class="ok">+${ex}</b></div>
+      <div class="du-rule"><span>Falsch</span><b class="${pW ? 'no' : 'zero'}">${fmt(pW)}</b></div>
+      ${steal ? `<div class="du-rule"><span>Gestohlen (richtig)</span><b class="ok">+${ex}</b></div><div class="du-rule"><span>Steal falsch</span><b class="${pS ? 'no' : 'zero'}">${fmt(pS)}</b></div>` : ''}
+    </div>
   </div>`;
 
   // Runden & Werte
@@ -99,7 +138,7 @@ document.getElementById('duelSetup').addEventListener('click', (e) => {
   const b = e.target.closest('.du-seg button');
   if (b) {
     const k = b.parentElement.dataset.k, v = b.dataset.v;
-    D[k] = ['teamCount', 'roundCount'].includes(k) ? +v : v;
+    D[k] = ['teamCount', 'roundCount'].includes(k) ? +v : k === 'stealAgain' ? v === 'true' : v;
     save(); duSetupRender(); return;
   }
   const p = e.target.closest('[data-preset]');
@@ -119,11 +158,12 @@ document.getElementById('duelSetup').addEventListener('click', (e) => {
     save(); duSetupRender();
   }
 });
+document.getElementById('duelSetup').addEventListener('change', (e) => { if (e.target.dataset.pen) duSetupRender(); });
 document.getElementById('duelSetup').addEventListener('input', (e) => {
   duDefaults();
   const D = cfg.duel, el = e.target;
   if (el.dataset.team != null) { D.teamNames[+el.dataset.team] = el.value; save(); }
-  else if (el.id === 'duPenAmt') { D.penaltyAmount = Math.max(0, Math.round(+el.value) || 0); save(); const ex = document.querySelector('.du-example .no'); if (ex) ex.textContent = `falsch ${D.penaltyAmount ? `−${D.penaltyAmount}` : '±0'}`; }
+  else if (el.dataset.pen) { D[`pen${el.dataset.pen}Amt`] = Math.max(0, Math.round(+el.value) || 0); save(); }
   else if (el.dataset.r != null) { const r = +el.dataset.r; D.customValues[r] = D.customValues[r] || duRoundValues(r); D.customValues[r][+el.dataset.i] = Math.max(1, Math.round(+el.value) || 1); save(); }
   else if (el.id === 'duOwn') { D.custom = el.value; save(); }
 });
@@ -134,7 +174,9 @@ function duPayload() {
   return {
     teamMode: D.teamMode, teamCount: D.teamCount, teamNames: D.teamNames.slice(0, D.teamCount),
     answerMode: D.answerMode, singlePick: D.singlePick,
-    penalty: { kind: D.penaltyKind, amount: D.penaltyAmount }, afterWrong: D.afterWrong,
+    penWrong: { on: duPenOn(D, 'wrong'), ...duPenSpec(D.penWrongKind, D.penWrongAmt) },
+    penSteal: { on: D.afterWrong === 'steal' && duPenOn(D, 'steal'), ...duPenSpec(D.penStealKind, D.penStealAmt) },
+    afterWrong: D.afterWrong, stealAgain: !!D.stealAgain,
     catMode: D.catMode,
     rounds: Array.from({ length: D.roundCount }, (_, r) => ({ values: duRoundValues(r), cats: D.catMode === 'manual' ? (D.cats[r] || []) : [] })),
     custom: D.custom,
@@ -200,6 +242,12 @@ function duRenderLobby(s) {
 // ---------- Spiel ----------
 let duMainKey = '';
 let duLastStage = '';
+const DU_Q_STAGES = ['question', 'stealReady', 'steal', 'reveal', 'tiebreak', 'tiebreakDone'];
+function duPenText(d, steal, value) {
+  const p = steal ? d.penSteal : d.penWrong;
+  if (!p?.on) return 0;
+  return p.kind === 'half' ? Math.round(value / 2) : p.kind === 'full' ? value : p.amount;
+}
 function duRenderGame() {
   const s = state;
   if (!s || s.mode !== 'duel' || s.phase !== 'duel') return;
@@ -208,25 +256,30 @@ function duRenderGame() {
   if (!root.dataset.built) {
     root.dataset.built = '1';
     root.innerHTML = `<div class="du-top"><div class="du-round" id="duRound"></div><div id="duScores"></div></div>
-      <div class="du-layout"><div class="du-main" id="duMain"></div><aside class="du-mod card" id="duMod"></aside></div>
+      <div class="du-layout"><div class="du-main" id="duMain"></div><aside class="du-mod" id="duMod"></aside></div>
       <details class="card du-teams-ingame" id="duTeamsGame"><summary>Teams &amp; Punkte korrigieren</summary><div id="duTeamsBody"></div></details>`;
     root.addEventListener('click', duGameClick);
     root.addEventListener('change', duTeamsChange);
   }
   const vals = d.rounds[d.round - 1] || [];
-  $('duRound').innerHTML = `<span class="du-round-n">Runde ${d.round}<small>/${d.roundsTotal}</small></span><span class="muted">${vals.length ? `${duPts(vals[0])}–${duPts(vals[4])} Punkte` : ''}</span>${d.board ? `<span class="muted">${d.board.flatMap((x) => x.cells).filter((x) => x.state === 'done').length}/25 gespielt</span>` : ''}`;
+  const steal = d.afterWrong === 'steal';
+  const pw = d.penWrong?.on ? (d.penWrong.kind === 'half' ? '½ Wert' : d.penWrong.kind === 'full' ? 'voller Wert' : duPts(d.penWrong.amount)) : null;
+  const ps = steal && d.penSteal?.on ? (d.penSteal.kind === 'half' ? '½ Wert' : d.penSteal.kind === 'full' ? 'voller Wert' : duPts(d.penSteal.amount)) : null;
+  $('duRound').innerHTML = `<span class="du-round-n">Runde ${d.round}<small>/${d.roundsTotal}</small></span>${d.board ? `<span class="muted">${d.board.flatMap((x) => x.cells).filter((x) => x.state === 'done').length}/25 gespielt</span>` : ''}
+    <span class="du-rulechips"><span>Fehler ${pw ? `−${pw}` : '±0'}</span>${steal ? `<span>Steal-Fehler ${ps ? `−${ps}` : '±0'}</span>` : ''}${vals.length ? `<span>${duPts(vals[0])}–${duPts(vals[4])}</span>` : ''}</span>`;
   $('duScores').innerHTML = duScoresHTML(s);
   duAnimateScores($('duScores'));
 
   // Hauptbereich nur neu zeichnen, wenn sich etwas geändert hat (Videos laufen sonst neu an)
-  const showQ = ['question', 'reveal', 'tiebreak', 'tiebreakDone'].includes(d.stage);
-  const key = showQ ? `q|${d.round}|${c?.col}|${c?.row}|${c?.question?.q}|${c?.question?.img}|${c?.question?.blocks}|${c?.answer}|${c?.stealTeam}|${c?.answerer}|${d.stage}|${c?.result?.delta}|${c?.result?.team}`
+  const info = { ...(duinfo || {}), hide: !!cfg.duel?.hideAnswer };
+  const showQ = DU_Q_STAGES.includes(d.stage);
+  const key = showQ ? `q|${d.round}|${c?.col}|${c?.row}|${c?.question?.q}|${c?.question?.img}|${c?.question?.blocks}|${c?.answer}|${c?.stealTeam}|${c?.answerer}|${c?.buzzedBy}|${d.stage}|${JSON.stringify(c?.result)}|${info.answer}|${info.hide}`
     : ['roundEnd', 'tie'].includes(d.stage) ? `${d.stage}|${d.seq}` : `b|${JSON.stringify(d.board)}|${d.stage}|${c?.col}|${c?.row}`;
   if (key !== duMainKey) {
-    const animate = duLastStage !== d.stage;
+    const animate = duLastStage !== d.stage && !(DU_Q_STAGES.includes(duLastStage) && showQ);
     duMainKey = key;
     let main = '';
-    if (showQ) main = duQuestionHTML(s, { forHost: true }) + (['reveal', 'tiebreakDone'].includes(d.stage) ? duResultHTML(s) : '');
+    if (showQ) main = duQuestionHTML(s, { forHost: true, info }) + (['reveal', 'tiebreakDone', 'stealReady', 'steal'].includes(d.stage) || (d.stage === 'question' && c?.result) ? duResultHTML(s) : '');
     else if (d.stage === 'roundEnd') main = `<div class="card du-roundend"><div class="eyebrow">Runde ${d.round} geschafft</div><h2>Zwischenstand</h2>${duStandingsHTML(s)}${duPlayerStatsHTML(s)}</div>`;
     else if (d.stage === 'tie') main = `<div class="card du-roundend"><div class="du-winner neutral"><div class="small">Gleichstand</div><div class="name">${d.tie.teams.map((i) => esc(duTeam(s, i).name)).join(' & ')}</div><div class="sub2">je ${duPts(duTeam(s, d.tie.teams[0]).score)} Punkte</div></div>${duStandingsHTML(s)}</div>`;
     else main = duBoardHTML(s, { clickable: d.stage === 'board' });
@@ -236,74 +289,75 @@ function duRenderGame() {
   }
   duLastStage = d.stage;
   $('duMod').innerHTML = duModHTML(s);
+  $('duMod').className = `du-mod card st-${d.stage}`;
   if ($('duTeamsGame').open || !$('duTeamsBody').innerHTML) $('duTeamsBody').innerHTML = duTeamsIngameHTML(s);
 }
 
+// Moderator-Pult: nur die Aktionen, die im aktuellen Zustand Sinn ergeben
 function duModHTML(s) {
   const d = s.duel, c = d.cur;
-  const turn = duTeam(s, d.turn);
   const info = duinfo || {};
-  const hide = !!cfg.duel?.hideAnswer;
-  const ansBox = () => {
-    if (info.answer == null) return '';
-    const est = info.estimate;
-    return `<div class="du-ans${hide ? ' hidden-ans' : ''}" data-act="peek">
-      <div class="du-ans-head"><span class="small">Lösung – nur für dich</span><button type="button" class="ghost small" data-act="hide">${hide ? 'Zeigen' : 'Verdecken'}</button></div>
-      <div class="du-ans-a">${esc(info.answer)}</div>
-      ${est ? `<div class="du-ans-x">Exakt ${duNum(est.value)}${est.unit ? ` ${esc(est.unit)}` : ''} · richtig von <b>${duNum(est.value - est.tol)}</b> bis <b>${duNum(est.value + est.tol)}</b></div>` : ''}
-      ${info.explain ? `<div class="du-ans-x">${esc(info.explain)}</div>` : ''}
-    </div>`;
-  };
-  const imgNote = info.imgStatus === 'failed' ? '<p class="err" style="margin:6px 0">Das Bild konnte nicht geladen werden – tausche die Frage.</p>' : info.imgStatus === 'loading' ? '<p class="hint" style="margin:6px 0">Bild wird geladen …</p>' : '';
+  const head = (team, label) => `<div class="du-turn" style="--tc:${team.color}"><span class="dot"></span><span class="small">${label}</span><b>${esc(team.name)}</b></div>`;
+  const tools = (list) => { const x = list.filter(Boolean).join(''); return x ? `<div class="du-tools">${x}</div>` : ''; };
+  const undo = info.canUndo ? '<button class="ghost small" data-act="undo">Rückgängig</button>' : '';
+  const imgNote = info.imgStatus === 'failed' ? '<p class="err du-note">Bild nicht ladbar – Frage tauschen.</p>' : info.imgStatus === 'loading' ? '<p class="hint du-note">Bild lädt …</p>' : '';
   switch (d.stage) {
-    case 'board':
-      return `<div class="du-turn" style="--tc:${turn.color}"><span class="dot"></span><div><div class="small">Am Zug</div><b>${esc(turn.name)}</b></div></div>
-        <p class="hint">Das Team wählt am Handy ein Feld – oder du tippst es hier an.</p>
-        <div class="du-turn-pick"><span class="small muted">Zug manuell vergeben:</span>${d.teams.map((t, i) => (d.teamMode === 'solo' || t.members.length) ? `<button type="button" class="du-tp${i === d.turn ? ' on' : ''}" data-act="turn" data-team="${i}" style="--tc:${t.color}">${esc(t.name)}</button>` : '').join('')}</div>
-        <div class="toolbar"><button class="ghost small" data-act="skip">Nächstes Team</button><button class="ghost small" data-act="endround">Runde beenden</button></div>`;
-    case 'picked': {
-      const who = c.pickedBy != null ? `${esc(s.options[c.pickedBy] || '')} hat gewählt` : 'gewählt';
-      return `<div class="du-turn" style="--tc:${turn.color}"><span class="dot"></span><div><div class="small">${esc(turn.name)} · ${who}</div><b>${esc(c.cat.name)} für ${duPts(c.value)}</b></div></div>
-        <button class="big du-open" data-act="open">Frage öffnen</button>
-        <div class="toolbar"><button class="ghost small" data-act="cancel">Anderes Feld</button><button class="ghost small" data-act="swap">Frage tauschen</button></div>`;
+    case 'board': {
+      const turn = duTeam(s, d.turn);
+      const teams = d.teams.map((t, i) => [t, i]).filter(([t]) => d.teamMode === 'solo' || t.members.length);
+      return `${head(turn, 'Wählt ein Feld')}
+        <div class="du-turn-pick" aria-label="Zug vergeben">${teams.map(([t, i]) => `<button type="button" class="du-tp${i === d.turn ? ' on' : ''}" data-act="turn" data-team="${i}" style="--tc:${t.color}">${esc(t.name)}</button>`).join('')}</div>
+        ${tools(['<button class="ghost small" data-act="skip">Nächstes Team</button>', '<button class="ghost small" data-act="endround">Runde beenden</button>'])}`;
     }
+    case 'picked':
+      return `${head(duTeam(s, c.team), `${esc(c.cat.name)} · ${duPts(c.value)}`)}
+        <button class="du-act primary" data-act="open">Frage öffnen</button>
+        ${tools(['<button class="ghost small" data-act="cancel">Anderes Feld</button>', '<button class="ghost small" data-act="swap">Frage tauschen</button>'])}`;
     case 'question': {
-      const t = c.attempt === 'steal' ? c.stealTeam : c.team;
+      const st = c.attempt === 'steal';
+      const t = st ? c.stealTeam : c.team;
       const team = duTeam(s, t);
-      let who = '';
-      if (d.answerMode === 'single') {
-        who = `<div class="du-answerer"><span class="small muted">Antwortet:</span>${team.members.map((n) => `<button type="button" class="du-tp${n === c.answerer ? ' on' : ''}" data-act="answerer" data-name="${n}" style="--tc:${team.color}">${esc(s.options[n] || '')}</button>`).join('')}</div>`;
-      }
-      const pen = c.attempt === 'steal' ? 0 : { none: 0, half: Math.round(c.value / 2), full: c.value, custom: d.penalty.amount }[d.penalty.kind];
-      return `${ansBox()}${imgNote}
-        <div class="du-turn" style="--tc:${team.color}"><span class="dot"></span><div><div class="small">${c.attempt === 'steal' ? 'Stehlen' : 'Antwortet'}</div><b>${esc(team.name)}</b></div></div>
-        ${who}
+      const pen = duPenText(d, st, c.value);
+      const who = d.answerMode === 'single' && !st
+        ? `<div class="du-answerer">${team.members.map((n) => `<button type="button" class="du-tp${n === c.answerer ? ' on' : ''}" data-act="answerer" data-name="${n}" style="--tc:${team.color}">${esc(s.options[n] || '')}</button>`).join('')}</div>` : '';
+      const buzzer = st && c.buzzedBy != null ? ` · ${esc(s.options[c.buzzedBy] || '')}` : '';
+      return `${imgNote}${head(team, st ? `Stiehlt${buzzer}` : 'Antwortet')}${who}
         <div class="du-judge">
           <button class="du-right" data-act="right">${glyph('check')}<span>Richtig</span><small>+${duPts(c.value)}</small></button>
           <button class="du-wrong" data-act="wrong">${glyph('x')}<span>Falsch</span><small>${pen ? `−${duPts(pen)}` : '±0'}</small></button>
         </div>
-        <div class="toolbar">${c.question?.type === 'pixel' ? '<button class="ghost small" data-act="unpix">Bild schärfer</button>' : ''}${c.attempt !== 'steal' ? '<button class="ghost small" data-act="swap">Frage tauschen</button>' : ''}${info.canUndo ? '<button class="ghost small" data-act="undo">Rückgängig</button>' : ''}</div>`;
+        ${tools([c.question?.type === 'pixel' ? '<button class="ghost small" data-act="unpix">Bild schärfer</button>' : '', !st && !c.result ? '<button class="ghost small" data-act="swap">Tauschen</button>' : '', '<button class="ghost small" data-act="close">Frage schließen</button>', undo])}`;
     }
+    case 'stealReady': {
+      const n = (c.eligible || []).length;
+      return `<div class="du-stealinfo"><b>Steal möglich</b><span>${n} ${n === 1 ? 'Team darf' : 'Teams dürfen'} buzzern${d.penSteal?.on ? ` · Fehler ${duPts(-duPenText(d, true, c.value))}` : ''}</span></div>
+        <button class="du-act steal" data-act="stealstart">${glyph('bolt')}Steal-Buzzer starten</button>
+        ${tools(['<button class="ghost small" data-act="close">Frage schließen</button>', undo])}`;
+    }
+    case 'steal':
+      return `<div class="du-buzzlive"><span class="du-buzzdot"></span><div><b>Buzzer offen</b><span>${(c.eligible || []).map((i) => esc(duTeam(s, i).name)).join(' · ')}</span></div></div>
+        <button class="du-act stop" data-act="stealend">Steal beenden</button>
+        ${tools([undo])}`;
     case 'reveal': {
       const done = d.board.every((x) => x.cells.every((y) => y.state === 'done'));
       const nt = duTeam(s, nextAfter(s, c.team));
-      return `${c.answer == null ? '<p class="hint">Feld bleibt offen – die Lösung bleibt geheim.</p>' + ansBox() : ''}
-        <button class="big" data-act="next">${done ? 'Runde abschließen' : `Weiter · ${esc(nt.name)} ist dran`}</button>
-        <div class="toolbar">${info.canUndo ? '<button class="ghost small" data-act="undo">Wertung rückgängig</button>' : ''}</div>`;
+      return `${c.answer == null ? '<p class="hint du-note">Feld bleibt offen, Lösung geheim.</p>' : ''}
+        <button class="du-act primary" data-act="next">${done ? 'Runde abschließen' : `Nächste Frage <small>${esc(nt.name)}</small>`}</button>
+        ${tools([undo])}`;
     }
     case 'roundEnd':
-      return `<p class="hint">Alle Felder dieser Runde sind gespielt.</p><button class="big" data-act="next">${d.round < d.roundsTotal ? `Runde ${d.round + 1} starten` : 'Zum Endergebnis'}</button>`;
+      return `<button class="du-act primary" data-act="next">${d.round < d.roundsTotal ? `Runde ${d.round + 1} starten` : 'Zum Endergebnis'}</button>`;
     case 'tie':
-      return `<p class="hint">Punktgleich an der Spitze. Eine Stechfrage entscheidet – oder ihr lasst es unentschieden.</p>
-        <button class="big" data-act="tbstart">Stechfrage starten</button><div class="toolbar"><button class="ghost small" data-act="draw">Unentschieden lassen</button></div>`;
+      return `<div class="du-stealinfo"><b>Gleichstand</b><span>Stechfrage oder unentschieden</span></div>
+        <button class="du-act primary" data-act="tbstart">Stechfrage starten</button>${tools(['<button class="ghost small" data-act="draw">Unentschieden</button>'])}`;
     case 'tiebreak':
-      return `${ansBox()}<p class="hint">Wer zuerst richtig antwortet, gewinnt.</p>
-        <div class="du-tbwin">${d.tie.teams.map((i) => `<button class="du-tp big-tp" data-act="tbwin" data-team="${i}" style="--tc:${duTeam(s, i).color}">${esc(duTeam(s, i).name)} gewinnt</button>`).join('')}</div>
-        <div class="toolbar"><button class="ghost small" data-act="tbreveal">Keiner richtig – auflösen</button><button class="ghost small" data-act="swap">Frage tauschen</button><button class="ghost small" data-act="draw">Unentschieden</button></div>`;
+      return `<div class="du-stealinfo"><b>Stechfrage</b><span>Wer zuerst richtig antwortet, gewinnt</span></div>
+        <div class="du-tbwin">${d.tie.teams.map((i) => `<button class="du-tp big-tp" data-act="tbwin" data-team="${i}" style="--tc:${duTeam(s, i).color}">${esc(duTeam(s, i).name)}</button>`).join('')}</div>
+        ${tools(['<button class="ghost small" data-act="tbreveal">Keiner richtig</button>', '<button class="ghost small" data-act="swap">Tauschen</button>', '<button class="ghost small" data-act="draw">Unentschieden</button>'])}`;
     case 'tiebreakDone':
       return d.tiebreakWinner != null
-        ? '<button class="big" data-act="next">Zum Endergebnis</button>'
-        : '<button class="big" data-act="tbstart">Neue Stechfrage</button><div class="toolbar"><button class="ghost small" data-act="draw">Unentschieden lassen</button></div>';
+        ? '<button class="du-act primary" data-act="next">Zum Endergebnis</button>'
+        : `<button class="du-act primary" data-act="tbstart">Neue Stechfrage</button>${tools(['<button class="ghost small" data-act="draw">Unentschieden</button>'])}`;
     default: return '';
   }
 }
@@ -337,6 +391,9 @@ function duGameClick(e) {
       if (navigator.vibrate) navigator.vibrate(a === 'right' ? 20 : [20, 60, 20]);
       break;
     case 'undo': send('host:duelUndo', {}, duErr); break;
+    case 'close': send('host:duelClose', { seq }, duErr); break;
+    case 'stealstart': b.disabled = true; send('host:duelSteal', { action: 'start', seq }, duErr); break;
+    case 'stealend': b.disabled = true; send('host:duelSteal', { action: 'end', seq }, duErr); break;
     case 'next': send('host:next', { from: 'duel' }, duErr); break;
     case 'skip': send('host:duelSkip', {}, duErr); break;
     case 'turn': send('host:duelSkip', { team: +b.dataset.team }, duErr); break;

@@ -192,7 +192,15 @@ async function main() {
     await sleep(110);
     await s2.H('host:duelJudge', { right: false, seq: d2().seq });
     await sleep(110);
-    check(d2().teams[0].score === -50 && d2().stage === 'question' && d2().cur.stealTeam === 1, 'Falsch: −50 (eigener Wert), Gegner darf stehlen');
+    check(d2().teams[0].score === -50 && d2().stage === 'stealReady', 'Falsch: −50 (eigener Wert), Steal-Phase bereit');
+    check(/nicht frei/.test((await call(s2.ps[1].sock, 'player:duelBuzz', {})).error || ''), 'Buzzer erst nach Freigabe durch den Moderator');
+    await s2.H('host:duelSteal', { action: 'start', seq: d2().seq });
+    await sleep(110);
+    check(s2.ps[1].me.duelCanBuzz && !s2.ps[0].me.duelCanBuzz, 'Nur der Gegner hat den Buzzer');
+    check(!(await call(s2.ps[0].sock, 'player:duelBuzz', {})).ok, 'Ursprüngliches Team kann nicht buzzern');
+    check((await call(s2.ps[1].sock, 'player:duelBuzz', {})).ok, 'Gegner buzzert');
+    await sleep(110);
+    check(d2().stage === 'question' && d2().cur.stealTeam === 1 && d2().cur.attempt === 'steal', 'Gegner stiehlt die Frage');
     check(d2().cur.answer === null, 'Beim Steal noch keine Lösung sichtbar');
     await s2.H('host:duelJudge', { right: true, seq: d2().seq });
     await sleep(110);
@@ -221,6 +229,103 @@ async function main() {
     check((await s2.H('host:duelRestart', {})).ok && (await sleep(110), d2().stage === 'board' && d2().teams.every((t) => t.score === 0)), 'Revanche mit gleichen Spielern');
     for (const p of s2.ps) p.sock.close();
     s2.h.sock.close();
+
+    // ================= Steal-Buzzer & Minuspunkte =================
+    const mk = async (cfg, teams, per) => {
+      const S = await setup({ teamMode: 'teams', teamCount: teams, answerMode: 'team', rounds: [{ values: [100, 200, 300, 400, 500] }], ...cfg }, teams * per);
+      await Promise.all(S.ps.map((p, i) => call(p.sock, 'player:duelTeam', { team: i % teams })));
+      await S.H('host:next', { from: 'lobby' });
+      await sleep(130);
+      S.d = () => S.h.state.duel;
+      S.team = (t) => S.ps.filter((p) => p.me?.duelTeam === t);
+      S.cells = [];
+      for (let c = 0; c < 5; c++) for (let r = 0; r < 5; r++) S.cells.push([c, r]);
+      S.ask = async () => { // nächstes freies Feld wählen und öffnen
+        const [col, row] = S.cells.shift();
+        await S.H('host:duelPick', { col, row }); await sleep(110);
+        await S.H('host:duelOpen', { seq: S.d().seq }); await sleep(110);
+        return S.d().cur.value;
+      };
+      S.judge = async (right) => { await S.H('host:duelJudge', { right, seq: S.d().seq }); await sleep(120); };
+      S.steal = async (action) => { const r = await S.H('host:duelSteal', { action, seq: S.d().seq }); await sleep(120); return r; };
+      S.next = async () => { await S.H('host:next', { from: 'duel' }); await sleep(120); };
+      S.scores = () => S.d().teams.map((t) => t.score);
+      S.close = () => { for (const p of S.ps) p.sock.close(); S.h.sock.close(); };
+      return S;
+    };
+
+    // A) Steal aus: falsch → Feld zu, keine Minuspunkte
+    let S = await mk({ afterWrong: 'close', penWrong: { on: false }, penSteal: { on: true, kind: 'fixed', amount: 100 } }, 2, 2);
+    await S.ask(); await S.judge(false);
+    check(S.d().stage === 'reveal' && S.d().cur.answer && S.scores().join() === '0,0', 'Ohne Steal: falsch → Auflösung, 0 Punkte');
+    S.close();
+
+    // B) 4 Teams, nur Steal-Fehler bestrafen (100), kein erneutes Stehlen
+    S = await mk({ afterWrong: 'steal', stealAgain: false, penWrong: { on: false }, penSteal: { on: true, kind: 'fixed', amount: 100 } }, 4, 2);
+    let v = await S.ask();
+    const origin = S.d().cur.team;
+    await S.judge(false);
+    check(S.d().stage === 'stealReady' && S.scores().every((x) => x === 0), 'Normale falsche Antwort: 0 Punkte (nur Steal-Fehler bestraft)');
+    const ans = S.h.info.answer;
+    await S.steal('start');
+    check(S.d().stage === 'steal' && S.team(origin).every((p) => !p.me.duelCanBuzz), 'Steal-Buzzer offen, ursprüngliches Team gesperrt');
+    check(!(await call(S.team(origin)[0].sock, 'player:duelBuzz', {})).ok, 'Ursprüngliches Team buzzert vergeblich');
+    const others = S.ps.filter((p) => p.me.duelTeam !== origin);
+    const br = await Promise.all(others.map((p) => call(p.sock, 'player:duelBuzz', {})));
+    check(br.filter((x) => x.ok).length === 1, `6 Spieler buzzern gleichzeitig → genau ein Gewinner (${br.filter((x) => x.ok).length})`);
+    check(br.filter((x) => !x.ok).every((x) => /schneller/.test(x.error)), 'Die anderen erfahren, wer schneller war');
+    await sleep(120);
+    const winnerP = others[br.findIndex((x) => x.ok)];
+    const thief = S.d().cur.stealTeam;
+    check(thief === winnerP.me.duelTeam && S.d().cur.buzzedBy != null, 'Moderator sieht sofort das buzzernde Team');
+    check(S.ps.every((p) => !p.me.duelCanBuzz), 'Nach dem Gewinner sind alle Buzzer gesperrt');
+    check(!S.ps.some((p) => p.raw.some((r) => r.includes(`"answer":${JSON.stringify(ans)}`))), 'Lösung während der Steal-Phase auf keinem Handy');
+    await S.judge(false);
+    check(S.scores()[thief] === -100 && S.d().stage === 'reveal' && S.d().cur.answer, 'Steal falsch: −100, kein erneutes Stehlen, Auflösung');
+    await S.next();
+    // Steal richtig
+    v = await S.ask(); await S.judge(false); await S.steal('start');
+    const o2 = S.d().cur.team;
+    const pThief = S.ps.find((p) => p.me.duelTeam !== o2);
+    const before = S.scores()[pThief.me.duelTeam];
+    await call(pThief.sock, 'player:duelBuzz', {}); await sleep(120);
+    await S.judge(true);
+    check(S.scores()[pThief.me.duelTeam] === before + v && S.d().cur.result.steal && S.d().cur.result.delta === v, `Steal richtig: +${v} für das stehlende Team`);
+    await S.next();
+    // Niemand buzzert
+    await S.ask(); await S.judge(false); const sc = S.scores().join(); await S.steal('start');
+    check((await S.steal('end')).ok && S.d().stage === 'reveal' && S.d().cur.answer && S.scores().join() === sc, 'Niemand buzzert: Moderator beendet, keine Punktänderung');
+    check(S.d().board.flatMap((c) => c.cells).filter((x) => x.state === 'done').length === 3, 'Gestohlene/verfallene Felder sind gespielt');
+    S.close();
+
+    // C) Nur normale Fehler bestrafen (halber Wert), erneutes Stehlen erlaubt
+    S = await mk({ afterWrong: 'steal', stealAgain: true, penWrong: { on: true, kind: 'half' }, penSteal: { on: false } }, 3, 1);
+    v = await S.ask(); const o3 = S.d().cur.team; await S.judge(false);
+    check(S.scores()[o3] === -v / 2, `Normaler Fehler: −${v / 2} (halber Wert)`);
+    await S.steal('start');
+    const t1 = S.ps.find((p) => p.me.duelTeam !== o3);
+    await call(t1.sock, 'player:duelBuzz', {}); await sleep(120);
+    await S.judge(false);
+    check(S.scores()[t1.me.duelTeam] === 0 && S.d().stage === 'stealReady', 'Steal-Fehler ohne Abzug, zweite Steal-Runde möglich');
+    await S.steal('start');
+    check(!(await call(t1.sock, 'player:duelBuzz', {})).ok, 'Wer schon gestohlen hat, darf nicht nochmal');
+    const t2 = S.ps.find((p) => p.me.duelTeam !== o3 && p !== t1);
+    check((await call(t2.sock, 'player:duelBuzz', {})).ok, 'Letztes Team buzzert');
+    await sleep(120); await S.judge(false);
+    check(S.d().stage === 'reveal', 'Keine Teams mehr übrig → Auflösung');
+    // Rückgängig in der Steal-Phase
+    await S.next(); await S.ask(); await S.judge(false);
+    await S.H('host:duelUndo', {}); await sleep(120);
+    check(S.d().stage === 'question' && S.d().cur.attempt === 'first' && S.scores().join() === `${-v / 2},0,0`, 'Rückgängig aus der Steal-Phase');
+    S.close();
+
+    // D) Beide bestrafen, unterschiedliche Höhen (normal 200, Steal voller Wert)
+    S = await mk({ afterWrong: 'steal', penWrong: { on: true, kind: 'fixed', amount: 200 }, penSteal: { on: true, kind: 'full' } }, 2, 2);
+    v = await S.ask(); const o4 = S.d().cur.team; await S.judge(false); await S.steal('start');
+    const t4 = S.ps.find((p) => p.me.duelTeam !== o4);
+    await call(t4.sock, 'player:duelBuzz', {}); await sleep(120); await S.judge(false);
+    check(S.scores()[o4] === -200 && S.scores()[t4.me.duelTeam] === -v, `Beide bestraft: normal −200, Steal −${v}`);
+    S.close();
 
     // ================= Einzelantwort mit Rotation =================
     const s3 = await setup({ teamMode: 'teams', teamCount: 2, answerMode: 'single', singlePick: 'rotate', rounds: [{ values: [100, 200, 300, 400, 500] }] }, 4);
