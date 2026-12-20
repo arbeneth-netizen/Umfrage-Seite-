@@ -56,8 +56,8 @@
   </section>
 
   <section id="vGame" class="hidden">
-    <div class="eyebrow" id="gEyebrow"></div>
-    <h1 id="gTitle" style="font-size:28px"></h1>
+    <div class="game-head" id="gTop"><img class="game-logo" id="gLogo" alt="" width="44" height="44" /><div><div class="eyebrow" id="gEyebrow"></div>
+    <h1 id="gTitle"></h1></div></div>
     <div class="spacer"></div>
 
     <!-- Name eintragen (alle Spiele außer "Wer würde am ehesten?") -->
@@ -239,6 +239,17 @@
 
     <!-- ===== Wer ist der Spieler? ===== -->
     <div id="vCareerPlay" class="hidden">
+      <!-- Automatischer Modus: Countdown, Überspringen, Antwortfeld -->
+      <div id="cpAuto" class="cp-auto hidden">
+        <div class="cp-timebar"><i id="cpBar"></i></div>
+        <div class="cp-autorow"><span id="cpTime" class="cp-time"></span><button type="button" class="ghost small" id="cpSkip">Nächste Mannschaft ⏭</button></div>
+        <div id="cpWrong" class="ca-msg wrong hidden"></div>
+        <form id="cpAnswer" class="cp-answer-form hidden" autocomplete="off">
+          <div class="sec-label">Du bist dran – wer ist es? <span id="cpAnsLeft"></span></div>
+          <div class="row"><input type="text" id="cpInput" maxlength="60" autocapitalize="words" spellcheck="false" placeholder="Name des Spielers" enterkeyhint="send"><button type="submit">Prüfen</button></div>
+        </form>
+        <button type="button" class="big hidden" id="cpNext">Weiter</button>
+      </div>
       <div id="cpSolved"></div>
       <div id="cpList"></div>
     </div>
@@ -468,9 +479,11 @@ function render(s) {
   $('vGame').classList.remove('hidden');
   $('gTitle').textContent = s.title;
   $('gEyebrow').textContent = MODES[s.mode].name;
+  if (!$('gLogo').src.endsWith(`/logos/${s.mode}.svg`)) $('gLogo').src = `/logos/${s.mode}.svg`;
   const showHead = s.phase === 'lobby' || s.phase === 'end';
   $('gEyebrow').classList.toggle('hidden', !showHead);
   $('gTitle').classList.toggle('hidden', !showHead);
+  $('gTop').classList.toggle('hidden', !showHead);
   $('codePill').textContent = `Code ${s.code}`;
   $('codePill').classList.remove('hidden');
 
@@ -618,15 +631,25 @@ function render(s) {
         $('cpSolved').innerHTML = `<div class="cp-answer"><div class="sec-label">${s.solved ? `${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}` : 'Aufgelöst'}</div>
           <div class="cp-name">${esc(s.answer.name)}</div><div class="muted">${esc(s.answer.pos)} · ${esc(s.answer.nation)}</div></div>`;
         $('cpList').innerHTML = careerListHTML(s.answer.stints, true);
+        $('cpList').dataset.key = 'rev';
       } else {
         $('cpSolved').innerHTML = '';
-        $('cpList').innerHTML = s.unlocked.length ? careerListHTML(s.unlocked, false, s.crestOnly) : '';
+        // Nur neu zeichnen, wenn eine Mannschaft dazukommt – die neueste wird hervorgehoben
+        const key = `${s.round}:${s.unlocked.length}`;
+        if ($('cpList').dataset.key !== key) {
+          $('cpList').innerHTML = s.unlocked.length ? careerListHTML(s.unlocked, false, s.crestOnly) : '';
+          const cards = $('cpList').querySelectorAll('.cp-card');
+          if (cards.length) cards[cards.length - 1].classList.add('latest');
+        }
+        $('cpList').dataset.key = key;
       }
       const first = s.buzzers[0];
-      const lockedNow = me.buzzLocked || s.revealed || s.buzzers.includes(me.myName);
+      cpRenderAuto(s, first);
+      const lockedNow = me.buzzLocked || s.revealed || s.buzzers.includes(me.myName) || (s.auto && first != null);
       $('buzzBtn').disabled = lockedNow;
       $('buzzBtn').classList.toggle('mine', me.buzzedFirst);
-      $('cpStatus').textContent = s.revealed ? '' : first != null ? (first === me.myName ? 'Du bist dran!' : `${s.options[first]} ist dran`) : me.buzzLocked ? 'Gesperrt' : '';
+      $('cpStatus').textContent = s.revealed ? '' : first != null ? (first === me.myName ? 'Du bist dran!' : `${s.options[first]} ist dran`) : me.buzzLocked ? 'Gesperrt' : s.auto ? 'Buzzern, sobald du es weißt' : '';
+      document.body.classList.toggle('buzz-answering', !!(s.auto && me.buzzedFirst && !s.revealed));
       break;
     }
     case 'vQPlay': {
@@ -726,7 +749,69 @@ $('buzzBtn').onclick = () => {
   if ($('buzzBtn').disabled) return;
   socket.emit('player:buzz', {}, (res) => {
     if (res?.error) toast(res.error);
-    else if (navigator.vibrate) navigator.vibrate(60);
+    else {
+      if (navigator.vibrate) navigator.vibrate(60);
+      if (state?.auto) setTimeout(() => $('cpInput').focus(), 60);
+    }
+  });
+};
+// ===== Wer ist der Spieler? – automatischer Modus (Server-Zeit) =====
+let crOffset = 0, cpWasAnswering = false;
+function cpRenderAuto(s, first) {
+  const on = !!s.auto;
+  $('cpAuto').classList.toggle('hidden', !on);
+  if (!on) return;
+  crOffset = s.now - Date.now();
+  const answering = me.buzzedFirst && !s.revealed;
+  $('cpAnswer').classList.toggle('hidden', !answering);
+  if (answering && !cpWasAnswering) { $('cpInput').value = ''; setTimeout(() => $('cpInput').focus(), 60); }
+  cpWasAnswering = answering;
+  $('cpSkip').classList.toggle('hidden', s.revealed);
+  $('cpSkip').disabled = first != null;
+  $('cpNext').classList.toggle('hidden', !s.revealed);
+  const w = s.lastWrong;
+  $('cpWrong').classList.toggle('hidden', !w || s.revealed);
+  if (w) $('cpWrong').textContent = `✗ ${s.options[w.name]}: „${w.text}“ ist falsch`;
+  cpTick();
+}
+function cpTick() {
+  const s = state;
+  if (!s || s.mode !== 'career' || !s.auto || s.phase !== 'career') return;
+  const now = Date.now() + crOffset;
+  const t = s.tick;
+  let txt = '', frac = 0;
+  if (s.revealed) {
+    const left = Math.max(0, Math.ceil((s.advanceAt - now) / 1000));
+    txt = s.advanceAt ? `Nächster Spieler in ${left} s` : '';
+    $('cpNext').textContent = s.advanceAt ? `Weiter (${left})` : 'Weiter';
+  } else if (s.buzzers.length) {
+    const left = Math.max(0, Math.ceil((s.answerEndsAt - now) / 1000));
+    txt = `⏸ ${s.options[s.buzzers[0]]} antwortet … ${left} s`;
+    $('cpAnsLeft').textContent = `· noch ${left} s`;
+    frac = t ? t.remaining / t.total : 0;
+  } else if (t) {
+    const ms = t.running ? Math.max(0, t.endsAt - now) : t.remaining;
+    frac = ms / t.total;
+    txt = `Nächste Mannschaft in ${Math.ceil(ms / 1000)} s`;
+  }
+  $('cpTime').textContent = txt;
+  $('cpBar').style.transform = `scaleX(${s.revealed ? 0 : frac.toFixed(3)})`;
+  $('cpBar').parentElement.classList.toggle('paused', !!s.buzzers.length);
+}
+setInterval(cpTick, 200);
+$('cpSkip').onclick = () => {
+  socket.emit('player:crSkip', { seen: state.unlocked.length }, (res) => { if (res?.error) toast(res.error); });
+};
+$('cpNext').onclick = () => {
+  socket.emit('player:crNext', { round: state.round }, (res) => { if (res?.error) toast(res.error); });
+};
+$('cpAnswer').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('cpInput').value.trim();
+  if (!text) return;
+  socket.emit('player:crAnswer', { text }, (res) => {
+    if (res?.error) toast(res.error);
+    else if (res && !res.correct) { toast('Leider falsch'); if (navigator.vibrate) navigator.vibrate([40, 60, 40]); }
   });
 };
 $('vQFinal').onsubmit = (e) => {

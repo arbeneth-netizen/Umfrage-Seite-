@@ -31,6 +31,7 @@ const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
 // Schlichte Linien-Icons
 const ICON = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
+  next: ICON('<path d="M5 5l7 7-7 7"/><path d="M13 5l7 7-7 7"/>'),
   menu: ICON('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   close: ICON('<path d="M6 6l12 12M18 6L6 18"/>'),
   home: ICON('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
@@ -55,12 +56,17 @@ const ICONS = {
 };
 
 // Spielerliste mit Verbindungsstatus. remove: 'all' = jeden entfernen (Lobby), 'offline' = nur Getrennte
+// Wer neu dazukommt, wird einmal animiert (nicht bei jeder Aktualisierung alle Chips)
+const rosterSeen = new Set();
 function rosterHTML(s, mine, remove) {
   const list = (s.presence || []).map((p, i) => ({ p, i })).filter((x) => x.p >= 0);
   if (!list.length) return '';
   return list.map(({ p, i }) => {
     const rm = remove === 'all' || (remove === 'offline' && p === 0);
-    return `<span class="r-chip${p ? ' on' : ' off'}${i === mine ? ' mine' : ''}" style="--c:${colorFor(i)}"><span class="r-dot"></span>${esc(s.options[i])}${p ? '' : '<small>getrennt</small>'}${rm ? `<button type="button" data-rm="${i}" aria-label="Entfernen">✕</button>` : ''}</span>`;
+    const key = `${s.code}:${s.options[i]}`;
+    const fresh = !rosterSeen.has(key);
+    rosterSeen.add(key);
+    return `<span class="r-chip${p ? ' on' : ' off'}${i === mine ? ' mine' : ''}${fresh ? ' new' : ''}" style="--c:${colorFor(i)}"><span class="r-dot"></span>${esc(s.options[i])}${p ? '' : '<small>getrennt</small>'}${rm ? `<button type="button" data-rm="${i}" aria-label="Entfernen">✕</button>` : ''}</span>`;
   }).join('');
 }
 
@@ -231,10 +237,38 @@ function careerListHTML(stints, withFee, crestOnly) {
     .join('')}</div>`;
 }
 
+// Countdown-Ring (Wer ist der Spieler? – automatischer Modus)
+function clockHTML(sec, totalSec, running, label, frac) {
+  const C = 138.23;
+  const f = frac == null ? (totalSec ? sec / totalSec : 0) : Math.max(0, Math.min(1, frac));
+  return `<div class="clock${running ? '' : ' paused'}${running && sec <= 2 ? ' low' : ''}"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="clock-bg" cx="26" cy="26" r="22"/><circle class="clock-fg" cx="26" cy="26" r="22" stroke-dasharray="${C}" stroke-dashoffset="${(C * (1 - f)).toFixed(1)}"/></svg><b>${running || sec ? sec : '❚❚'}</b><small>${esc(label || '')}</small></div>`;
+}
+// Rangliste mit richtig/falsch – für Spielansicht und Endergebnis
+function careerTableHTML(s) {
+  const pts = new Map((s.scores || []).map((x) => [x.name, x.pts]));
+  const st = new Map((s.stats || []).map((x) => [x.name, x]));
+  const names = (s.claimed && s.claimed.length ? s.claimed : [...pts.keys()]).slice()
+    .sort((a, b) => (pts.get(b) || 0) - (pts.get(a) || 0) || (st.get(b)?.right || 0) - (st.get(a)?.right || 0));
+  if (!names.length) return '<p class="muted">Noch keine Spieler.</p>';
+  const top = pts.get(names[0]) || 0;
+  return `<div class="rank-table"><div class="rt-row rt-head"><span>#</span><span>Spieler</span><span title="Richtig">✓</span><span title="Falsch">✗</span><span>Pkt</span></div>${names
+    .map((n, k) => {
+      const x = st.get(n) || { right: 0, wrong: 0 };
+      const lead = top > 0 && (pts.get(n) || 0) === top;
+      return `<div class="rt-row${lead ? ' lead' : ''}" style="--c:${colorFor(n)}"><span class="rt-rank">${lead ? '👑' : k + 1}</span><span class="rt-name"><i class="rt-av"></i>${esc(s.options[n])}</span><span class="rt-ok">${x.right}</span><span class="rt-no">${x.wrong}</span><span class="rt-pts pts">${pts.get(n) || 0}</span></div>`;
+    })
+    .join('')}</div>`;
+}
+
 function summaryHTML(s) {
   if (s.mode === 'career') {
     const rounds = (s.summary || []).map((h) => `<div class="score-row"><span class="rank">${h.round}.</span><b>${esc(h.name)}</b><span class="pts" style="font-size:15px">${h.by != null ? `${esc(s.options[h.by])} +${h.pts}` : '–'}</span></div>`).join('');
-    return scoreboardHTML(s.options, s.scores) + (rounds ? `<div class="scoreboard"><div class="sec-label">Gesuchte Spieler</div>${rounds}</div>` : '');
+    const sc = s.scores || [];
+    const best = sc.length && sc[0].pts > 0 ? sc.filter((x) => x.pts === sc[0].pts) : [];
+    const head = best.length === 1
+      ? `<div class="verdict" style="--c:${colorFor(best[0].name)}"><div class="small">Gewinner</div><div class="name">${esc(s.options[best[0].name])}</div><div class="sub2">${best[0].pts} ${best[0].pts === 1 ? 'Punkt' : 'Punkte'}</div></div>`
+      : best.length > 1 ? `<div class="verdict neutral"><div class="small">Gleichstand</div><div class="name">${best.map((x) => esc(s.options[x.name])).join(' & ')}</div></div>` : '';
+    return head + `<div class="scoreboard"><div class="sec-label">Gesamtrangliste</div>${careerTableHTML(s)}</div>` + (rounds ? `<div class="scoreboard"><div class="sec-label">Gesuchte Spieler</div>${rounds}</div>` : '');
   }
   if (s.mode === 'quiz') {
     const name = (i) => esc(s.options[i]);

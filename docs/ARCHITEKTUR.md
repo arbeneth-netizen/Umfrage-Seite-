@@ -63,3 +63,28 @@ Ergebnis: alle Prüfungen bestanden.
 ## 5. Bekannte Grenze
 
 Räume liegen im Arbeitsspeicher. Startet der Server neu (z. B. bei einem Deploy auf Render oder wenn ein kostenloser Render-Dienst einschläft), sind laufende Runden weg. Für den Spielabend heißt das: **nicht während einer laufenden Runde deployen.** Eine dauerhafte Speicherung (z. B. Redis) wäre der nächste Schritt, falls nötig.
+
+## 6. Automatischer Modus („Wer ist der Spieler?“)
+
+**Zeitbasis nur auf dem Server.** Der Server hält `tick = { running, endsAt, remaining, total }` und einen
+einzigen `setTimeout` für die nächste Mannschaft. Jeder Zustand enthält `now` (Server-Zeit); die Geräte berechnen
+daraus nur die Anzeige (`offset = now − Date.now()`), schalten aber selbst nie etwas weiter.
+
+**Buzzer mit genau einem Gewinner.** Node verarbeitet Socket-Ereignisse nacheinander. Der erste `player:buzz`,
+der ankommt, setzt `queueBuzz` und pausiert den Timer (`remaining` wird eingefroren); jeder weitere Buzz bekommt
+„X war schneller.“ Nur der Gewinner darf `player:crAnswer` senden.
+
+**Antwort.** Geprüft wird auf dem Server (`isCorrect`): Groß/Klein, Akzente, ß/ss und Bindestriche sind egal,
+der Nachname reicht, kleine Tippfehler werden toleriert (1 bei 5–7 Zeichen, 2 ab 8). Richtig → Punkte und Auflösung,
+nach 10 s automatisch der nächste Fußballer. Falsch → Meldung für alle, der Spieler ist bis zur nächsten Mannschaft
+gesperrt und der Timer läuft mit der Restzeit weiter. Keine Antwort in 20 s zählt als falsch.
+
+**Doppelklicks.** „Nächste Mannschaft“ schickt mit, wie viele Mannschaften das Gerät gesehen hat (`seen`),
+„Weiter“ die Runde (`round`). Kommen mehrere Klicks gleichzeitig an, wirkt nur der erste.
+
+**Wiederverbinden.** Der Zustand hängt an der Geräte-ID, nicht an der Verbindung: wer beim Antworten neu lädt,
+behält das Antwortrecht, der Timer bleibt pausiert. Alle Timer-Callbacks prüfen, ob die Runde noch dieselbe ist,
+damit nach Auflösung, Rundenwechsel oder Spielende nichts nachläuft.
+
+**Test:** `node test/auto.js` (läuft auch bei `npm test` mit) – bis zu 30 gleichzeitige Buzzer, Pause/Restzeit,
+Überspringen, falsche/richtige Antwort, Neuladen beim Antworten, Auto-Weiter, Impostor mit 2 Spielern.

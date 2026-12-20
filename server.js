@@ -222,7 +222,7 @@ function impostorState(room, base) {
 }
 function startImpostorRound(room) {
   const pids = activeClaimed(room); // nur wer gerade da ist, bekommt eine Rolle
-  if (pids.length < 3) return 'Für Impostor braucht ihr mindestens 3 Spieler mit Namen.';
+  if (pids.length < 2) return 'Für Impostor braucht ihr mindestens 2 Spieler mit Namen.';
   if (!room.words.length) return 'Es sind keine Wörter ausgewählt.';
   if (!room.wordQueue.length) room.wordQueue = shuffle(room.words.slice());
   room.word = room.wordQueue.pop();
@@ -587,6 +587,13 @@ io.on('connection', (socket) => {
     const max = Math.max(...counts);
     const top = counts.map((c, i) => (c === max ? i : -1)).filter((i) => i >= 0);
     room.phase = 'kicked';
+    // Zu zweit: Gleichstand (jeder wählt den anderen) – dann entscheidet die Stimme der Crew
+    if (top.length > 1 && room.alive.size === 2) {
+      const votes = currentVotes(room);
+      const crewPid = [...room.alive].find((p) => !room.impostors.has(p));
+      const v = crewPid != null ? votes.get(crewPid) : undefined;
+      if (v != null) { top.length = 0; top.push(v); }
+    }
     if (max === 0 || top.length > 1) {
       room.kicked = { byVote: true, tie: true };
       return;

@@ -67,3 +67,24 @@
 - **Vor dem ersten Zeichnen** wird der Modus per Inline-Skript gesetzt, deshalb blitzt nichts auf.
 - **„Automatisch“** folgt `prefers-color-scheme`.
 - **Andere Tabs und die eingebettete Spieler-Ansicht** übernehmen die Wahl sofort.
+
+## Spiele-Logos
+
+Jedes Spiel hat ein eigenes Logo als SVG unter `public/logos/<modus>.svg`
+(`host`, `open`, `said`, `impostor`, `quiz`, `career`).
+
+- **Gemeinsamer Stil:** 64×64-Squircle (Radius 18) mit Verlauf in der Modusfarbe,
+  glänzende Kante oben, feine weiße Innenkontur, weißes Symbol und goldener Akzent (`#FFD25A`).
+- **Symbole:** Klassisch = drei Personen mit Haken · Fragen-Mix = zwei Sprechblasen mit „?“ ·
+  Wer hat’s gesagt? = Zitat-Blase · Impostor = Kapuze mit goldenen Augen ·
+  Wer fliegt? = gebrochenes Herz · Wer ist der Spieler? = Trikot mit „?“ und Ball.
+- **Einsatz:** Startseite (Hero und Spielbibliothek), Menü, Hilfe, Spiel einrichten, Spielkopf in Lobby und Endstand,
+  Modus-Anzeige in der Kopfleiste, Handy-Spielkopf.
+- Die Logos haben einen eigenen Hintergrund und funktionieren deshalb auf hellen und dunklen Flächen, auch klein (18 px).
+
+## Automatischer Modus – Bausteine
+
+- `clockHTML()` – Countdown-Ring (Anzeige-Gerät); orange = läuft, gelb = pausiert, rot = letzte 2 Sekunden.
+- `.cp-timebar` – kompakter Countdown-Balken am Handy.
+- `.ca-club` – die aktuelle Mannschaft, groß und animiert eingeblendet; `.cp-card.latest` hebt sie am Handy hervor.
+- `careerTableHTML()` – Rangliste mit richtig/falsch/Punkten, 👑 für die Führenden.

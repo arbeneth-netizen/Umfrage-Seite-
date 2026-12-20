@@ -45,12 +45,12 @@
     <button class="nav-item hidden" id="navGame"><span data-ico="play"></span><span>Zurück zum laufenden Spiel<small id="navGameSub"></small></span></button>
     <button class="nav-item" data-nav="home"><span data-ico="home"></span>Start</button>
     <div class="label">Neues Spiel</div>
-    <button class="nav-item" data-newmode="host"><span data-ico="host"></span>Klassisch<span class="dotc c-host"></span></button>
-    <button class="nav-item" data-newmode="open"><span data-ico="open"></span>Fragen-Mix<span class="dotc c-open"></span></button>
-    <button class="nav-item" data-newmode="said"><span data-ico="said"></span>Wer hat’s gesagt?<span class="dotc c-said"></span></button>
-    <button class="nav-item" data-newmode="impostor"><span data-ico="impostor"></span>Impostor<span class="dotc c-impostor"></span></button>
-    <button class="nav-item" data-newmode="quiz"><span data-ico="quiz"></span>Wer fliegt?<span class="dotc c-quiz"></span></button>
-    <button class="nav-item" data-newmode="career"><span data-ico="ball"></span>Wer ist der Spieler?<span class="dotc c-career"></span></button>
+    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" />Klassisch<span class="dotc c-host"></span></button>
+    <button class="nav-item" data-newmode="open"><img class="nav-logo" src="/logos/open.svg" alt="" width="24" height="24" />Fragen-Mix<span class="dotc c-open"></span></button>
+    <button class="nav-item" data-newmode="said"><img class="nav-logo" src="/logos/said.svg" alt="" width="24" height="24" />Wer hat’s gesagt?<span class="dotc c-said"></span></button>
+    <button class="nav-item" data-newmode="impostor"><img class="nav-logo" src="/logos/impostor.svg" alt="" width="24" height="24" />Impostor<span class="dotc c-impostor"></span></button>
+    <button class="nav-item" data-newmode="quiz"><img class="nav-logo" src="/logos/quiz.svg" alt="" width="24" height="24" />Wer fliegt?<span class="dotc c-quiz"></span></button>
+    <button class="nav-item" data-newmode="career"><img class="nav-logo" src="/logos/career.svg" alt="" width="24" height="24" />Wer ist der Spieler?<span class="dotc c-career"></span></button>
     <div class="label">App</div>
     <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
     <button class="nav-item" id="navDecks"><span data-ico="cards"></span>Wort-Decks</button>
@@ -72,53 +72,58 @@
 
   <!-- ============ STARTSEITE ============ -->
   <section id="home" class="view">
-    <div class="home-head">
-      <span class="eyebrow">Partyspiele · live am Handy</span>
-      <h1>Was spielen wir heute?</h1>
-      <p class="muted">Ein Gerät startet, alle spielen am Handy mit.</p>
+    <div class="hero-card">
+      <div class="hero-text">
+        <span class="hero-eyebrow"><span class="live-dot"></span>Multiplayer · live am Handy</span>
+        <h1>Euer Spieleabend.<br><span class="hero-hl">Ein Code. Alle dabei.</span></h1>
+        <p>Ein Gerät startet das Spiel, alle anderen scannen den QR-Code – kein Download, kein Konto.</p>
+        <form class="join-card" id="homeJoin" autocomplete="off">
+          <span class="jc-ico" data-ico="qr"></span>
+          <input type="text" id="homeJoinCode" maxlength="4" placeholder="Spielcode" autocapitalize="characters" enterkeyhint="go" aria-label="Spielcode" />
+          <button type="submit" class="small">Beitreten</button>
+        </form>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="/logos/career.svg" alt="" class="ha ha1" /><img src="/logos/impostor.svg" alt="" class="ha ha2" /><img src="/logos/host.svg" alt="" class="ha ha3" />
+        <img src="/logos/quiz.svg" alt="" class="ha ha4" /><img src="/logos/said.svg" alt="" class="ha ha5" /><img src="/logos/open.svg" alt="" class="ha ha6" />
+      </div>
     </div>
 
-    <form class="join-card" id="homeJoin" autocomplete="off">
-      <span class="jc-ico" data-ico="qr"></span>
-      <input type="text" id="homeJoinCode" maxlength="4" placeholder="Code zum Mitspielen" autocapitalize="characters" enterkeyhint="go" aria-label="Spielcode" />
-      <button type="submit" class="small">Beitreten</button>
-    </form>
-
-    <div class="section-title"><h2>Spiel starten</h2><span class="muted" style="font-size:14px">6 Spiele</span></div>
+    <div class="section-title"><h2>Spielbibliothek</h2><span class="muted">6 Spiele</span></div>
 
     <button class="resume hidden" id="resumeCard"><span data-ico="play"></span><span><b>Laufendes Spiel fortsetzen</b><small id="resumeSub"></small></span><span class="chev">›</span></button>
 
     <div class="tiles">
       <button class="tile t-host" data-mode="host">
-        <span class="tile-ico" data-ico="host"></span>
+        <img class="tile-logo" src="/logos/host.svg" alt="" width="56" height="56" />
         <span class="tile-name">Klassisch</span>
         <span class="tile-desc">Wer würde am ehesten …?</span>
         <span class="tile-meta"><span>3–30 Spieler</span><span>Anonym</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-open" data-mode="open">
-        <span class="tile-ico" data-ico="open"></span>
+        <img class="tile-logo" src="/logos/open.svg" alt="" width="56" height="56" />
         <span class="tile-name">Fragen-Mix</span>
         <span class="tile-desc">Alle bringen Fragen mit.</span>
         <span class="tile-meta"><span>3–30 Spieler</span><span>Eigene Fragen</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-said" data-mode="said">
-        <span class="tile-ico" data-ico="said"></span>
+        <img class="tile-logo" src="/logos/said.svg" alt="" width="56" height="56" />
         <span class="tile-name">Wer hat’s gesagt?</span>
         <span class="tile-desc">Aussage lesen, Autor erraten.</span>
         <span class="tile-meta"><span>3–40 Spieler</span><span>Raten</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-impostor" data-mode="impostor">
-        <span class="tile-ico" data-ico="impostor"></span>
+        <img class="tile-logo" src="/logos/impostor.svg" alt="" width="56" height="56" />
         <span class="tile-name">Impostor</span>
         <span class="tile-desc">Einer kennt das Wort nicht.</span>
-        <span class="tile-meta"><span>4–40 Spieler</span><span>Bluffen</span></span>
+        <span class="tile-meta"><span>2–40 Spieler</span><span>Bluffen</span></span>
         <span class="tile-go">›</span>
       </button>
       <button class="tile t-quiz" data-mode="quiz">
-        <span class="tile-ico" data-ico="quiz"></span>
+        <img class="tile-logo" src="/logos/quiz.svg" alt="" width="56" height="56" />
         <span class="tile-name">Wer fliegt?</span>
         <span class="tile-desc">Quiz mit Moderator. Wer’s nicht weiß, verliert Leben.</span>
         <span class="tile-meta"><span>2–40 Spieler</span><span>Moderiert</span></span>
@@ -126,7 +131,7 @@
       </button>
       <button class="tile t-career" data-mode="career">
         <span class="tile-badge">NEU</span>
-        <span class="tile-ico" data-ico="ball"></span>
+        <img class="tile-logo" src="/logos/career.svg" alt="" width="56" height="56" />
         <span class="tile-name">Wer ist der Spieler?</span>
         <span class="tile-desc">Vereine aufdecken, buzzern, Fußballer erraten.</span>
         <span class="tile-meta"><span>2–40 Spieler</span><span>Fußball</span></span>
@@ -187,12 +192,12 @@
     <h1 class="page-title">So funktioniert’s</h1>
     <p class="sub">Ein Gerät startet das Spiel (Laptop, TV oder Handy), alle anderen scannen den QR-Code. Mit „Mitspielen“ spielt auch das Host-Gerät mit.</p>
     <div class="panel">
-      <div class="help-mode"><div class="icon c-host" data-ico="host"></div><div><b>Klassisch</b><p>Du wählst die Fragen. Alle stimmen anonym ab, wer am ehesten … – dann Kreisdiagramm.</p></div></div>
-      <div class="help-mode"><div class="icon c-open" data-ico="open"></div><div><b>Fragen-Mix</b><p>Alle tippen in der Lobby eigene Fragen ein. Du nimmst so viele ins Spiel, wie du willst.</p></div></div>
-      <div class="help-mode"><div class="icon c-said" data-ico="said"></div><div><b>Wer hat’s gesagt?</b><p>Jeder beantwortet eine Meinungsfrage. 1–4 Aussagen werden zitiert, ihr ratet, wer es war.</p></div></div>
-      <div class="help-mode"><div class="icon c-quiz" data-ico="quiz"></div><div><b>Wer fliegt?</b><p>Du moderierst und liest vor – du spielst nicht mit. Jeder hat Leben. Pro Runde stellst du reihum Fragen (auf Zeit oder feste Anzahl) und tippst Richtig/Falsch. Danach stimmen alle ab, wer ein Leben verliert – wer alles richtig hatte, ist geschützt (du kannst ihn trotzdem freigeben). Die letzten zwei spielen ein Finale mit 10 Fragen am Handy, du vergibst die Punkte.</p></div></div>
-      <div class="help-mode"><div class="icon c-career" data-ico="ball"></div><div><b>Wer ist der Spieler?</b><p>Du siehst die komplette Karriere eines Fußballers und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer es weiß, buzzert. Je weniger Vereine sichtbar, desto mehr Punkte. Nach dem Auflösen gibt’s Bonusfragen (Position, Land, Ablösen) per +/–.</p></div></div>
-      <div class="help-mode"><div class="icon c-impostor" data-ico="impostor"></div><div><b>Impostor</b><p>Alle bekommen dasselbe Wort – nur die Impostor nicht (sie bekommen höchstens einen Tipp). Reihum sagt jeder einen passenden Begriff. Dann wird abgestimmt, wer rausfliegt. Kennt ein Impostor das Wort, ruft er es rein: richtig = Impostor gewinnen, falsch = er fliegt.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/host.svg" alt="" width="44" height="44" /><div><b>Klassisch</b><p>Du wählst die Fragen. Alle stimmen anonym ab, wer am ehesten … – dann Kreisdiagramm.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/open.svg" alt="" width="44" height="44" /><div><b>Fragen-Mix</b><p>Alle tippen in der Lobby eigene Fragen ein. Du nimmst so viele ins Spiel, wie du willst.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/said.svg" alt="" width="44" height="44" /><div><b>Wer hat’s gesagt?</b><p>Jeder beantwortet eine Meinungsfrage. 1–4 Aussagen werden zitiert, ihr ratet, wer es war.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/quiz.svg" alt="" width="44" height="44" /><div><b>Wer fliegt?</b><p>Du moderierst und liest vor – du spielst nicht mit. Jeder hat Leben. Pro Runde stellst du reihum Fragen (auf Zeit oder feste Anzahl) und tippst Richtig/Falsch. Danach stimmen alle ab, wer ein Leben verliert – wer alles richtig hatte, ist geschützt (du kannst ihn trotzdem freigeben). Die letzten zwei spielen ein Finale mit 10 Fragen am Handy, du vergibst die Punkte.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/career.svg" alt="" width="44" height="44" /><div><b>Wer ist der Spieler?</b><p>Du siehst die komplette Karriere eines Fußballers und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer es weiß, buzzert. Je weniger Vereine sichtbar, desto mehr Punkte. Nach dem Auflösen gibt’s Bonusfragen (Position, Land, Ablösen) per +/–.<br><b>Automatisch:</b> Ohne Moderator – das Gerät zeigt alle 5/8/10 Sekunden die nächste Station, wer buzzert, tippt den Namen ein und die App prüft die Antwort.</p></div></div>
+      <div class="help-mode"><img class="help-logo" src="/logos/impostor.svg" alt="" width="44" height="44" /><div><b>Impostor</b><p>Ab 2 Spielern. Alle bekommen dasselbe Wort – nur die Impostor nicht (sie bekommen je nach Stufe 1–3 Hinweiswörter). Zu zweit entscheidet bei Gleichstand die Stimme der Crew. Reihum sagt jeder einen passenden Begriff. Dann wird abgestimmt, wer rausfliegt. Kennt ein Impostor das Wort, ruft er es rein: richtig = Impostor gewinnen, falsch = er fliegt.</p></div></div>
     </div>
     <div class="panel" id="installHelp">
       <div class="sec-label">Als App installieren</div>
@@ -208,6 +213,7 @@
         <div class="eyebrow" id="setupEyebrow"></div>
         <h1 class="page-title" style="margin:0">Neues Spiel</h1>
       </div>
+      <img class="setup-logo" id="setupLogo" alt="" width="52" height="52" />
     </div>
 
     <div class="panel">
@@ -267,7 +273,11 @@
     <div class="panel">
       <div class="sec-label">Optionen</div>
       <div id="optCareer" class="hidden">
-        <div class="setting"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst erst, wenn alle einmal gebuzzert haben.</span></span>
+        <div class="setting"><span class="txt"><b>Ablauf</b><span id="crModeInfo"></span></span>
+          <div class="segmented" id="crModeSel"><button type="button" data-v="host">Mit Moderator</button><button type="button" data-v="auto">Automatisch</button></div></div>
+        <div class="setting" id="crSecRow"><span class="txt"><b>Nächste Mannschaft nach</b><span>Der Timer startet nach jeder Mannschaft neu. Buzzern pausiert ihn.</span></span>
+          <div class="segmented" id="crSecSel"><button type="button" data-n="5">5 s</button><button type="button" data-n="8">8 s</button><button type="button" data-n="10">10 s</button></div></div>
+        <div class="setting" id="crAutoFreeRow"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst erst, wenn alle einmal gebuzzert haben.</span></span>
           <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
         <div class="setting"><span class="txt"><b>Punkte</b><span id="crScoreInfo"></span></span>
           <div class="segmented" id="crScoreSel"><button type="button" data-v="one">1 Punkt</button><button type="button" data-v="clubs">Nach Vereinen</button></div></div>
@@ -315,8 +325,8 @@
   <section id="game" class="view hidden">
     <div class="game-layout">
       <div id="hostPane">
-        <div class="eyebrow" id="gEyebrow"></div>
-        <h1 id="gTitle" class="page-title"></h1>
+        <div class="game-head" id="gTop"><img class="game-logo" id="gLogo" alt="" width="48" height="48" /><div><div class="eyebrow" id="gEyebrow"></div>
+        <h1 id="gTitle" class="page-title"></h1></div></div>
         <div class="spacer"></div>
 
         <!-- Lobby -->
@@ -573,6 +583,28 @@
           </div>
         </div>
 
+        <!-- Wer ist der Spieler? – Automatischer Modus (dieses Gerät moderiert selbst, sieht die Lösung NICHT) -->
+        <div id="vCrAuto" class="hidden">
+          <div class="card stage ca-card">
+            <div class="qz-top"><span class="q-head" id="caHead"></span><span class="pts-pill" id="caPts"></span></div>
+            <div class="ca-stage">
+              <div class="ca-current" id="caCurrent"></div>
+              <div class="ca-clock" id="caClock"></div>
+            </div>
+            <div id="caBuzz" class="ca-buzz"></div>
+            <div class="ca-actions">
+              <button class="big" id="caSkip"><span data-ico="next"></span>Nächste Mannschaft</button>
+              <button class="big hidden" id="caNext">Nächster Spieler</button>
+            </div>
+            <div class="sec-label ca-label" id="caListLabel">Bisherige Stationen</div>
+            <div id="caList"></div>
+          </div>
+          <div class="card">
+            <div class="sec-label">Punkte</div>
+            <div id="caScores" style="margin-top:6px"></div>
+          </div>
+        </div>
+
         <!-- Verbundene Spieler (im laufenden Spiel) -->
         <div class="card roster-card hidden" id="rosterCard">
           <div class="sec-row"><div class="sec-label">Spieler <span id="rosterCount"></span></div><button class="ghost small" id="rosterQr">QR für Nachzügler</button></div>
@@ -751,7 +783,7 @@ let cfg = Object.assign(
 );
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
 cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
-cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs' }, cfg.career || {});
+cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8 }, cfg.career || {});
 if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
 const SELF_NAMED = ['said', 'impostor', 'quiz', 'career']; // Spieler tragen sich selbst ein
 const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
@@ -787,7 +819,8 @@ function show(id) {
   document.body.classList.toggle('has-tabbar', tabs);
   for (const b of document.querySelectorAll('[data-tabnav]')) b.classList.toggle('on', b.dataset.tabnav === id);
   $('modePill').classList.toggle('hidden', !mode);
-  if (mode) $('modePill').textContent = MODES[mode].name;
+  if (mode) $('modePill').innerHTML = `<img src="/logos/${mode}.svg" alt="" width="18" height="18" />${esc(MODES[mode].name)}`;
+  if (mode && $('setupLogo')) $('setupLogo').src = `/logos/${mode}.svg`;
   if (id === 'home') renderHome();
   updatePlayUI();
   closeMenu();
@@ -906,6 +939,12 @@ function renderSetup() {
   $('namesPanel').classList.toggle('hidden', SELF_NAMED.includes(m));
   $('selfJoinInfo').classList.toggle('hidden', !SELF_NAMED.includes(m));
   for (const b of $('crScoreSel').children) b.classList.toggle('on', b.dataset.v === cfg.career.scoring);
+  const crAuto = cfg.career.flow === 'auto';
+  for (const b of $('crModeSel').children) b.classList.toggle('on', b.dataset.v === (crAuto ? 'auto' : 'host'));
+  for (const b of $('crSecSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoSec);
+  $('crModeInfo').textContent = crAuto ? 'Dieses Gerät moderiert selbst: Mannschaften kommen per Timer, Antworten werden automatisch geprüft.' : 'Du deckst die Vereine auf und bewertest die Antworten.';
+  $('crSecRow').classList.toggle('hidden', !crAuto);
+  $('crAutoFreeRow').classList.toggle('hidden', crAuto);
   $('crScoreInfo').textContent = cfg.career.scoring === 'one' ? 'Jeder richtig erratene Spieler = 1 Punkt.' : 'Versteckte Vereine + 1 – früh raten lohnt sich.';
   for (const b of $('hintSel').children) b.classList.toggle('on', +b.dataset.n === cfg.hintLevel);
   $('hintInfo').textContent = ['Impostor bekommt keinen Hinweis.', '1 Hinweiswort', '2 Hinweiswörter', '3 Hinweiswörter'][cfg.hintLevel];
@@ -936,6 +975,8 @@ $('perRound').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b)
 $('impCount').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.impCount = +b.dataset.n; save(); renderSetup(); };
 $('setupAllowSubmit').onchange = () => { cfg.settings.allowSubmit = $('setupAllowSubmit').checked; save(); };
 $('hintSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.hintLevel = +b.dataset.n; cfg.hints = cfg.hintLevel > 0; save(); renderSetup(); };
+$('crModeSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.flow = b.dataset.v; save(); renderSetup(); };
+$('crSecSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.career.autoSec = +b.dataset.n; save(); renderSetup(); };
 $('crScoreSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.scoring = b.dataset.v; save(); renderSetup(); };
 $('setupHostPlays').onchange = () => { cfg.settings.hostPlays = $('setupHostPlays').checked; save(); };
 $('title').value = cfg.title;
@@ -1557,7 +1598,7 @@ $('startLobby').onclick = () => {
   const payload = {
     title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
     allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hintLevel: cfg.hintLevel,
-    scoring: cfg.career.scoring,
+    scoring: cfg.career.scoring, auto: m === 'career' && cfg.career.flow === 'auto', autoSec: cfg.career.autoSec,
     quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
     fallbackPrompts: m === 'said' ? PROMPTS : [],
     careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestsToSend() : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
@@ -1708,7 +1749,7 @@ function handleInfo(info) {
   qinfo = info.quiz || null;
   crinfo = info.career || null;
   if (crinfo?.current && !careerSeen.has(crinfo.current.name)) { careerSeen.add(crinfo.current.name); store.set('career-seen', [...careerSeen]); }
-  if (state?.mode === 'career' && state.phase === 'career') renderCareer();
+  if (state?.mode === 'career' && state.phase === 'career' && !state.auto) renderCareer();
   if (qinfo) markSeen([qinfo.current?.q, ...(qinfo.asked || [])]);
   if (state?.mode === 'quiz') { if (state.phase === 'round') renderQuizRound(); else renderQuizPlayers(); }
   if (session?.archiveId && (state?.mode || cfg.mode) !== 'impostor') {
@@ -1733,7 +1774,7 @@ $('wPerSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) s
 
 function renderLobbyExtras() {
   if (!state || state.mode === 'impostor') return;
-  $('lobbyQs').textContent = lobbyQs.length;
+  if (!['quiz', 'career'].includes(state.mode)) $('lobbyQs').textContent = lobbyQs.length;
   $('subCount').textContent = submissions.length ? `(${submissions.length})` : '';
   $('noSubs').classList.toggle('hidden', submissions.length > 0);
   const p = pickTarget; pickTarget = 'lobby';
@@ -1777,16 +1818,18 @@ function showGame(s) {
   state = s;
   $('gTitle').textContent = s.title;
   $('gEyebrow').textContent = `${MODES[s.mode].name} · Code ${s.code}`;
+  $('gLogo').src = `/logos/${s.mode}.svg`;
   // Während des Spiels: Kopfbereich ausblenden – nur in Lobby und am Ende sichtbar
   const showHead = s.phase === 'lobby' || s.phase === 'end';
   $('gTitle').classList.toggle('hidden', !showHead);
   $('gEyebrow').classList.toggle('hidden', !showHead);
+  $('gTop').classList.toggle('hidden', !showHead);
   $('newGame').classList.toggle('hidden', s.phase !== 'end');
-  const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vEnd'];
+  const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vCrAuto', 'vEnd'];
   const imp = s.mode === 'impostor';
   const qz = s.mode === 'quiz';
   const cr = s.mode === 'career';
-  const phaseView = cr ? { lobby: 'vLobby', career: 'vCareer', end: 'vEnd' }[s.phase] : qz ? {
+  const phaseView = cr ? { lobby: 'vLobby', career: s.auto ? 'vCrAuto' : 'vCareer', end: 'vEnd' }[s.phase] : qz ? {
     lobby: 'vLobby', round: 'vQRound', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
   }[s.phase] : {
     lobby: 'vLobby', voting: imp ? 'vImpVote' : 'vVoting', results: 'vResults', writing: 'vWriting', guess: 'vGuess', reveal: 'vReveal',
@@ -1800,7 +1843,7 @@ function showGame(s) {
   if (s.phase !== 'lobby') $('pickerSheet').classList.add('hidden');
   if (!['roles', 'voting'].includes(s.phase)) $('guessSheet').classList.add('hidden');
   $('endGame').classList.toggle('hidden', s.phase === 'end');
-  if (current === 'game') { $('modePill').textContent = MODES[s.mode].name; updatePlayUI(); }
+  if (current === 'game') { $('modePill').innerHTML = `<img src="/logos/${s.mode}.svg" alt="" width="18" height="18" />${esc(MODES[s.mode].name)}`; updatePlayUI(); }
   const allVoted = s.players > 0 && s.voted >= s.players;
   // QR-Code + Beitritts-Link sind in jeder Phase verfügbar (Nachzügler)
   if (qrFor !== s.code) {
@@ -1930,7 +1973,7 @@ function showGame(s) {
       if (changed) $('roResult').innerHTML = (s.result ? impResultHTML(s.options, s.result) : '') + scoreboardHTML(s.options, s.scores);
       break;
     case 'round': renderQuizRound(); break;
-    case 'career': renderCareer(); break;
+    case 'career': if (s.auto) renderCrAuto(); else renderCareer(); break;
     case 'vote':
       $('qvHead').textContent = `Runde ${s.round}`;
       $('qvVoted').textContent = `${s.voted}/${s.voters}`;
@@ -1965,6 +2008,60 @@ function showGame(s) {
   }
 }
 // ---------- Wer ist der Spieler? (Spielleitung) ----------
+// ---------- Wer ist der Spieler? – Automatischer Modus (Anzeige-Gerät) ----------
+// Nur öffentliche Daten: das Gerät spielt quasi mit und kennt die Lösung nicht.
+let caOffset = 0;
+function renderCrAuto() {
+  const s = state;
+  if (!s || s.mode !== 'career' || s.phase !== 'career' || !s.auto) return;
+  caOffset = s.now - Date.now();
+  $('caHead').textContent = `Runde ${s.round}`;
+  $('caPts').textContent = s.scoring === 'one' ? 'Richtig = 1 Punkt' : 'Früh raten = mehr Punkte';
+  const list = s.revealed && s.answer ? s.answer.stints : s.unlocked;
+  const latest = s.revealed ? null : s.unlocked[s.unlocked.length - 1];
+  const key = `${s.round}:${s.unlocked.length}:${s.revealed}`;
+  if ($('caCurrent').dataset.key !== key) {
+    $('caCurrent').dataset.key = key;
+    $('caCurrent').innerHTML = s.revealed && s.answer
+      ? `<div class="ca-solution"><span class="sec-label">Gesucht war</span><b>${esc(s.answer.name)}</b><span class="muted">${esc(s.answer.pos)} · ${esc(s.answer.nation)}</span></div>`
+      : latest ? `<div class="ca-club"><span class="ca-no">Station ${s.unlocked.length}</span>${latest.badge ? crestHTML(latest.badge, { size: 64, hideText: !latest.club }) : ''}<span class="ca-years">${esc(latest.years)}</span>${latest.club ? `<b>${esc(latest.club)}</b>` : ''}${latest.loan ? '<span class="tl-loan">Leihe</span>' : ''}</div>` : '';
+    const prev = s.revealed ? list : s.unlocked.slice(0, -1);
+    $('caList').innerHTML = prev.length ? careerListHTML(prev, s.revealed, s.crestOnly && !s.revealed) : '';
+    $('caListLabel').classList.toggle('hidden', !prev.length);
+    $('caListLabel').textContent = s.revealed ? 'Kompletter Werdegang' : 'Bisherige Stationen';
+  }
+  const first = s.buzzers[0];
+  $('caBuzz').innerHTML = s.revealed
+    ? (s.solved ? `<div class="buzz-first" style="--c:${colorFor(s.solved.name)}">🎉 ${esc(s.options[s.solved.name])} · +${s.solved.pts}</div>` : '<div class="ca-msg">Niemand hat’s gewusst.</div>')
+    : first != null ? `<div class="buzz-first" style="--c:${colorFor(first)}">🔔 ${esc(s.options[first])} antwortet …<span class="ca-answer-left" id="caAnsLeft"></span></div>`
+    : s.lastWrong ? `<div class="ca-msg wrong">✗ ${esc(s.options[s.lastWrong.name])}: „${esc(s.lastWrong.text)}“ ist falsch</div>`
+    : '<div class="ca-msg">Wer’s weiß, buzzert am Handy!</div>';
+  $('caSkip').classList.toggle('hidden', s.revealed);
+  $('caSkip').disabled = first != null;
+  $('caNext').classList.toggle('hidden', !s.revealed);
+  // Punkte mit richtig/falsch
+  $('caScores').innerHTML = careerTableHTML(s);
+  caTick();
+}
+function caTick() {
+  const s = state;
+  if (!s || s.mode !== 'career' || s.phase !== 'career' || !s.auto) return;
+  const now = Date.now() + caOffset;
+  if (s.revealed) {
+    const left = Math.max(0, Math.ceil((s.advanceAt - now) / 1000));
+    $('caClock').innerHTML = clockHTML(left, 10, true, 'weiter');
+    $('caNext').textContent = left ? `Nächster Spieler (${left})` : 'Nächster Spieler';
+    return;
+  }
+  const t = s.tick;
+  const ms = !t ? 0 : t.running ? Math.max(0, t.endsAt - now) : t.remaining;
+  $('caClock').innerHTML = clockHTML(Math.ceil(ms / 1000), (t?.total || 8000) / 1000, t?.running, t?.running ? 'nächste' : 'pausiert', ms / (t?.total || 1));
+  const a = $('caAnsLeft'); if (a && s.answerEndsAt) a.textContent = ` ${Math.max(0, Math.ceil((s.answerEndsAt - now) / 1000))} s`;
+}
+setInterval(caTick, 200);
+$('caSkip').onclick = () => send('host:crSkip', { seen: state.unlocked.length }, (r) => r?.error && toast(r.error));
+$('caNext').onclick = () => next();
+
 function renderCareer() {
   const s = state;
   if (!s || s.mode !== 'career' || s.phase !== 'career') return;
