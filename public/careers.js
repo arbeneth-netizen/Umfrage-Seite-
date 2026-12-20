@@ -96,6 +96,57 @@ Bruno Fernandes | Mittelfeld | Portugal | 2012–2013 Novara Calcio; 2013–2016
 Raheem Sterling | Flügel | England | 2012–2015 FC Liverpool; 2015–2022 Manchester City (63,7 Mio. €); 2022–2024 FC Chelsea; L:2024–2025 FC Arsenal; 2025– FC Chelsea
 `;
 
+// Jahresangabe "2011–2017", "2011–" (bis heute) oder "2015" -> { from, to }
+function careerYears(y) {
+  const m = String(y || '').match(/^(\d{4})(?:–(\d{4})?)?$/);
+  if (!m) return null;
+  const open = /–$/.test(y);
+  return { from: +m[1], to: open ? Infinity : m[2] ? +m[2] : +m[1] };
+}
+const careerYearText = (from, to) => (to === Infinity ? `${from}–` : from === to ? String(from) : `${from}–${to}`);
+
+// Leihen chronologisch einsortieren: Liegt eine Leihe zeitlich innerhalb einer Station beim
+// Stammverein (z. B. A 2011–2017, Leihe B 2013–2014), wird der Stammverein davor und danach
+// geteilt: A 2011–2013, B (Leihe) 2013–2014, A 2014–2017. Mehrere Leihen hintereinander
+// funktionieren genauso. Doppelte Stationen werden entfernt.
+function splitLoans(stints) {
+  const out = [];
+  for (let i = 0; i < stints.length; i++) {
+    const p = stints[i];
+    const py = !p.loan && careerYears(p.years);
+    if (!py) { out.push(p); continue; }
+    // Leihen direkt nach dem Stammverein, die in seinen Zeitraum fallen
+    const loans = [];
+    let j = i + 1;
+    for (; j < stints.length && stints[j].loan; j++) {
+      const ly = careerYears(stints[j].years);
+      if (!ly || ly.from < py.from || ly.to > py.to || stints[j].club === p.club) break;
+      // "A 2015–2016; L: 2016–2017" (Leihe schließt an) ist schon richtig getrennt
+      if (ly.from === py.to && py.to !== Infinity && ly.from !== py.from) break;
+      loans.push({ s: stints[j], y: ly });
+    }
+    if (!loans.length) { out.push(p); continue; }
+    loans.sort((a, b) => a.y.from - b.y.from);
+    let cursor = py.from;
+    let fee = p.fee;
+    for (const l of loans) {
+      if (l.y.from > cursor) { out.push({ ...p, years: careerYearText(cursor, l.y.from), fee }); fee = ''; }
+      out.push(l.s);
+      cursor = Math.max(cursor, l.y.to);
+    }
+    if (cursor < py.to) out.push({ ...p, years: careerYearText(cursor, py.to), fee });
+    i = j - 1;
+  }
+  // Duplikate (gleicher Verein, gleiche Jahre, gleiche Art) entfernen
+  const seen = new Set();
+  return out.filter((x) => {
+    const k = `${x.club}|${x.years}|${x.loan}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 // In Objekte umwandeln: { name, pos, nation, stints: [{ club, years, loan, fee }] }
 const CAREERS = (CAREER_SOURCE + (typeof CAREER_MORE === 'string' ? CAREER_MORE : '')).split('\n')
   .map((l) => l.split(' | '))
@@ -104,11 +155,11 @@ const CAREERS = (CAREER_SOURCE + (typeof CAREER_MORE === 'string' ? CAREER_MORE 
     name: name.trim(),
     pos: pos.trim(),
     nation: nation.trim(),
-    stints: list.split(';').map((raw) => {
+    stints: splitLoans(list.split(';').map((raw) => {
       let s = raw.trim();
       const loan = s.startsWith('L:');
       if (loan) s = s.slice(2).trim();
       const m = s.match(/^(\d{4}(?:–\d{4}|–)?)\s+(.+?)(?:\s*\(([^)]+)\))?$/);
       return m ? { years: m[1], club: m[2].trim(), fee: m[3] || '', loan } : { years: '', club: s, fee: '', loan };
-    }),
+    })),
   }));

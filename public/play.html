@@ -53,13 +53,18 @@
     <h1 id="gTitle" style="font-size:28px"></h1>
     <div class="spacer"></div>
 
-    <!-- Namen wählen ("Wer hat's gesagt?") -->
-    <div id="vClaim" class="card hidden">
-      <h2>Wer bist du?</h2>
-      <p class="hint" id="claimHint"></p>
-      <div class="vote-grid" id="claimGrid"></div>
+    <!-- Name eintragen (alle Spiele außer "Wer würde am ehesten?") -->
+    <form id="vClaim" class="card name-card hidden" autocomplete="off">
+      <div class="name-ico" aria-hidden="true">👋</div>
+      <h2>Wie heißt du?</h2>
+      <p class="real-name">Bitte benutze deinen echten Namen!</p>
+      <input type="text" id="nameField" maxlength="20" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" />
+      <div class="spacer"></div>
+      <button class="big" type="submit" id="nameBtn">Beitreten</button>
+      <button class="ghost small hidden" type="button" id="nameCancel" style="margin-top:10px">Abbrechen</button>
       <p class="err" id="claimErr"></p>
-    </div>
+      <p class="hint center" id="claimHint"></p>
+    </form>
 
     <!-- Lobby -->
     <div id="vLobby" class="hidden">
@@ -68,6 +73,7 @@
         <h2 style="margin-top:8px" id="lobbyHello">Du bist drin!</h2>
         <p class="muted">Gleich geht’s los<span class="dots"></span></p>
         <p><b id="lobbyPlayers"></b></p>
+        <div class="roster" id="lobbyRoster"></div>
         <button class="ghost small hidden" id="changeName">Namen ändern</button>
       </div>
 
@@ -237,8 +243,8 @@
     </div>
   </section>
 
-  <p class="err center" id="connErr"></p>
 </main>
+<div class="conn-banner hidden" id="connErr" role="status"></div>
 
 <!-- Buzzer (Wer ist der Spieler?) – fest am unteren Rand -->
 <div class="buzz-bar">
@@ -260,7 +266,8 @@ $('menuBtn').onclick = (e) => { e.stopPropagation(); $('menuPop').classList.togg
 document.addEventListener('click', (e) => { if (!e.target.closest('#menuPop')) $('menuPop').classList.add('hidden'); });
 $('mLeave').onclick = () => {
   if (!confirm('Spiel verlassen?')) return;
-  location.href = '/play.html';
+  const go = () => { location.href = '/play.html'; };
+  if (socket.connected && code) { socket.emit('player:leave', {}, go); setTimeout(go, 800); } else go();
 };
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
@@ -309,8 +316,23 @@ $('joinForm').onsubmit = (e) => {
   if (code) join();
 };
 
-socket.on('connect', () => { $('connErr').textContent = ''; if (code) join(); else $('vJoin').classList.remove('hidden'); });
-socket.on('disconnect', () => { $('connErr').textContent = 'Verbindung verloren – verbinde neu …'; });
+// Verbindung: bei Abbruch automatisch neu verbinden – Name und Spielstand hängen an der Geräte-ID
+let connTimer = null;
+function connBanner(text) {
+  clearTimeout(connTimer);
+  if (!text) { $('connErr').classList.add('hidden'); return; }
+  // kurze Aussetzer nicht sofort anzeigen
+  connTimer = setTimeout(() => { $('connErr').textContent = text; $('connErr').classList.remove('hidden'); }, 1200);
+}
+socket.on('connect', () => { connBanner(''); if (code) join(); else $('vJoin').classList.remove('hidden'); });
+socket.on('disconnect', () => { connBanner('Verbindung weg – verbinde neu …'); });
+// Handy entsperrt / Tab wieder sichtbar: sofort neu verbinden
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !socket.connected) socket.connect();
+});
+window.addEventListener('online', () => { if (!socket.connected) socket.connect(); });
+socket.on('replaced', () => toast('Du spielst jetzt auf einem anderen Gerät weiter.'));
+socket.on('removed', () => toast('Der Moderator hat dich aus dem Spiel genommen.'));
 socket.on('state', (s) => { if (s.code === code) render(s); });
 socket.on('private', (p) => { if (p.code === code) { me = p; if (state) render(state); } });
 
@@ -327,18 +349,38 @@ $('vqOptions').onclick = $('gOptions').onclick = (e) => {
   if (b) vote(+b.dataset.i);
 };
 
-$('claimGrid').onclick = (e) => {
-  const b = e.target.closest('button[data-i]');
-  if (!b || b.disabled) return;
-  $('claimErr').textContent = '';
-  const takeover = !!b.dataset.taken;
-  if (takeover && !confirm(`„${b.textContent.replace('🔒 ', '')}“ ist schon vergeben. Bist du das (z. B. neues Handy)? Dann übernehmen.`)) return;
-  socket.emit('player:claim', { option: +b.dataset.i, takeover }, (res) => {
-    if (res.error) $('claimErr').textContent = res.error;
-    else wantRename = false;
+const lastName = () => { try { return localStorage.getItem('umfrage-name') || ''; } catch { return ''; } };
+let sendingName = false;
+function sendName(name, takeover) {
+  sendingName = true;
+  $('nameBtn').disabled = true;
+  socket.emit('player:name', { name, takeover }, (res) => {
+    sendingName = false;
+    $('nameBtn').disabled = false;
+    if (res?.takeover) {
+      if (confirm(`„${res.name}“ ist gerade nicht verbunden. Bist du das? Dann spielst du auf diesem Gerät weiter.`)) sendName(name, true);
+      else $('claimErr').textContent = 'Wähle bitte einen anderen Namen (z. B. mit Anfangsbuchstabe des Nachnamens).';
+      return;
+    }
+    if (res?.error) { $('claimErr').textContent = res.error; return; }
+    try { localStorage.setItem('umfrage-name', name); } catch {}
+    wantRename = false;
+    if (res?.rejoined) toast('Willkommen zurück!');
+    if (navigator.vibrate) navigator.vibrate(15);
+    if (state) render(state);
   });
+}
+$('vClaim').onsubmit = (e) => {
+  e.preventDefault();
+  if (sendingName) return;
+  $('claimErr').textContent = '';
+  const name = $('nameField').value.replace(/\s+/g, ' ').trim();
+  if (name.length < 2) { $('claimErr').textContent = 'Bitte gib deinen Namen ein.'; return; }
+  sendName(name, false);
 };
-$('changeName').onclick = () => { wantRename = true; render(state); };
+$('nameCancel').onclick = () => { wantRename = false; render(state); };
+$('changeName').onclick = () => { wantRename = true; nameFilled = false; render(state); };
+let nameFilled = false;
 
 $('wInput').oninput = () => { $('wLen').textContent = `${$('wInput').value.length} / 300`; };
 $('vWriting').onsubmit = (e) => {
@@ -420,10 +462,8 @@ function render(s) {
   const crm = s.mode === 'career';
   document.body.classList.toggle('buzz-mode', crm && s.phase === 'career');
   if (imp && peekRound !== s.round) { peekRound = s.round; peek = false; }
-  const needName = (said && (me.myName == null || wantRename) && ['lobby', 'writing', 'roundEnd'].includes(s.phase))
-    || (imp && s.phase !== 'end' && (me.myName == null || (wantRename && ['lobby', 'roundOver'].includes(s.phase))))
-    || (qz && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby')))
-    || (crm && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby')));
+  // Spiele mit Selbst-Anmeldung: Name eintragen (auch nach Spielstart – Nachzügler)
+  const needName = s.selfNamed && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby'));
   const needAck = said && s.phase === 'writing' && !needName && ackRound === null && !me.myAnswer;
   const view = needName ? 'vClaim' : needAck ? 'vDisclaimer' : crm ? { lobby: 'vLobby', career: 'vCareerPlay', end: 'vEnd' }[s.phase] : qz ? {
     lobby: 'vLobby', round: 'vQPlay', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
@@ -441,17 +481,15 @@ function render(s) {
 
   switch (view) {
     case 'vClaim':
-      $('claimHint').textContent = imp
-        ? 'Tippe auf deinen Namen. Danach bekommst du dein Wort – oder du bist der Impostor.'
-        : 'Tippe auf deinen Namen. Keine Sorge: Deine Stimmen bleiben anonym – nur wenn deine Aussage gezogen wird, wird sie am Ende aufgelöst.';
-      $('claimGrid').innerHTML = s.options
-        .map((o, i) => {
-          const taken = s.claimed.includes(i) && me.myName !== i;
-          // Bei "Wer fliegt?" kann ein vergebener Name übernommen werden (Gerätewechsel)
-          const lock = taken && !qz;
-          return `<button type="button" class="vote-btn${taken ? ' taken' : ''}${me.myName === i ? ' chosen' : ''}" data-i="${i}" data-taken="${taken ? 1 : ''}" ${lock ? 'disabled' : ''} style="background:${colorFor(i)}">${taken ? '🔒 ' : ''}${esc(o)}</button>`;
-        })
-        .join('');
+      $('claimHint').textContent = s.phase !== 'lobby' ? 'Das Spiel läuft schon – du steigst direkt ein.'
+        : said ? 'Deine Stimmen bleiben anonym.' : '';
+      $('nameCancel').classList.toggle('hidden', me.myName == null);
+      $('nameBtn').textContent = me.myName == null ? 'Beitreten' : 'Speichern';
+      if (!nameFilled) {
+        nameFilled = true;
+        $('nameField').value = me.myName != null ? s.options[me.myName] : lastName();
+        if (!EMBED) setTimeout(() => $('nameField').focus(), 80);
+      }
       break;
     case 'vDisclaimer':
       $('dHead').textContent = `Runde ${s.round}`;
@@ -459,7 +497,8 @@ function render(s) {
     case 'vLobby':
       $('lobbyHello').textContent = (said || imp || qz || crm) && me.myName != null ? `Hi ${s.options[me.myName]}! 👋` : 'Du bist drin!';
       $('changeName').classList.toggle('hidden', !(said || imp || qz || crm));
-      $('lobbyPlayers').textContent = `${s.players} Spieler in der Lobby` + (s.mode === 'open' ? ` · ${s.submissions} Fragen eingereicht` : '');
+      $('lobbyPlayers').textContent = `${s.players} ${s.players === 1 ? 'Spieler' : 'Spieler'} verbunden` + (s.mode === 'open' ? ` · ${s.submissions} Fragen eingereicht` : '');
+      $('lobbyRoster').innerHTML = s.selfNamed ? rosterHTML(s, me.myName) : '';
       $('subForm').classList.toggle('hidden', !s.allowSubmit);
       $('subTitle').textContent = said ? 'Eigene Frage vorschlagen' : 'Fragen einreichen';
       $('subHint').textContent = said

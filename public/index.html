@@ -178,8 +178,13 @@
       <input type="text" id="title" class="title-input" maxlength="120" placeholder="Überschrift, z. B. Mannschaftsabend" />
     </div>
 
-    <div class="panel">
-      <div class="sec-row"><div class="sec-label">Spieler <span id="nameCount"></span></div>
+    <div class="panel hidden" id="selfJoinInfo">
+      <div class="sec-label">Spieler</div>
+      <p class="hint" style="margin:6px 0 0">Die Spieler scannen den QR-Code und tragen ihren echten Namen selbst ein – auch nach dem Start noch.</p>
+    </div>
+
+    <div class="panel" id="namesPanel">
+      <div class="sec-row"><div class="sec-label"><span id="namesLabel">Namen zum Abstimmen</span> <span id="nameCount"></span></div>
         <div class="row" style="gap:6px"><button type="button" class="ghost small" id="pasteNames">Mehrere einfügen</button><button type="button" class="ghost small" id="clearNames">Leeren</button></div></div>
       <form id="nameForm" class="add-row">
         <input type="text" id="nameInput" maxlength="40" placeholder="Name hinzufügen …" autocomplete="off" />
@@ -228,6 +233,8 @@
       <div id="optCareer" class="hidden">
         <div class="setting"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst erst, wenn alle einmal gebuzzert haben.</span></span>
           <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
+        <div class="setting"><span class="txt"><b>Punkte</b><span id="crScoreInfo"></span></span>
+          <div class="segmented" id="crScoreSel"><button type="button" data-v="one">1 Punkt</button><button type="button" data-v="clubs">Nach Vereinen</button></div></div>
         <div class="setting"><span class="txt"><b>Spieler sehen</b><span>Du siehst immer Name + Wappen.</span></span>
           <div class="segmented" id="crCrestSel"><button type="button" data-v="0">Name + Wappen</button><button type="button" data-v="1">Nur Wappen</button></div></div>
         <div class="setting"><span class="txt"><b>Wappen-Bilder</b><span id="crCrestInfo">Original-Wappen laden oder Farbschilde nutzen.</span></span>
@@ -253,8 +260,8 @@
       <div id="optImp" class="hidden">
         <div class="setting"><span class="txt"><b>Impostor</b></span>
           <div class="segmented" id="impCount"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>
-        <label class="setting"><span class="txt"><b>Tipp für Impostor</b></span>
-          <span class="switch"><input type="checkbox" id="setupHints" /><span></span></span></label>
+        <div class="setting"><span class="txt"><b>Hinweise für Impostor</b><span id="hintInfo"></span></span>
+          <div class="segmented" id="hintSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="1">Leicht</button><button type="button" data-n="2">Mittel</button><button type="button" data-n="3">Schwer</button></div></div>
       </div>
       <label class="setting" id="hostPlaysRow"><span class="txt"><b>Ich spiele auf diesem Gerät mit</b></span>
         <span class="switch"><input type="checkbox" id="setupHostPlays" /><span></span></span></label>
@@ -297,8 +304,9 @@
           </div>
 
           <div class="card hidden" id="claimCard">
-            <h2>Dabei</h2>
-            <div class="players-row" id="claimRow"></div>
+            <div class="sec-row"><h2 style="margin:0">Dabei <small id="claimCount"></small></h2></div>
+            <p class="hint" id="claimHint" style="margin:6px 0 10px">Noch niemand da – sobald jemand seinen Namen eingibt, erscheint er hier.</p>
+            <div class="roster" id="claimRow"></div>
           </div>
 
           <div class="card hidden" id="orderCard">
@@ -529,6 +537,12 @@
           </div>
         </div>
 
+        <!-- Verbundene Spieler (im laufenden Spiel) -->
+        <div class="card roster-card hidden" id="rosterCard">
+          <div class="sec-row"><div class="sec-label">Spieler <span id="rosterCount"></span></div><button class="ghost small" id="rosterQr">QR für Nachzügler</button></div>
+          <div class="roster" id="rosterRow"></div>
+        </div>
+
         <!-- Spielerliste (Runde, Voting, Gleichstand, Ergebnis) -->
         <div class="card hidden" id="qzPanel"><div class="qp-list" id="qzPlayers"></div></div>
 
@@ -542,6 +556,7 @@
         </div>
 
         <div class="toolbar game-foot">
+          <button class="ghost small" id="showQr"><span data-ico="qr"></span>QR-Code</button>
           <button class="ghost small" id="endGame">Beenden</button>
           <button class="ghost small hidden" id="newGame">Neues Spiel</button>
         </div>
@@ -655,7 +670,15 @@
 </div>
 
 <!-- QR groß -->
-<div class="qr-full hidden" id="qrFull"><div><img id="qrFullImg" alt="QR-Code" /><div class="code" id="qrFullCode"></div></div></div>
+<div class="qr-full hidden" id="qrFull" role="dialog" aria-label="QR-Code zum Beitreten">
+  <div class="qr-full-card">
+    <div class="eyebrow">Scannen zum Mitspielen</div>
+    <img id="qrFullImg" alt="QR-Code" />
+    <div class="code" id="qrFullCode"></div>
+    <div class="muted qr-url" id="qrFullUrl"></div>
+    <div class="muted" style="font-size:13px;margin-top:10px">Tippen zum Schließen</div>
+  </div>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="common.js"></script>
@@ -686,12 +709,14 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
 let cfg = Object.assign(
-  { title: '', mode: 'host', names: [], custom: [], selected: [], saidCustom: [], saidSelected: [], perRound: 2, impCount: 1, hints: true },
+  { title: '', mode: 'host', names: [], custom: [], selected: [], saidCustom: [], saidSelected: [], perRound: 2, impCount: 1, hints: true, hintLevel: null },
   store.get('umfrage-setup', {})
 );
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
 cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
-cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {} }, cfg.career || {});
+cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs' }, cfg.career || {});
+if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
+const SELF_NAMED = ['said', 'impostor', 'quiz', 'career']; // Spieler tragen sich selbst ein
 const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
 let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Verein: data:image/... }
 cfg.decks = Object.assign({ sel: ['fussballer', 'laender', 'essen'], extra: {}, removed: {}, custom: [] }, cfg.decks || {});
@@ -815,6 +840,13 @@ function renderSetup() {
   $('hostPlaysRow').classList.toggle('hidden', m === 'quiz' || m === 'career');
   $('careerSummary').classList.toggle('hidden', m !== 'career');
   $('optCareer').classList.toggle('hidden', m !== 'career');
+  // Namen gibt der Moderator nur bei "Wer würde am ehesten?" vor – sonst melden sich die Spieler selbst an
+  $('namesPanel').classList.toggle('hidden', SELF_NAMED.includes(m));
+  $('selfJoinInfo').classList.toggle('hidden', !SELF_NAMED.includes(m));
+  for (const b of $('crScoreSel').children) b.classList.toggle('on', b.dataset.v === cfg.career.scoring);
+  $('crScoreInfo').textContent = cfg.career.scoring === 'one' ? 'Jeder richtig erratene Spieler = 1 Punkt.' : 'Versteckte Vereine + 1 – früh raten lohnt sich.';
+  for (const b of $('hintSel').children) b.classList.toggle('on', +b.dataset.n === cfg.hintLevel);
+  $('hintInfo').textContent = ['Impostor bekommt keinen Hinweis.', '1 Hinweiswort', '2 Hinweiswörter', '3 Hinweiswörter'][cfg.hintLevel];
   for (const b of $('crAutoSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoFree);
   for (const b of $('crCrestSel').children) b.classList.toggle('on', (b.dataset.v === '1') === !!cfg.career.crestOnly);
   const ownCrests = new Set([...Object.keys(cfg.career.crests), ...Object.keys(crestImgs)]).size;
@@ -824,7 +856,6 @@ function renderSetup() {
   for (const b of $('perRound').children) b.classList.toggle('on', +b.dataset.n === cfg.perRound);
   for (const b of $('impCount').children) b.classList.toggle('on', +b.dataset.n === cfg.impCount);
   $('setupAllowSubmit').checked = !!cfg.settings.allowSubmit;
-  $('setupHints').checked = !!cfg.hints;
   $('setupHostPlays').checked = !!cfg.settings.hostPlays;
   pickTarget = 'setup';
   renderQSummary();
@@ -842,7 +873,8 @@ function renderQSummary() {
 $('perRound').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.perRound = +b.dataset.n; save(); renderSetup(); };
 $('impCount').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.impCount = +b.dataset.n; save(); renderSetup(); };
 $('setupAllowSubmit').onchange = () => { cfg.settings.allowSubmit = $('setupAllowSubmit').checked; save(); };
-$('setupHints').onchange = () => { cfg.hints = $('setupHints').checked; save(); };
+$('hintSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.hintLevel = +b.dataset.n; cfg.hints = cfg.hintLevel > 0; save(); renderSetup(); };
+$('crScoreSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.scoring = b.dataset.v; save(); renderSetup(); };
 $('setupHostPlays').onchange = () => { cfg.settings.hostPlays = $('setupHostPlays').checked; save(); };
 $('title').value = cfg.title;
 $('title').oninput = () => { cfg.title = $('title').value; save(); };
@@ -1317,9 +1349,16 @@ function deckWords(d) {
   const extra = (cfg.decks.extra[d.id] || []).map((w) => ({ w, h: d.name }));
   return [...d.words.filter((x) => !removed.has(lc(x.w))), ...extra];
 }
+// Hinweiswörter für den Impostor (passend, aber nicht zu offensichtlich); Fallback: Gruppe + Deck
+function hintWords(w, group, deck) {
+  const own = typeof DECK_HINTS === 'object' ? DECK_HINTS[w] : null;
+  const list = own ? own.split(',').map((t) => t.trim()).filter(Boolean) : [];
+  for (const x of [group, deck]) if (x && list.length < 3 && !list.includes(x)) list.push(x);
+  return list.slice(0, 3);
+}
 function wordPool() {
   const out = [];
-  for (const d of allDecks()) if (cfg.decks.sel.includes(d.id)) for (const x of deckWords(d)) out.push({ w: x.w, d: d.name, h: x.h });
+  for (const d of allDecks()) if (cfg.decks.sel.includes(d.id)) for (const x of deckWords(d)) out.push({ w: x.w, d: d.name, h: x.h, hs: hintWords(x.w, x.h, d.name) });
   return out;
 }
 function renderDeckGrid() {
@@ -1349,7 +1388,7 @@ function closeDecks() {
   $('deckSheet').classList.add('hidden');
   renderDeckGrid();
   if (decksLive && session && state?.mode === 'impostor') {
-    socket.emit('host:words', { ...session, words: wordPool(), impostorCount: cfg.impCount, hints: cfg.hints });
+    socket.emit('host:words', { ...session, words: wordPool(), impostorCount: cfg.impCount, hintLevel: cfg.hintLevel });
     toast('Decks aktualisiert – gilt ab der nächsten Runde');
   }
 }
@@ -1447,16 +1486,15 @@ $('startLobby').onclick = () => {
   $('setupErr').textContent = '';
   const m = cfg.mode;
   const qs = isQuestionMode(m) ? cfg[pool().sel] : [];
-  if (cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Namen eintragen.');
-  if (m === 'impostor' && cfg.names.length < 3) return ($('setupErr').textContent = 'Für Impostor braucht ihr mindestens 3 Namen.');
+  const selfNamed = SELF_NAMED.includes(m);
+  if (!selfNamed && cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Namen eintragen.');
   if ((m === 'host' || m === 'said') && !qs.length) return ($('setupErr').textContent = 'Bitte mindestens 1 Frage auswählen.');
   if (m === 'impostor' && !wordPool().length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.');
-  if (m === 'career' && cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Spieler eintragen.');
-  if (m === 'quiz' && cfg.names.length < 3) return ($('setupErr').textContent = 'Für „Wer fliegt?“ braucht ihr mindestens 3 Spieler.');
   if (m === 'quiz' && !quizPool().length) return ($('setupErr').textContent = 'Bitte mindestens eine Fragen-Stufe auswählen.');
   const payload = {
-    title: cfg.title, mode: m, options: cfg.names, questions: qs, perRound: cfg.perRound,
-    allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hints: cfg.hints,
+    title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
+    allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hintLevel: cfg.hintLevel,
+    scoring: cfg.career.scoring,
     quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
     fallbackPrompts: m === 'said' ? PROMPTS : [],
     careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestImgs : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
@@ -1508,7 +1546,19 @@ $('newGame').onclick = () => {
   renderSetup();
   show('setup');
 };
-$('qrBox').onclick = () => $('qrFull').classList.remove('hidden');
+const openQr = () => { $('qrFull').classList.remove('hidden', 'qr-in'); void $('qrFull').offsetWidth; $('qrFull').classList.add('qr-in'); };
+$('qrBox').onclick = openQr;
+$('showQr').onclick = openQr;
+$('rosterQr').onclick = openQr;
+// Spieler entfernen (Lobby, oder getrennte Spieler im Spiel)
+function rosterRemove(e) {
+  const b = e.target.closest('[data-rm]'); if (!b || !state) return;
+  const name = state.options[+b.dataset.rm];
+  if (!confirm(`${name} entfernen?`)) return;
+  send('host:removePlayer', { name: +b.dataset.rm }, (res) => { if (res?.error) toast(res.error); });
+}
+$('claimRow').onclick = rosterRemove;
+$('rosterRow').onclick = rosterRemove;
 $('qrFull').onclick = () => $('qrFull').classList.add('hidden');
 
 // Wort reingerufen
@@ -1683,16 +1733,29 @@ function showGame(s) {
   $('endGame').classList.toggle('hidden', s.phase === 'end');
   if (current === 'game') { $('modePill').textContent = MODES[s.mode].name; updatePlayUI(); }
   const allVoted = s.players > 0 && s.voted >= s.players;
+  // QR-Code + Beitritts-Link sind in jeder Phase verfügbar (Nachzügler)
+  if (qrFor !== s.code) {
+    qrFor = s.code;
+    $('qrImg').src = $('qrFullImg').src = `/qr.svg?u=${encodeURIComponent(joinUrl(s.code))}`;
+    $('qrFullCode').textContent = s.code;
+    $('qrFullUrl').textContent = `${location.host}/play.html`;
+  }
+  $('showQr').classList.toggle('hidden', s.phase === 'end');
+  const showRoster = s.selfNamed && !['lobby', 'end'].includes(s.phase);
+  $('rosterCard').classList.toggle('hidden', !showRoster);
+  if (showRoster) {
+    const on = s.presence.filter((x) => x === 1).length;
+    $('rosterCount').textContent = `${on}/${s.presence.filter((x) => x >= 0).length} verbunden`;
+    $('rosterRow').innerHTML = rosterHTML(s, null, 'offline');
+  }
 
   $('qzPanel').classList.toggle('hidden', !(qz && ['round', 'vote', 'tie', 'loss'].includes(s.phase)));
   if (qz) renderQuizPlayers();
 
   switch (s.phase) {
     case 'lobby': {
-      const url = joinUrl(s.code);
-      if (qrFor !== s.code) { qrFor = s.code; $('qrImg').src = $('qrFullImg').src = `/qr.svg?u=${encodeURIComponent(url)}`; }
       $('lobbyHost').textContent = `${location.host}/play.html`;
-      $('lobbyCode').textContent = $('qrFullCode').textContent = s.code;
+      $('lobbyCode').textContent = s.code;
       $('lobbyPlayers').textContent = s.players;
       $('lobbyQsLabel').textContent = imp ? 'Wörter' : s.mode === 'said' ? 'Meinungsfragen' : 'Fragen';
       if (imp) $('lobbyQs').textContent = s.words;
@@ -1706,8 +1769,13 @@ function showGame(s) {
       $('subCard').classList.toggle('hidden', !subs);
       $('subTitle').textContent = s.mode === 'said' ? 'Eingereichte Fragen – schlechte rauskicken' : 'Eingereichte Fragen';
       $('takeAllSubs').classList.toggle('hidden', s.mode === 'said' || !submissions.some((x) => !isPicked(x.text)));
-      $('claimCard').classList.toggle('hidden', !(s.mode === 'said' || imp || qz || cr));
-      if (s.mode === 'said' || imp || qz || cr) $('claimRow').innerHTML = playerChips(s);
+      $('claimCard').classList.toggle('hidden', !s.selfNamed);
+      if (s.selfNamed) {
+        const n = s.presence.filter((x) => x >= 0).length;
+        $('claimCount').textContent = n ? `(${n})` : '';
+        $('claimHint').classList.toggle('hidden', n > 0);
+        $('claimRow').innerHTML = rosterHTML(s, null, 'all');
+      }
       renderLobbyExtras();
       break;
     }
@@ -1887,7 +1955,7 @@ $('crTimeline').onclick = (e) => {
   if (open && !confirm('Diesen Verein wieder verstecken?')) return;
   send('host:crUnlock', { idx: i, hide: open });
 };
-$('crBuzz').onclick = (e) => { const b = e.target.closest('[data-judge]'); if (b) send('host:crJudge', { correct: b.dataset.judge === '1' }); };
+$('crBuzz').onclick = (e) => { const b = e.target.closest('[data-judge]'); if (b) send('host:crJudge', { correct: b.dataset.judge === '1', name: state.buzzers[0] }); };
 $('crRevealBtn').onclick = () => { if (confirm('Auflösen, ohne dass jemand Punkte bekommt?')) send('host:crReveal'); };
 $('crNextBtn').onclick = () => { if (state.revealed || confirm('Nächster Spieler, ohne aufzulösen?')) next(); };
 $('crCrestLive').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { cfg.career.crestOnly = b.dataset.v === '1'; save(); send('host:crCrestOnly', { on: cfg.career.crestOnly }); } };
@@ -1976,9 +2044,10 @@ $('qzPlayers').onchange = (e) => {
   const c = e.target.closest('[data-avail]'); if (!c) return;
   send('host:avail', { name: +c.dataset.avail, on: c.checked });
 };
-$('qzRight').onclick = () => send('host:mark', { correct: true });
-$('qzWrong').onclick = () => send('host:mark', { correct: false });
-$('qzSkip').onclick = () => send('host:skipq');
+// seq: Schutz vor Doppelklick – die Bewertung gilt nur für die Frage, die gerade angezeigt wird
+$('qzRight').onclick = () => send('host:mark', { correct: true, seq: qinfo?.current?.seq });
+$('qzWrong').onclick = () => send('host:mark', { correct: false, seq: qinfo?.current?.seq });
+$('qzSkip').onclick = () => send('host:skipq', { seq: qinfo?.current?.seq });
 $('qzEnd').onclick = () => { if (confirm('Runde jetzt beenden?')) send('host:quizEndRound'); };
 $('qzTimerBtn').onclick = () => send('host:timer', { action: state.timer.running ? 'pause' : 'start' });
 $('qzTimerAdd').onclick = () => send('host:timer', { action: 'add', seconds: 30 });

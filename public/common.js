@@ -54,7 +54,18 @@ const ICONS = {
   eye: ICON('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   eyeOff: ICON('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
   leave: ICON('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'),
+  qr: ICON('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M20 18v3h1"/>'),
 };
+
+// Spielerliste mit Verbindungsstatus. remove: 'all' = jeden entfernen (Lobby), 'offline' = nur Getrennte
+function rosterHTML(s, mine, remove) {
+  const list = (s.presence || []).map((p, i) => ({ p, i })).filter((x) => x.p >= 0);
+  if (!list.length) return '';
+  return list.map(({ p, i }) => {
+    const rm = remove === 'all' || (remove === 'offline' && p === 0);
+    return `<span class="r-chip${p ? ' on' : ' off'}${i === mine ? ' mine' : ''}" style="--c:${colorFor(i)}"><span class="r-dot"></span>${esc(s.options[i])}${p ? '' : '<small>getrennt</small>'}${rm ? `<button type="button" data-rm="${i}" aria-label="Entfernen">✕</button>` : ''}</span>`;
+  }).join('');
+}
 
 // Sprachförderung: Erklärungen nach der Runde
 function explainHTML(s) {

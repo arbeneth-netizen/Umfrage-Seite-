@@ -64,6 +64,14 @@ function initQuiz(payload, optionsCount) {
   };
 }
 
+// Ist der Spieler mit diesem Namen gerade verbunden (inkl. kurzer Schonfrist)?
+function activeName(room, n) {
+  for (const [pid, x] of room.claims) {
+    if (x !== n) continue;
+    return (room.conn.get(pid) || 0) > 0 || Date.now() - (room.lastSeen.get(pid) || 0) < 10000;
+  }
+  return false;
+}
 const isAlive = (z, name) => (z.livesMap.get(name) || 0) > 0;
 const aliveList = (z) => z.players.filter((n) => isAlive(z, n));
 // Stapel bauen: schon früher gespielte Fragen ganz unten, neue oben (es wird von oben gezogen).
@@ -103,7 +111,7 @@ function nextPlayer(z) {
 function assignNext(z) {
   const to = nextPlayer(z);
   if (to == null) { z.current = null; z.roundDone = true; return; }
-  z.current = { ...drawQ(z), to };
+  z.current = { ...drawQ(z), to, seq: (z.seq = (z.seq || 0) + 1) };
   z.ptr = z.order.indexOf(to);
 }
 function stopTimer(z) {
@@ -189,7 +197,7 @@ function quizState(room, base, tally) {
     askTotal: z.stats.size * z.perPlayer,
     candidates: ['vote', 'tie'].includes(room.phase) ? z.candidates : [],
     tie: room.phase === 'tie' ? z.tie : [],
-    voters: aliveList(z).length,
+    voters: aliveList(z).filter((n) => activeName(room, n)).length,
     loss: room.phase === 'loss' ? z.loss : null,
     counts: (room.phase === 'loss' && z.loss?.byVote) || room.phase === 'tie' ? tally(room, room.voteKey) : null,
     finalists: z.finalists,
@@ -254,7 +262,7 @@ function quizNext(room, ack) {
   const z = room.qz;
   switch (room.phase) {
     case 'lobby': {
-      const claimed = [...room.claims.values()];
+      const claimed = [...room.claims.values()].filter((n) => activeName(room, n)); // nur wer gerade da ist
       if (claimed.length < 2) return ack?.({ error: 'Mindestens 2 Spieler müssen ihren Namen wählen.' });
       if (!z.pool.length) return ack?.({ error: 'Keine Fragen ausgewählt.' });
       z.players = z.order.filter((n) => claimed.includes(n));
@@ -324,6 +332,7 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
   host('host:mark', (room, p, ack) => {
     const z = room.qz;
     if (room.phase !== 'round' || !z.current) return false;
+    if (p?.seq != null && p.seq !== z.current.seq) return false; // Doppelklick / veraltete Ansicht
     const s = statOf(z, z.current.to);
     {
       s.asked++;
@@ -339,7 +348,8 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
   host('host:skipq', (room, p, ack) => {
     const z = room.qz;
     if (room.phase !== 'round' || !z.current) return false;
-    z.current = { ...drawQ(z), to: z.current.to };
+    if (p?.seq != null && p.seq !== z.current.seq) return false;
+    z.current = { ...drawQ(z), to: z.current.to, seq: (z.seq = (z.seq || 0) + 1) };
     ack?.({ ok: true });
   });
   // Timer starten / pausieren / Zeit ändern
@@ -433,7 +443,7 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
   // Nochmal spielen: gleiche Spieler, Leben zurücksetzen – die Fragenstapel laufen weiter (keine Wiederholungen)
   host('host:quizRestart', (room, p, ack) => {
     const z = room.qz;
-    const claimed = [...room.claims.values()];
+    const claimed = [...room.claims.values()].filter((n) => activeName(room, n)); // nur wer gerade da ist
     const players = z.order.filter((n) => claimed.includes(n));
     if (players.length < 2) { ack?.({ error: 'Mindestens 2 Spieler müssen ihren Namen gewählt haben.' }); return false; }
     stopTimer(z);

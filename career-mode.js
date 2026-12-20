@@ -57,6 +57,7 @@ function initCareer(payload) {
     autoFree: Math.min(120, Math.max(0, Number(payload?.autoFree) || 0)), // Sekunden, 0 = aus
     crests: cleanCrests(payload?.crests),
     crestOnly: !!payload?.crestOnly, // Spieler sehen nur Wappen, keine Vereinsnamen
+    scoring: payload?.scoring === 'one' ? 'one' : 'clubs',
     round: 0,
     current: null,
     unlocked: new Set(),
@@ -71,8 +72,10 @@ function initCareer(payload) {
 }
 
 const nameOf = (room, pid) => room.claims.get(pid);
-const playerPids = (room) => [...room.claims.keys()];
-const pointsNow = (c) => (c.current ? Math.max(1, c.current.stints.length - c.unlocked.size + 1) : 0);
+// Nur Spieler, die gerade verbunden sind (sonst würde ein Getrennter das Freigeben blockieren)
+const playerPids = (room) => [...room.claims.keys()].filter((pid) => (room.conn.get(pid) || 0) > 0);
+// Punkte: Modus "clubs" = versteckte Vereine + 1, Modus "one" = 1 Punkt pro erratenem Spieler
+const pointsNow = (c) => (!c.current ? 0 : c.scoring === 'one' ? 1 : Math.max(1, c.current.stints.length - c.unlocked.size + 1));
 
 function clearTimers(c) {
   for (const t of c.timers.values()) clearTimeout(t);
@@ -132,6 +135,7 @@ function careerState(room, base) {
     scores: [...c.scores.entries()].map(([name, pts]) => ({ name, pts })).sort((a, b) => b.pts - a.pts),
     autoFree: c.autoFree,
     crestOnly: c.crestOnly,
+    scoring: c.scoring,
     summary: room.phase === 'end' ? c.history : null,
   };
 }
@@ -186,6 +190,8 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
     const c = room.cr;
     const first = c.queueBuzz[0];
     if (room.phase !== 'career' || c.revealed || !first) return false;
+    // Schutz vor Doppelklick: Bewertung gilt nur für den Buzzer, den der Moderator gesehen hat
+    if (p?.name != null && Number(p.name) !== first.name) return false;
     if (p?.correct) {
       const pts = pointsNow(c);
       const name = nameOf(room, first.pid);
@@ -246,7 +252,8 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
     c.locked.add(pid);
     c.queueBuzz.push({ pid, name });
     // Haben alle einmal gebuzzert, sind alle wieder frei (der aktuelle Buzzer bleibt in der Warteschlange)
-    if (playerPids(room).every((x) => c.locked.has(x))) { c.locked.clear(); clearTimers(c); }
+    const online = playerPids(room);
+    if (online.length && online.every((x) => c.locked.has(x))) { c.locked.clear(); clearTimers(c); }
     else if (c.autoFree > 0) {
       c.timers.set(pid, setTimeout(() => {
         c.locked.delete(pid);

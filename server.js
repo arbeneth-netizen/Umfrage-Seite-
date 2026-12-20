@@ -22,6 +22,11 @@ const career = require('./career-mode');
 
 const PORT = process.env.PORT || 3000;
 const MAX_QUESTIONS = 300;
+const MAX_PLAYERS = 40;
+const GRACE_MS = 10 * 1000; // kurz weg (Handy gesperrt, Funkloch) zählt noch als verbunden
+// In diesen Modi tragen sich die Spieler selbst mit Namen ein.
+// "Wer würde am ehesten?" (host/open): Der Moderator gibt die Namen vor, Spieler stimmen nur ab.
+const SELF_NAMED = new Set(['said', 'impostor', 'quiz', 'career']);
 const ROOM_TTL_MS = 12 * 60 * 60 * 1000; // Räume nach 12 h Inaktivität löschen
 
 const app = express();
@@ -64,7 +69,12 @@ function shuffle(a) {
   return a;
 }
 
-// Wörter für Impostor: [{ w: Wort, d: Deck, h: Tipp }]
+// Hinweise für den Impostor: leicht = 1, mittel = 2, schwer = 3 Hinweiswörter
+function hintsFor(word, level) {
+  const list = (word.hs && word.hs.length ? word.hs : [word.h]).filter(Boolean);
+  return list.slice(0, Math.max(0, Math.min(3, level)));
+}
+// Wörter für Impostor: [{ w: Wort, d: Deck, h: Tipp, hs: [Hinweise] }]
 function cleanWords(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -73,7 +83,8 @@ function cleanWords(list) {
     const w = String(x?.w ?? '').trim().slice(0, 60);
     if (!w || seen.has(w.toLowerCase())) continue;
     seen.add(w.toLowerCase());
-    out.push({ w, d: String(x?.d ?? '').trim().slice(0, 40), h: String(x?.h ?? '').trim().slice(0, 60) });
+    const hs = (Array.isArray(x?.hs) ? x.hs : []).slice(0, 3).map((t) => String(t ?? '').trim().slice(0, 40)).filter(Boolean);
+    out.push({ w, d: String(x?.d ?? '').trim().slice(0, 40), h: String(x?.h ?? '').trim().slice(0, 60), hs });
   }
   return out;
 }
@@ -91,6 +102,22 @@ function cleanList(list, maxItems, maxLen) {
   }
   return out;
 }
+
+// ---------- Verbindungen ----------
+// room.conn: pid -> Anzahl offener Sockets, room.lastSeen: pid -> Zeitpunkt der Trennung
+const isConnected = (room, pid) => (room.conn.get(pid) || 0) > 0;
+const isActive = (room, pid) => isConnected(room, pid) || Date.now() - (room.lastSeen.get(pid) || 0) < GRACE_MS;
+const pidOfName = (room, idx) => {
+  for (const [pid, n] of room.claims) if (n === idx) return pid;
+  return null;
+};
+const activePlayers = (room) => [...room.players].filter((pid) => isActive(room, pid));
+const activeClaimed = (room) => [...room.claims.keys()].filter((pid) => isActive(room, pid));
+// Pro Name: 1 = verbunden, 0 = getrennt, -1 = (noch) niemand
+const presenceOf = (room) => room.options.map((_, i) => {
+  const pid = pidOfName(room, i);
+  return pid == null ? -1 : isActive(room, pid) ? 1 : 0;
+});
 
 // ---------- Abstimmungen ----------
 function openVote(room) {
@@ -115,7 +142,9 @@ function publicState(room) {
     mode: room.mode,
     options: room.options,
     phase: room.phase,
-    players: room.players.size,
+    players: activePlayers(room).length,
+    presence: presenceOf(room),
+    selfNamed: SELF_NAMED.has(room.mode),
     submissions: room.submissions.length,
     allowSubmit: canSubmit(room),
     totalQuestions: room.questions.length,
@@ -145,7 +174,7 @@ function publicState(room) {
     perRound: room.perRound,
     round: room.round,
     claimed: [...room.claims.values()],
-    writers: room.claims.size,
+    writers: [...room.assign.keys()].filter((pid) => room.answers.has(pid) || isActive(room, pid)).length,
     written: room.answers.size,
     done: [...room.answers.keys()].map((pid) => room.claims.get(pid)).filter((x) => x != null),
     pickIndex: room.pickIdx,
@@ -173,7 +202,8 @@ function impostorState(room, base) {
     impostorCount: room.roundImpostors || room.impostorCount,
     hints: room.hints,
     covered: [...room.covered].filter((pid) => room.alive.has(pid)).map((pid) => nameOf(room, pid)),
-    voters: room.alive.size,
+    voters: [...room.alive].filter((pid) => isActive(room, pid)).length,
+    hintLevel: room.hintLevel,
     words: room.words.length,
     kicked: ['kicked'].includes(room.phase) ? room.kicked : null,
     counts: room.phase === 'kicked' && room.kicked?.byVote ? tally(room, room.voteKey) : null,
@@ -183,7 +213,7 @@ function impostorState(room, base) {
   };
 }
 function startImpostorRound(room) {
-  const pids = [...room.claims.keys()];
+  const pids = activeClaimed(room); // nur wer gerade da ist, bekommt eine Rolle
   if (pids.length < 3) return 'Für Impostor braucht ihr mindestens 3 Spieler mit Namen.';
   if (!room.words.length) return 'Es sind keine Wörter ausgewählt.';
   if (!room.wordQueue.length) room.wordQueue = shuffle(room.words.slice());
@@ -260,8 +290,9 @@ function impostorPrivate(room, pid) {
   return {
     role: isImp ? 'impostor' : 'crew',
     word: isImp ? null : room.word.w,
-    deck: isImp && !room.hints ? null : room.word.d,
-    hint: isImp && room.hints ? room.word.h : null,
+    deck: isImp && !room.hintLevel ? null : room.word.d,
+    hint: isImp && room.hintLevel ? hintsFor(room.word, room.hintLevel).join(' · ') : null,
+    hints: isImp && room.hintLevel ? hintsFor(room.word, room.hintLevel) : [],
     covered: room.covered.has(pid),
     alive: room.alive.has(pid),
   };
@@ -318,7 +349,7 @@ function startRound(room) {
   room.answers = new Map();
   room.picks = [];
   room.pickIdx = 0;
-  for (const pid of room.claims.keys()) assignPrompt(room, pid);
+  for (const pid of activeClaimed(room)) assignPrompt(room, pid);
   room.phase = 'writing';
 }
 
@@ -328,10 +359,11 @@ io.on('connection', (socket) => {
     const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career'].includes(payload?.mode) ? payload.mode : 'host';
     const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?' }[mode];
     const title = String(payload?.title || '').trim().slice(0, 120) || defaultTitle;
-    const options = cleanList(payload?.options, 30, 40);
+    // Bei Spielen mit Selbst-Anmeldung kommen die Namen von den Spielern selbst
+    const options = SELF_NAMED.has(mode) ? [] : cleanList(payload?.options, 30, 40);
     const questions = cleanList(payload?.questions, MAX_QUESTIONS, 200);
     const perRound = Math.min(4, Math.max(1, Number(payload?.perRound) || 2));
-    if (options.length < 2) return ack?.({ error: 'Bitte mindestens 2 Namen eintragen.' });
+    if (!SELF_NAMED.has(mode) && options.length < 2) return ack?.({ error: 'Bitte mindestens 2 Namen eintragen.' });
     const words = cleanWords(payload?.words);
     if ((mode === 'host' || mode === 'said') && questions.length < 1) return ack?.({ error: 'Bitte mindestens 1 Frage auswählen.' });
     if (mode === 'impostor' && !words.length) return ack?.({ error: 'Bitte mindestens ein Wort-Deck auswählen.' });
@@ -353,6 +385,8 @@ io.on('connection', (socket) => {
       submitCount: new Map(), // pid -> Anzahl (nur gegen Spam)
       phase: 'lobby',
       players: new Set(),
+      conn: new Map(), // pid -> offene Verbindungen
+      lastSeen: new Map(), // pid -> Zeitpunkt der letzten Trennung
       votes: new Map(), // voteKey -> Map(pid -> option)
       voteKey: 0,
       history: [],
@@ -376,7 +410,8 @@ io.on('connection', (socket) => {
       word: null,
       impostorCount: Math.min(3, Math.max(1, Number(payload?.impostorCount) || 1)),
       roundImpostors: 0,
-      hints: payload?.hints !== false,
+      // 0 = kein Tipp, 1 = leicht (1 Hinweis), 2 = mittel (2), 3 = schwer (3)
+      hintLevel: payload?.hintLevel != null ? Math.min(3, Math.max(0, Number(payload.hintLevel) || 0)) : payload?.hints === false ? 0 : 1,
       impostors: new Set(),
       alive: new Set(),
       roundPlayers: new Set(),
@@ -570,7 +605,7 @@ io.on('connection', (socket) => {
     room.words = words;
     room.wordQueue = [];
     if (payload?.impostorCount) room.impostorCount = Math.min(3, Math.max(1, Number(payload.impostorCount)));
-    if (typeof payload?.hints === 'boolean') room.hints = payload.hints;
+    if (payload?.hintLevel != null) room.hintLevel = Math.min(3, Math.max(0, Number(payload.hintLevel) || 0));
     broadcast(room);
   });
 
@@ -642,21 +677,66 @@ io.on('connection', (socket) => {
     broadcast(room);
   });
 
+  // Moderator entfernt einen Spieler (z. B. doppelt angemeldet). Im laufenden Spiel bleibt der Spielstand erhalten.
+  socket.on('host:removePlayer', (payload, ack) => {
+    const room = hostRoom(payload);
+    if (!room || !SELF_NAMED.has(room.mode)) return ack?.({ error: 'Nicht möglich.' });
+    const pid = pidOfName(room, Number(payload?.name));
+    if (pid == null) return ack?.({ error: 'Spieler nicht gefunden.' });
+    if (room.phase !== 'lobby' && isActive(room, pid)) return ack?.({ error: 'Nur in der Lobby oder wenn der Spieler getrennt ist.' });
+    releaseName(room, pid);
+    room.players.delete(pid);
+    io.to(`${room.code}:p:${pid}`).emit('removed');
+    ack?.({ ok: true });
+    broadcast(room);
+  });
+
   career.registerCareer(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
   quiz.registerQuiz(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
 
   // ================= Spieler =================
+  // Verbindung zählen (ein Gerät kann kurz zwei Sockets haben, z. B. beim Neuladen)
+  function detach() {
+    const room = rooms.get(socket.data.code);
+    const pid = socket.data.pid;
+    if (!room || !pid || !socket.data.counted) return null;
+    socket.data.counted = false;
+    const n = (room.conn.get(pid) || 1) - 1;
+    if (n > 0) room.conn.set(pid, n);
+    else {
+      room.conn.delete(pid);
+      room.lastSeen.set(pid, Date.now());
+      // nach der Schonfrist alle informieren, dass der Spieler getrennt ist
+      setTimeout(() => { if (rooms.get(room.code) === room && !isConnected(room, pid)) broadcast(room); }, GRACE_MS + 200);
+    }
+    return room;
+  }
+
   socket.on('player:join', (payload, ack) => {
     const room = rooms.get(String(payload?.code || '').trim().toUpperCase());
     if (!room) return ack?.({ error: 'Diesen Spielcode gibt es nicht.' });
     const pid = String(payload?.pid || '').slice(0, 64);
     if (!pid) return ack?.({ error: 'Ungültiges Gerät.' });
+    if (socket.data.code !== room.code || socket.data.pid !== pid) {
+      const old = detach();
+      if (old && old !== room) { socket.leave([old.code, `${old.code}:p:${socket.data.pid}`]); broadcast(old); }
+    }
     socket.data.code = room.code;
     socket.data.pid = pid;
     socket.join([room.code, `${room.code}:p:${pid}`]);
+    if (!socket.data.counted) {
+      socket.data.counted = true;
+      room.conn.set(pid, (room.conn.get(pid) || 0) + 1);
+      room.lastSeen.delete(pid);
+    }
     room.players.add(pid);
     ack?.({ state: publicState(room), me: privateInfo(room, pid) });
     broadcast(room);
+  });
+
+  socket.on('disconnect', () => {
+    const room = detach();
+    if (room) broadcast(room);
   });
 
   const playerRoom = () => {
@@ -664,34 +744,74 @@ io.on('connection', (socket) => {
     return room && socket.data.pid ? room : null;
   };
 
-  // Namen wählen ("Wer hat's gesagt?")
-  socket.on('player:claim', (payload, ack) => {
+  // Spiel bewusst verlassen: in der Lobby wird der Platz frei, im Spiel bleibt der Spielstand erhalten
+  socket.on('player:leave', (payload, ack) => {
     const room = playerRoom();
-    if (!room || !['said', 'impostor', 'quiz', 'career'].includes(room.mode)) return ack?.({ error: 'Nicht möglich.' });
-    if (room.mode === 'quiz' && room.phase !== 'lobby' && room.claims.has(socket.data.pid) && room.qz.players.includes(room.claims.get(socket.data.pid))) {
-      return ack?.({ error: 'Während des Spiels kannst du deinen Namen nicht ändern.' });
-    }
+    if (!room) return ack?.({ ok: true });
     const pid = socket.data.pid;
-    const opt = Number(payload?.option);
-    if (room.mode === 'impostor' && room.alive.has(pid) && !['lobby', 'roundOver'].includes(room.phase)) {
-      return ack?.({ error: 'Während einer Runde kannst du deinen Namen nicht ändern.' });
-    }
-    if (!Number.isInteger(opt) || opt < 0 || opt >= room.options.length) return ack?.({ error: 'Ungültiger Name.' });
-    for (const [other, o] of room.claims) {
-      if (o !== opt || other === pid) continue;
-      // Bei "Wer fliegt?" darf ein Name übernommen werden, wenn das alte Gerät nicht mehr verbunden ist
-      const online = (io.sockets.adapter.rooms.get(`${room.code}:p:${other}`)?.size || 0) > 0;
-      if (room.mode === 'quiz' && payload?.takeover && !online) { room.claims.delete(other); continue; }
-      return ack?.({ error: online ? 'Der Name ist schon vergeben.' : 'Der Name ist vergeben.' });
-    }
-    // Wer schon eine Aussage abgeschickt hat, kann den Namen in dieser Runde nicht mehr wechseln
-    if (room.answers.has(pid) && room.phase !== 'lobby' && room.phase !== 'roundEnd') {
-      return ack?.({ error: 'Du hast diese Runde schon geschrieben.' });
-    }
-    room.claims.set(pid, opt);
-    if (room.phase === 'writing' && !room.assign.has(pid)) assignPrompt(room, pid);
+    detach();
+    room.lastSeen.set(pid, 0);
+    if (room.phase === 'lobby' && room.claims.has(pid)) releaseName(room, pid);
+    room.players.delete(pid);
+    socket.leave([room.code, `${room.code}:p:${pid}`]);
+    socket.data.code = null;
     ack?.({ ok: true });
     broadcast(room);
+  });
+
+  // Name selbst eintragen (alle Spiele außer "Wer würde am ehesten?")
+  socket.on('player:name', (payload, ack) => {
+    const room = playerRoom();
+    if (!room || !SELF_NAMED.has(room.mode)) return ack?.({ error: 'Nicht möglich.' });
+    const pid = socket.data.pid;
+    const name = String(payload?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (name.length < 2) return ack?.({ error: 'Bitte gib deinen Namen ein.' });
+    const mineIdx = room.claims.has(pid) ? room.claims.get(pid) : null;
+    const idx = room.options.findIndex((o) => o.toLowerCase() === name.toLowerCase());
+    if (idx >= 0 && idx === mineIdx) { ack?.({ ok: true }); return; }
+
+    if (idx >= 0) {
+      const other = pidOfName(room, idx);
+      if (other != null) {
+        if (isActive(room, other)) return ack?.({ error: `„${room.options[idx]}“ ist schon im Spiel. Heißt ihr gleich? Dann hänge z. B. den ersten Buchstaben deines Nachnamens an.` });
+        // Gleicher Name, alter Platz ist getrennt -> Rückkehr (z. B. neues Handy, Browser gewechselt)
+        if (!payload?.takeover) return ack?.({ takeover: true, name: room.options[idx] });
+        if (mineIdx != null) {
+          if (room.phase !== 'lobby') return ack?.({ error: 'Während des Spiels kannst du deinen Namen nicht ändern.' });
+          releaseName(room, pid);
+        }
+        const target = room.options.findIndex((o) => o.toLowerCase() === name.toLowerCase());
+        transferPid(room, pidOfName(room, target), pid);
+        ack?.({ ok: true, rejoined: true });
+        return broadcast(room);
+      }
+    }
+    // Namenswechsel nur in der Lobby (im Spiel hängen Punkte/Rollen am Namen)
+    if (mineIdx != null) {
+      if (room.phase !== 'lobby') return ack?.({ error: 'Während des Spiels kannst du deinen Namen nicht ändern.' });
+      if (idx < 0) { room.options[mineIdx] = name; ack?.({ ok: true }); return broadcast(room); }
+      releaseName(room, pid);
+    }
+    let target = room.options.findIndex((o) => o.toLowerCase() === name.toLowerCase());
+    if (target < 0) {
+      if (room.options.length >= MAX_PLAYERS) return ack?.({ error: 'Das Spiel ist voll.' });
+      room.options.push(name);
+      target = room.options.length - 1;
+      if (room.qz && !room.qz.order.includes(target)) room.qz.order.push(target);
+    }
+    room.claims.set(pid, target);
+    room.players.add(pid);
+    if (room.mode === 'said' && room.phase === 'writing' && !room.assign.has(pid)) assignPrompt(room, pid);
+    ack?.({ ok: true });
+    broadcast(room);
+  });
+
+  // Alte Namensauswahl (für ältere, noch offene Seiten)
+  socket.on('player:claim', (payload, ack) => {
+    const room = playerRoom();
+    const opt = Number(payload?.option);
+    if (!room || !SELF_NAMED.has(room.mode) || !room.options[opt]) return ack?.({ error: 'Nicht möglich.' });
+    return ack?.({ error: 'Bitte lade die Seite neu und gib deinen Namen ein.' });
   });
 
   // Wort verdecken / wieder ansehen (Impostor)
@@ -769,6 +889,38 @@ io.on('connection', (socket) => {
     broadcast(room);
   });
 });
+
+// ---------- Spieler verwalten ----------
+// Name freigeben. In der Lobby verschwindet er ganz (Indizes werden neu nummeriert),
+// im Spiel bleibt er stehen, damit Punkte und Verlauf stimmen.
+function releaseName(room, pid) {
+  const idx = room.claims.get(pid);
+  room.claims.delete(pid);
+  if (idx == null || room.phase !== 'lobby' || !SELF_NAMED.has(room.mode)) return;
+  if (room.scores?.size || room.history.length || room.cr?.scores.size || room.round > 0) return;
+  room.options.splice(idx, 1);
+  for (const [p, n] of room.claims) if (n > idx) room.claims.set(p, n - 1);
+  if (room.qz) room.qz.order = room.qz.order.filter((n) => n !== idx).map((n) => (n > idx ? n - 1 : n));
+}
+// Spielstand von einem Gerät auf ein anderes übertragen (Rückkehr mit neuem Gerät)
+function transferPid(room, from, to) {
+  if (from == null || from === to) return;
+  const moveSet = (set) => { if (set?.has(from)) { set.delete(from); set.add(to); } };
+  const moveMap = (map) => { if (map?.has(from)) { map.set(to, map.get(from)); map.delete(from); } };
+  moveMap(room.claims);
+  moveSet(room.players); room.players.add(to);
+  for (const v of room.votes.values()) moveMap(v);
+  moveMap(room.assign); moveMap(room.answers); moveSet(room.kickedAnswers); moveMap(room.submitCount);
+  for (const [t, by] of room.submitBy) if (by === from) room.submitBy.set(t, to);
+  for (const pk of room.picks) if (pk.pid === from) pk.pid = to;
+  moveSet(room.impostors); moveSet(room.alive); moveSet(room.roundPlayers); moveSet(room.covered);
+  if (room.cr) {
+    moveSet(room.cr.locked); moveMap(room.cr.timers);
+    for (const b of room.cr.queueBuzz) if (b.pid === from) b.pid = to;
+  }
+  room.lastSeen.delete(from);
+  io.to(`${room.code}:p:${from}`).emit('replaced');
+}
 
 // Alte Räume aufräumen
 setInterval(() => {
