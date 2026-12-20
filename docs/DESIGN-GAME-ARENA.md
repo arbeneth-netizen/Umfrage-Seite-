@@ -1,25 +1,34 @@
-# Design-Experiment „Game Arena“ (Testversion)
+# Votum-Design „Game Arena“ (Standard)
 
-## Sicherung des Originals „Premium Clean“
-- Git-Branch **`design/original-premium-clean`** (Stand vor dem Experiment, Commit 6e13057)
-- Dateikopie im Projekt: **`design-archive/original-premium-clean/`** (Stylesheet, Seiten, common.js, Icons, Spiele-Logos, Doku, Anleitung)
-- Das Original-Stylesheet `public/style.css` ist weiter die Basis und wurde nicht ersetzt.
-  Einzige Änderung daran: ein Lesbarkeits-Fix (weiße Schrift auf hellem Grund bei „… antwortet“ im hellen Modus).
+Game Arena ist das einzige und verbindliche Design der App (Host-Ansicht `index.html` und Handy-Ansicht `play.html`).
+`public/style.css` liefert die Basis-Komponenten, `public/arena.css` das Designsystem darüber.
+`<html data-skin="arena">` ist in beiden Seiten fest gesetzt; einen Design-Umschalter gibt es nicht mehr.
 
-## So funktioniert die Testversion
-- `public/arena.css` enthält das komplette neue Design. Es greift **nur**, wenn `<html data-skin="arena">` gesetzt ist.
-- Umschalten: Einstellungen → **Design** (Premium Clean / Game Arena), am Handy im Menü → Design.
-  Gespeichert pro Gerät (`localStorage votum-skin`).
-- Startet jemand im Arena-Design ein Spiel, enthält der QR-Code `&skin=arena` – die Handys übernehmen das Design.
-- **Vergleich:** `/vergleich.html` zeigt beide Designs nebeneinander (echte App, Start/Einrichtung/Einstellungen/Hilfe,
-  hell/dunkel, Handy/Desktop). Parameter `?look=arena|clean&theme=dark|light` gelten nur für die jeweilige Seite.
+## Sicherung des früheren Designs „Premium Clean“
+- Git-Branch **`design/original-premium-clean`** (Commit 6e13057)
+- Dateikopie: **`design-archive/original-premium-clean/`**
+
+## Eigene Bildsprache
+- **App-Icon:** Sprechblase (Party, miteinander reden) mit Abstimm-Haken in V-Form und drei Spieler-Punkten im Orbit
+  (Gruppe). `public/icon.svg`, daraus erzeugt: `icon-180.png` (iOS), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
+- **Spiel-Logos** (`public/logos/*.svg`): eine Familie – Bühnen-Kachel mit Lichtstrahlen, Glanzkante, weißes Motiv,
+  ein goldener Akzent. Klassisch = Spotlight auf eine Person der Runde, Fragen-Mix = gemischte Fragekarten,
+  Wer hat’s gesagt? = Zitat-Blase mit Verdacht, Impostor = Kapuze mit glühenden Augen,
+  Wer fliegt? = brechendes Herz, Wer ist der Spieler? = Trikot mit Fragezeichen und Ball.
+- **Icons statt Emojis** (`GLYPHS` in `common.js`): eigenes Linien-Set im 24er-Raster mit dezent gefüllter Fläche und
+  fester Farbe je Thema. `glyph(key)` = nacktes Icon, `gicon(key)` = Icon auf farbiger Kachel. Kategorien und Decks
+  bringen in den Daten weiter ihr Emoji mit; `EMOJI_GLYPH` bildet es zentral auf ein eigenes Icon ab.
+  Statisches HTML: `data-gl="dice"` (Icon vor dem Text) bzw. `data-gi="check"` (große Kachel).
+- **Arena-Schnitt:** schräge Kante als wiederkehrendes Detail – Bildbereich der Spielkarten, Abschnitts-Marke.
+- **Ruhige Flächen:** Karten nur mit zarter Lichtkante, Schatten nur bei überlagernden Ebenen (Sheets, Menüs);
+  Verlauf + Leuchten nur für die Hauptaktion, Nebenaktionen flach.
 
 ## Designrichtung
-- **Bühne:** tiefes Indigo (#07051A), Aurora-Licht (Violett, Türkis, Pink) und feines Arena-Raster im Hintergrund.
+- **Bühne:** tiefes Indigo (#07051A), weiches Bühnenlicht (Violett, Türkis, Pink) im Hintergrund.
 - **Farben:** Violett #8B5CF6 als Marke, Türkis #22D3EE/Blau als Licht-Akzente, Pink #F472B6/Orange #FB923C nur für Highlights
   (Gewinner, „Neu“, aktive Auswahl). Neon nur an aktiven Elementen, Stärke über `--neon` (hell schwächer).
-- **Schrift:** Lexend für Überschriften und Zahlen (gut lesbar, modern), Inter für Text. Das Hauptlogo (votum-Zeichen + Schriftzug in Sora) bleibt unverändert.
-- **Spielkarten:** Bildbereich mit eigener Identität – Klassisch = Party-Konfetti, Fragen-Mix = Blau/Türkis,
+- **Schrift:** Lexend für Überschriften und Zahlen (gut lesbar, modern), Inter für Text. Schriftzug „votum“ in Sora.
+- **Spielkarten:** am Handy breite Karten (Bild links, Text vollständig rechts, Play-Knopf in der Spielfarbe), ab 1000 px drei Spalten mit Bild oben. Bildbereich mit eigener Identität – Klassisch = Party-Konfetti, Fragen-Mix = Blau/Türkis,
   Wer hat’s gesagt? = Violett-Punkte, Impostor = Nebel mit roter Glut und Scanlines, Wer fliegt? = Quiz-Show-Türkis,
   Wer ist der Spieler? = Rasen mit Mittelkreis und Flutlicht.
 - **Kategorien:** Alle · Party · Bluff · Quiz · Fußball.

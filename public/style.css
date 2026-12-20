@@ -1299,3 +1299,29 @@ body.buzz-answering .buzz-bar { display: none !important; }
   .cat-card .cat-name { font-size: 14px; }
   .cat-view-head .small { padding-inline: 10px; }
 }
+
+/* ---------- Votum-Icons (eigenes Set, ersetzt Emojis) ---------- */
+.gl { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+.gl .f { fill: currentColor; fill-opacity: .2; stroke: none; }
+.gi {
+  --gc: var(--accent); --gi-ink: var(--gc);
+  width: 36px; height: 36px; border-radius: 12px; flex: none; display: inline-grid; place-items: center; color: var(--gi-ink);
+  background: color-mix(in srgb, var(--gc) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc) 30%, transparent);
+}
+.gi .gl { width: 21px; height: 21px; vertical-align: 0; }
+.gi.gi-sm { width: 22px; height: 22px; border-radius: 7px; }
+.gi.gi-sm .gl { width: 14px; height: 14px; stroke-width: 2.1; }
+.gi.gi-xl { width: 76px; height: 76px; border-radius: 24px; }
+.gi.gi-xl .gl { width: 42px; height: 42px; stroke-width: 1.7; }
+:root[data-theme="light"] .gi { --gi-ink: color-mix(in srgb, var(--gc) 72%, #1a1033); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .gi { --gi-ink: color-mix(in srgb, var(--gc) 72%, #1a1033); } }
+.btn-ico { display: inline-flex; align-items: center; gap: 7px; }
+.gl-crown { color: #F5B90B; }
+.rt-rank .gl-crown { width: 18px; height: 18px; }
+.waiting .emoji .gi, .name-card .name-ico .gi { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc) 35%, transparent), 0 14px 34px -14px var(--gc); }
+.name-card .name-ico { font-size: 0; }
+.secret.btn-ico { justify-content: center; display: flex; }
+.mine li .gl { color: var(--green); }
+.q-cat .gl { width: 13px; height: 13px; vertical-align: -2px; }
+#dkTitle .gl { width: 22px; height: 22px; vertical-align: -3px; color: var(--accent); }
+.deck .gi-sm { margin-right: 2px; }

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-skin="arena">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Votum – Partyspiele für eure Runde</title>
   <meta name="description" content="Anonyme Live-Abstimmung, Wer hat's gesagt? und Impostor – für eure Gruppe am Handy." />
-  <meta name="theme-color" content="#EEEFF4" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0B0B11" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F2EEFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#07051A" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
@@ -16,18 +16,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
-    // Darstellung + Design sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen).
-    // ?skin=arena|clean merkt sich die Wahl, ?look=…&theme=… gilt nur für diese Seite (Vergleichsansicht).
+    // Hell/Dunkel sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen). ?theme=… gilt nur für diese Seite.
     (function () { try {
-      var q = new URLSearchParams(location.search), r = document.documentElement, s = q.get('skin');
-      if (s === 'arena' || s === 'clean') localStorage.setItem('votum-skin', s);
-      if ((q.get('look') || localStorage.getItem('votum-skin')) === 'arena') r.setAttribute('data-skin', 'arena');
+      var q = new URLSearchParams(location.search), r = document.documentElement;
       var t = q.get('theme') || localStorage.getItem('votum-theme');
       if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
     } catch (e) {} })();
   </script>
   <link rel="stylesheet" href="style.css" />
-  <!-- Design-Test „Game Arena“: wirkt nur mit data-skin="arena" -->
+  <!-- Game Arena: das Votum-Designsystem (baut auf style.css auf) -->
   <link rel="stylesheet" href="arena.css" />
 </head>
 <body class="has-tabbar">
@@ -86,7 +83,6 @@
         <span class="hero-eyebrow"><span class="live-dot"></span>Multiplayer · live am Handy</span>
         <h1>Euer Spieleabend.<br><span class="hero-hl">Ein Code. Alle dabei.</span></h1>
         <p>Ein Gerät startet das Spiel, alle anderen scannen den QR-Code – kein Download, kein Konto.</p>
-        <div class="arena-stats arena-only"><span><b>6</b>Spiele</span><span><b>40</b>Spieler</span><span><b>0</b>Downloads</span></div>
         <form class="join-card" id="homeJoin" autocomplete="off">
           <span class="jc-ico" data-ico="qr"></span>
           <input type="text" id="homeJoinCode" maxlength="4" placeholder="Spielcode" autocapitalize="characters" enterkeyhint="go" aria-label="Spielcode" />
@@ -99,9 +95,9 @@
       </div>
     </div>
 
-    <div class="section-title"><h2>Spielbibliothek</h2><span class="muted">6 Spiele</span></div>
+    <div class="section-title"><h2>Spielbibliothek</h2></div>
     <div class="game-cats arena-only" id="gameCats" role="tablist" aria-label="Kategorien">
-      <button type="button" class="on" data-cat="all">Alle</button><button type="button" data-cat="party">🎉 Party</button><button type="button" data-cat="bluff">🕵️ Bluff</button><button type="button" data-cat="quiz">🧠 Quiz</button><button type="button" data-cat="fussball">⚽ Fußball</button>
+      <button type="button" class="on" data-cat="all">Alle</button><button type="button" data-cat="party" data-gl="popper">Party</button><button type="button" data-cat="bluff" data-gl="mask">Bluff</button><button type="button" data-cat="quiz" data-gl="quizq">Quiz</button><button type="button" data-cat="fussball" data-gl="ball">Fußball</button>
     </div>
 
     <button class="resume hidden" id="resumeCard"><span data-ico="play"></span><span><b>Laufendes Spiel fortsetzen</b><small id="resumeSub"></small></span><span class="chev">›</span></button>
@@ -112,35 +108,35 @@
         <span class="tile-name">Klassisch</span>
         <span class="tile-desc">Geheim abstimmen, wer am ehesten … – und danach gemeinsam lachen.</span>
         <span class="tile-meta"><span>3–30 Spieler</span><span>Anonym</span></span>
-        <span class="tile-go">›</span>
+        <span class="tile-go" aria-hidden="true"></span>
       </button>
       <button class="tile t-open" data-mode="open" data-cats="party">
         <img class="tile-logo" src="/logos/open.svg" alt="" width="56" height="56" />
         <span class="tile-name">Fragen-Mix</span>
         <span class="tile-desc">Ihr schreibt die Fragen selbst – der Host mischt sie ins Spiel.</span>
         <span class="tile-meta"><span>3–30 Spieler</span><span>Eigene Fragen</span></span>
-        <span class="tile-go">›</span>
+        <span class="tile-go" aria-hidden="true"></span>
       </button>
       <button class="tile t-said" data-mode="said" data-cats="party quiz">
         <img class="tile-logo" src="/logos/said.svg" alt="" width="56" height="56" />
         <span class="tile-name">Wer hat’s gesagt?</span>
         <span class="tile-desc">Anonyme Aussagen, ein Verdacht: Wer hat das geschrieben?</span>
         <span class="tile-meta"><span>3–40 Spieler</span><span>Raten</span></span>
-        <span class="tile-go">›</span>
+        <span class="tile-go" aria-hidden="true"></span>
       </button>
       <button class="tile t-impostor" data-mode="impostor" data-cats="bluff party">
         <img class="tile-logo" src="/logos/impostor.svg" alt="" width="56" height="56" />
         <span class="tile-name">Impostor</span>
         <span class="tile-desc">Alle kennen das Wort – nur einer nicht. Und der blufft.</span>
         <span class="tile-meta"><span>2–40 Spieler</span><span>Bluffen</span></span>
-        <span class="tile-go">›</span>
+        <span class="tile-go" aria-hidden="true"></span>
       </button>
       <button class="tile t-quiz" data-mode="quiz" data-cats="quiz">
         <img class="tile-logo" src="/logos/quiz.svg" alt="" width="56" height="56" />
         <span class="tile-name">Wer fliegt?</span>
         <span class="tile-desc">Quizshow mit Leben: Wer patzt, muss zittern.</span>
         <span class="tile-meta"><span>2–40 Spieler</span><span>Moderiert</span></span>
-        <span class="tile-go">›</span>
+        <span class="tile-go" aria-hidden="true"></span>
       </button>
       <button class="tile t-career" data-mode="career" data-cats="fussball quiz">
         <span class="tile-badge">NEU</span>
@@ -148,7 +144,7 @@
         <span class="tile-name">Wer ist der Spieler?</span>
         <span class="tile-desc">Station für Station: Erkennst du den Fußballer als Erster?</span>
         <span class="tile-meta"><span>2–40 Spieler</span><span>Fußball</span></span>
-        <span class="tile-go">›</span>
+        <span class="tile-go" aria-hidden="true"></span>
       </button>
     </div>
 
@@ -173,14 +169,6 @@
       </div>
     </div>
 
-    <div class="panel">
-      <div class="sec-row"><div class="sec-label">Design</div><a class="small-link" href="/vergleich.html">Nebeneinander vergleichen ›</a></div>
-      <div class="skin-pick" id="skinPick">
-        <button type="button" class="skin-opt" data-skin-set="clean"><span class="skin-prev sp-clean"><i></i><i></i><i></i></span><b>Premium Clean</b><small>Original</small></button>
-        <button type="button" class="skin-opt" data-skin-set="arena"><span class="skin-prev sp-arena"><i></i><i></i><i></i></span><b>Game Arena</b><small>Testversion</small></button>
-      </div>
-      <p class="muted" style="margin:10px 0 0;font-size:13px">Gilt für dieses Gerät. Wenn du mit „Game Arena“ ein Spiel startest, übernehmen die Handys das Design automatisch über den QR-Code.</p>
-    </div>
 
     <div class="panel">
       <div class="sec-label">Spielablauf</div>
@@ -235,11 +223,6 @@
 
     <div class="panel">
       <input type="text" id="title" class="title-input" maxlength="120" placeholder="Überschrift, z. B. Mannschaftsabend" />
-    </div>
-
-    <div class="panel hidden" id="selfJoinInfo">
-      <div class="sec-label">Spieler</div>
-      <p class="hint" style="margin:6px 0 0">Die Spieler scannen den QR-Code und tragen ihren echten Namen selbst ein – auch nach dem Start noch.</p>
     </div>
 
     <div class="panel" id="namesPanel">
@@ -674,7 +657,7 @@
     <div id="qPaneCats" class="q-pane">
       <div class="q-search"><input type="search" id="qSearch" placeholder="Alle Fragen durchsuchen" autocomplete="off" /></div>
       <div class="toolbar picker-tools" id="catTop">
-        <button type="button" class="ghost small" id="random10">🎲 10 zufällige</button>
+        <button type="button" class="ghost small btn-ico" id="random10" data-gl="dice">10 zufällige</button>
         <button type="button" class="ghost small" id="openArchive">Aus dem Archiv</button>
       </div>
       <div class="cat-grid" id="catChips"></div>
@@ -713,7 +696,7 @@
       <h2 style="margin:0;flex:1">Wappen</h2>
       <button class="small" id="csDone">Fertig</button>
     </div>
-    <p class="hint" style="margin:0 0 10px">Lädt die Original-Wappen von Wikipedia auf dieses Gerät. Einzelne Vereine kannst du mit 📷 (Screenshot) oder einem Bild-Link ändern.</p>
+    <p class="hint" style="margin:0 0 10px">Lädt die Original-Wappen von Wikipedia auf dieses Gerät. Einzelne Vereine kannst du mit dem Kamera-Knopf (Screenshot) oder einem Bild-Link ändern.</p>
     <div class="cs-auto">
       <button type="button" id="csAuto">Alle Wappen automatisch laden</button>
       <button type="button" class="ghost small" id="csClear">Alle entfernen</button>
@@ -844,7 +827,8 @@ function show(id) {
   $('tabbar').classList.toggle('hidden', !tabs);
   document.body.classList.toggle('has-tabbar', tabs);
   for (const b of document.querySelectorAll('[data-tabnav]')) b.classList.toggle('on', b.dataset.tabnav === id);
-  $('modePill').classList.toggle('hidden', !mode);
+  // Spiel-Pille oben nur, wenn der Spielkopf ausgeblendet ist (sonst stünde der Name doppelt da)
+  $('modePill').classList.toggle('hidden', !(id === 'game' && mode && state && !['lobby', 'end'].includes(state.phase)));
   if (mode) $('modePill').innerHTML = `<img src="/logos/${mode}.svg" alt="" width="18" height="18" />${esc(MODES[mode].name)}`;
   if (mode && $('setupLogo')) $('setupLogo').src = `/logos/${mode}.svg`;
   if (id === 'setup' && mode) $('setupHowto').innerHTML = howToHTML(mode);
@@ -976,7 +960,6 @@ function renderSetup() {
   $('optCareer').classList.toggle('hidden', m !== 'career');
   // Namen gibt der Moderator nur bei "Wer würde am ehesten?" vor – sonst melden sich die Spieler selbst an
   $('namesPanel').classList.toggle('hidden', SELF_NAMED.includes(m));
-  $('selfJoinInfo').classList.toggle('hidden', !SELF_NAMED.includes(m));
   for (const b of $('crScoreSel').children) b.classList.toggle('on', b.dataset.v === cfg.career.scoring);
   const crAuto = cfg.career.flow === 'auto';
   for (const b of $('crModeSel').children) b.classList.toggle('on', b.dataset.v === (crAuto ? 'auto' : 'host'));
@@ -1049,7 +1032,7 @@ function crestRowHTML(c) {
   const up = !!crestImgs[c];
   return `<div class="crest-row" data-row="${esc(c)}">${crestHTML(badgeFor(c), { size: 30 })}<span class="cs-name">${esc(c)}</span>
     <input type="url" inputmode="url" data-club="${esc(c)}" value="${esc(up ? '' : cfg.career.crests[c] || '')}" placeholder="${up ? 'Eigenes Bild ✓' : 'Bild-Link'}" ${up ? 'disabled' : ''} />
-    <span class="cs-btns"><button type="button" class="ghost small icon-btn" data-upload="${esc(c)}" title="Screenshot wählen">📷</button>${up || cfg.career.crests[c] ? `<button type="button" class="ghost small icon-btn" data-clear="${esc(c)}" title="Entfernen">✕</button>` : ''}</span></div>`;
+    <span class="cs-btns"><button type="button" class="ghost small icon-btn" data-upload="${esc(c)}" title="Screenshot wählen" aria-label="Screenshot wählen">${glyph('camera')}</button>${up || cfg.career.crests[c] ? `<button type="button" class="ghost small icon-btn" data-clear="${esc(c)}" title="Entfernen">✕</button>` : ''}</span></div>`;
 }
 const refreshCrestRow = (c) => { const row = [...$('csList').children].find((r) => r.dataset.row === c); if (row) row.outerHTML = crestRowHTML(c); };
 let cropClub = null, cropImg = null, crop = { z: 1, x: 0, y: 0 };
@@ -1247,7 +1230,7 @@ function renderQuizSetup() {
   if (cfg.mode !== 'quiz') return;
   const z = cfg.quiz;
   $('levelChips').innerHTML = QUIZ_LEVELS
-    .map((l) => `<button type="button" class="deck${z.levels.includes(l.id) ? ' on' : ''}" data-lvl="${l.id}"><span class="dot" style="background:${l.color}"></span><span class="deck-name">${l.name}</span><span class="deck-n">${QUIZ.filter((x) => x.d === l.id).length}</span></button>`)
+    .map((l) => `<button type="button" class="deck${z.levels.includes(l.id) ? ' on' : ''}" data-lvl="${l.id}"><span class="dot" style="background:${l.color}"></span><span class="deck-name">${l.name}</span><span class="deck-n">${QUIZ.filter((x) => x.d === l.id).length} Fragen</span></button>`)
     .join('');
   const pl = quizPool();
   const fresh = pl.filter((x) => !x.seen).length;
@@ -1392,7 +1375,7 @@ function renderPicker() {
       .map((c) => {
         const n = c.questions.filter(isPicked).length, t = c.questions.length;
         return `<button type="button" class="cat-card${n ? ' has' : ''}" data-cat="${c.id}">
-          <span class="cat-emoji">${c.emoji}</span>
+          ${gicon(c.emoji, 'cat-emoji')}
           <span class="cat-name">${esc(c.name)}</span>
           <span class="cat-meta">${n ? `<b>${n}</b> von ${t} gewählt` : `${t} Fragen`}</span>
           <span class="cat-bar"><i style="width:${Math.round((n / t) * 100)}%"></i></span>
@@ -1411,15 +1394,15 @@ function renderPicker() {
     shown = cat.questions.map((q) => ({ q }));
     const n = cat.questions.filter(isPicked).length, all = n === cat.questions.length;
     $('catTools').innerHTML = `<button type="button" class="ghost small icon-btn" id="catBack" aria-label="Zurück zu den Kategorien">←</button>
-      <div class="cat-view-title"><span class="cat-emoji">${cat.emoji}</span><div><b>${esc(cat.name)}</b><span class="muted">${n} von ${cat.questions.length} gewählt</span></div></div>
+      <div class="cat-view-title">${gicon(cat.emoji, 'cat-emoji')}<div><b>${esc(cat.name)}</b><span class="muted">${n} von ${cat.questions.length} gewählt</span></div></div>
       <button type="button" class="small${all ? ' ghost' : ''}" id="catAll">${all ? 'Alle abwählen' : 'Alle auswählen'}</button>`;
   }
   $('suggestList').innerHTML = shown
     .map(({ q, c }) => {
       const on = isPicked(q), own = customs().includes(q);
       return `<li class="q-item${on ? ' on' : ''}" data-q="${esc(q)}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="box"></span>
-        <span class="q-text">${esc(q)}${c ? `<small class="q-cat">${c.emoji} ${esc(c.name)}</small>` : ''}</span>
-        ${own ? '<button class="ghost small icon-btn del" title="Eigene Frage löschen" aria-label="Eigene Frage löschen">🗑</button>' : ''}</li>`;
+        <span class="q-text">${esc(q)}${c ? `<small class="q-cat">${glyph(c.emoji)} ${esc(c.name)}</small>` : ''}</span>
+        ${own ? `<button class="ghost small icon-btn del" title="Eigene Frage löschen" aria-label="Eigene Frage löschen">${glyph('trash')}</button>` : ''}</li>`;
     })
     .join('') || '<li class="empty">Keine Fragen gefunden.</li>';
 }
@@ -1549,7 +1532,7 @@ function wordPool() {
 function renderDeckGrid() {
   const decks = allDecks();
   $('deckGrid').innerHTML = decks
-    .map((d) => `<button type="button" class="deck${cfg.decks.sel.includes(d.id) ? ' on' : ''}" data-deck="${d.id}"><span class="deck-emoji">${d.emoji}</span><span class="deck-name">${esc(d.name)}</span><span class="deck-n">${deckWords(d).length}</span></button>`)
+    .map((d) => `<button type="button" class="deck${cfg.decks.sel.includes(d.id) ? ' on' : ''}" data-deck="${d.id}">${gicon(d.emoji, 'gi-sm deck-emoji')}<span class="deck-name">${esc(d.name)}</span><span class="deck-n">${deckWords(d).length} Wörter</span></button>`)
     .join('');
   $('wordCount').textContent = `${wordPool().length} Wörter`;
 }
@@ -1587,14 +1570,14 @@ function renderDecks() {
     $('dkBody').innerHTML = `<p class="muted" style="margin-top:0">Haken setzen = Deck ist im Spiel. Tippe auf „Bearbeiten“, um Wörter zu entfernen oder eigene hinzuzufügen.</p>
       <ul class="q-list">${decks
         .map((x) => `<li class="q-item${cfg.decks.sel.includes(x.id) ? ' on' : ''}" data-dsel="${x.id}"><span class="box"></span>
-          <span class="q-text"><b>${x.emoji} ${esc(x.name)}</b> <span class="muted">· ${deckWords(x).length} Wörter</span></span>
+          ${gicon(x.emoji)}<span class="q-text"><b>${esc(x.name)}</b> <span class="muted">· ${deckWords(x).length} Wörter</span></span>
           <button class="ghost small" data-dedit="${x.id}">Bearbeiten</button></li>`)
         .join('')}</ul>
       <div class="toolbar"><button class="small" id="dkNew">＋ Eigenes Deck erstellen</button></div>
       <p class="muted" style="font-size:14px">Insgesamt ${wordPool().length} Wörter im Spiel.</p>`;
     return;
   }
-  $('dkTitle').textContent = `${d.emoji} ${d.name}`;
+  $('dkTitle').innerHTML = `${glyph(d.emoji)} ${esc(d.name)}`;
   const removed = new Set((cfg.decks.removed[d.id] || []).map(lc));
   const extra = cfg.decks.extra[d.id] || [];
   const words = d.builtin ? d.words : [];
@@ -1665,7 +1648,7 @@ let qinfo = null; // Quiz: aktuelle Frage + Statistik pro Spieler (nur Host)
 let crinfo = null; // Wer ist der Spieler: kompletter Werdegang (nur Host)
 let qrFor = null;
 
-const joinUrl = (code) => `${location.origin}/play.html?r=${code}${getSkin() === 'arena' ? '&skin=arena' : ''}`;
+const joinUrl = (code) => `${location.origin}/play.html?r=${code}`;
 
 $('startLobby').onclick = () => {
   $('setupErr').textContent = '';
@@ -1898,13 +1881,16 @@ function showGame(s) {
   const prev = state;
   state = s;
   $('gTitle').textContent = s.title;
-  $('gEyebrow').textContent = `${MODES[s.mode].name} · Code ${s.code}`;
+  // Keine Dopplung: Steht der Spielname schon im Titel, zeigt die Zeile darüber nur Lobby bzw. Code
+  const dupTitle = [MODES[s.mode].name, GAME_INFO[s.mode]?.title].some((t) => lc(t || '') === lc(s.title || ''));
+  $('gEyebrow').textContent = s.phase === 'lobby' ? (dupTitle ? 'Lobby' : MODES[s.mode].name) : (dupTitle ? `Code ${s.code}` : `${MODES[s.mode].name} · Code ${s.code}`);
   $('gLogo').src = `/logos/${s.mode}.svg`;
   // Während des Spiels: Kopfbereich ausblenden – nur in Lobby und am Ende sichtbar
   const showHead = s.phase === 'lobby' || s.phase === 'end';
   $('gTitle').classList.toggle('hidden', !showHead);
   $('gEyebrow').classList.toggle('hidden', !showHead);
   $('gTop').classList.toggle('hidden', !showHead);
+  if (current === 'game') $('modePill').classList.toggle('hidden', showHead);
   $('newGame').classList.toggle('hidden', s.phase !== 'end');
   const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vCrAuto', 'vEnd'];
   const imp = s.mode === 'impostor';
@@ -2113,8 +2099,8 @@ function renderCrAuto() {
   }
   const first = s.buzzers[0];
   $('caBuzz').innerHTML = s.revealed
-    ? (s.solved ? `<div class="buzz-first win" style="--c:${colorFor(s.solved.name)}">🎉 ${esc(s.options[s.solved.name])} · +${s.solved.pts}</div>` : '<div class="ca-msg">Niemand hat’s gewusst.</div>')
-    : first != null ? `<div class="buzz-first" style="--c:${colorFor(first)}">🔔 ${esc(s.options[first])} antwortet …<span class="ca-answer-left" id="caAnsLeft"></span></div>`
+    ? (s.solved ? `<div class="buzz-first win" style="--c:${colorFor(s.solved.name)}">${glyph('trophy')} ${esc(s.options[s.solved.name])} · +${s.solved.pts}</div>` : '<div class="ca-msg">Niemand hat’s gewusst.</div>')
+    : first != null ? `<div class="buzz-first" style="--c:${colorFor(first)}">${glyph('bell')} ${esc(s.options[first])} antwortet …<span class="ca-answer-left" id="caAnsLeft"></span></div>`
     : s.lastWrong ? `<div class="ca-msg wrong">✗ ${esc(s.options[s.lastWrong.name])}: „${esc(s.lastWrong.text)}“ ist falsch</div>`
     : '<div class="ca-msg">Wer’s weiß, buzzert am Handy!</div>';
   $('caSkip').classList.toggle('hidden', s.revealed);
@@ -2172,7 +2158,7 @@ function renderCareer() {
     $('crBuzz').innerHTML = s.solved ? `<div class="buzz-win">✓ ${esc(s.options[s.solved.name])} hat’s gewusst · +${s.solved.pts}</div>` : '';
   } else if (s.buzzers.length) {
     const [first, ...rest] = s.buzzers;
-    $('crBuzz').innerHTML = `<div class="buzz-first" style="--c:${colorFor(first)}">🔔 ${esc(s.options[first])}</div>
+    $('crBuzz').innerHTML = `<div class="buzz-first" style="--c:${colorFor(first)}">${glyph('bell')} ${esc(s.options[first])}</div>
       ${rest.length ? `<div class="muted" style="text-align:center;margin:6px 0">Danach: ${rest.map((n) => esc(s.options[n])).join(', ')}</div>` : ''}
       <div class="mark-row"><button class="big good" data-judge="1">Richtig (+${crinfo.points})</button><button class="big bad" data-judge="0">Falsch</button></div>`;
   } else {
@@ -2182,7 +2168,7 @@ function renderCareer() {
   // Buzzer-Status
   const locked = new Set(crinfo.lockedNames);
   $('crLocks').innerHTML = s.claimed
-    .map((n) => `<button class="p-chip${locked.has(n) ? '' : ' in'}" data-free="${n}" style="${locked.has(n) ? '' : `background:${colorFor(n)}`}">${locked.has(n) ? '🔒 ' : ''}${esc(s.options[n])}</button>`)
+    .map((n) => `<button class="p-chip${locked.has(n) ? '' : ' in'}" data-free="${n}" style="${locked.has(n) ? '' : `background:${colorFor(n)}`}">${locked.has(n) ? glyph('lock') + ' ' : ''}${esc(s.options[n])}</button>`)
     .join('');
   for (const b of $('crAutoLive').children) b.classList.toggle('on', +b.dataset.n === s.autoFree);
   for (const b of $('crCrestLive').children) b.classList.toggle('on', (b.dataset.v === '1') === !!s.crestOnly);

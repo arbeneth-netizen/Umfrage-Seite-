@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-skin="arena">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>Mitspielen – Votum</title>
-  <meta name="theme-color" content="#EEEFF4" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0B0B11" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F2EEFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#07051A" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
@@ -15,18 +15,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
-    // Darstellung + Design sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen).
-    // ?skin=arena|clean merkt sich die Wahl, ?look=…&theme=… gilt nur für diese Seite (Vergleichsansicht).
+    // Hell/Dunkel sofort setzen (vor dem ersten Zeichnen, kein Aufblitzen). ?theme=… gilt nur für diese Seite.
     (function () { try {
-      var q = new URLSearchParams(location.search), r = document.documentElement, s = q.get('skin');
-      if (s === 'arena' || s === 'clean') localStorage.setItem('votum-skin', s);
-      if ((q.get('look') || localStorage.getItem('votum-skin')) === 'arena') r.setAttribute('data-skin', 'arena');
+      var q = new URLSearchParams(location.search), r = document.documentElement;
       var t = q.get('theme') || localStorage.getItem('votum-theme');
       if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
     } catch (e) {} })();
   </script>
   <link rel="stylesheet" href="style.css" />
-  <!-- Design-Test „Game Arena“: wirkt nur mit data-skin="arena" -->
+  <!-- Game Arena: das Votum-Designsystem (baut auf style.css auf) -->
   <link rel="stylesheet" href="arena.css" />
 </head>
 <body>
@@ -48,9 +45,6 @@
   <div class="theme-row"><span class="sec-label">Darstellung</span>
     <div class="segmented" id="themeSeg"><button type="button" data-theme-set="light">Hell</button><button type="button" data-theme-set="dark">Dunkel</button><button type="button" data-theme-set="auto">Auto</button></div>
   </div>
-  <div class="theme-row"><span class="sec-label">Design</span>
-    <div class="segmented"><button type="button" data-skin-set="clean">Clean</button><button type="button" data-skin-set="arena">Arena (Test)</button></div>
-  </div>
 </div>
 
 <main class="wrap narrow">
@@ -58,7 +52,7 @@
   <!-- Code eingeben (falls ohne QR-Code geöffnet) -->
   <section id="vJoin" class="view hidden">
     <div class="hero" style="padding-bottom:10px">
-      <h1>Mitspielen 🎉</h1>
+      <h1>Mitspielen</h1>
       <p class="sub">Gib den Code ein, der beim Host auf dem Bildschirm steht.</p>
     </div>
     <form id="joinForm" class="card">
@@ -76,7 +70,7 @@
 
     <!-- Name eintragen (alle Spiele außer "Wer würde am ehesten?") -->
     <form id="vClaim" class="card name-card hidden" autocomplete="off">
-      <div class="name-ico" aria-hidden="true">👋</div>
+      <div class="name-ico" aria-hidden="true" data-gi="hand"></div>
       <h2>Wie heißt du?</h2>
       <p class="real-name">Bitte benutze deinen echten Namen!</p>
       <input type="text" id="nameField" maxlength="20" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" />
@@ -90,7 +84,7 @@
     <!-- Lobby -->
     <div id="vLobby" class="hidden">
       <div class="card waiting">
-        <div class="emoji">✅</div>
+        <div class="emoji" data-gi="check"></div>
         <h2 style="margin-top:8px" id="lobbyHello">Du bist drin!</h2>
         <p class="muted">Gleich geht’s los<span class="dots"></span></p>
         <p><b id="lobbyPlayers"></b></p>
@@ -153,7 +147,7 @@
     <!-- Raten ("Wer hat's gesagt?") -->
     <div id="vGuess" class="hidden">
       <div class="q-head" id="gHead"></div>
-      <div class="secret hidden" id="gSecret">🤫 Deine Aussage</div>
+      <div class="secret hidden" id="gSecret" data-gl="hush">Deine Aussage</div>
       <div id="gQuote" style="margin-top:8px"></div>
       <div class="vote-grid" id="gOptions"></div>
       <p class="center muted" id="gStatus" style="margin-top:16px"></p>
@@ -169,7 +163,7 @@
 
     <!-- Rundenende -->
     <div id="vRoundEnd" class="card waiting hidden">
-      <div class="emoji">🎉</div>
+      <div class="emoji" data-gi="popper"></div>
       <h2 style="margin-top:8px">Runde geschafft</h2>
     </div>
 
@@ -225,7 +219,7 @@
     </div>
 
     <div id="vQTie" class="card waiting hidden">
-      <div class="emoji">⚖️</div>
+      <div class="emoji" data-gi="scale"></div>
       <h2>Gleichstand</h2>
     </div>
 
@@ -242,7 +236,7 @@
         <div class="spacer"></div>
         <button class="big" type="submit">Weiter</button>
       </div>
-      <div class="card waiting hidden" id="qfWait"><div class="emoji" id="qfEmoji">✅</div><h2 id="qfWaitTitle">Fertig</h2><p class="muted" id="qfWaitSub"></p></div>
+      <div class="card waiting hidden" id="qfWait"><div class="emoji" id="qfEmoji" data-gi="check"></div><h2 id="qfWaitTitle">Fertig</h2><p class="muted" id="qfWaitSub"></p></div>
     </form>
 
     <div id="vQReview" class="hidden">
@@ -437,7 +431,7 @@ $('vWriting').onsubmit = (e) => {
 
 function renderMine() {
   $('mine').innerHTML = mine.length
-    ? `<li class="muted" style="background:none;padding:0">Von dir eingereicht (${mine.length}):</li>` + mine.map((t) => `<li>✅ ${esc(t)}</li>`).join('')
+    ? `<li class="muted" style="background:none;padding:0">Von dir eingereicht (${mine.length}):</li>` + mine.map((t) => `<li>${glyph('check')} ${esc(t)}</li>`).join('')
     : '';
 }
 $('subForm').onsubmit = (e) => {
@@ -543,7 +537,7 @@ function render(s) {
       $('dHead').textContent = `Runde ${s.round}`;
       break;
     case 'vLobby':
-      $('lobbyHello').textContent = (said || imp || qz || crm) && me.myName != null ? `Hi ${s.options[me.myName]}! 👋` : 'Du bist drin!';
+      $('lobbyHello').textContent = (said || imp || qz || crm) && me.myName != null ? `Hi ${s.options[me.myName]}!` : 'Du bist drin!';
       $('changeName').classList.toggle('hidden', !(said || imp || qz || crm));
       $('lobbyPlayers').textContent = `${s.players} ${s.players === 1 ? 'Spieler' : 'Spieler'} verbunden` + (s.mode === 'open' ? ` · ${s.submissions} Fragen eingereicht` : '');
       $('lobbyRoster').innerHTML = s.selfNamed ? rosterHTML(s, me.myName) : '';
@@ -640,7 +634,7 @@ function render(s) {
     case 'vImpOver':
       $('ioHead').textContent = s.phase === 'roles' ? `Runde ${s.round} läuft` : `Runde ${s.round}`;
       $('ioResult').innerHTML = s.phase === 'roles'
-        ? '<div class="card waiting"><div class="emoji">⏳</div><h2>Nächste Runde bist du dabei</h2></div>'
+        ? `<div class="card waiting"><div class="emoji">${gicon('hourglass', 'gi-xl')}</div><h2>Nächste Runde bist du dabei</h2></div>`
         : (s.result ? impResultHTML(s.options, s.result) : '') + scoreboardHTML(s.options, s.scores);
       break;
     case 'vCareerPlay': {
@@ -714,7 +708,7 @@ function render(s) {
           setTimeout(() => $('qfInput').focus(), 50);
         }
       } else {
-        $('qfEmoji').textContent = fin ? '✅' : '🏁';
+        $('qfEmoji').innerHTML = gicon(fin ? 'check' : 'flag', 'gi-xl');
         $('qfWaitTitle').textContent = fin ? 'Fertig' : s.finalists.map((n) => s.options[n]).join(' vs ');
         $('qfWaitSub').textContent = s.finalists.map((n, i) => `${s.options[n]} ${s.finalProgress[i]}/10`).join(' · ');
       }

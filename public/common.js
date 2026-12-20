@@ -68,6 +68,7 @@ const GAME_INFO = {
       'Die Auflösung verrät, wer es wirklich war.',
     ],
     rules: [
+      ['Beitreten', 'Alle scannen den QR-Code und tragen ihren echten Namen selbst ein – auch nach dem Start ist das noch möglich.'],
       ['Schreiben', 'Jeder trägt sich mit seinem Namen ein und bekommt eine eigene Meinungsfrage. Die Antwort sieht erst mal niemand.'],
       ['Ziehen', 'Sobald alle geschrieben haben, werden Aussagen gezogen (automatisch oder per Knopf). Es werden nie alle aufgedeckt – der Rest bleibt geheim. Wie viele pro Runde (1–4), stellst du ein. Unpassende Aussagen kannst du vorher aussortieren.'],
       ['Raten', 'Zuerst wird diskutiert, dann gibst du die Abstimmung frei und alle tippen auf den vermuteten Autor. Danach wird aufgelöst.'],
@@ -85,6 +86,7 @@ const GAME_INFO = {
       'Die Crew gewinnt, wenn alle Impostor enttarnt sind.',
     ],
     rules: [
+      ['Beitreten', 'Alle scannen den QR-Code und tragen ihren echten Namen selbst ein – auch nach dem Start ist das noch möglich.'],
       ['Rollen', 'Alle bekommen dasselbe Wort aus den gewählten Decks. Die Impostor bekommen es nicht, sondern – je nach Stufe – 1 bis 3 Hinweiswörter. Wie viele Impostor es gibt, stellst du ein.'],
       ['Begriffe sagen', 'Reihum nennt jeder einen passenden Begriff – nicht zu offensichtlich, sonst hat der Impostor leichtes Spiel.'],
       ['Abstimmen', 'Die Gruppe stimmt ab, wer rausfliegt. Zu zweit entscheidet bei Gleichstand die Stimme der Crew.'],
@@ -103,6 +105,7 @@ const GAME_INFO = {
       'Die letzten zwei spielen das große Finale.',
     ],
     rules: [
+      ['Beitreten', 'Alle scannen den QR-Code und tragen ihren echten Namen selbst ein – auch nach dem Start ist das noch möglich.'],
       ['Moderation', 'Das Host-Gerät moderiert und spielt nicht mit. Die Fragen kommen aus den gewählten Stufen, die Lösung siehst nur du.'],
       ['Runden', 'Pro Runde stellst du reihum Fragen – entweder auf Zeit oder eine feste Anzahl pro Spieler. Du wertest jede Antwort mit Richtig oder Falsch.'],
       ['Wer verliert ein Leben?', 'Nach der Runde stimmen alle ab. Wer alles richtig hatte, ist geschützt – du kannst den Schutz aber aufheben. Wer keine Leben mehr hat, ist raus.'],
@@ -120,6 +123,7 @@ const GAME_INFO = {
       'Am Ende gewinnt, wer die meisten Fußballer erkannt hat.',
     ],
     rules: [
+      ['Beitreten', 'Alle scannen den QR-Code und tragen ihren echten Namen selbst ein – auch nach dem Start ist das noch möglich.'],
       ['Mit Moderator', 'Du siehst die komplette Karriere und schaltest Vereine in beliebiger Reihenfolge frei – bei den Spielern erscheinen sie chronologisch, ohne dass sie wissen, wie viele es insgesamt sind. Wer buzzert, sagt den Namen laut, du wertest. Nach dem Auflösen kannst du Bonuspunkte per +/– vergeben.'],
       ['Automatisch', 'Ohne Moderator: Alle 5, 8 oder 10 Sekunden kommt die nächste Station – oder jemand drückt „Nächste Mannschaft“. Wer zuerst buzzert, hält den Timer an und tippt den Namen ein. Die App prüft die Antwort (Nachname reicht, kleine Tippfehler sind okay). Falsch? Dann ist der Buzzer bis zur nächsten Station gesperrt.'],
       ['Punkte', '„Nach Vereinen“: Je weniger Stationen sichtbar sind, desto mehr Punkte. „1 Punkt“: Jeder erkannte Fußballer zählt gleich.'],
@@ -168,13 +172,85 @@ function openRules(mode) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-rules]'); if (b) { e.preventDefault(); e.stopPropagation(); openRules(b.dataset.rules); } }, true);
 
-// Logo: kleines Kreisdiagramm
-const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
-  <defs><linearGradient id="lgV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B6CFF"/><stop offset="1" stop-color="#5B3DF5"/></linearGradient></defs>
-  <rect width="64" height="64" rx="18" fill="url(#lgV)"/>
-  <path d="M19 21 L32 45 L45 21" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="45" cy="21" r="4.6" fill="#FFD25A"/>
-</svg>`;
+// ---------- Votum-Icons: eigenes Set statt Emojis ----------
+// Einheitlich: 24er-Raster, runde 1,9er-Linie, eine dezent gefüllte Fläche (.f), feste Farbe je Thema.
+const GLYPHS = {
+  chili: '<path class="f" d="M7 20c-2 0-3-1.5-2-3 3-1 6-4 7-8l4 1c-.5 6-4.5 10-9 10z"/><path d="M7 20c-2 0-3-1.5-2-3 3-1 6-4 7-8l4 1c-.5 6-4.5 10-9 10z"/><path d="M14 9.5c0-2 1-4 3-5M16 10c1.5-.5 3 0 3.5 1.5"/>',
+  ball: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z"/><path d="M12 3v5.2M15.6 10.8l4.8-1.6M14.2 15l3 4M9.8 15l-3 4M8.4 10.8 3.6 9.2"/>',
+  cheers: '<path class="f" d="M5 4h6l-.6 6a2.4 2.4 0 0 1-4.8 0zM13 4h6l-.6 6a2.4 2.4 0 0 1-4.8 0z"/><path d="M5 4h6l-.6 6a2.4 2.4 0 0 1-4.8 0zM8 12.4V19M5.5 19h5M13 4h6l-.6 6a2.4 2.4 0 0 1-4.8 0zM16 12.4V19M13.5 19h5M5.4 7h5.2M13.4 7h5.2"/>',
+  heart: '<path class="f" d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  flame: '<path class="f" d="M12 21c-4 0-7-2.8-7-6.6 0-3.4 2.4-5.4 4-8 .4 2 1.4 3 2.6 3.4C11.4 6.6 13 4.2 15.5 3c-.4 3 1 5 2.4 7 .7 1.2 1.1 2.6 1.1 4.2C19 18 16 21 12 21z"/><path d="M12 21c-4 0-7-2.8-7-6.6 0-3.4 2.4-5.4 4-8 .4 2 1.4 3 2.6 3.4C11.4 6.6 13 4.2 15.5 3c-.4 3 1 5 2.4 7 .7 1.2 1.1 2.6 1.1 4.2C19 18 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.8 0-1.8 1.6-2.8 3-4.7 1.4 1.9 3 2.9 3 4.7 0 1.6-1.3 2.8-3 2.8z"/>',
+  bolt: '<path class="f" d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+  secret: '<path class="f" d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.8"/>',
+  grimace: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.8"/><rect x="7.5" y="13.3" width="9" height="3.6" rx="1.5"/><path d="M10.5 13.3v3.6M13.5 13.3v3.6"/>',
+  coins: '<ellipse class="f" cx="10" cy="7" rx="6" ry="2.6"/><ellipse cx="10" cy="7" rx="6" ry="2.6"/><path d="M4 7v4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V7M8 14.6V17c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-4c0-1.2-1.9-2.2-4.5-2.5"/>',
+  skull: '<path class="f" d="M12 3a8 8 0 0 0-8 8c0 2.6 1.2 4.4 3 5.5V20h10v-3.5c1.8-1.1 3-2.9 3-5.5a8 8 0 0 0-8-8z"/><path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.2 4.4 3 5.5V20h10v-3.5c1.8-1.1 3-2.9 3-5.5a8 8 0 0 0-8-8zM10.5 20v-2.5M13.5 20v-2.5"/><circle cx="9" cy="11.5" r="1.7"/><circle cx="15" cy="11.5" r="1.7"/>',
+  mask: '<path class="f" d="M4 5c5 1.5 11 1.5 16 0v6c0 5-3.6 9-8 9s-8-4-8-9z"/><path d="M4 5c5 1.5 11 1.5 16 0v6c0 5-3.6 9-8 9s-8-4-8-9zM7.6 10.6c.8-.8 2-.8 2.8 0M13.6 10.6c.8-.8 2-.8 2.8 0M9 14.5c1.6 1.6 4.4 1.6 6 0"/>',
+  target: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
+  people: '<circle class="f" cx="9" cy="8.5" r="3.5"/><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6 0 0 1 13 0M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.3 6 0 0 1 3.5 5.8"/>',
+  house: '<path class="f" d="M5 9.6 12 4l7 5.6V20H5z"/><path d="M3 11.2 12 4l9 7.2M5 9.6V20h14V9.6M10 20v-5h4v5"/>',
+  scale: '<path class="f" d="M2.5 14 5 8l2.5 6a2.5 2.5 0 0 1-5 0zM16.5 14 19 8l2.5 6a2.5 2.5 0 0 1-5 0z"/><path d="M12 4v16M8 20h8M5 7h14M2.5 14 5 8l2.5 6M16.5 14 19 8l2.5 6M2.5 14h5M16.5 14h5"/>',
+  swirl: '<circle class="f" cx="12" cy="12" r="9"/><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5 3.5 3.5 0 1 1 2-5.5A6 6 0 1 1 8 17.8 8.6 8.6 0 1 1 20.6 12"/>',
+  sparkle: '<path class="f" d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+  phone: '<rect class="f" x="6" y="2.5" width="12" height="19" rx="3"/><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
+  plane: '<path class="f" d="M21 4.5c-.8-.8-2.2-.6-3.2.4L14 8.7 5.5 6.5 4 8l7 3.8-3.4 3.6-2.6-.4L4 16l3.3 1.7L9 21l1-1-.4-2.6 3.6-3.4L17 21l1.5-1.5-2.2-8.5 3.8-3.8c1-1 1.2-2.4.4-3.2z"/><path d="M21 4.5c-.8-.8-2.2-.6-3.2.4L14 8.7 5.5 6.5 4 8l7 3.8-3.4 3.6-2.6-.4L4 16l3.3 1.7L9 21l1-1-.4-2.6 3.6-3.4L17 21l1.5-1.5-2.2-8.5 3.8-3.8c1-1 1.2-2.4.4-3.2z"/>',
+  burger: '<path class="f" d="M4 10a8 5.5 0 0 1 16 0z"/><path d="M4 10a8 5.5 0 0 1 16 0zM3 13.5h18M4.5 17h15a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 17z"/>',
+  gamepad: '<path class="f" d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.4a2.6 2.6 0 0 1-4.4 1l-2-2.3H9.6l-2 2.3a2.6 2.6 0 0 1-4.4-1l-1-3.4A5 5 0 0 1 7 7z"/><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.4a2.6 2.6 0 0 1-4.4 1l-2-2.3H9.6l-2 2.3a2.6 2.6 0 0 1-4.4-1l-1-3.4A5 5 0 0 1 7 7zM7.5 10.2v3.2M5.9 11.8h3.2"/><path d="M15.5 10.8h.01M17.6 12.8h.01" stroke-width="2.8"/>',
+  briefcase: '<rect class="f" x="3" y="7.5" width="18" height="12" rx="2.5"/><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 12.5h18"/>',
+  pin: '<path class="f" d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><path d="M12 21s-6.5-6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>',
+  globe: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+  city: '<path class="f" d="M3 21V10l5-3v14zM8 21V4h8v17zM16 21V11h5v10z"/><path d="M3 21V10l5-3M8 21V4h8v17M16 11h5v10M2 21h20M11 8h2M11 11.5h2M11 15h2"/>',
+  paw: '<path class="f" d="M12 12.5c-3 0-6 3.4-6 5.8 0 1.6 1.2 2.4 2.8 2.2 1.2-.2 2-.8 3.2-.8s2 .6 3.2.8c1.6.2 2.8-.6 2.8-2.2 0-2.4-3-5.8-6-5.8z"/><path d="M12 12.5c-3 0-6 3.4-6 5.8 0 1.6 1.2 2.4 2.8 2.2 1.2-.2 2-.8 3.2-.8s2 .6 3.2.8c1.6.2 2.8-.6 2.8-2.2 0-2.4-3-5.8-6-5.8z"/><ellipse cx="5.6" cy="10.4" rx="1.8" ry="2.3"/><ellipse cx="9.3" cy="5.9" rx="1.8" ry="2.4"/><ellipse cx="14.7" cy="5.9" rx="1.8" ry="2.4"/><ellipse cx="18.4" cy="10.4" rx="1.8" ry="2.3"/>',
+  star: '<path class="f" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  mic: '<rect class="f" x="9" y="3" width="6" height="11" rx="3"/><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
+  tag: '<path class="f" d="M3.5 12.5v-8a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><path d="M3.5 12.5v-8a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.6"/>',
+  hardhat: '<path class="f" d="M4 16a8 8 0 0 1 16 0z"/><path d="M4 16a8 8 0 0 1 16 0zM2.5 16h19v2.5h-19zM10 8.4V6.5a2 2 0 0 1 4 0v1.9"/>',
+  clapper: '<rect class="f" x="3" y="9" width="18" height="11" rx="2"/><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9 19.6 4.4l-.7-2.4L2.4 6.6zM7.6 7.7l2.1-3.3M12.6 6.4l2.1-3.3"/>',
+  trophy: '<path class="f" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1.5a3 3 0 0 0 2.9 3M17 6h2.5v1.5a3 3 0 0 1-2.9 3M12 14v3.5M8.5 20.5h7l-.8-3H9.3z"/>',
+  box: '<path class="f" d="M3.5 8 12 4l8.5 4v9L12 21l-8.5-4z"/><path d="M3.5 8 12 4l8.5 4v9L12 21l-8.5-4zM3.5 8 12 12l8.5-4M12 12v9"/>',
+  pencil: '<path class="f" d="M15 4.5l4.5 4.5L9 19.5H4.5V15z"/><path d="M15 4.5l4.5 4.5L9 19.5H4.5V15zM13 6.5l4.5 4.5"/>',
+  dice: '<rect class="f" x="3.5" y="3.5" width="17" height="17" rx="4"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.8"/>',
+  popper: '<path class="f" d="M4 20.5 8.5 8l7.5 7.5z"/><path d="M4 20.5 8.5 8l7.5 7.5zM6.4 14.2l3.4 3.4M13 3.5V6M18.6 5.4l-1.8 1.8M20.5 11H18M14.5 9.5c.5-1.6 2-2.4 3.4-2"/>',
+  quizq: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.8h.01" stroke-width="2.8"/>',
+  crown: '<path class="f" d="M3.5 8l4.5 4 4-7 4 7 4.5-4-1.5 10h-14z"/><path d="M3.5 8l4.5 4 4-7 4 7 4.5-4-1.5 10h-14z"/>',
+  bell: '<path class="f" d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
+  lock: '<rect class="f" x="5" y="10.5" width="14" height="10" rx="2.5"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/>',
+  trash: '<path class="f" d="M6.5 6.5h11l-1 13.5h-9z"/><path d="M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6"/>',
+  camera: '<path class="f" d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
+  check: '<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8 5.4-5.6"/>',
+  flag: '<path class="f" d="M5 4h11l-2 4 2 4H5z"/><path d="M5 21V4h11l-2 4 2 4H5"/>',
+  hand: '<path class="f" d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11 4.5a1.5 1.5 0 0 1 3 0V11 5.5a1.5 1.5 0 0 1 3 0v8c0 4-2.6 7-6.5 7-2.4 0-4-1.2-5.2-3L3 13.5a1.5 1.5 0 0 1 2.4-1.8L7 13.5z"/><path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11 4.5a1.5 1.5 0 0 1 3 0V11 5.5a1.5 1.5 0 0 1 3 0v8c0 4-2.6 7-6.5 7-2.4 0-4-1.2-5.2-3L3 13.5a1.5 1.5 0 0 1 2.4-1.8L7 13.5z"/>',
+  hush: '<path class="f" d="M2.5 12c1-2.5 4.5-7 9.5-7s8.5 4.5 9.5 7c-1 2.5-4.5 7-9.5 7s-8.5-4.5-9.5-7z"/><path d="M3 3l18 18M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.6 3.6M6.4 6.4C4.4 7.8 3 10 2.5 12c1 2.5 4.5 7 9.5 7 1.8 0 3.4-.6 4.8-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  cards: '<rect class="f" x="8" y="5" width="12" height="16" rx="2.5"/><path d="M6 17.5 4.2 7.6a2 2 0 0 1 1.6-2.3L12 4.2"/><rect x="8" y="5" width="12" height="16" rx="2.5"/><path d="M12 13l2-3 2 3-2 3z"/>',
+  hourglass: '<path class="f" d="M7 3.5h10c0 4-2.2 6-5 8.5-2.8-2.5-5-4.5-5-8.5zM7 20.5h10c0-3-2.2-4.8-5-6.5-2.8 1.7-5 3.5-5 6.5z"/><path d="M5.5 3.5h13M5.5 20.5h13M7 3.5c0 4 2.2 6 5 8.5 2.8-2.5 5-4.5 5-8.5M7 20.5c0-3 2.2-5 5-8.5 2.8 3.5 5 5.5 5 8.5"/>',
+  ballot: '<path class="f" d="M4 13h16v7H4z"/><path d="M4 13h16v7H4zM8 13V4h8v9M10.2 8.6l1.5 1.5 3-3"/>',
+};
+const GLYPH_COLOR = {
+  chili: '#FF4D6A', ball: '#2EE59D', cheers: '#FACC15', heart: '#FF4D9D', flame: '#FF8A1F', bolt: '#FACC15', secret: '#A78BFA',
+  grimace: '#FB923C', coins: '#FACC15', skull: '#C4B5FD', mask: '#C084FC', target: '#FF4D6A', people: '#22D3EE', house: '#60A5FA',
+  scale: '#A78BFA', swirl: '#22D3EE', sparkle: '#F472B6', phone: '#3B82F6', plane: '#22D3EE', burger: '#FB923C', gamepad: '#A78BFA',
+  briefcase: '#60A5FA', pin: '#FF4D6A', globe: '#2EE59D', city: '#60A5FA', paw: '#FB923C', star: '#FACC15', mic: '#F472B6',
+  tag: '#22D3EE', hardhat: '#FACC15', clapper: '#C084FC', trophy: '#FACC15', box: '#FB923C', pencil: '#A78BFA', dice: '#22D3EE',
+  popper: '#FF4D9D', quizq: '#14D9A8', crown: '#FACC15', bell: '#FACC15', lock: '#9CA3AF', trash: '#FF4D6A', camera: '#A78BFA',
+  check: '#2EE59D', hourglass: '#22D3EE', flag: '#22D3EE', hand: '#FACC15', hush: '#A78BFA', cards: '#A78BFA', ballot: '#8B5CF6',
+};
+// Inhalte (Kategorien, Decks) bringen ein Emoji mit – hier zentral auf ein eigenes Icon abgebildet
+const EMOJI_GLYPH = {
+  '🌶': 'chili', '⚽': 'ball', '🍻': 'cheers', '💘': 'heart', '🔞': 'flame', '🔥': 'bolt', '🤫': 'secret', '😬': 'grimace',
+  '💰': 'coins', '🧟': 'skull', '🤡': 'mask', '🎯': 'target', '👥': 'people', '🏠': 'house', '⚖': 'scale', '🌀': 'swirl',
+  '📱': 'phone', '✈': 'plane', '🍔': 'burger', '🎮': 'gamepad', '💼': 'briefcase', '📍': 'pin', '🌍': 'globe', '🏙': 'city',
+  '🦁': 'paw', '⭐': 'star', '🎤': 'mic', '🏷': 'tag', '👷': 'hardhat', '🎬': 'clapper', '🏆': 'trophy', '🧰': 'box', '✏': 'pencil',
+};
+const glyphKey = (k) => (GLYPHS[k] ? k : EMOJI_GLYPH[String(k || '').replace(/[\uFE0F\u200D]/g, '')] || 'cards');
+// glyph('ball') → nacktes Linien-Icon in Textfarbe; gicon('⚽') → Icon auf farbiger Kachel
+function glyph(k, cls = '') { return `<svg class="gl ${cls}" viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[glyphKey(k)]}</svg>`; }
+// Statisches HTML: <button data-gl="dice">…</button> bekommt das Icon vorangestellt
+function fillGlyphs(root = document) { root.querySelectorAll('[data-gi]:not([data-gl-done])').forEach((el) => { el.innerHTML = gicon(el.dataset.gi, 'gi-xl'); el.setAttribute('data-gl-done', ''); }); root.querySelectorAll('[data-gl]:not([data-gl-done])').forEach((el) => { el.insertAdjacentHTML('afterbegin', glyph(el.dataset.gl)); el.setAttribute('data-gl-done', ''); el.classList.add('btn-ico'); }); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => fillGlyphs()); else fillGlyphs();
+function gicon(k, cls = '') { const g = glyphKey(k); return `<span class="gi ${cls}" style="--gc:${GLYPH_COLOR[g]}">${glyph(g)}</span>`; }
+
+// Logo: das Votum-Icon (Sprechblase + Abstimm-Haken + Spieler im Orbit)
+const LOGO_SVG = '<img class="logo-mark" src="/icon.svg" alt="" width="30" height="30" />';
 
 // Schlichte Linien-Icons
 const ICON = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -284,7 +360,7 @@ function resultsHTML(options, counts) {
       return `<li class="res-row${winner}${c ? '' : ' zero'}">
         <span class="bar" style="width:${pct}%;background:${colorFor(i)};animation-delay:${n * 60}ms"></span>
         <span class="dot" style="background:${colorFor(i)}"></span>
-        <span class="res-name">${esc(options[i])}${winner ? ' 👑' : ''}</span>
+        <span class="res-name">${esc(options[i])}${winner ? ' ' + glyph('crown', 'gl-crown') : ''}</span>
         <span class="res-count">${c} ${c === 1 ? 'Stimme' : 'Stimmen'}</span>
         <span class="res-pct">${pct}%</span>
       </li>`;
@@ -301,8 +377,8 @@ function revealHTML(options, author, counts) {
   const total = counts.reduce((a, b) => a + b, 0);
   const right = counts[author] || 0;
   const verdict = !total ? 'Niemand hat abgestimmt.'
-    : right === total ? 'Alle lagen richtig! 🎯'
-    : right === 0 ? 'Keiner hat’s erraten – Pokerface! 😎'
+    : right === total ? 'Alle lagen richtig!'
+    : right === 0 ? 'Keiner hat’s erraten – Pokerface!'
     : `${right} von ${total} lagen richtig.`;
   return `<div class="reveal" style="--c:${colorFor(author)}">
     <div class="small">Gesagt hat es …</div>
@@ -403,7 +479,7 @@ function careerTableHTML(s) {
     .map((n, k) => {
       const x = st.get(n) || { right: 0, wrong: 0 };
       const lead = top > 0 && (pts.get(n) || 0) === top;
-      return `<div class="rt-row${lead ? ' lead' : ''}" style="--c:${colorFor(n)}"><span class="rt-rank">${lead ? '👑' : k + 1}</span><span class="rt-name"><i class="rt-av"></i>${esc(s.options[n])}</span><span class="rt-ok">${x.right}</span><span class="rt-no">${x.wrong}</span><span class="rt-pts pts">${pts.get(n) || 0}</span></div>`;
+      return `<div class="rt-row${lead ? ' lead' : ''}" style="--c:${colorFor(n)}"><span class="rt-rank">${lead ? glyph('crown', 'gl-crown') : k + 1}</span><span class="rt-name"><i class="rt-av"></i>${esc(s.options[n])}</span><span class="rt-ok">${x.right}</span><span class="rt-no">${x.wrong}</span><span class="rt-pts pts">${pts.get(n) || 0}</span></div>`;
     })
     .join('')}</div>`;
 }
@@ -487,10 +563,9 @@ if ('serviceWorker' in navigator) {
 
 // ---------- Darstellung: Hell / Dunkel / Automatisch ----------
 // Gespeichert in localStorage („votum-theme“). „auto“ folgt der Systemeinstellung des Geräts.
-// Vergleichsansicht: ?look=arena|clean und ?theme=light|dark gelten nur für diese Seite
+// ?theme=light|dark gilt nur für diese Seite (z. B. für Screenshots)
 const LOOK_Q = new URLSearchParams(location.search);
 const LOOK_THEME = ['light', 'dark'].includes(LOOK_Q.get('theme')) ? LOOK_Q.get('theme') : null;
-const LOOK_SKIN = ['arena', 'clean'].includes(LOOK_Q.get('look')) ? LOOK_Q.get('look') : null;
 function getTheme() { if (LOOK_THEME) return LOOK_THEME; try { return localStorage.getItem('votum-theme') || 'auto'; } catch { return 'auto'; } }
 function applyTheme(t = getTheme()) {
   const root = document.documentElement;
@@ -506,18 +581,8 @@ document.addEventListener('click', (e) => {
   if (b) setTheme(b.dataset.themeSet);
 });
 // Andere Tabs/eingebettete Spieler-Ansicht übernehmen die Wahl sofort
-window.addEventListener('storage', (e) => { if (e.key === 'votum-theme') applyTheme(); if (e.key === 'votum-skin') applySkin(); });
+window.addEventListener('storage', (e) => { if (e.key === 'votum-theme') applyTheme(); });
 
-// ---------- Design: „Premium Clean“ (Original) oder „Game Arena“ (Test) ----------
-function getSkin() { if (LOOK_SKIN) return LOOK_SKIN; try { return localStorage.getItem('votum-skin') === 'arena' ? 'arena' : 'clean'; } catch { return 'clean'; } }
-function applySkin(sk = getSkin()) {
-  const root = document.documentElement;
-  if (sk === 'arena') root.setAttribute('data-skin', 'arena'); else root.removeAttribute('data-skin');
-  document.querySelectorAll('[data-skin-set]').forEach((b) => b.classList.toggle('on', b.dataset.skinSet === sk));
-}
-function setSkin(sk) { try { localStorage.setItem('votum-skin', sk); } catch {} applySkin(sk); }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-skin-set]'); if (b) setSkin(b.dataset.skinSet); });
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applySkin()); else applySkin();
 
 // Erfolgs-Animation (nur Game Arena): kleines Konfetti, wenn ein Treffer/Gewinn eingeblendet wird.
 // Läuft über einen Beobachter, damit die Spiellogik unverändert bleibt.
