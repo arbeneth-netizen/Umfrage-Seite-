@@ -685,6 +685,7 @@
 <script src="questions.js"></script>
 <script src="questions-more.js"></script>
 <script src="decks.js"></script>
+<script src="decks-hints.js"></script>
 <script src="careers-more.js"></script>
 <script src="careers.js"></script>
 <script src="clubs.js"></script>
@@ -719,6 +720,12 @@ if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
 const SELF_NAMED = ['said', 'impostor', 'quiz', 'career']; // Spieler tragen sich selbst ein
 const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
 let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Verein: data:image/... }
+// Zentral auf dem Server gespeicherte Wappen { Verein: key } – stehen jedem Gerät sofort zur Verfügung
+let serverCrests = {};
+function loadServerCrests() {
+  fetch('/api/crests').then((r) => r.json()).then((d) => { serverCrests = d.crests || {}; if (current === 'setup') renderSetup(); }).catch(() => {});
+}
+loadServerCrests();
 cfg.decks = Object.assign({ sel: ['fussballer', 'laender', 'essen'], extra: {}, removed: {}, custom: [] }, cfg.decks || {});
 const save = () => store.set('umfrage-setup', cfg);
 
@@ -849,8 +856,8 @@ function renderSetup() {
   $('hintInfo').textContent = ['Impostor bekommt keinen Hinweis.', '1 Hinweiswort', '2 Hinweiswörter', '3 Hinweiswörter'][cfg.hintLevel];
   for (const b of $('crAutoSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoFree);
   for (const b of $('crCrestSel').children) b.classList.toggle('on', (b.dataset.v === '1') === !!cfg.career.crestOnly);
-  const ownCrests = new Set([...Object.keys(cfg.career.crests), ...Object.keys(crestImgs)]).size;
-  $('crCrestInfo').textContent = ownCrests ? `${ownCrests} von ${ALL_CLUBS.length} Wappen geladen.` : 'Original-Wappen laden oder Farbschilde nutzen.';
+  const ownCrests = new Set([...Object.keys(cfg.career.crests), ...Object.keys(crestImgs), ...Object.keys(serverCrests)].filter((c) => ALL_CLUBS.includes(c))).size;
+  $('crCrestInfo').textContent = ownCrests ? `${ownCrests} von ${ALL_CLUBS.length} Wappen verfügbar – zentral gespeichert, Handys laden sie automatisch.` : 'Original-Wappen laden oder Farbschilde nutzen.';
   if (m === 'career') { const fresh = CAREERS.filter((c) => !careerSeen.has(c.name)).length; $('careerCount').textContent = `${CAREERS.length} Spieler · ${fresh} neu`; }
   renderQuizSetup();
   for (const b of $('perRound').children) b.classList.toggle('on', +b.dataset.n === cfg.perRound);
@@ -887,7 +894,7 @@ const saveCrestImgs = () => {
   try { localStorage.setItem('career-crest-img', JSON.stringify(crestImgs)); return true; }
   catch { alert('Der Speicher auf diesem Gerät ist voll – das Bild konnte nicht gespeichert werden.'); crestImgs = store.get('career-crest-img', {}); return false; }
 };
-const badgeFor = (club) => ({ ...clubStyle(club), img: crestImgs[club] || cfg.career.crests[club] || '' });
+const badgeFor = (club) => ({ ...clubStyle(club), img: crestImgs[club] || cfg.career.crests[club] || (serverCrests[club] ? `/crest/${serverCrests[club]}` : '') });
 // Bilder werden einmal gesammelt geschickt (nicht pro Station), Links stecken im Wappen selbst
 const careerPool = () => CAREERS.map((c) => ({ ...c, seen: careerSeen.has(c.name), stints: c.stints.map((st) => ({ ...st, badge: { ...clubStyle(st.club), img: cfg.career.crests[st.club] || '' } })) }));
 $('crCrestSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.crestOnly = b.dataset.v === '1'; save(); renderSetup(); };
@@ -981,6 +988,7 @@ $('cropOk').onclick = () => {
   let data = out.toDataURL('image/webp', 0.88); // mit Transparenz
   if (!data.startsWith('data:image/webp')) data = out.toDataURL('image/png');
   crestImgs[cropClub] = data; delete cfg.career.crests[cropClub];
+  cfg.career.own = [...new Set([...(cfg.career.own || []), cropClub])];
   if (saveCrestImgs()) save();
   refreshCrestRow(cropClub);
   closeCrop();
@@ -1497,11 +1505,12 @@ $('startLobby').onclick = () => {
     scoring: cfg.career.scoring,
     quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
     fallbackPrompts: m === 'said' ? PROMPTS : [],
-    careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestImgs : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
+    careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestsToSend() : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
   socket.emit('host:create', payload, (res) => {
     if (res.error) return ($('setupErr').textContent = res.error);
     session = { code: res.code, token: res.token, archiveId: `${res.code}-${Date.now()}` };
+    if (m === 'career') setTimeout(loadServerCrests, 1500);
     store.set('umfrage-host', session);
     if (isQuestionMode(m)) {
       archiveSession(session.archiveId, res.state.title, m);
@@ -1514,6 +1523,11 @@ $('startLobby').onclick = () => {
   });
 };
 
+// Nur Wappen schicken, die der Server noch nicht hat oder die hier selbst zugeschnitten wurden
+function crestsToSend() {
+  const own = new Set(cfg.career.own || []);
+  return Object.fromEntries(Object.entries(crestImgs).filter(([club]) => own.has(club) || !serverCrests[club]));
+}
 const send = (ev, extra, cb) => session && socket.emit(ev, { ...session, ...extra }, cb);
 const next = (errEl) => send('host:next', { from: state.phase }, (res) => { if (res?.error && errEl) $(errEl).textContent = res.error; });
 $('startGame').onclick = () => { $('lobbyErr').textContent = ''; next('lobbyErr'); };

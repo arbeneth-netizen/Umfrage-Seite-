@@ -19,6 +19,7 @@ const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const quiz = require('./quiz-mode');
 const career = require('./career-mode');
+const crests = require('./crests');
 
 const PORT = process.env.PORT || 3000;
 const MAX_QUESTIONS = 300;
@@ -34,6 +35,9 @@ const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 5e6 }); // Platz für hochgeladene Wappen-Bilder
 
 app.use(express.static(path.join(__dirname, 'public')));
+crests.mount(app);
+// fehlende Wappen einmal im Hintergrund von Wikipedia holen
+setTimeout(() => crests.fillMissing(), 5000).unref();
 
 // QR-Code als SVG für den Beitritts-Link
 app.get('/qr.svg', async (req, res) => {
@@ -370,6 +374,7 @@ io.on('connection', (socket) => {
     const qz = mode === 'quiz' ? quiz.initQuiz(payload, options.length) : null;
     if (qz && !qz.pool.length) return ack?.({ error: 'Bitte mindestens eine Fragen-Stufe auswählen.' });
     const cr = mode === 'career' ? career.initCareer(payload) : null;
+    if (cr) crests.fillMissing();
     if (cr && !cr.pool.length) return ack?.({ error: 'Keine Fußballer ausgewählt.' });
 
     const code = newCode();

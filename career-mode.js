@@ -3,6 +3,8 @@
 //
 // Ablauf: lobby → career (Vereine freischalten, buzzern, raten) → (aufgelöst) → career … → end
 
+const crestStore = require('./crests');
+
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -55,7 +57,8 @@ function initCareer(payload) {
     queue: [],
     cycled: false,
     autoFree: Math.min(120, Math.max(0, Number(payload?.autoFree) || 0)), // Sekunden, 0 = aus
-    crests: cleanCrests(payload?.crests),
+    // Wappen liegen zentral auf dem Server – hier nur die Schlüssel der Raum-eigenen Uploads
+    crestKeys: crestStore.registerUploads(cleanCrests(payload?.crests)),
     crestOnly: !!payload?.crestOnly, // Spieler sehen nur Wappen, keine Vereinsnamen
     scoring: payload?.scoring === 'one' ? 'one' : 'clubs',
     round: 0,
@@ -118,7 +121,7 @@ function careerState(room, base) {
   const c = room.cr;
   const cur = c.current;
   // Bei "Nur Wappen": kein Vereinsname, kein Kürzel – nur Farben/Bild und Jahre
-  const badge = (s) => (s.badge ? { ...s.badge, img: c.crests[s.club] || s.badge.img } : null);
+  const badge = (s) => (s.badge ? { ...s.badge, img: crestStore.urlFor(s.club, c.crestKeys) || s.badge.img } : null);
   const pub = (s) => (c.crestOnly
     ? { years: s.years, loan: s.loan, badge: s.badge ? { ...badge(s), short: '' } : null }
     : { club: s.club, years: s.years, loan: s.loan, badge: badge(s) });

@@ -783,3 +783,6 @@ body.buzz-mode .buzz-bar { display: block; }
 .qr-url { font-weight: 600; margin-top: 4px; word-break: break-all; }
 .roster-card { padding: 14px 16px; }
 .roster-card .roster { margin: 8px 0 0; }
+.rc-hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.rc-label { width: 100%; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.rc-hint { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 15px; }
