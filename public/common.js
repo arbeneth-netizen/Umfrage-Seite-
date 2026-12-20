@@ -284,3 +284,24 @@ function summaryHTML(s) {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+// Punktestände kurz „hüpfen“ lassen, wenn sich ein Wert ändert (leichtgewichtig, ein Durchlauf pro Frame).
+(function animateScores() {
+  if (typeof MutationObserver === 'undefined') return;
+  const SEL = '.score-row .pts, .qp-score, .score-big, .duo span, .big-num, #claimCount, #vqVoted';
+  let last = new Map(), queued = false;
+  const keyOf = (el, i) => (el.id || '') + '|' + (el.closest('[data-name],[data-i],.score-row,.qp,.duo')?.textContent.split(/\d/)[0].trim() || i);
+  function scan() {
+    queued = false;
+    const next = new Map();
+    document.querySelectorAll(SEL).forEach((el, i) => {
+      const k = el.className + keyOf(el, i), v = el.textContent.trim();
+      next.set(k, v);
+      if (last.has(k) && last.get(k) !== v) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+    });
+    last = next;
+  }
+  const start = () => new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(scan); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
