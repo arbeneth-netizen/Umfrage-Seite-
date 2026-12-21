@@ -52,6 +52,7 @@
     <div class="drawer-head"><span class="logo"><span class="logoMark2"></span>votum</span><button class="icon-only" id="drawerClose" aria-label="Menü schließen"></button></div>
     <button class="nav-item hidden" id="navGame"><span data-ico="play"></span><span>Zurück zum laufenden Spiel<small id="navGameSub"></small></span></button>
     <button class="nav-item" data-nav="home"><span data-ico="home"></span>Start</button>
+    <button class="nav-item" id="navParty"><span data-ico="users"></span><span id="navPartyTxt">Party erstellen</span></button>
     <div class="label">Neues Spiel</div>
     <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" />Klassisch<span class="dotc c-host"></span></button>
     <button class="nav-item" data-newmode="open"><img class="nav-logo" src="/logos/open.svg" alt="" width="24" height="24" />Fragen-Mix<span class="dotc c-open"></span></button>
@@ -73,8 +74,8 @@
 
 <nav class="tabbar" id="tabbar" aria-label="Navigation">
   <button data-tabnav="home" class="on"><span data-ico="home"></span>Spielen</button>
+  <button data-tabnav="party"><span data-ico="users"></span>Party</button>
   <button data-tabnav="join"><span data-ico="qr"></span>Beitreten</button>
-  <button data-tabnav="archive"><span data-ico="archive"></span>Archiv</button>
   <button data-tabnav="settings"><span data-ico="settings"></span>Einstellungen</button>
 </nav>
 
@@ -86,10 +87,13 @@
       <div class="hero-text">
         <span class="hero-eyebrow"><span class="live-dot"></span>Multiplayer · live am Handy</span>
         <h1>Euer Spieleabend.<br><span class="hero-hl">Ein Code. Alle dabei.</span></h1>
-        <p>Ein Gerät startet das Spiel, alle anderen scannen den QR-Code – kein Download, kein Konto.</p>
+        <p>Party erstellen, Link teilen – alle bleiben für mehrere Spiele zusammen.</p>
+        <div class="hero-acts">
+          <button type="button" class="big" id="homeParty"><span data-ico="users"></span><span id="homePartyTxt">Party erstellen</span></button>
+        </div>
         <form class="join-card" id="homeJoin" autocomplete="off">
           <span class="jc-ico" data-ico="qr"></span>
-          <input type="text" id="homeJoinCode" maxlength="4" placeholder="Spielcode" autocapitalize="characters" enterkeyhint="go" aria-label="Spielcode" />
+          <input type="text" id="homeJoinCode" maxlength="5" placeholder="Code eingeben" autocapitalize="characters" enterkeyhint="go" aria-label="Code" />
           <button type="submit" class="small">Beitreten</button>
         </form>
       </div>
@@ -175,6 +179,33 @@
   </section>
 
   <!-- ============ EINSTELLUNGEN ============ -->
+  <!-- ============ PARTY (Moderator) ============ -->
+  <section id="party" class="view hidden">
+    <div class="party-host">
+      <div class="game-head"><span class="pt-ico" data-gl="popper"></span><div><div class="eyebrow" id="phHost">Party</div><h1 class="page-title" id="phName">Party</h1></div></div>
+      <div class="card ph-running hidden" id="phRunning"></div>
+      <div class="card">
+        <div class="ph-invite">
+          <div class="qr" id="phQrBox" title="Groß anzeigen"><img id="phQr" alt="QR-Code zur Party" /></div>
+          <div>
+            <div class="eyebrow">Einladen: Link, QR oder Code</div>
+            <div class="code" id="phCode"></div>
+            <div class="ph-link"><button class="small" id="phShare" type="button">Link teilen</button><button class="ghost small" id="phCopy" type="button">Link kopieren</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-row"><h2 style="margin:0">Dabei <small id="phCount"></small></h2></div>
+        <div class="roster" id="phRoster"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 10px">Spiel starten</h2>
+        <div class="ph-games" id="phGames"></div>
+      </div>
+      <div class="toolbar"><button class="ghost small" id="phRename" type="button">Umbenennen</button><button class="ghost small" id="phClose" type="button">Party beenden</button></div>
+    </div>
+  </section>
+
   <section id="settings" class="view hidden">
     <h1 class="page-title">Einstellungen</h1>
 
@@ -673,6 +704,7 @@
           <button class="ghost small hidden" id="tvBtn" title="Öffentliche Ansicht für Fernseher oder Beamer – ohne Lösungen">TV-Ansicht</button>
           <button class="ghost small" id="endGame">Beenden</button>
           <button class="ghost small hidden" id="newGame">Neues Spiel</button>
+          <button class="small hidden" id="backParty">Zurück zur Party</button>
         </div>
       </div>
 
@@ -871,12 +903,12 @@ $('backHome').innerHTML = ICONS.back;
 let current = 'home';
 function show(id) {
   current = id;
-  for (const v of ['home', 'setup', 'game', 'settings', 'help']) $(v).classList.toggle('hidden', v !== id);
+  for (const v of ['home', 'party', 'setup', 'game', 'settings', 'help']) $(v).classList.toggle('hidden', v !== id);
   const mode = id === 'game' && state ? state.mode : id === 'setup' ? cfg.mode : null;
   document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career', 'm-duel', 'm-bomb', 'bo-local', 'bo-shake');
   if (mode) document.body.classList.add(`m-${mode}`);
   // App-Navigation unten: nur auf den Hauptseiten, nicht im Spiel oder in der Einrichtung
-  const tabs = ['home', 'settings', 'help'].includes(id);
+  const tabs = ['home', 'party', 'settings', 'help'].includes(id);
   $('tabbar').classList.toggle('hidden', !tabs);
   document.body.classList.toggle('has-tabbar', tabs);
   for (const b of document.querySelectorAll('[data-tabnav]')) b.classList.toggle('on', b.dataset.tabnav === id);
@@ -886,16 +918,26 @@ function show(id) {
   if (mode && $('setupLogo')) $('setupLogo').src = `/logos/${mode}.svg`;
   if (id === 'setup' && mode) $('setupHowto').innerHTML = howToHTML(mode);
   if (id === 'home') renderHome();
+  if (id === 'party') renderParty();
   updatePlayUI();
   closeMenu();
   window.scrollTo(0, 0);
 }
 $('logo').onclick = (e) => { e.preventDefault(); show('home'); };
 
-function startSetup(mode) { cfg.mode = mode; save(); renderSetup(); show('setup'); }
+function startSetup(mode) {
+  cfg.mode = mode;
+  // Aus der Party: Namensliste mit den Party-Mitgliedern füllen (Klassisch, Fragen-Mix)
+  if (partyCtx && partyState && !SELF_NAMED.includes(mode)) {
+    const names = [...new Set([partyState.host, ...partyState.members.map((m) => m.name)].filter(Boolean))];
+    if (names.length >= 2) cfg.names = names;
+  }
+  save(); renderSetup(); show('setup');
+}
 // Läuft schon ein Spiel? Eigenes App-Pop-up statt Browser-Dialog
-async function openSetup(mode) {
+async function openSetup(mode, fromParty = false) {
   closeMenu();
+  partyCtx = !!fromParty && !!hparty;
   if (session && state && state.phase !== 'end') {
     const pick = await appDialog({
       title: 'Es läuft schon ein Spiel',
@@ -929,17 +971,20 @@ $('tabbar').onclick = (e) => {
   const b = e.target.closest('[data-tabnav]'); if (!b) return;
   const t = b.dataset.tabnav;
   if (t === 'archive') return $('navArchive').click();
+  if (t === 'party') return openParty();
   if (t === 'join') { show('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); return setTimeout(() => $('homeJoinCode').focus(), 250); }
   show(t); window.scrollTo(0, 0);
 };
 $('homeJoin').onsubmit = (e) => {
   e.preventDefault();
   const c = $('homeJoinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.length < 4) { $('homeJoinCode').focus(); return toast('Bitte den 4-stelligen Code eingeben.'); }
-  location.href = `/play.html?r=${c}`;
+  if (c.length < 4) { $('homeJoinCode').focus(); return toast('Bitte den Code eingeben (4 Zeichen fürs Spiel, 5 für eine Party).'); }
+  location.href = c.length === 5 ? `/play.html?p=${c}` : `/play.html?r=${c}`;
 };
 
 function renderHome() {
+  $('homePartyTxt').textContent = hparty ? `Zur Party${partyState ? ` „${partyState.name}“` : ''}` : 'Party erstellen';
+  $('navPartyTxt').textContent = hparty ? 'Zur Party' : 'Party erstellen';
   const running = session && state && state.phase !== 'end';
   $('resumeCard').classList.toggle('hidden', !running);
   if (running) $('resumeSub').textContent = `${MODES[state.mode].name} · Code ${state.code}`;
@@ -957,6 +1002,7 @@ $('menuBtn').onclick = openMenu;
 $('drawerClose').onclick = closeMenu;
 $('drawerBg').onclick = closeMenu;
 $('navGame').onclick = () => show('game');
+
 for (const b of document.querySelectorAll('[data-nav]')) b.onclick = () => { if (b.dataset.nav === 'settings') renderSettings(); show(b.dataset.nav); };
 for (const b of document.querySelectorAll('.nav-item[data-newmode]')) {
   b.onclick = () => openSetup(b.dataset.newmode);
@@ -1763,6 +1809,7 @@ $('startLobby').onclick = async () => {
     fallbackPrompts: m === 'said' ? PROMPTS : [],
     duel: m === 'duel' ? duPayload() : null,
     bomb: m === 'bomb' ? boPayload() : null,
+    party: partyCtx && hparty && !(m === 'bomb' && cfg.bomb?.variant === 'local') ? partyCreds() : null,
     careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestsToSend() : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
   socket.emit('host:create', payload, (res) => {
@@ -1905,7 +1952,108 @@ $('playToggle').onclick = () => {
 };
 $('paneTabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; paneTab = b.dataset.tab; updatePlayUI(); window.scrollTo(0, 0); };
 
+// ---------- Party (Moderator) ----------
+// Eine Party bleibt über mehrere Spiele bestehen: Spiele, die hier gestartet werden, holen alle Handys automatisch hinein.
+var hparty = store.get('votum-party', null); // { code, token }
+var partyState = null;
+var partyCtx = false; // Einrichtung wurde aus der Party geöffnet
+const partyUrl = (c) => `${location.origin}/play.html?p=${c}`;
+function partyCreds() { return hparty ? { code: hparty.code, token: hparty.token } : null; }
+async function openParty() {
+  closeMenu();
+  if (hparty) { show('party'); return; }
+  const me0 = getPrefs().name;
+  const name = await appPrompt('Wie heißt eure Party?', me0 ? `Party von ${me0}` : 'Unsere Party', { title: 'Party erstellen', ok: 'Erstellen' });
+  if (name == null) return;
+  socket.emit('party:create', { name: name.trim() || 'Party', hostName: me0 }, (res) => {
+    if (res?.error) return toast(res.error);
+    hparty = { code: res.code, token: res.token };
+    store.set('votum-party', hparty);
+    partyState = res.party;
+    arenaSfx.play('start');
+    show('party');
+  });
+}
+function partyResume() {
+  if (!hparty) return;
+  socket.emit('party:resume', partyCreds(), (res) => {
+    if (res?.error) { hparty = null; partyState = null; store.del('votum-party'); renderHome(); if (current === 'party') show('home'); return; }
+    partyState = res.party;
+    if (current === 'party') renderParty();
+    renderHome();
+  });
+}
+socket.on('party', (p) => {
+  if (!hparty || p.code !== hparty.code) return;
+  const before = partyState?.members.length || 0;
+  partyState = p;
+  if (p.members.length > before && current === 'party') arenaSfx.play('player');
+  if (current === 'party') renderParty();
+  if (state?.party === p.code) updatePartyBtn();
+});
+const PH_MODES = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel', 'bomb'];
+function renderParty() {
+  const p = partyState;
+  if (!hparty || !p) { $('phName').textContent = 'Party'; return; }
+  $('phName').textContent = p.name;
+  $('phHost').textContent = p.host ? `Party · Moderation: ${p.host}` : 'Party';
+  $('phCode').textContent = p.code;
+  const src = `/qr.svg?u=${encodeURIComponent(partyUrl(p.code))}`;
+  if ($('phQr').getAttribute('src') !== src) $('phQr').src = src;
+  const g = session && state && state.party === p.code && state.phase !== 'end' ? state : null;
+  $('phRunning').classList.toggle('hidden', !g);
+  if (g) $('phRunning').innerHTML = `<img src="/logos/${g.mode}.svg" alt="" width="44" height="44" /><div><b>${esc(MODES[g.mode].name)}</b><div class="muted">läuft · Code ${esc(g.code)}</div></div><button class="small" type="button" data-ph="game">Zum Spiel</button>`;
+  $('phCount').textContent = `(${p.members.length})`;
+  $('phRoster').innerHTML = p.members.length
+    ? p.members.map((m, i) => `<span class="chip${m.online ? '' : ' off'}" style="--c:${colorFor(m.color >= 0 ? m.color : i)}"><span class="chip-av">${esc(m.name.slice(0, 1).toUpperCase())}</span>${esc(m.name)}<button type="button" data-kick="${esc(m.name)}" aria-label="${esc(m.name)} entfernen">✕</button></span>`).join('')
+    : '<span class="muted">Noch niemand da – teile den Link oder lass den QR-Code scannen.</span>';
+  if (!$('phGames').innerHTML) $('phGames').innerHTML = PH_MODES.map((m) => `<button type="button" class="ph-game" data-phmode="${m}"><img src="/logos/${m}.svg" alt="" />${esc(MODES[m].name)}</button>`).join('');
+}
+$('party').addEventListener('click', async (e) => {
+  const k = e.target.closest('[data-kick]');
+  if (k) { if (await appConfirm(`${k.dataset.kick} aus der Party entfernen?`)) socket.emit('party:kick', { ...partyCreds(), name: k.dataset.kick }); return; }
+  const m = e.target.closest('[data-phmode]');
+  if (m) { partyCtx = true; openSetup(m.dataset.phmode, true); return; }
+  if (e.target.closest('[data-ph="game"]')) show('game');
+});
+$('phQrBox').onclick = () => {
+  if (!partyState) return;
+  $('qrFullImg').src = `/qr.svg?u=${encodeURIComponent(partyUrl(partyState.code))}`;
+  $('qrFullCode').textContent = partyState.code;
+  $('qrFullUrl').textContent = `${location.host}/play.html`;
+  qrFor = null; // beim nächsten Spielstand wieder den Spiel-QR setzen
+  openQr();
+};
+$('phCopy').onclick = async () => { try { await navigator.clipboard.writeText(partyUrl(hparty.code)); toast('Link kopiert'); } catch { toast(partyUrl(hparty.code)); } };
+$('phShare').onclick = async () => {
+  const url = partyUrl(hparty.code);
+  if (navigator.share) { try { await navigator.share({ title: partyState?.name || 'Party', text: 'Komm in unsere Party!', url }); } catch {} }
+  else $('phCopy').click();
+};
+$('phRename').onclick = async () => {
+  const n = await appPrompt('Neuer Name der Party:', partyState?.name || '');
+  if (n && n.trim()) socket.emit('party:rename', { ...partyCreds(), name: n.trim() });
+};
+$('phClose').onclick = async () => {
+  if (!(await appConfirm('Party beenden? Alle Handys verlassen die Party.', { danger: true, ok: 'Beenden' }))) return;
+  socket.emit('party:close', partyCreds(), () => {});
+  hparty = null; partyState = null; partyCtx = false; store.del('votum-party');
+  show('home');
+};
+$('navParty').onclick = openParty;
+$('homeParty').onclick = openParty;
+function updatePartyBtn() {
+  const on = !!(hparty && state && state.party === hparty.code && state.phase === 'end');
+  $('backParty').classList.toggle('hidden', !on);
+}
+$('backParty').onclick = () => {
+  socket.emit('party:back', partyCreds(), () => {});
+  store.del('umfrage-host'); session = null; state = null; submissions = []; playing = false; qrFor = null;
+  show('party');
+};
+
 socket.on('connect', () => {
+  partyResume();
   if (session) socket.emit('host:resume', session, (res) => {
     if (res.error) { store.del('umfrage-host'); session = null; renderHome(); return; }
     const first = !state;
@@ -2007,7 +2155,8 @@ function showGame(s) {
   $('gEyebrow').classList.toggle('hidden', !showHead);
   $('gTop').classList.toggle('hidden', !showHead);
   if (current === 'game') $('modePill').classList.toggle('hidden', showHead);
-  $('newGame').classList.toggle('hidden', s.phase !== 'end');
+  $('newGame').classList.toggle('hidden', s.phase !== 'end' || !!(hparty && s.party === hparty.code));
+  updatePartyBtn();
   const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vCrAuto', 'vDuel', 'vBomb', 'vEnd'];
   const imp = s.mode === 'impostor';
   const qz = s.mode === 'quiz';

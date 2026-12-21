@@ -58,11 +58,30 @@
       <p class="sub">Gib den Code ein, der beim Host auf dem Bildschirm steht.</p>
     </div>
     <form id="joinForm" class="card">
-      <input type="text" id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" class="join-code-input" />
+      <input type="text" id="codeInput" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" class="join-code-input" />
       <div class="spacer"></div>
       <button class="big" type="submit">Beitreten</button>
       <p class="err" id="joinErr"></p>
     </form>
+  </section>
+
+  <!-- Party: dauerhafte Runde über mehrere Spiele -->
+  <section id="vParty" class="hidden">
+    <div class="card party-card">
+      <div class="pt-head"><span class="pt-ico" data-gl="popper"></span><div><div class="eyebrow">Party</div><h1 id="ptName">Party</h1><div class="muted" id="ptHost"></div></div><div class="pt-code"><span>Code</span><b id="ptCode"></b></div></div>
+      <form id="ptJoin" class="pt-join hidden" autocomplete="off">
+        <label class="sec-label" for="ptNameIn" id="ptJoinLabel">Dein Name</label>
+        <input type="text" id="ptNameIn" maxlength="20" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" />
+        <button class="big" type="submit" id="ptJoinBtn">Party beitreten</button>
+        <p class="err" id="ptErr"></p>
+      </form>
+      <div id="ptIn" class="hidden">
+        <div class="pt-status" id="ptStatus"></div>
+      </div>
+      <div class="sec-label" style="margin-top:14px">Dabei <span id="ptCount"></span></div>
+      <div class="roster" id="ptRoster"></div>
+      <div class="toolbar" style="margin-top:12px"><button class="ghost small hidden" id="ptRename" type="button">Namen ändern</button><button class="ghost small hidden" id="ptLeave" type="button">Party verlassen</button></div>
+    </div>
   </section>
 
   <section id="vGame" class="hidden">
@@ -276,6 +295,7 @@
       <div class="eyebrow">Spiel vorbei</div>
       <h2 style="font-size:26px">Ergebnisse</h2>
       <div id="endSummary"></div>
+      <button class="big hidden" id="endParty" type="button" style="margin-top:14px">Zurück zur Party</button>
     </div>
   </section>
 
@@ -308,7 +328,10 @@ for (const el of document.querySelectorAll('[data-ico]')) el.innerHTML = ICONS[e
 $('menuBtn').onclick = (e) => { e.stopPropagation(); $('menuPop').classList.toggle('hidden'); };
 document.addEventListener('click', (e) => { if (!e.target.closest('#menuPop')) $('menuPop').classList.add('hidden'); });
 $('mLeave').onclick = async () => {
-  if (!(await appConfirm('Spiel verlassen?'))) return;
+  if (partyCode && partyMe && code) { if (await appConfirm('Spiel verlassen und zurück zur Party?')) partyBack(); return; }
+  if (!(await appConfirm(partyCode && partyMe ? 'Party verlassen?' : 'Spiel verlassen?'))) return;
+  if (partyCode) socket.emit('party:leave', {});
+  try { localStorage.removeItem(PARTY_KEY); } catch {}
   const go = () => { location.href = '/play.html'; };
   if (socket.connected && code) { socket.emit('player:leave', {}, go); setTimeout(go, 800); } else go();
 };
@@ -344,19 +367,22 @@ let mine = [];
 function join() {
   socket.emit('player:join', { code, pid }, (res) => {
     if (res.error) {
+      if (partyCode && party) { code = ''; history.replaceState(null, '', `?p=${partyCode}`); partyRender(); return; }
       $('vGame').classList.add('hidden');
       $('vJoin').classList.remove('hidden');
       $('joinErr').textContent = res.error;
       return;
     }
-    history.replaceState(null, '', `?r=${code}`);
+    history.replaceState(null, '', partyCode ? `?r=${code}&p=${partyCode}` : `?r=${code}`);
     me = res.me;
     render(res.state);
   });
 }
 $('joinForm').onsubmit = (e) => {
   e.preventDefault();
-  code = $('codeInput').value.trim().toUpperCase();
+  const c = $('codeInput').value.trim().toUpperCase();
+  if (c.length === 5) { code = ''; partyOpen(c); return; }
+  code = c;
   if (code) join();
 };
 
@@ -368,7 +394,11 @@ function connBanner(text) {
   // kurze Aussetzer nicht sofort anzeigen
   connTimer = setTimeout(() => { $('connErr').textContent = text; $('connErr').classList.remove('hidden'); }, 1200);
 }
-socket.on('connect', () => { connBanner(''); if (code) join(); else $('vJoin').classList.remove('hidden'); });
+socket.on('connect', () => {
+  connBanner('');
+  if (partyCode) partyConnect();
+  if (code) join(); else if (!partyCode) $('vJoin').classList.remove('hidden');
+});
 socket.on('disconnect', () => { connBanner('Verbindung weg – verbinde neu …'); });
 // Handy entsperrt / Tab wieder sichtbar: sofort neu verbinden
 document.addEventListener('visibilitychange', () => {
@@ -381,6 +411,129 @@ socket.on('removed', () => toast('Der Moderator hat dich aus dem Spiel genommen.
 setTimeout(() => $('bootLoader').classList.add('gone'), 2500); // spätestens dann weg (z. B. ohne Code)
 socket.on('state', (s) => { if (s.code === code && !(state && state.code === s.code && s.rev < state.rev)) render(s); });
 socket.on('private', (p) => { if (p.code === code) { me = p; if (state) render(state); } });
+
+// ---------- Party ----------
+// Die Party bleibt über mehrere Spiele bestehen. Startet der Moderator ein Spiel, springt das Handy hinein;
+// ist es vorbei, geht es automatisch zurück in die Party.
+const PARTY_KEY = 'votum-party-member';
+let partyCode = (new URLSearchParams(location.search).get('p') || '').toUpperCase();
+if (!partyCode && !code) { try { const sv = JSON.parse(localStorage.getItem(PARTY_KEY) || 'null'); if (sv && Date.now() - sv.at < 12 * 3600e3) partyCode = sv.code; } catch {} }
+let party = null;      // öffentlicher Party-Zustand
+let partyMe = null;    // mein Name in der Party (null = noch nicht beigetreten)
+let autoNamed = '';
+let partyRenaming = false;
+const partySaved = () => { try { const sv = JSON.parse(localStorage.getItem(PARTY_KEY) || 'null'); return sv && sv.code === partyCode ? sv : null; } catch { return null; } };
+function partyOpen(c) {
+  partyCode = c;
+  history.replaceState(null, '', `?p=${c}`);
+  if (socket.connected) partyConnect();
+}
+function partyConnect() {
+  const sv = partySaved();
+  if (sv?.name) partyJoin(sv.name, true);
+  else socket.emit('party:peek', { code: partyCode }, (res) => {
+    if (res?.error) { partyGone(res.error); return; }
+    party = res.party; partyRender();
+  });
+}
+function partyGone(msg) {
+  try { localStorage.removeItem(PARTY_KEY); } catch {}
+  partyCode = ''; party = null; partyMe = null;
+  $('bootLoader').classList.add('gone');
+  if (!code) { $('vParty').classList.add('hidden'); $('vGame').classList.add('hidden'); $('vJoin').classList.remove('hidden'); $('joinErr').textContent = msg || ''; history.replaceState(null, '', '/play.html'); }
+}
+function partyJoin(name, silent) {
+  $('ptJoinBtn').disabled = true;
+  socket.emit('party:join', { code: partyCode, pid, name, color: getPrefs().color }, (res) => {
+    $('ptJoinBtn').disabled = false;
+    if (res?.error) {
+      if (!res.party && /gibt es nicht/.test(res.error)) return partyGone(res.error);
+      partyMe = null; $('ptErr').textContent = res.error; partyRender(); return;
+    }
+    const first = !partyMe;
+    partyMe = name; partyRenaming = false;
+    try { localStorage.setItem(PARTY_KEY, JSON.stringify({ code: partyCode, name, at: Date.now() })); } catch {}
+    if (!getPrefs().name) setPrefs({ name });
+    if (first && !silent) { arenaSfx.play('join'); if (navigator.vibrate) navigator.vibrate(15); }
+    partyUpdate(res.party);
+  });
+}
+function partyUpdate(p) {
+  party = p;
+  if (!partyMe) { partyRender(); return; }
+  const g = p.game;
+  // Neues Spiel in der Party → automatisch hinein
+  if (g && g.code !== code && g.phase !== 'end') {
+    code = g.code; state = null; me = {}; nameFilled = false;
+    history.replaceState(null, '', `?r=${code}&p=${partyCode}`);
+    arenaSfx.play('start');
+    join();
+    return;
+  }
+  if (!code) partyRender();
+}
+function partyBack() {
+  if (code) socket.emit('player:leave', {});
+  code = ''; state = null; me = {}; autoNamed = '';
+  if (typeof boPlayLeave === 'function') try { boPlayLeave(); } catch {}
+  history.replaceState(null, '', `?p=${partyCode}`);
+  partyRender();
+  arenaSfx.play('pop');
+}
+socket.on('party', (p) => { if (p.code === partyCode) partyUpdate(p); });
+socket.on('partyBack', (x) => { if (x.party === partyCode) partyBack(); });
+socket.on('partyClosed', (x) => { if (x.code === partyCode) { toast('Die Party wurde beendet.'); if (!code) partyGone('Die Party wurde beendet.'); else { try { localStorage.removeItem(PARTY_KEY); } catch {} partyCode = ''; } } });
+socket.on('partyKicked', (x) => { if (x.pid === pid) { toast('Du wurdest aus der Party entfernt.'); partyGone('Du wurdest aus der Party entfernt.'); } });
+
+function partyRender() {
+  if (!party) return;
+  $('bootLoader').classList.add('gone');
+  $('vJoin').classList.add('hidden');
+  $('vGame').classList.add('hidden');
+  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career', 'm-duel', 'm-bomb', 'buzz-mode');
+  const wasHidden = $('vParty').classList.contains('hidden');
+  $('vParty').classList.remove('hidden');
+  if (wasHidden) { $('vParty').classList.remove('view'); void $('vParty').offsetWidth; $('vParty').classList.add('view'); }
+  $('codePill').textContent = `Party ${party.code}`;
+  $('codePill').classList.remove('hidden');
+  $('ptName').textContent = party.name;
+  $('ptHost').textContent = party.host ? `Moderation: ${party.host}` : '';
+  $('ptCode').textContent = party.code;
+  const joined = !!partyMe && !partyRenaming;
+  $('ptJoin').classList.toggle('hidden', joined);
+  $('ptIn').classList.toggle('hidden', !joined);
+  $('ptRename').classList.toggle('hidden', !joined);
+  $('ptLeave').classList.toggle('hidden', !partyMe);
+  if (!joined && !$('ptNameIn').dataset.filled) { $('ptNameIn').dataset.filled = '1'; $('ptNameIn').value = partyMe || lastName(); }
+  $('ptJoinLabel').textContent = $('ptNameIn').value ? 'Beitreten als' : 'Wie heißt du?';
+  $('ptJoinBtn').textContent = partyRenaming ? 'Speichern' : 'Party beitreten';
+  const g = party.game;
+  $('ptStatus').innerHTML = g && g.phase !== 'end'
+    ? `<div class="pt-game"><img src="/logos/${g.mode}.svg" alt="" width="40" height="40" /><div><b>${esc(MODES[g.mode]?.name || 'Spiel')}</b><span>läuft gerade</span></div><button type="button" class="small" id="ptGo">Mitspielen</button></div>`
+    : `<div class="pt-wait"><span class="live-dot"></span><div><b>Du bist dabei, ${esc(partyMe || '')}!</b><span>Warte, bis das nächste Spiel startet<span class="dots"></span></span></div></div>`;
+  const list = party.members;
+  $('ptCount').textContent = `(${list.length})`;
+  $('ptRoster').innerHTML = list.length
+    ? list.map((m, i) => `<span class="chip${m.online ? '' : ' off'}${m.name === partyMe ? ' me' : ''}" style="--c:${colorFor(m.color >= 0 ? m.color : i)}"><span class="chip-av">${esc(m.name.slice(0, 1).toUpperCase())}</span>${esc(m.name)}</span>`).join('')
+    : '<span class="muted">Noch niemand da – du bist die/der Erste.</span>';
+}
+$('ptJoin').onsubmit = (e) => {
+  e.preventDefault();
+  $('ptErr').textContent = '';
+  const n = $('ptNameIn').value.replace(/\s+/g, ' ').trim();
+  if (n.length < 2) { $('ptErr').textContent = 'Bitte gib deinen Namen ein.'; return; }
+  partyJoin(n, false);
+};
+$('ptNameIn').oninput = () => { $('ptJoinLabel').textContent = $('ptNameIn').value ? 'Beitreten als' : 'Wie heißt du?'; };
+$('ptRename').onclick = () => { partyRenaming = true; $('ptNameIn').dataset.filled = ''; partyRender(); setTimeout(() => $('ptNameIn').focus(), 30); };
+$('ptLeave').onclick = async () => {
+  if (!(await appConfirm('Party verlassen?'))) return;
+  socket.emit('party:leave', {});
+  partyGone('');
+};
+$('vParty').addEventListener('click', (e) => { if (e.target.closest('#ptGo') && party?.game) { partyUpdate(party); } });
+$('endParty').onclick = () => { if (partyCode) partyBack(); else if (state?.party) { partyOpen(state.party); partyBack(); } };
+
 
 // ---------- Aktionen ----------
 // Wichtige Aktionen mit Zeitlimit senden und bei Funkloch einmal wiederholen (Abstimmen ist idempotent).
@@ -507,6 +660,7 @@ function render(s) {
   document.body.classList.add(`m-${s.mode}`);
   if (prev?.mode === 'bomb' && !(s.mode === 'bomb' && s.phase === 'bomb')) boPlayLeave();
   $('vJoin').classList.add('hidden');
+  $('vParty').classList.add('hidden');
   $('vGame').classList.remove('hidden');
   $('gTitle').textContent = s.title;
   $('gEyebrow').textContent = MODES[s.mode].name;
@@ -543,6 +697,10 @@ function render(s) {
     if (v === view && changed) { $(v).classList.remove('view'); void $(v).offsetWidth; $(v).classList.add('view'); }
   }
 
+  // Aus der Party: Name schon bekannt → automatisch eintragen (kein zweites Tippen)
+  if (view === 'vClaim' && partyCode && s.party === partyCode && partyMe && !wantRename && !sendingName && autoNamed !== s.code) {
+    autoNamed = s.code; sendName(partyMe, false);
+  }
   switch (view) {
     case 'vClaim': {
       const others = s.selfNamed ? s.options.filter((_, i) => s.presence?.[i] >= 0) : [];
@@ -760,6 +918,7 @@ function render(s) {
     }
     case 'vEnd':
       if (changed) $('endSummary').innerHTML = summaryHTML(s);
+      $('endParty').classList.toggle('hidden', !s.party || EMBED);
       break;
   }
 }

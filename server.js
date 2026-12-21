@@ -169,6 +169,7 @@ function publicState(room) {
     totalQuestions: room.questions.length,
     voteKey: room.voteKey,
     voted: votes ? votes.size : 0,
+    party: room.party || null,
   };
 
   if (room.mode === 'impostor') return impostorState(room, base);
@@ -401,7 +402,10 @@ function startRound(room) {
   room.phase = 'writing';
 }
 
+const party = require('./party').setup(io, rooms);
+
 io.on('connection', (socket) => {
+  party.attach(socket);
   // ================= Host =================
   socket.on('host:create', (payload, ack) => {
     const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel', 'bomb'].includes(payload?.mode) ? payload.mode : 'host';
@@ -481,6 +485,7 @@ io.on('connection', (socket) => {
     room._openVote = () => openVote(room);
     rooms.set(code, room);
     socket.join([code, code + ':host']);
+    if (payload?.party) party.linkRoom(room, payload.party); // Spiel gehört zu einer Party → alle Handys springen hinein
     ack?.({ code, token: room.hostToken, state: stateNow(room), info: hostInfo(room) });
   });
 
