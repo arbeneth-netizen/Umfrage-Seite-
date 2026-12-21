@@ -132,7 +132,7 @@ function boFx(s, { myName = null } = {}) {
   if (boFxSeen == null || n < boFxSeen) { boFxSeen = n; return; }
   if (n === boFxSeen || !f) return;
   boFxSeen = n;
-  const snd = b.sfx ? (k) => boSfx.play(k) : () => {};
+  const snd = (k) => boSfx.play(k);
   switch (f.kind) {
     case 'start': snd('start'); if (f.to === myName) { setTimeout(() => snd('turn'), 350); navigator.vibrate?.([40, 40, 40]); } break;
     case 'pass': snd('pass'); if (f.to === myName) { setTimeout(() => snd('turn'), 160); navigator.vibrate?.([30, 30, 30]); } break;
@@ -154,21 +154,8 @@ function boToast(text, cls) {
 // Zündschnur-Zischen: nur wo es Sinn ergibt (Moderator-Gerät bzw. Handy des Halters)
 function boFuse(s, here) {
   const b = s.bomb;
-  boSfx.fuse(!!(b?.sfx && here && s.phase === 'bomb' && b.stage === 'live'), b?.heat || 0);
+  boSfx.fuse(!!(here && s.phase === 'bomb' && b?.stage === 'live'), b?.heat || 0);
 }
-function boSoundBtnHTML() {
-  const on = boSfx.enabled();
-  const ico = on ? '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>';
-  return `<button type="button" class="bo-snd${on ? ' on' : ''}" aria-pressed="${on}" aria-label="Sound ${on ? 'ausschalten' : 'einschalten'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico}</svg></button>`;
-}
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('.bo-snd');
-  if (!btn) return;
-  boSfx.set(!boSfx.enabled());
-  btn.outerHTML = boSoundBtnHTML();
-  if (state?.bomb) boFuse(state, true);
-});
-
 // ---------- Ergebnis nach der Explosion und am Ende ----------
 function boRankHTML(s) {
   const b = s.bomb;

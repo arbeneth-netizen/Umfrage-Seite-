@@ -80,6 +80,7 @@ function duFx(s, { myTeam = null } = {}) {
   }[f.kind];
   if (!MSG) return;
   duSfx?.play(MSG.sound);
+  if (f.kind === 'wrong' && d.stage === 'steal') arenaSfx.play('steal', 0.6); // Buzzer frei für die anderen
   if (f.kind === 'steal' && myTeam != null && myTeam === f.team && navigator.vibrate) navigator.vibrate([80, 50, 80]);
   if (!MSG.title) return;
   let el = document.getElementById('duFlash');
@@ -91,18 +92,6 @@ function duFx(s, { myTeam = null } = {}) {
   clearTimeout(duFxTimer);
   duFxTimer = setTimeout(() => el.classList.remove('show'), 1700);
 }
-// Ton an/aus – pro Gerät
-function duSoundBtnHTML() {
-  const on = typeof duSfx !== 'undefined' && duSfx.enabled();
-  const ico = on ? '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>';
-  return `<button type="button" class="du-snd${on ? ' on' : ''}" aria-pressed="${on}" aria-label="Soundeffekte ${on ? 'ausschalten' : 'einschalten'}" title="Soundeffekte ${on ? 'an' : 'aus'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico}</svg></button>`;
-}
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('.du-snd');
-  if (!b || typeof duSfx === 'undefined') return;
-  duSfx.set(!duSfx.enabled());
-  b.outerHTML = duSoundBtnHTML();
-});
 
 function duScoresHTML(s, { compact = false, myTeam = null } = {}) {
   const d = s.duel;

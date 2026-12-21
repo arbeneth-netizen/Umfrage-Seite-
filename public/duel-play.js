@@ -73,7 +73,7 @@ function duPlayRender(s) {
   else if (['picked', 'question', 'steal', 'stealReady'].includes(d.stage)) st = duStatusLineHTML(s, { myTeam: mine });
   else if (d.stage === 'roundEnd') st = '<div class="du-line"><b>Runde beendet</b></div>';
   else if (d.stage === 'tie') st = '<div class="du-line"><b>Gleichstand!</b></div>';
-  st = `<div class="du-statusrow">${st || '<span></span>'}${duSoundBtnHTML()}</div>`;
+  st = `<div class="du-statusrow">${st || '<span></span>'}</div>`;
   $('dpStatus').innerHTML = st;
   const bz = duBuzzerHTML(s);
   if ($('dpBuzz').dataset.k !== `${bz.length}|${d.stage}`) { $('dpBuzz').innerHTML = bz; $('dpBuzz').dataset.k = `${bz.length}|${d.stage}`; if (bz && d.stage === 'steal' && navigator.vibrate) navigator.vibrate([20, 30, 20]); }

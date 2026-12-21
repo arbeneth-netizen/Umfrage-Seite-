@@ -80,8 +80,6 @@ function boSetupRender() {
         <span class="switch"><input type="checkbox" data-bset="elim" ${c.elim ? 'checked' : ''} /><span></span></span></label>
       ${c.elim ? '' : `<div class="setting"><span class="txt"><b>Runden</b><span>Danach kommt das Ergebnis.</span></span>
         <div class="segmented">${[3, 5, 10, 0].map((n) => `<button type="button" class="${c.rounds === n ? 'on' : ''}" data-bset="rounds" data-v="${n}">${n || '∞'}</button>`).join('')}</div></div>`}
-      <label class="setting"><span class="txt"><b>Sounds</b><span>Zündschnur, Übergabe, Explosion.</span></span>
-        <span class="switch"><input type="checkbox" data-bset="sfx" ${c.sfx ? 'checked' : ''} /><span></span></span></label>
       <p class="hint" style="margin:6px 0 0">Die Zündzeit ist geheim und jede Runde zufällig – irgendwo zwischen einer Viertelminute und drei Minuten.</p>
     </div>`;
   $('boNameForm')?.addEventListener('submit', (e) => {
@@ -169,7 +167,6 @@ function boRenderGame() {
   }
   document.body.classList.toggle('bo-local', local);
   $('boRound').innerHTML = b.round ? `Runde ${b.round}${b.roundsTotal ? `<small>/${b.roundsTotal}</small>` : ''}${b.elim ? ` <span class="muted">· ${b.seats.filter((x) => !x.out).length} übrig</span>` : ''}` : 'Bombenrunde';
-  if (!$('boSnd').innerHTML) $('boSnd').innerHTML = boSoundBtnHTML();
   boTableMount($('boTable'), s);
   const holder = b.holder != null ? s.options[b.holder] : '';
   const hc = b.holder != null ? colorFor(b.holder) : 'var(--accent)';

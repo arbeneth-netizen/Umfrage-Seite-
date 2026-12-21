@@ -33,7 +33,6 @@ function boPlayRender(s) {
   }
   const mine = me.myName != null && b.holder === me.myName && b.stage === 'live';
   $('bpRound').innerHTML = b.round ? `Runde ${b.round}${b.roundsTotal ? `<small>/${b.roundsTotal}</small>` : ''}` : 'Bombenrunde';
-  if (!$('bpSnd').innerHTML) $('bpSnd').innerHTML = boSoundBtnHTML();
   boTableMount($('bpTable'), s, { myName: me.myName });
   const holder = b.holder != null ? s.options[b.holder] : '';
   const meOut = me.myName != null && b.seats.find((x) => x.n === me.myName)?.out;

@@ -290,6 +290,7 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="common.js"></script>
+<script src="arena-sound.js"></script>
 <script src="duel-sound.js"></script>
 <script src="duel-ui.js"></script>
 <script src="duel-play.js"></script>
@@ -391,6 +392,7 @@ function sendReliable(ev, data, cb, tries = 2) {
 }
 function vote(option) {
   if (!state || !['voting', 'guess', 'vote'].includes(state.phase)) return;
+  arenaSfx.play('vote');
   sendReliable('player:vote', { key: state.voteKey, option }, (res) => {
     if (res.error) toast(res.error);
     else if (navigator.vibrate) navigator.vibrate(15);
@@ -417,6 +419,7 @@ function sendName(name, takeover) {
     if (res?.error) { $('claimErr').textContent = res.error; return; }
     try { localStorage.setItem('umfrage-name', name); } catch {}
     wantRename = false;
+    arenaSfx.play('join');
     if (res?.rejoined) toast('Willkommen zurück!');
     if (navigator.vibrate) navigator.vibrate(15);
     if (state) render(state);
@@ -469,7 +472,7 @@ let peekRound = null;
 $('roleCard').onclick = () => { if (me.role) $('coverBtn').click(); };
 $('coverBtn').onclick = () => {
   if (peek) { peek = false; socket.emit('player:cover', { covered: true }); render(state); }
-  else { peek = true; render(state); }
+  else { peek = true; arenaSfx.play('flip'); render(state); }
 };
 $('ivOptions').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) vote(+b.dataset.i); };
 
@@ -499,6 +502,7 @@ function render(s) {
   $('bootLoader').classList.add('gone');
   const prev = state;
   state = s;
+  if (!EMBED) arenaPhaseSfx(prev, s);
   document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career', 'm-duel', 'm-bomb');
   document.body.classList.add(`m-${s.mode}`);
   if (prev?.mode === 'bomb' && !(s.mode === 'bomb' && s.phase === 'bomb')) boPlayLeave();

@@ -261,7 +261,7 @@ function duRenderGame() {
     root.addEventListener('change', duTeamsChange);
   }
   $('duRound').innerHTML = `<span class="du-round-n">Runde ${d.round}<small>/${d.roundsTotal}</small></span>${d.board ? `<span class="muted">${d.board.flatMap((x) => x.cells).filter((x) => x.state === 'done').length}/25 gespielt</span>` : ''}
-    <span class="du-round-tools">${duSoundBtnHTML()}</span>`;
+    `;
   $('duScores').innerHTML = duScoresHTML(s);
   duAnimateScores($('duScores'));
 
