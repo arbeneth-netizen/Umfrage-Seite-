@@ -52,6 +52,8 @@ function initBomb(payload) {
     custom,
     useCustom: b.useCustom !== false && custom.length > 0,
     rounds: clampInt(b.rounds, 0, 50, 5), // 0 = ohne Ende
+    // Eigene Themen pro Runde (leer = zufällig). Haben Vorrang vor den Zufallsaufgaben.
+    plan: (Array.isArray(b.plan) ? b.plan : []).slice(0, 50).map((x) => cleanText(x, 80)),
     elim: !!b.elim,
     sfx: b.sfx !== false,
     order: variant === 'local' ? names.map((_, i) => i) : [],
@@ -124,6 +126,17 @@ function candidates(bo, type) {
   }
 }
 // Erst die Art zufällig (damit z. B. die vielen Buchstaben-Kombis nicht alles verdrängen), dann eine unbenutzte Aufgabe
+// Aufgabe aus einer eigenen Runden-Eingabe: „M“ = Buchstabe, „-ung“ = Endung, „Kette: Tiere“ = Kette, sonst Kategorie
+function plannedTask(bo, text) {
+  const c = parseCustom(text)[0];
+  if (!c) return null;
+  const theme = `Runde ${bo.round} · eure Wahl`;
+  const key = `P|${bo.round}`;
+  if (c.kind === 'letter') return { key, kind: 'letter', title: `Nenne ein Wort mit ${c.letter}`, big: c.letter, theme, src: 'plan' };
+  if (c.kind === 'ending') return { key, kind: 'ending', title: `Nenne ein Wort, das auf „-${c.ending}“ endet`, big: `-${c.ending}`, theme, src: 'plan' };
+  if (c.kind === 'chain') return { key, kind: 'chain', title: c.name, big: c.name, theme, src: 'plan' };
+  return { key, kind: 'topic', title: c.text, theme, src: 'plan' };
+}
 function pickTask(bo) {
   const kinds = [...bo.types, ...(bo.useCustom ? ['custom'] : [])].filter((t) => candidates(bo, t).length);
   if (!kinds.length) return { key: 'fallback', kind: 'letter', title: 'Nenne ein Wort mit M', big: 'M', theme: 'Buchstaben' };
@@ -170,7 +183,7 @@ function startRound(room) {
   if (live.length < 2) return 'Mindestens 2 Spieler nötig.';
   clearTimers(bo);
   bo.round++;
-  bo.task = pickTask(bo);
+  bo.task = (bo.plan[bo.round - 1] && plannedTask(bo, bo.plan[bo.round - 1])) || pickTask(bo);
   bo.chain = [];
   bo.passes = [];
   // Startspieler: wer nach dem letzten Verlierer sitzt (erste Runde: zufällig)
@@ -381,4 +394,4 @@ function registerBomb(socket, { hostRoom, playerRoom, broadcast }) {
   });
 }
 
-module.exports = { initBomb, bombState, bombPrivate, bombNext, registerBomb, onJoin, onRelease, onEnd, chainLetter, parseCustom, _test: { pass, wrong, explode, startRound, nextSeat, pickTask, randomDuration } };
+module.exports = { initBomb, bombState, bombPrivate, bombNext, registerBomb, onJoin, onRelease, onEnd, chainLetter, parseCustom, _test: { plannedTask, pass, wrong, explode, startRound, nextSeat, pickTask, randomDuration } };

@@ -19,7 +19,7 @@ const MODES = {
   quiz: { name: 'Wer fliegt?', emoji: '🧠' },
   career: { name: 'Wer ist der Spieler?', emoji: '⚽' },
   duel: { name: 'Quiz-Duell', emoji: '🏆' },
-  bomb: { name: 'Bombenrunde', emoji: '💣' },
+  bomb: { name: 'Bomb It', emoji: '💣' },
 };
 
 // ---------- Spielerklärungen: EINE Quelle für Spielkarte, Einrichtung, Hilfe und Handy-Lobby ----------
@@ -154,7 +154,7 @@ const GAME_INFO = {
     ],
   },
   bomb: {
-    title: 'Bombenrunde',
+    title: 'Bomb It',
     players: '2–16 an einem Handy · bis 40 mit eigenen Handys',
     short: 'Antwort sagen, Bombe weitergeben – wer sie beim Knall hält, verliert die Runde.',
     steps: [

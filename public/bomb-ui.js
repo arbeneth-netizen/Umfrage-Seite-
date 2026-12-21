@@ -47,7 +47,7 @@ function boTableMount(el, s, { myName = null } = {}) {
     const size = n > 12 ? 'xs' : n > 8 ? 'sm' : '';
     el.innerHTML = `<div class="bo-table ${size}">
       <div class="bo-felt"></div>
-      ${seats.map((x, i) => { const p = boSeatPos(i, n, 41); return `<div class="bo-seat${x.n === myName ? ' me' : ''}" data-n="${x.n}" style="left:${p.x}%;top:${p.y}%;--pc:${colorFor(x.n)}">
+      ${seats.map((x, i) => { const p = boSeatPos(i, n, 41); return `<div class="bo-seat${x.n === myName ? ' me' : ''}" data-n="${x.n}" style="left:${p.x}%;top:${p.y}%;--pc:${colorFor(x.n)};--deg:${p.deg + 90}deg"><span class="chair" aria-hidden="true"></span>
         <span class="av">${esc(boInitials(s.options[x.n]))}</span><span class="nm">${esc(s.options[x.n])}${x.n === myName ? ' <small>(du)</small>' : ''}</span><span class="lz"></span></div>`; }).join('')}
       <div class="bo-arrow"><i></i></div>
       <div class="bo-center"></div>
@@ -70,6 +70,7 @@ function boTableMount(el, s, { myName = null } = {}) {
   if (showHolder) {
     const p = boSeatPos(idx, n, 26);
     const tok = tbl.querySelector('.bo-token');
+    if (tok.dataset.at !== String(idx)) { if (tok.dataset.at != null) { tok.classList.remove('fly'); void tok.offsetWidth; tok.classList.add('fly'); } tok.dataset.at = idx; }
     tok.style.left = `${p.x}%`; tok.style.top = `${p.y}%`;
     // Pfeil dreht sich auf dem kürzesten Weg (über 360° hinweg weiterzählen)
     const ar = tbl.querySelector('.bo-arrow');

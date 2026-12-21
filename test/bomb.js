@@ -46,6 +46,22 @@ async function main() {
   await new Promise((r) => srv.stdout.on('data', (d) => String(d).includes('läuft') && r()));
   try {
     // ================= Ein Gerät =================
+    // Runden-Themen: eigene Eingaben haben Vorrang, leere Runden werden zufällig gefüllt
+    {
+      const P = await hostFor({ variant: 'local', names: ['A', 'B', 'C'], types: ['topic'], themes: ['tiere'], rounds: 3, plan: ['Automarken', '', 'K'] });
+      const pb = () => P.h.state.bomb;
+      await P.H('host:next', { from: 'lobby' }); await sleep(100);
+      await P.H('host:bombNext', { stage: 'ready' }); await sleep(120);
+      check(pb().task.title === 'Automarken' && /Runde 1/.test(pb().task.theme), `Runde 1 = eigenes Thema (${pb().task.title})`);
+      await P.H('host:bombEnd'); 
+      const P2 = await hostFor({ variant: 'local', names: ['A', 'B'], types: ['topic'], themes: ['tiere'], rounds: 3, plan: ['', 'Fußballspieler'] });
+      await P2.H('host:next', { from: 'lobby' }); await sleep(100);
+      await P2.H('host:bombNext', { stage: 'ready' }); await sleep(120);
+      check(!/Runde/.test(P2.h.state.bomb.task.theme) && /Tier/.test(P2.h.state.bomb.task.theme), `Leere Runde 1 wird zufällig gefüllt (${P2.h.state.bomb.task.title})`);
+      const t = require('../bomb-mode.js')._test.plannedTask({ round: 3 }, 'K');
+      check(t.kind === 'letter' && t.big === 'K', 'Einzelner Buchstabe wird Buchstaben-Runde');
+      await P2.H('host:bombEnd');
+    }
     const bad = await hostFor({ variant: 'local', names: ['Arben'] });
     check(/mindestens 2/i.test(bad.h.err || ''), 'Ein Gerät: mindestens 2 Spieler nötig');
     const L = await hostFor({ variant: 'local', names: ['Arben', 'Leon', 'Mia', 'Tom'], types: ['topic'], themes: ['fussball'], rounds: 2 });

@@ -2,7 +2,13 @@
 // Bei „Ein Handy“ ist dieses Gerät gleichzeitig das Spielgerät, das am Tisch weitergereicht wird.
 
 // Wird vor dem Haupt-Skript geladen: cfg erst bei Bedarf ergänzen
-function boDefaults() { cfg.bomb = Object.assign({ variant: 'local', names: [], preset: 'alles', types: ['letter', 'ending', 'chain', 'topic'], themes: [], custom: '', useCustom: true, rounds: 5, elim: false, sfx: true }, cfg.bomb || {}); return cfg.bomb; }
+function boDefaults() { cfg.bomb = Object.assign({ variant: 'local', names: [], preset: 'alles', types: ['letter', 'ending', 'chain', 'topic'], themes: [], custom: '', useCustom: true, rounds: 5, elim: false, sfx: true, plan: [] }, cfg.bomb || {}); if (!Array.isArray(cfg.bomb.plan)) cfg.bomb.plan = []; return cfg.bomb; }
+const boPlanRows = (c) => (c.elim ? Math.max(5, Math.min(12, c.plan.filter(Boolean).length + 1)) : c.rounds);
+function boPlanInfo(c) {
+  const own = c.plan.slice(0, boPlanRows(c)).filter(Boolean).length, n = boPlanRows(c);
+  if (c.elim) return own ? `${own} eigene Themen, danach zufällig` : 'Alle Runden zufällig';
+  return own === 0 ? 'Alle Runden zufällig' : own === n ? 'Alle Runden selbst gewählt' : `${own} eigene, ${n - own} zufällig`;
+}
 let boCatalog = null;
 function boLoadCatalog() {
   if (boCatalog) return;
@@ -24,7 +30,6 @@ const BO_PRESET_DEF = {
   kategorien: { types: ['topic'], themes: [] }, fussball: { types: ['topic'], themes: ['fussball'] },
   unterhaltung: { types: ['topic'], themes: ['film', 'helden', 'musik', 'gaming', 'promis'] },
 };
-const boCustomCount = () => boDefaults().custom.split('\n').filter((l) => l.trim() && !/^#/.test(l.trim())).length;
 
 function boSetupRender() {
   boLoadCatalog();
@@ -57,30 +62,22 @@ function boSetupRender() {
     </div>` : ''}
 
     <div class="panel">
-      <div class="sec-label">Aufgaben</div>
-      <div class="bo-presets">${BO_PRESETS.map(([id, nm]) => `<button type="button" class="chip-btn${c.preset === id ? ' on' : ''}" data-bset="preset" data-v="${id}">${nm}</button>`).join('')}</div>
-      <details class="sel-details" style="margin-top:12px"${c.preset === 'eigene' ? ' open' : ''}>
-        <summary>Arten und Themen anpassen</summary>
-        <div class="bo-types">${BO_TYPES.map(([id, nm, ex]) => `<button type="button" class="bo-type${typeOn(id) ? ' on' : ''}" data-bset="type" data-v="${id}"><b>${nm}</b><span>${ex}</span></button>`).join('')}</div>
-        ${typeOn('topic') ? `<div class="sec-label" style="margin-top:12px">Themen <span class="muted">${c.themes.length ? `(${c.themes.length})` : '(alle)'}</span></div>
-          <div class="bo-themes">${themes.map((t) => `<button type="button" class="chip-btn${c.themes.includes(t.id) ? ' on' : ''}" data-bset="theme" data-v="${t.id}" title="${esc(t.sample.join(' · '))}">${esc(t.name)} <small>${t.count}</small></button>`).join('') || '<span class="muted">Lädt …</span>'}</div>` : ''}
-      </details>
-      <details class="sel-details" style="margin-top:8px">
-        <summary>Eigene Aufgaben <span class="muted">${boCustomCount() ? `(${boCustomCount()})` : ''}</span></summary>
-        <p class="muted" style="font-size:14px;margin:8px 0">Eine pro Zeile. <b># Name</b> startet eine eigene Kategorie. Ein einzelner Buchstabe (<b>M</b>) = Buchstaben-Aufgabe, <b>-ung</b> = Endung, <b>Kette: Automarken</b> = Buchstaben-Kette.</p>
-        <textarea id="boCustom" rows="5" placeholder="# Unsere Freundesgruppe&#10;Nenne einen gemeinsamen Urlaubsort&#10;Nenne einen Spitznamen aus unserer Gruppe&#10;-ung&#10;Kette: Automarken">${esc(c.custom)}</textarea>
-        <label class="setting"><span class="txt"><b>Eigene Aufgaben mitmischen</b><span>Bleiben auf diesem Gerät gespeichert, ersetzen nichts.</span></span>
-          <span class="switch"><input type="checkbox" data-bset="useCustom" ${c.useCustom ? 'checked' : ''} /><span></span></span></label>
-      </details>
+      <div class="sec-row"><div class="sec-label">Runden</div>
+        <div class="segmented">${[3, 5, 10].map((n) => `<button type="button" class="${!c.elim && c.rounds === n ? 'on' : ''}" data-bset="rounds" data-v="${n}">${n}</button>`).join('')}<button type="button" class="${c.elim ? 'on' : ''}" data-bset="elimmode">Bis einer übrig</button></div></div>
+      <ol class="bo-plan">${Array.from({ length: boPlanRows(c) }, (_, i) => `<li><span class="n">${i + 1}</span>
+        <input type="text" data-plan="${i}" maxlength="60" value="${esc(c.plan[i] || '')}" placeholder="Zufällig" autocomplete="off" enterkeyhint="next" />
+        ${c.plan[i] ? `<button type="button" class="ghost small" data-bset="planclear" data-i="${i}" aria-label="Runde ${i + 1} zufällig">✕</button>` : ''}</li>`).join('')}</ol>
+      <div class="bo-plan-foot"><span class="muted">${boPlanInfo(c)}</span>${c.plan.some(Boolean) ? '<button type="button" class="ghost small" data-bset="planreset">Alle zufällig</button>' : ''}</div>
     </div>
 
-    <div class="panel">
-      <div class="sec-label">Optionen</div>
-      <label class="setting"><span class="txt"><b>Ausscheiden</b><span>Wer explodiert, ist raus. Der Letzte gewinnt.</span></span>
-        <span class="switch"><input type="checkbox" data-bset="elim" ${c.elim ? 'checked' : ''} /><span></span></span></label>
-      ${c.elim ? '' : `<div class="setting"><span class="txt"><b>Runden</b><span>Danach kommt das Ergebnis.</span></span>
-        <div class="segmented">${[3, 5, 10, 0].map((n) => `<button type="button" class="${c.rounds === n ? 'on' : ''}" data-bset="rounds" data-v="${n}">${n || '∞'}</button>`).join('')}</div></div>`}
-      <p class="hint" style="margin:6px 0 0">Die Zündzeit ist geheim und jede Runde zufällig – irgendwo zwischen einer Viertelminute und drei Minuten.</p>
+    <details class="panel bo-random"${c.preset !== 'alles' ? ' open' : ''}>
+      <summary><span class="sec-label" style="margin:0">Zufällige Runden</span><span class="muted">${esc(BO_PRESETS.find((x) => x[0] === c.preset)?.[1] || 'Eigene Auswahl')}</span></summary>
+      <div class="bo-presets" style="margin-top:12px">${BO_PRESETS.map(([id, nm]) => `<button type="button" class="chip-btn${c.preset === id ? ' on' : ''}" data-bset="preset" data-v="${id}">${nm}</button>`).join('')}</div>
+      <div class="sec-label" style="margin-top:14px">Aufgabenarten</div>
+      <div class="bo-types">${BO_TYPES.map(([id, nm, ex]) => `<button type="button" class="bo-type${typeOn(id) ? ' on' : ''}" data-bset="type" data-v="${id}"><b>${nm}</b><span>${ex}</span></button>`).join('')}</div>
+      ${typeOn('topic') ? `<div class="sec-label" style="margin-top:14px">Themen <span class="muted">${c.themes.length ? `(${c.themes.length})` : '(alle)'}</span></div>
+        <div class="bo-themes">${themes.map((t) => `<button type="button" class="chip-btn${c.themes.includes(t.id) ? ' on' : ''}" data-bset="theme" data-v="${t.id}" title="${esc(t.sample.join(' · '))}">${esc(t.name)} <small>${t.count}</small></button>`).join('') || '<span class="muted">Lädt …</span>'}</div>` : ''}
+    </details>
     </div>`;
   $('boNameForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -90,7 +87,6 @@ function boSetupRender() {
     if (c.names.length >= 16) return toast('Maximal 16 Spieler an einem Handy.');
     c.names.push(v); save(); boSetupRender(); setTimeout(() => $('boNameIn')?.focus(), 0);
   });
-  $('boCustom').oninput = () => { c.custom = $('boCustom').value.slice(0, 20000); save(); };
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-bset]');
@@ -103,11 +99,32 @@ document.addEventListener('click', (e) => {
   else if (k === 'preset') { c.preset = v; c.types = BO_PRESET_DEF[v].types.slice(); c.themes = BO_PRESET_DEF[v].themes.slice(); }
   else if (k === 'type') { c.types = c.types.includes(v) ? c.types.filter((x) => x !== v) : [...c.types, v]; c.preset = 'eigene'; }
   else if (k === 'theme') { c.themes = c.themes.includes(v) ? c.themes.filter((x) => x !== v) : [...c.themes, v]; c.preset = 'eigene'; }
-  else if (k === 'rounds') c.rounds = +v;
+  else if (k === 'rounds') { c.rounds = +v; c.elim = false; }
+  else if (k === 'elimmode') c.elim = true;
+  else if (k === 'planclear') c.plan[+b.dataset.i] = '';
+  else if (k === 'planreset') c.plan = [];
   else return;
   save(); boSetupRender();
   if (k === 'variant') $('startLobby').textContent = v === 'multi' ? 'Lobby starten' : 'Spiel starten';
-  if (k === 'type' || k === 'theme') $('bombSetup').querySelector('details')?.setAttribute('open', '');
+
+});
+// Runden-Themen: direkt beim Tippen speichern, beim Verlassen neu zeichnen (Zähler, ✕)
+document.addEventListener('input', (e) => {
+  const i = e.target.closest('#bombSetup input[data-plan]');
+  if (!i) return;
+  const c = boDefaults(); c.plan[+i.dataset.plan] = i.value.slice(0, 60); save();
+});
+document.addEventListener('focusout', (e) => {
+  const i = e.target.closest?.('#bombSetup input[data-plan]');
+  if (!i) return;
+  setTimeout(() => { if (!document.activeElement?.closest?.('#bombSetup input[data-plan]')) boSetupRender(); }, 0);
+});
+document.addEventListener('keydown', (e) => {
+  const i = e.target.closest?.('#bombSetup input[data-plan]');
+  if (!i || e.key !== 'Enter') return;
+  e.preventDefault();
+  const nx = document.querySelector(`#bombSetup input[data-plan="${+i.dataset.plan + 1}"]`);
+  if (nx) nx.focus(); else i.blur();
 });
 document.addEventListener('change', (e) => {
   const i = e.target.closest('input[data-bset]');
@@ -118,12 +135,13 @@ document.addEventListener('change', (e) => {
 function boSetupError() {
   const c = boDefaults();
   if (c.variant === 'local' && c.names.length < 2) return 'Bitte mindestens 2 Spieler eintragen.';
-  if (!c.types.length && !(c.useCustom && boCustomCount())) return 'Bitte mindestens eine Aufgabenart wählen.';
+  const n = boPlanRows(c);
+  if (!c.types.length && c.plan.slice(0, n).filter(Boolean).length < n) return 'Bitte eine Aufgabenart für die zufälligen Runden wählen – oder alle Runden selbst ausfüllen.';
   return '';
 }
 function boPayload() {
   const c = boDefaults();
-  return { variant: c.variant, names: c.names, types: c.types, themes: c.themes, custom: c.custom, useCustom: c.useCustom, rounds: c.elim ? 0 : c.rounds, elim: c.elim, sfx: c.sfx };
+  return { variant: c.variant, names: c.names, types: c.types, themes: c.themes, custom: '', useCustom: false, rounds: c.elim ? 0 : c.rounds, elim: c.elim, plan: c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()) };
 }
 
 // ---------- Lobby (mehrere Geräte): Sitzordnung ----------
@@ -166,7 +184,7 @@ function boRenderGame() {
     root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'boWord') { e.preventDefault(); root.querySelector('[data-bact="pass"]')?.click(); } });
   }
   document.body.classList.toggle('bo-local', local);
-  $('boRound').innerHTML = b.round ? `Runde ${b.round}${b.roundsTotal ? `<small>/${b.roundsTotal}</small>` : ''}${b.elim ? ` <span class="muted">· ${b.seats.filter((x) => !x.out).length} übrig</span>` : ''}` : 'Bombenrunde';
+  $('boRound').innerHTML = b.round ? `Runde ${b.round}${b.roundsTotal ? `<small>/${b.roundsTotal}</small>` : ''}${b.elim ? ` <span class="muted">· ${b.seats.filter((x) => !x.out).length} übrig</span>` : ''}` : 'Bomb It';
   boTableMount($('boTable'), s);
   const holder = b.holder != null ? s.options[b.holder] : '';
   const hc = b.holder != null ? colorFor(b.holder) : 'var(--accent)';

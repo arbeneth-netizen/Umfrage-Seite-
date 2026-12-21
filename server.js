@@ -405,7 +405,7 @@ io.on('connection', (socket) => {
   // ================= Host =================
   socket.on('host:create', (payload, ack) => {
     const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel', 'bomb'].includes(payload?.mode) ? payload.mode : 'host';
-    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?', duel: 'Quiz-Duell', bomb: 'Bombenrunde' }[mode];
+    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?', duel: 'Quiz-Duell', bomb: 'Bomb It' }[mode];
     const title = String(payload?.title || '').trim().slice(0, 120) || defaultTitle;
     // Bei Spielen mit Selbst-Anmeldung kommen die Namen von den Spielern selbst
     const bo = mode === 'bomb' ? bomb.initBomb(payload) : null;
