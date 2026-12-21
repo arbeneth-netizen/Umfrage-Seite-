@@ -63,6 +63,7 @@
     <button class="nav-item" data-newmode="duel"><img class="nav-logo" src="/logos/duel.svg" alt="" width="24" height="24" />Quiz-Duell<span class="dotc c-duel"></span></button>
     <button class="nav-item" data-newmode="bomb"><img class="nav-logo" src="/logos/bomb.svg" alt="" width="24" height="24" />Bomb It<span class="dotc c-bomb"></span></button>
     <div class="label">App</div>
+    <a class="nav-item" href="/offline.html" style="text-decoration:none"><span data-ico="play"></span>Offline spielen (ein Gerät)</a>
     <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
     <button class="nav-item" id="navDecks"><span data-ico="cards"></span>Wort-Decks</button>
     <button class="nav-item" data-nav="settings"><span data-ico="settings"></span>Einstellungen</button>
@@ -836,6 +837,10 @@
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
+<script>
+  // Ohne Netz (Live-Verbindung nicht ladbar): direkt zu den Offline-Spielen auf einem Gerät
+  if (typeof io === 'undefined') location.replace('/offline.html');
+</script>
 <script src="common.js"></script>
 <script src="arena-sound.js"></script>
 <script src="duel-sound.js"></script>
@@ -948,6 +953,17 @@ async function openSetup(mode, fromParty = false) {
     if (pick !== 'new') return;
   }
   if (typeof arenaSfx !== 'undefined') arenaSfx.play('select');
+  // Online (mehrere Handys) oder offline (ein Gerät, Handy wird weitergegeben)? Aus der Party immer online.
+  if (!partyCtx) {
+    if (!navigator.onLine) { location.href = `/offline.html?m=${mode}`; return; }
+    const how = await appDialog({
+      title: MODES[mode]?.name || 'Spiel',
+      text: 'Wie wollt ihr spielen?',
+      actions: [{ id: 'off', label: 'Offline auf einem Gerät', kind: 'ghost' }, { id: 'on', label: 'Online mit mehreren Geräten', kind: 'primary' }],
+    });
+    if (how === 'off') { location.href = `/offline.html?m=${mode}`; return; }
+    if (how !== 'on') return;
+  }
   startSetup(mode);
 }
 for (const b of document.querySelectorAll('.tile')) b.onclick = () => openSetup(b.dataset.mode);

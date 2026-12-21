@@ -1,0 +1,604 @@
+// Offline-Modus: alle Spiele auf EINEM Gerät, ohne Server.
+// Zustand liegt im Gerät (localStorage) – Neuladen oder App schließen setzt das Spiel fort.
+// Geheimes (Rollen, Antworten, Stimmen) sieht immer nur, wer gerade seine Karte geöffnet hat.
+const $ = (id) => document.getElementById(id);
+const APP = $('app');
+const OFF_KEY = 'votum-offline-v1';
+const NAMES_KEY = 'votum-offline-names';
+$('logoMark').innerHTML = LOGO_SVG;
+$('offMenu').innerHTML = ICONS.menu;
+
+// ---------- Hilfen ----------
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const sfx = (k, d) => { try { arenaSfx.play(k, d); } catch {} };
+const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+let S = store.get(OFF_KEY, null);
+const save = () => { if (S) store.set(OFF_KEY, S); else store.del(OFF_KEY); };
+const savedNames = () => store.get(NAMES_KEY, []);
+
+// Offline-Spiele (Klassisch + Fragen-Mix = Abstimmung mit unterschiedlichen Fragen)
+const OFF_GAMES = {
+  vote: { name: 'Abstimmung', logo: 'host', min: 3, desc: 'Wer würde am ehesten …? Jeder stimmt geheim ab.' },
+  said: { name: 'Wer hat’s gesagt?', logo: 'said', min: 3, desc: 'Jeder antwortet geheim – dann wird geraten.' },
+  impostor: { name: 'Impostor', logo: 'impostor', min: 3, desc: 'Alle kennen das Wort – nur einer nicht.' },
+  quiz: { name: 'Wer fliegt?', logo: 'quiz', min: 2, desc: 'Reihum Quizfragen – wer keine Leben mehr hat, fliegt.' },
+  career: { name: 'Wer ist der Spieler?', logo: 'career', min: 2, desc: 'Stationen nacheinander aufdecken – wer errät ihn?' },
+  duel: { name: 'Quiz-Duell', logo: 'duel', min: 2, desc: 'Teams, Spielbrett, 100–500 Punkte.' },
+  bomb: { name: 'Bomb It', logo: 'bomb', min: 2, desc: 'Antworten und weitergeben, bevor es knallt.' },
+};
+const MODE_MAP = { host: 'vote', open: 'vote', said: 'said', impostor: 'impostor', quiz: 'quiz', career: 'career', duel: 'duel', bomb: 'bomb' };
+
+// ---------- Darstellung ----------
+let lastKey = '';
+function paint(html, key) {
+  APP.innerHTML = html;
+  fillGlyphs(APP);
+  if (key !== lastKey) { APP.classList.remove('view'); void APP.offsetWidth; APP.classList.add('view'); lastKey = key; }
+}
+function render() {
+  bombLoop(false);
+  if (!S) return hubView();
+  document.body.dataset.mode = S.mode;
+  const G = ENGINES[S.mode];
+  if (!G) { S = null; save(); return hubView(); }
+  if (S.phase === 'setup') return setupView();
+  G.view();
+  if (S.mode === 'bomb' && S.phase === 'live') bombLoop(true);
+}
+const head = (title, sub = '') => `<div class="off-head"><img src="/logos/${OFF_GAMES[S.mode].logo}.svg" alt="" width="40" height="40" /><div><div class="eyebrow">${esc(OFF_GAMES[S.mode].name)}</div><h1>${title}</h1>${sub ? `<div class="muted">${sub}</div>` : ''}</div></div>`;
+const btn = (act, label, cls = '', extra = '') => `<button type="button" class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
+
+// ---------- Startübersicht ----------
+function hubView() {
+  delete document.body.dataset.mode;
+  paint(`<div class="off-head"><span class="pt-ico" data-gl="phone"></span><div><div class="eyebrow">Offline</div><h1>Auf einem Gerät spielen</h1><div class="muted">Kein Internet nötig – das Handy wird weitergegeben.</div></div></div>
+    <div class="off-games">${Object.entries(OFF_GAMES).map(([id, g]) => `<button type="button" class="off-game" data-act="pick" data-m="${id}"><img src="/logos/${g.logo}.svg" alt="" width="48" height="48" /><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span></button>`).join('')}</div>
+    <p class="hint center" style="margin-top:16px">Mit mehreren Handys spielen? <a href="/">Online-Modus</a></p>`, 'hub');
+}
+
+// ---------- Einrichtung (für alle gleich: Namen + ein paar Optionen) ----------
+function newGame(mode, opt) {
+  S = { mode, phase: 'setup', names: savedNames(), opt: Object.assign({}, ENGINES[mode].defaults(), opt || {}) };
+  save(); render();
+}
+function namesHTML() {
+  const min = OFF_GAMES[S.mode].min;
+  const own = S.mode === 'duel';
+  return `<div class="card"><div class="sec-row"><h2 style="margin:0">${own ? 'Teams' : 'Mitspieler'}</h2><span class="muted">${own ? '' : `mind. ${min}`}</span></div>
+    ${own ? duelTeamsHTML() : `<form class="off-add" data-form="name"><input type="text" id="offName" maxlength="20" placeholder="Name eingeben" autocomplete="off" autocapitalize="words" enterkeyhint="done" /><button type="submit" class="small">Hinzufügen</button></form>
+    <div class="chips off-chips">${S.names.map((n, i) => `<span class="chip" style="--c:${colorFor(i)}"><span class="chip-av">${esc(n.slice(0, 1).toUpperCase())}</span>${esc(n)}<button type="button" data-act="rmname" data-i="${i}" aria-label="${esc(n)} entfernen">✕</button></span>`).join('') || '<span class="muted">Noch niemand eingetragen.</span>'}</div>`}</div>`;
+}
+function setupView() {
+  const G = ENGINES[S.mode];
+  paint(`${head('Einrichten', esc(OFF_GAMES[S.mode].desc))}${namesHTML()}${G.setupHTML ? G.setupHTML() : ''}
+    <p class="err" id="offErr"></p>
+    <button type="button" class="big" data-act="start">Spiel starten</button>
+    <div class="toolbar" style="justify-content:center;margin-top:10px">${btn('hub', 'Anderes Spiel', 'ghost small')}</div>`, 'setup-' + S.mode);
+}
+function addName(raw) {
+  const n = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (n.length < 1) return;
+  if (S.names.some((x) => x.toLowerCase() === n.toLowerCase())) { toast('Den Namen gibt es schon.'); return; }
+  S.names.push(n); store.set(NAMES_KEY, S.names); sfx('tap'); save(); render();
+  setTimeout(() => $('offName')?.focus(), 20);
+}
+const segHTML = (key, opts, val) => `<div class="segmented" data-seg="${key}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+const optRow = (label, inner) => `<div class="off-opt"><span>${label}</span>${inner}</div>`;
+
+// ---------- Geheime Karte (Hotseat) ----------
+// Schritt 1: „Gib das Handy an …“ – Schritt 2: Inhalt nur für diese Person – Schließen markiert die Karte als erledigt.
+function privateSheet({ name, body, doneLabel = 'Karte schließen', onMount, onDone, canDone }) {
+  const el = document.createElement('div');
+  el.className = 'hs-sheet';
+  el.innerHTML = `<div class="hs-box"><div class="hs-step1"><div class="hs-av">${esc(name.slice(0, 1).toUpperCase())}</div><h2>Nur ${esc(name)} schaut hin</h2><p class="muted">Gib das Handy an ${esc(name)}. Alle anderen schauen weg.</p>
+    <button type="button" class="big" data-hs="show">Ich bin ${esc(name)} – aufdecken</button><button type="button" class="ghost small" data-hs="cancel">Abbrechen</button></div>
+    <div class="hs-step2 hidden"><div class="hs-body"></div><button type="button" class="big" data-hs="done">${doneLabel}</button></div></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  const close = () => { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => el.remove(), 200); };
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hs]');
+    if (!b) return;
+    if (b.dataset.hs === 'cancel') close();
+    if (b.dataset.hs === 'show') {
+      el.querySelector('.hs-step1').classList.add('hidden');
+      const s2 = el.querySelector('.hs-step2');
+      s2.classList.remove('hidden');
+      s2.querySelector('.hs-body').innerHTML = body();
+      fillGlyphs(s2);
+      sfx('flip');
+      onMount?.(s2);
+    }
+    if (b.dataset.hs === 'done') {
+      if (canDone && !canDone(el)) return;
+      onDone?.(el);
+      close();
+      sfx('ok');
+      save(); render();
+    }
+  });
+  return el;
+}
+const cardsHTML = (doneSet, label) => `<div class="hs-cards">${S.names.map((n, i) => {
+  const done = doneSet.includes(i);
+  return `<button type="button" class="hs-card${done ? ' done' : ''}" data-act="card" data-i="${i}" style="--c:${colorFor(i)}"><span class="hs-c-av">${done ? glyph('check') : esc(n.slice(0, 1).toUpperCase())}</span><b>${esc(n)}</b><small>${done ? label : 'Tippen'}</small></button>`;
+}).join('')}</div>`;
+async function openCard(i, doneSet, open) {
+  if (doneSet.includes(i) && !(await appConfirm('Karte wirklich erneut ansehen?', { ok: 'Ja, ansehen' }))) return;
+  open();
+}
+
+// ======================= ABSTIMMUNG (Klassisch / Fragen-Mix) =======================
+const voteCats = () => (typeof CATEGORIES !== 'undefined' ? CATEGORIES : []).filter(schoolOk);
+const ENG_VOTE = {
+  defaults: () => ({ src: 'cats', cats: voteCats().map((c) => c.id), count: 10, own: '' }),
+  setupHTML() {
+    const o = S.opt;
+    return `<div class="card"><h2 style="margin:0 0 10px">Fragen</h2>
+      ${optRow('Woher', segHTML('src', [['cats', 'Vorschläge'], ['own', 'Eigene Fragen']], o.src))}
+      ${o.src === 'cats' ? `<div class="chips off-catchips">${voteCats().map((c) => `<button type="button" class="off-cat${o.cats.includes(c.id) ? ' on' : ''}" data-act="cat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+        ${optRow('Anzahl', segHTML('count', [[5, '5'], [10, '10'], [15, '15']], o.count))}`
+        : `<textarea id="offOwn" rows="5" placeholder="Eine Frage pro Zeile, z. B.\nWer würde am ehesten verschlafen?">${esc(o.own)}</textarea>`}</div>`;
+  },
+  check() {
+    const o = S.opt;
+    if (o.src === 'own') { o.own = $('offOwn')?.value || o.own; if (!o.own.split('\n').some((x) => x.trim())) return 'Bitte mindestens eine Frage eintragen.'; }
+    else if (!o.cats.length) return 'Bitte mindestens eine Kategorie wählen.';
+    return '';
+  },
+  start() {
+    const o = S.opt;
+    const qs = o.src === 'own' ? o.own.split('\n').map((x) => x.trim()).filter(Boolean) : shuffle(voteCats().filter((c) => o.cats.includes(c.id)).flatMap((c) => c.questions)).slice(0, o.count);
+    Object.assign(S, { phase: 'vote', qs, k: 0, votes: {}, hist: [] });
+  },
+  view() {
+    const q = S.qs[S.k];
+    if (S.phase === 'vote') {
+      const done = Object.keys(S.votes).map(Number);
+      const all = done.length >= S.names.length;
+      return paint(`${head(`Frage ${S.k + 1} von ${S.qs.length}`)}<div class="card off-q">${esc(q)}</div>
+        <div class="sec-label">Jeder tippt auf seinen Namen und stimmt geheim ab</div>${cardsHTML(done, 'Abgestimmt')}
+        ${all ? btn('result', 'Ergebnis zeigen', 'big') : done.length ? `<div class="toolbar" style="justify-content:center">${btn('result', `Schon auswerten (${done.length}/${S.names.length})`, 'ghost small')}</div>` : ''}`, `vote-${S.k}`);
+    }
+    if (S.phase === 'result') {
+      const counts = S.names.map((_, i) => Object.values(S.votes).filter((v) => v === i).length);
+      return paint(`${head(`Frage ${S.k + 1} von ${S.qs.length}`)}<div class="card off-q small">${esc(q)}</div><div class="card">${resultsHTML(S.names, counts)}</div>
+        ${btn('next', S.k + 1 < S.qs.length ? 'Nächste Frage' : 'Zum Ergebnis', 'big')}`, `res-${S.k}`);
+    }
+    if (S.phase === 'end') {
+      return paint(`${head('Fertig!')}<div class="card"><div class="sec-label">Alle Fragen</div>${S.hist.map((h) => `<div class="off-hist"><span>${esc(h.q)}</span><b>${h.top.length ? h.top.map((i) => esc(S.names[i])).join(', ') : '–'}</b></div>`).join('')}</div>${endButtons()}`, 'end');
+    }
+  },
+  card(i) {
+    const done = Object.keys(S.votes).map(Number);
+    openCard(i, done, () => {
+      let choice = S.votes[i] ?? null;
+      privateSheet({
+        name: S.names[i], doneLabel: 'Stimme abgeben',
+        body: () => `<div class="off-q small">${esc(S.qs[S.k])}</div><div class="off-votes">${S.names.map((n, j) => `<button type="button" class="vote-btn${choice === j ? ' chosen' : ''}" data-v="${j}" style="--c:${colorFor(j)}">${esc(n)}</button>`).join('')}</div>`,
+        onMount: (el) => el.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; choice = +b.dataset.v; el.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('chosen', x === b)); sfx('vote'); }),
+        canDone: () => { if (choice == null) { toast('Bitte erst jemanden antippen.'); return false; } return true; },
+        onDone: () => { S.votes[i] = choice; },
+      });
+    });
+  },
+  act(a) {
+    if (a === 'result') { S.phase = 'result'; sfx('reveal'); }
+    if (a === 'next') {
+      const counts = S.names.map((_, i) => Object.values(S.votes).filter((v) => v === i).length);
+      const max = Math.max(...counts);
+      S.hist.push({ q: S.qs[S.k], top: max > 0 ? counts.map((c, i) => (c === max ? i : -1)).filter((i) => i >= 0) : [] });
+      S.votes = {};
+      if (S.k + 1 < S.qs.length) { S.k++; S.phase = 'vote'; sfx('turn'); } else { S.phase = 'end'; sfx('win'); }
+    }
+  },
+};
+
+// ======================= WER HAT'S GESAGT? =======================
+const saidPrompts = () => (typeof PROMPT_CATEGORIES !== 'undefined' ? PROMPT_CATEGORIES : []).filter(schoolOk).flatMap((c) => c.questions);
+const ENG_SAID = {
+  defaults: () => ({}),
+  start() {
+    const ps = shuffle(saidPrompts());
+    Object.assign(S, { phase: 'write', prompts: S.names.map((_, i) => ps[i % ps.length]), answers: {}, order: [], k: 0, shown: false, round: (S.round || 0) + 1 });
+  },
+  view() {
+    if (S.phase === 'write') {
+      const done = Object.keys(S.answers).map(Number);
+      return paint(`${head('Geheim antworten', 'Jeder bekommt eine eigene Frage')}${cardsHTML(done, 'Beantwortet')}
+        ${done.length >= S.names.length ? btn('eval', 'Auswertung starten', 'big') : ''}`, 'write');
+    }
+    if (S.phase === 'eval') {
+      const i = S.order[S.k];
+      return paint(`${head(`Aussage ${S.k + 1} von ${S.order.length}`)}<div class="card off-quote"><div class="muted">${esc(S.prompts[i])}</div><blockquote>„${esc(S.answers[i])}“</blockquote></div>
+        ${S.shown ? `<div class="card off-author win" style="--c:${colorFor(i)}"><span class="hs-c-av">${esc(S.names[i].slice(0, 1).toUpperCase())}</span><div><small>Gesagt hat es</small><b>${esc(S.names[i])}</b></div></div>${btn('nextq', S.k + 1 < S.order.length ? 'Nächste Aussage' : 'Fertig', 'big')}`
+        : `<p class="center muted">Wer hat das geschrieben? Erst raten, dann auflösen.</p>${btn('show', 'Auflösen', 'big')}`}`, `eval-${S.k}`);
+    }
+    if (S.phase === 'end') {
+      return paint(`${head('Alle Aussagen')}<div class="card">${S.order.map((i) => `<div class="off-hist"><span>„${esc(S.answers[i])}“</span><b>${esc(S.names[i])}</b></div>`).join('')}</div>
+        ${btn('again', 'Neue Runde (neue Fragen)', 'big')}${endButtons(true)}`, 'end');
+    }
+  },
+  card(i) {
+    const done = Object.keys(S.answers).map(Number);
+    openCard(i, done, () => {
+      privateSheet({
+        name: S.names[i], doneLabel: 'Bestätigen',
+        body: () => `<div class="sec-label">Deine Frage</div><div class="off-q small">${esc(S.prompts[i])}</div><textarea class="hs-input" maxlength="300" rows="4" placeholder="Deine ehrliche Antwort">${esc(S.answers[i] || '')}</textarea><p class="hint">Bleibt anonym, bis aufgelöst wird.</p>`,
+        onMount: (el) => setTimeout(() => el.querySelector('textarea')?.focus(), 50),
+        canDone: (el) => { const v = el.querySelector('textarea').value.trim(); if (v.length < 2) { toast('Bitte eine Antwort schreiben.'); return false; } return true; },
+        onDone: (el) => { S.answers[i] = el.querySelector('textarea').value.trim().slice(0, 300); },
+      });
+    });
+  },
+  act(a) {
+    if (a === 'eval') { S.order = shuffle(Object.keys(S.answers).map(Number)); S.k = 0; S.shown = false; S.phase = 'eval'; sfx('start'); }
+    if (a === 'show') { S.shown = true; sfx('reveal'); setTimeout(() => celebrate(document.querySelector('.off-author')), 50); }
+    if (a === 'nextq') { if (S.k + 1 < S.order.length) { S.k++; S.shown = false; sfx('turn'); } else { S.phase = 'end'; sfx('win'); } }
+    if (a === 'again') ENG_SAID.start();
+  },
+};
+
+// ======================= IMPOSTOR =======================
+const ENG_IMP = {
+  defaults: () => ({ decks: (typeof DECKS !== 'undefined' ? DECKS : []).slice(0, 4).map((d) => d.id), imps: 1, hint: false }),
+  setupHTML() {
+    const o = S.opt;
+    return `<div class="card"><h2 style="margin:0 0 10px">Wörter</h2><div class="chips off-catchips">${DECKS.map((d) => `<button type="button" class="off-cat${o.decks.includes(d.id) ? ' on' : ''}" data-act="deck" data-id="${d.id}">${esc(d.name)}</button>`).join('')}</div>
+      ${optRow('Impostor', segHTML('imps', [[1, '1'], [2, '2']], o.imps))}
+      ${optRow('Tipp für Impostor', segHTML('hint', [['false', 'Nein'], ['true', 'Oberbegriff']], String(o.hint)))}</div>`;
+  },
+  check() { if (!S.opt.decks.length) return 'Bitte mindestens ein Deck wählen.'; if (S.opt.imps >= S.names.length - 1) return 'Zu wenige Spieler für 2 Impostor.'; return ''; },
+  start() { S.used = S.used || []; S.score = S.score || {}; ENG_IMP.round(); },
+  round() {
+    const words = DECKS.filter((d) => S.opt.decks.includes(d.id)).flatMap((d) => d.words.map((w) => ({ ...w, deck: d.name })));
+    let pool = words.filter((w) => !S.used.includes(w.w));
+    if (!pool.length) { S.used = []; pool = words; }
+    const w = pick(pool);
+    S.used.push(w.w);
+    Object.assign(S, { phase: 'cards', word: w, imps: shuffle(S.names.map((_, i) => i)).slice(0, S.opt.imps), seen: [], starter: Math.floor(Math.random() * S.names.length), suspect: null });
+  },
+  view() {
+    if (S.phase === 'cards') {
+      const all = S.seen.length >= S.names.length;
+      return paint(`${head('Karten ansehen', 'Jeder schaut geheim auf seine Karte')}${cardsHTML(S.seen, 'Gesehen')}${all ? btn('talk', 'Alle haben geschaut – los geht’s', 'big') : ''}`, 'cards');
+    }
+    if (S.phase === 'talk') {
+      return paint(`${head('Reihum beschreiben')}<div class="card center off-big"><small>Es beginnt</small><b>${esc(S.names[S.starter])}</b><p class="muted">Jeder sagt ein Wort zum Begriff. Danach wird diskutiert.</p></div>${btn('vote', 'Abstimmen: Wer ist der Impostor?', 'big')}`, 'talk');
+    }
+    if (S.phase === 'vote') {
+      return paint(`${head('Wer ist der Impostor?', 'Einigt euch und tippt auf den Verdächtigen')}<div class="off-votes">${S.names.map((n, i) => `<button type="button" class="vote-btn" data-act="suspect" data-i="${i}" style="--c:${colorFor(i)}">${esc(n)}</button>`).join('')}</div>`, 'vote');
+    }
+    if (S.phase === 'reveal') {
+      const caught = S.imps.includes(S.suspect);
+      return paint(`${head(caught ? 'Erwischt!' : 'Daneben!')}<div class="card center off-big ${caught ? 'win' : ''}"><small>${caught ? `${esc(S.names[S.suspect])} war Impostor` : `${esc(S.names[S.suspect])} war es nicht`}</small>
+        <b>${S.imps.map((i) => esc(S.names[i])).join(' & ')}</b><p class="muted">${S.imps.length > 1 ? 'waren die Impostor' : 'war der Impostor'} · Das Wort: <b>${esc(S.word.w)}</b></p></div>
+        ${btn('again', 'Nächste Runde', 'big')}${endButtons(true)}`, 'reveal');
+    }
+  },
+  card(i) {
+    openCard(i, S.seen, () => {
+      const imp = S.imps.includes(i);
+      privateSheet({
+        name: S.names[i],
+        body: () => imp
+          ? `<div class="hs-role imp">${ICONS.impostor}<b>Du bist der Impostor</b>${S.opt.hint ? `<small>Tipp: ${esc(S.word.h)}</small>` : '<small>Lass dir nichts anmerken.</small>'}</div>`
+          : `<div class="hs-role"><small>Dein Wort</small><b>${esc(S.word.w)}</b><small>${esc(S.word.deck)}</small></div>`,
+        onDone: () => { if (!S.seen.includes(i)) S.seen.push(i); },
+      });
+    });
+  },
+  act(a, b) {
+    if (a === 'talk') { S.phase = 'talk'; sfx('start'); }
+    if (a === 'vote') { S.phase = 'vote'; sfx('turn'); }
+    if (a === 'suspect') { S.suspect = +b.dataset.i; S.phase = 'reveal'; const c = S.imps.includes(S.suspect); sfx(c ? 'win' : 'lose'); if (c) setTimeout(() => celebrate(document.querySelector('.off-big')), 50); }
+    if (a === 'again') ENG_IMP.round();
+  },
+};
+
+// ======================= WER FLIEGT? =======================
+const quizLevels = () => (typeof QUIZ_LEVELS !== 'undefined' ? QUIZ_LEVELS : []);
+const ENG_QUIZ = {
+  defaults: () => ({ lives: 2, levels: isSchool() ? ['schule'] : ['leicht', 'mittel'] }),
+  setupHTML() {
+    const o = S.opt;
+    return `<div class="card"><h2 style="margin:0 0 10px">Fragen</h2><div class="chips off-catchips">${quizLevels().map((l) => `<button type="button" class="off-cat${o.levels.includes(l.id) ? ' on' : ''}" data-act="level" data-id="${l.id}">${esc(l.name)}</button>`).join('')}</div>
+      ${optRow('Leben', segHTML('lives', [[1, '1'], [2, '2'], [3, '3']], o.lives))}</div>`;
+  },
+  check() { return S.opt.levels.length ? '' : 'Bitte mindestens eine Stufe wählen.'; },
+  start() { Object.assign(S, { phase: 'ask', lives: S.names.map(() => S.opt.lives), turn: 0, used: [], showA: false, last: null }); ENG_QUIZ.nextQ(); },
+  nextQ() {
+    let pool = QUIZ.filter((q) => S.opt.levels.includes(q.d) && !S.used.includes(q.q));
+    if (!pool.length) { S.used = []; pool = QUIZ.filter((q) => S.opt.levels.includes(q.d)); }
+    S.q = pick(pool); S.used.push(S.q.q); S.showA = false;
+  },
+  alive: () => S.lives.map((l, i) => (l > 0 ? i : -1)).filter((i) => i >= 0),
+  view() {
+    const hearts = `<div class="off-lives">${S.names.map((n, i) => `<span class="${S.lives[i] > 0 ? '' : 'out'}${i === S.turn && S.phase === 'ask' ? ' turn' : ''}" style="--c:${colorFor(i)}"><b>${esc(n)}</b><i>${'♥'.repeat(S.lives[i])}${'♡'.repeat(Math.max(0, S.opt.lives - S.lives[i]))}</i></span>`).join('')}</div>`;
+    if (S.phase === 'ask') {
+      return paint(`${head(`Frage an ${esc(S.names[S.turn])}`)}${hearts}<div class="card off-q">${esc(S.q.q)}</div>
+        <div class="off-sol${S.showA ? ' on' : ''}" data-act="sol">${S.showA ? `<small>Lösung</small><b>${esc(S.q.a)}</b>` : 'Lösung zeigen (nur Moderator)'}</div>
+        <div class="off-judge">${btn('wrong', `${glyph('x')}Falsch`, 'danger')}${btn('right', `${glyph('check')}Richtig`, 'ok')}</div>`, `ask-${S.used.length}`);
+    }
+    if (S.phase === 'out') {
+      return paint(`${head(`${esc(S.names[S.last])} fliegt!`)}${hearts}<div class="card center off-big"><small>Richtige Antwort</small><b>${esc(S.q.a)}</b></div>${btn('cont', 'Weiter', 'big')}`, 'out');
+    }
+    if (S.phase === 'end') {
+      const w = ENG_QUIZ.alive()[0];
+      return paint(`${head('Gewonnen!')}<div class="card center off-big win"><small>Als Letzte(r) übrig</small><b>${esc(S.names[w] ?? '–')}</b></div>${endButtons()}`, 'end');
+    }
+  },
+  advance() {
+    const alive = ENG_QUIZ.alive();
+    if (alive.length <= 1) { S.phase = 'end'; sfx('win'); setTimeout(() => celebrate(document.querySelector('.off-big')), 60); return; }
+    let t = S.turn;
+    do t = (t + 1) % S.names.length; while (S.lives[t] <= 0);
+    S.turn = t; S.phase = 'ask'; ENG_QUIZ.nextQ();
+  },
+  act(a) {
+    if (a === 'sol') { S.showA = !S.showA; return; }
+    if (a === 'right') { sfx('right'); buzz(20); ENG_QUIZ.advance(); }
+    if (a === 'wrong') {
+      sfx('wrong'); buzz([40, 30, 40]);
+      S.lives[S.turn]--;
+      if (S.lives[S.turn] <= 0) { S.last = S.turn; S.phase = 'out'; sfx('lose', 0.3); } else ENG_QUIZ.advance();
+    }
+    if (a === 'cont') ENG_QUIZ.advance();
+  },
+};
+
+// ======================= WER IST DER SPIELER? =======================
+const ENG_CAREER = {
+  defaults: () => ({ rounds: 10, auto: false }),
+  setupHTML() {
+    const o = S.opt;
+    return `<div class="card">${optRow('Runden', segHTML('rounds', [[5, '5'], [10, '10'], [20, '20']], o.rounds))}${optRow('Nächste Station', segHTML('auto', [['false', 'Antippen'], ['true', 'Automatisch (8 s)']], String(o.auto)))}</div>`;
+  },
+  start() { Object.assign(S, { phase: 'clue', pool: shuffle(CAREERS.map((_, i) => i)).slice(0, S.opt.rounds), k: 0, step: 1, score: S.names.map(() => 0), solved: null }); },
+  view() {
+    const c = CAREERS[S.pool[S.k]];
+    const total = c.stints.length;
+    const list = c.stints.slice(0, S.phase === 'clue' ? S.step : total).map((st) => `<li${st.loan ? ' class="loan"' : ''}><span>${esc(st.years || '')}</span><b>${esc(st.club)}</b>${st.loan ? '<small>Leihe</small>' : ''}</li>`).join('');
+    const board = `<div class="off-score">${S.names.map((n, i) => `<span style="--c:${colorFor(i)}"><b>${esc(n)}</b><i>${S.score[i]}</i></span>`).join('')}</div>`;
+    if (S.phase === 'clue') {
+      return paint(`${head(`Spieler ${S.k + 1} von ${S.pool.length}`, `${esc(c.pos)} · Station ${S.step} von ${total}`)}${board}<ol class="off-career">${list}</ol>
+        <div class="off-judge">${S.step < total ? btn('more', 'Nächste Station', 'ghost') : ''}${btn('guess', `${glyph('check')}Erraten!`, 'ok')}</div>
+        <div class="toolbar" style="justify-content:center">${btn('reveal', 'Auflösen (niemand weiß es)', 'ghost small')}</div>`, `clue-${S.k}`);
+    }
+    if (S.phase === 'solved') {
+      return paint(`${head(esc(c.name), `${esc(c.pos)} · ${esc(c.nation)}`)}${board}${S.solved != null ? `<div class="card center off-big win"><small>Erraten von</small><b>${esc(S.names[S.solved])}</b><p class="muted">+${S.gain} Punkte</p></div>` : ''}<ol class="off-career">${list}</ol>
+        ${btn('nextc', S.k + 1 < S.pool.length ? 'Nächster Spieler' : 'Zum Ergebnis', 'big')}`, `solved-${S.k}`);
+    }
+    if (S.phase === 'end') {
+      return paint(`${head('Endstand')}<div class="card">${scoreboardHTML(S.names, S.names.map((_, i) => ({ name: i, pts: S.score[i] })).sort((a, b) => b.pts - a.pts))}</div>${endButtons()}`, 'end');
+    }
+  },
+  act(a) {
+    const c = CAREERS[S.pool[S.k]];
+    if (a === 'more' && S.step < c.stints.length) { S.step++; sfx('flip'); }
+    if (a === 'reveal') { S.solved = null; S.phase = 'solved'; sfx('reveal'); }
+    if (a === 'guess') {
+      appDialog({ title: 'Wer hat ihn erraten?', actions: [...S.names.map((n, i) => ({ id: i, label: n, kind: 'ghost' })), { id: null, label: 'Abbrechen', kind: 'ghost' }] }).then((i) => {
+        if (i == null) return;
+        S.solved = i; S.gain = Math.max(1, c.stints.length - S.step + 1); S.score[i] += S.gain; S.phase = 'solved';
+        sfx('right'); save(); render(); setTimeout(() => celebrate(document.querySelector('.off-big')), 60);
+      });
+      return;
+    }
+    if (a === 'nextc') { if (S.k + 1 < S.pool.length) { S.k++; S.step = 1; S.solved = null; S.phase = 'clue'; sfx('turn'); } else { S.phase = 'end'; sfx('win'); } }
+  },
+};
+let careerTimer = 0;
+setInterval(() => {
+  if (!S || S.mode !== 'career' || S.phase !== 'clue' || !S.opt.auto || document.querySelector('.app-dialog-bg')) { careerTimer = 0; return; }
+  careerTimer += 1;
+  if (careerTimer >= 8) { careerTimer = 0; const c = CAREERS[S.pool[S.k]]; if (S.step < c.stints.length) { S.step++; sfx('flip'); save(); render(); } }
+}, 1000);
+
+// ======================= QUIZ-DUELL =======================
+const DUEL_COLORS = [['Blau', '#3B82F6'], ['Rot', '#EF4444'], ['Grün', '#22C55E'], ['Gelb', '#EAB308']];
+const duelCats = () => (typeof OFFLINE_DUEL !== 'undefined' ? OFFLINE_DUEL : []);
+function duelTeamsHTML() {
+  const t = S.opt.teams;
+  return `${optRow('Anzahl Teams', segHTML('teamCount', [[2, '2'], [3, '3'], [4, '4']], t.length))}
+    <div class="off-teams">${t.map((name, i) => `<label class="off-team" style="--c:${DUEL_COLORS[i][1]}"><span class="sw"></span><input type="text" data-team="${i}" maxlength="24" value="${esc(name)}" /></label>`).join('')}</div>`;
+}
+const ENG_DUEL = {
+  defaults: () => ({ teams: ['Team Blau', 'Team Rot'] }),
+  check() { return duelCats().length >= 5 ? '' : 'Die Quiz-Inhalte sind noch nicht geladen – einmal online öffnen.'; },
+  start() {
+    S.names = S.opt.teams.slice();
+    const cats = shuffle(duelCats()).slice(0, 5);
+    S.board = cats.map((c) => {
+      const used = new Set();
+      return { name: c.name, color: c.color, cells: [1, 2, 3, 4, 5].map((lvl) => {
+        let q = shuffle(c.qs.filter((x) => x.l === lvl && !used.has(x.q)))[0] || shuffle(c.qs.filter((x) => !used.has(x.q)))[0];
+        used.add(q.q);
+        return { q: q.q, a: q.a, x: q.x, v: lvl * 100, by: -1, done: false };
+      }) };
+    });
+    Object.assign(S, { phase: 'board', turn: 0, scores: S.names.map(() => 0), cur: null, showA: false, wrongOnce: false });
+  },
+  view() {
+    const scores = `<div class="off-score">${S.names.map((n, i) => `<span class="${i === S.turn ? 'turn' : ''}" style="--c:${DUEL_COLORS[i][1]}"><b>${esc(n)}</b><i>${S.scores[i]}</i></span>`).join('')}</div>`;
+    if (S.phase === 'board') {
+      return paint(`${scores}<div class="off-turn" style="--c:${DUEL_COLORS[S.turn][1]}"><b>${esc(S.names[S.turn])}</b> ist am Zug</div>
+        <div class="off-board">${S.board.map((c) => `<div class="ob-h" style="--cc:${c.color}">${esc(c.name)}</div>`).join('')}
+        ${[0, 1, 2, 3, 4].map((r) => S.board.map((c, ci) => { const x = c.cells[r]; return `<button type="button" class="ob-c${x.done ? ' done' : ''}" data-act="cell" data-c="${ci}" data-r="${r}" ${x.done ? 'disabled' : ''} style="${x.by >= 0 ? `--tc:${DUEL_COLORS[x.by][1]}` : ''}">${x.done ? '' : x.v}</button>`; }).join('')).join('')}</div>`, 'board');
+    }
+    if (S.phase === 'q') {
+      const c = S.board[S.cur.c], x = c.cells[S.cur.r];
+      const steal = S.wrongOnce;
+      return paint(`${scores}<div class="card off-dq" style="--cc:${c.color}"><div class="odq-h"><span>${esc(c.name)}</span><b>${x.v}</b></div><div class="odq-q">${esc(x.q)}</div></div>
+        <div class="off-sol${S.showA ? ' on' : ''}" data-act="sol">${S.showA ? `<small>Lösung</small><b>${esc(x.a)}</b>${x.x ? `<span>${esc(x.x)}</span>` : ''}` : 'Lösung zeigen (nur Moderator)'}</div>
+        ${steal ? `<div class="sec-label center">Falsch! Wer klaut?</div><div class="off-votes">${S.names.map((n, i) => (i === S.turn ? '' : `<button type="button" class="vote-btn" data-act="steal" data-i="${i}" style="--c:${DUEL_COLORS[i][1]}">${esc(n)} richtig</button>`)).join('')}<button type="button" class="vote-btn" data-act="steal" data-i="-1">Niemand</button></div>`
+        : `<div class="off-turn" style="--c:${DUEL_COLORS[S.turn][1]}"><b>${esc(S.names[S.turn])}</b> antwortet</div><div class="off-judge">${btn('dwrong', `${glyph('x')}Falsch`, 'danger')}${btn('dright', `${glyph('check')}Richtig`, 'ok')}</div>`}`, `q-${S.cur.c}-${S.cur.r}`);
+    }
+    if (S.phase === 'end') {
+      const order = S.names.map((_, i) => i).sort((a, b) => S.scores[b] - S.scores[a]);
+      return paint(`${head('Endstand')}<div class="card center off-big win" style="--c:${DUEL_COLORS[order[0]][1]}"><small>Gewinner</small><b>${esc(S.names[order[0]])}</b><p class="muted">${S.scores[order[0]]} Punkte</p></div>
+        <div class="card">${order.map((i, k) => `<div class="off-hist"><span>${k + 1}. ${esc(S.names[i])}</span><b>${S.scores[i]}</b></div>`).join('')}</div>${endButtons()}`, 'end');
+    }
+  },
+  finish(winner) {
+    const x = S.board[S.cur.c].cells[S.cur.r];
+    x.done = true; x.by = winner;
+    if (winner >= 0) S.scores[winner] += x.v;
+    S.turn = (S.turn + 1) % S.names.length;
+    S.cur = null; S.wrongOnce = false; S.showA = false;
+    S.phase = S.board.every((c) => c.cells.every((y) => y.done)) ? 'end' : 'board';
+    if (S.phase === 'end') { sfx('win', 0.4); setTimeout(() => celebrate(document.querySelector('.off-big')), 80); }
+  },
+  act(a, b) {
+    if (a === 'cell') { S.cur = { c: +b.dataset.c, r: +b.dataset.r }; S.phase = 'q'; S.showA = false; S.wrongOnce = false; sfx('pick'); }
+    if (a === 'sol') { S.showA = !S.showA; return; }
+    if (a === 'dright') { sfx('right'); toast('Richtig!'); ENG_DUEL.finish(S.turn); }
+    if (a === 'dwrong') { sfx('wrong'); S.wrongOnce = true; if (S.names.length < 2) ENG_DUEL.finish(-1); }
+    if (a === 'steal') { const i = +b.dataset.i; if (i >= 0) { sfx('steal'); toast('Geklaut!'); } else sfx('timeup'); ENG_DUEL.finish(i); }
+  },
+};
+
+// ======================= BOMB IT =======================
+function bombTask() {
+  const B = typeof OFFLINE_BOMB !== 'undefined' ? OFFLINE_BOMB : null;
+  if (!B) return { t: 'Nenne ein Tier', s: '' };
+  const type = pick(['letter', 'letter', 'ending', 'chain', 'topic', 'topic']);
+  if (type === 'letter') { const x = pick(B.LETTER_SUBJECTS); return { t: `Nenne ${x.s} mit ${pick(x.letters.split(''))}`, s: 'Buchstabe' }; }
+  if (type === 'ending') return { t: `Nenne ein Wort, das auf „-${pick(B.ENDINGS)}“ endet`, s: 'Wortende' };
+  if (type === 'chain') { const c = pick(B.CHAINS); return { t: `Buchstaben-Kette: ${c.name}`, s: `z. B. ${c.ex}` }; }
+  const th = pick(B.THEMES); return { t: pick(th.tasks), s: th.name };
+}
+const ENG_BOMB = {
+  defaults: () => ({ rounds: 5 }),
+  setupHTML() { return `<div class="card">${optRow('Runden', segHTML('rounds', [[3, '3'], [5, '5'], [10, '10']], S.opt.rounds))}<p class="hint" style="margin:8px 0 0">Die Reihenfolge der Namen ist die Sitzordnung im Uhrzeigersinn.</p></div>`; },
+  start() { Object.assign(S, { round: 0, strikes: S.names.map(() => 0), start: Math.floor(Math.random() * S.names.length) }); ENG_BOMB.round(); },
+  round() {
+    S.round++;
+    const dur = rnd(20, 55) * 1000;
+    Object.assign(S, { phase: 'ready', holder: (S.start + S.round - 1) % S.names.length, task: bombTask(), dur, ends: 0 });
+  },
+  view() {
+    const seats = `<div class="off-seats">${S.names.map((n, i) => `<span class="${i === S.holder && S.phase !== 'end' ? 'hold' : ''}" style="--c:${colorFor(i)}"><b>${esc(n)}</b>${S.strikes[i] ? `<i>${'✹'.repeat(S.strikes[i])}</i>` : ''}</span>`).join('')}</div>`;
+    if (S.phase === 'ready') {
+      return paint(`${head(`Runde ${S.round} von ${S.opt.rounds}`)}<div class="card off-task"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
+        <p class="center muted">${esc(S.names[S.holder])} beginnt. Antworten, dann weitergeben – niemand weiß, wann es knallt.</p>${btn('light', 'Zünden!', 'big')}${seats}`, `ready-${S.round}`);
+    }
+    if (S.phase === 'live') {
+      return paint(`<div class="card off-task small"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
+        <div class="off-bomb" id="offBomb"><img src="/logos/bomb.svg" alt="" /></div>
+        <div class="off-holder" style="--c:${colorFor(S.holder)}"><small>Bombe hat</small><b>${esc(S.names[S.holder])}</b></div>
+        <button type="button" class="big off-pass" data-act="pass">Weiter ➜ ${esc(S.names[(S.holder + 1) % S.names.length])}</button>${seats}`, `live-${S.round}`);
+    }
+    if (S.phase === 'boom') {
+      return paint(`<div class="off-boom"><b>BOOM!</b><span>${esc(S.names[S.holder])}</span></div>${seats}
+        ${btn('nextr', S.round < S.opt.rounds ? 'Nächste Runde' : 'Zum Ergebnis', 'big')}`, `boom-${S.round}`);
+    }
+    if (S.phase === 'end') {
+      const min = Math.min(...S.strikes);
+      const win = S.names.filter((_, i) => S.strikes[i] === min);
+      return paint(`${head('Endstand')}<div class="card center off-big win"><small>${win.length > 1 ? 'Gewinner (gleichauf)' : 'Gewinner'}</small><b>${win.map(esc).join(' & ')}</b><p class="muted">${min}× explodiert</p></div>
+        <div class="card">${S.names.map((n, i) => [n, S.strikes[i]]).sort((a, b) => a[1] - b[1]).map(([n, k]) => `<div class="off-hist"><span>${esc(n)}</span><b>${k}× BOOM</b></div>`).join('')}</div>${endButtons()}`, 'end');
+    }
+  },
+  act(a) {
+    if (a === 'light') { S.phase = 'live'; S.ends = Date.now() + S.dur; sfx('ignite'); buzz(30); }
+    if (a === 'pass') { S.holder = (S.holder + 1) % S.names.length; sfx('pass'); buzz(15); }
+    if (a === 'nextr') { if (S.round < S.opt.rounds) ENG_BOMB.round(); else { S.phase = 'end'; sfx('win'); setTimeout(() => celebrate(document.querySelector('.off-big')), 60); } }
+  },
+};
+// Geheimer Zünder: läuft im Hintergrund, Zischen wird schneller, Zeit wird nie angezeigt
+let bombTick = 0;
+function bombLoop(on) {
+  clearInterval(bombTick);
+  if (!on) { try { arenaSfx.fuse(false); } catch {} return; }
+  bombTick = setInterval(() => {
+    if (!S || S.mode !== 'bomb' || S.phase !== 'live') { bombLoop(false); return; }
+    const left = S.ends - Date.now();
+    const heat = Math.min(1, Math.max(0, 1 - left / S.dur));
+    try { arenaSfx.fuse(true, heat); } catch {}
+    const el = $('offBomb');
+    if (el) el.style.setProperty('--heat', heat.toFixed(2));
+    if (left <= 0) {
+      bombLoop(false);
+      S.strikes[S.holder]++; S.phase = 'boom'; save();
+      sfx('boom'); buzz([200, 80, 300]);
+      document.body.classList.add('off-shake'); setTimeout(() => document.body.classList.remove('off-shake'), 600);
+      render();
+    }
+  }, 200);
+}
+
+const ENGINES = { vote: ENG_VOTE, said: ENG_SAID, impostor: ENG_IMP, quiz: ENG_QUIZ, career: ENG_CAREER, duel: ENG_DUEL, bomb: ENG_BOMB };
+const endButtons = (minor) => `<div class="toolbar off-endbar">${minor ? '' : btn('replay', 'Nochmal', 'small')}${btn('setup', 'Einstellungen', 'ghost small')}${btn('hub', 'Anderes Spiel', 'ghost small')}</div>`;
+
+// ---------- Eingaben ----------
+APP.addEventListener('submit', (e) => {
+  const f = e.target.closest('[data-form="name"]');
+  if (!f) return;
+  e.preventDefault();
+  addName($('offName').value);
+});
+APP.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.team != null && S) { S.opt.teams[+t.dataset.team] = t.value; save(); }
+  if (t.id === 'offOwn' && S) { S.opt.own = t.value; save(); }
+});
+APP.addEventListener('click', async (e) => {
+  const seg = e.target.closest('[data-seg] [data-v]');
+  if (seg && S) {
+    const k = seg.parentElement.dataset.seg, v = seg.dataset.v;
+    if (k === 'teamCount') { const n = +v; S.opt.teams = Array.from({ length: n }, (_, i) => S.opt.teams[i] || `Team ${DUEL_COLORS[i][0]}`); }
+    else S.opt[k] = v === 'true' ? true : v === 'false' ? false : (isNaN(+v) ? v : +v);
+    sfx('tap'); save(); render(); return;
+  }
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'pick') { sfx('select'); newGame(b.dataset.m); return; }
+  if (a === 'hub') { if (S && !['setup', 'end'].includes(S.phase) && !(await appConfirm('Laufendes Spiel beenden?'))) return; S = null; save(); render(); return; }
+  if (!S) return;
+  const G = ENGINES[S.mode];
+  if (a === 'rmname') { S.names.splice(+b.dataset.i, 1); store.set(NAMES_KEY, S.names); save(); render(); return; }
+  const toggle = (key, id) => { const l = S.opt[key]; S.opt[key] = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; sfx('tap'); save(); render(); };
+  if (a === 'cat') return toggle('cats', b.dataset.id);
+  if (a === 'deck') return toggle('decks', b.dataset.id);
+  if (a === 'level') return toggle('levels', b.dataset.id);
+  if (a === 'start') {
+    const min = OFF_GAMES[S.mode].min;
+    if (S.mode === 'duel') { S.opt.teams = S.opt.teams.map((t, i) => t.trim() || `Team ${DUEL_COLORS[i][0]}`); }
+    else if (S.names.length < min) { $('offErr').textContent = `Bitte mindestens ${min} Namen eintragen.`; sfx('error'); return; }
+    const err = G.check ? G.check() : '';
+    if (err) { $('offErr').textContent = err; sfx('error'); return; }
+    G.start(); sfx('start'); save(); render(); return;
+  }
+  if (a === 'replay') { G.start(); sfx('start'); save(); render(); return; }
+  if (a === 'setup') { S.phase = 'setup'; if (S.mode === 'duel') S.names = savedNames(); save(); render(); return; }
+  if (a === 'card') { G.card(+b.dataset.i); return; }
+  G.act(a, b);
+  save(); render();
+});
+$('offMenu').onclick = async () => {
+  const pick2 = await appDialog({ title: 'Menü', actions: [
+    ...(S && S.phase !== 'setup' ? [{ id: 'end', label: 'Spiel beenden', kind: 'ghost' }] : []),
+    { id: 'hub', label: 'Offline-Spiele', kind: 'ghost' }, { id: 'online', label: 'Online spielen (mehrere Handys)', kind: 'ghost' }, { id: null, label: 'Schließen', kind: 'primary' }] });
+  if (pick2 === 'end' && (await appConfirm('Spiel wirklich beenden?'))) { S.phase = 'setup'; save(); render(); }
+  if (pick2 === 'hub') { S = null; save(); render(); }
+  if (pick2 === 'online') location.href = '/';
+};
+
+// ---------- Start ----------
+// ?m=duel öffnet direkt die Einrichtung dieses Spiels (aus der Startseite „Offline auf einem Gerät“)
+{
+  const m = MODE_MAP[new URLSearchParams(location.search).get('m')];
+  const own = new URLSearchParams(location.search).get('m') === 'open';
+  if (m && !(S && S.mode === m && S.phase !== 'setup')) newGame(m, m === 'vote' ? { src: own ? 'own' : 'cats' } : null);
+  else render();
+  history.replaceState(null, '', '/offline.html');
+}

@@ -309,6 +309,10 @@
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
+<script>
+  // Ohne Netz (Live-Verbindung nicht ladbar): direkt zu den Offline-Spielen auf einem Gerät
+  if (typeof io === 'undefined') location.replace('/offline.html');
+</script>
 <script src="common.js"></script>
 <script src="arena-sound.js"></script>
 <script src="duel-sound.js"></script>

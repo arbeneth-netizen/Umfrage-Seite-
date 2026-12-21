@@ -55,6 +55,17 @@ app.get('/api/duel/catalog', (req, res) => res.set('Cache-Control', 'no-cache').
 setTimeout(() => crests.fillMissing(), 5000).unref();
 
 // QR-Code als SVG für den Beitritts-Link
+// Offline-Inhalte (Bomb It + Quiz-Duell ohne Bilder) als ein Skript – der Service Worker legt es beim ersten Besuch ab
+let offlineDataJs = null;
+app.get('/offline-data.js', (req, res) => {
+  if (!offlineDataJs) {
+    const t = require('./bomb-tasks');
+    const duelCats = duelBank.BANK.map((c) => ({ id: c.id, name: c.name, color: c.color, qs: c.questions.filter((q) => (q.type || 'text') === 'text').map((q) => ({ l: q.lvl, q: q.q, a: q.a, x: q.x || '' })) })).filter((c) => c.qs.length >= 5);
+    offlineDataJs = `// automatisch erzeugt – Inhalte für den Offline-Modus\nconst OFFLINE_BOMB = ${JSON.stringify({ LETTER_SUBJECTS: t.LETTER_SUBJECTS, ENDINGS: t.ENDINGS, CHAINS: t.CHAINS, THEMES: t.THEMES })};\nconst OFFLINE_DUEL = ${JSON.stringify(duelCats)};\n`;
+  }
+  res.type('application/javascript').set('Cache-Control', 'no-cache').send(offlineDataJs);
+});
+
 app.get('/qr.svg', async (req, res) => {
   const text = String(req.query.u || '').slice(0, 500);
   if (!text) return res.status(400).end();

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de" data-skin="arena">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Offline spielen – Votum</title>
+  <meta name="theme-color" content="#F2EEFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#07051A" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <script>
+    (function () { try {
+      var q = new URLSearchParams(location.search), r = document.documentElement;
+      var t = q.get('theme') || localStorage.getItem('votum-theme');
+      if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
+    } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="arena.css" />
+  <link rel="stylesheet" href="offline.css" />
+</head>
+<body class="off">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="/" id="offHome"><span id="logoMark"></span>votum</a>
+    <span class="grow"></span>
+    <span class="pill off-pill"><span class="off-dot"></span>Offline · ein Gerät</span>
+    <button class="icon-only" id="offMenu" aria-label="Menü"></button>
+  </div>
+</header>
+<main class="wrap narrow" id="app"></main>
+
+<script src="common.js"></script>
+<script src="arena-sound.js"></script>
+<script src="questions.js"></script>
+<script src="questions-more.js"></script>
+<script src="decks.js"></script>
+<script src="quiz-more.js"></script>
+<script src="quiz-more2.js"></script>
+<script src="quiz-more3.js"></script>
+<script src="quiz-more4.js"></script>
+<script src="quiz-school.js"></script>
+<script src="quiz-sprache.js"></script>
+<script src="quiz-more5.js"></script>
+<script src="quiz.js"></script>
+<script src="careers-more.js"></script>
+<script src="careers.js"></script>
+<script src="offline-data.js"></script>
+<script src="offline.js"></script>
+</body>
+</html>
