@@ -2,7 +2,7 @@
 <html lang="de" data-skin="arena">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Votum – Partyspiele für eure Runde</title>
   <meta name="description" content="Anonyme Live-Abstimmung, Wer hat's gesagt? und Impostor – für eure Gruppe am Handy." />
   <meta name="theme-color" content="#F2EEFF" media="(prefers-color-scheme: light)" />
@@ -177,28 +177,37 @@
   <!-- ============ EINSTELLUNGEN ============ -->
   <section id="settings" class="view hidden">
     <h1 class="page-title">Einstellungen</h1>
-    <p class="sub">Gilt für alle Spiele auf diesem Gerät.</p>
 
-    <div class="panel">
+    <div class="panel set-group">
+      <div class="sec-label">Profil</div>
+      <div class="profile-row">
+        <span class="profile-av" id="profAv"></span>
+        <label class="profile-name"><span class="muted">Dein Name</span>
+          <input type="text" id="profName" maxlength="24" autocomplete="nickname" placeholder="Wie heißt du?" /></label>
+      </div>
+      <div class="av-colors" id="profColors" role="radiogroup" aria-label="Farbe"></div>
+      <p class="hint keep" style="margin:10px 0 0">Wird beim Beitreten automatisch eingetragen.</p>
+    </div>
+
+    <div class="panel set-group">
       <div class="sec-label">Darstellung</div>
       <div class="theme-pick" id="themePick">
         <button type="button" class="theme-opt" data-theme-set="light"><span class="theme-swatch sw-light"></span>Hell</button>
         <button type="button" class="theme-opt" data-theme-set="dark"><span class="theme-swatch sw-dark"></span>Dunkel</button>
         <button type="button" class="theme-opt" data-theme-set="auto"><span class="theme-swatch sw-auto"></span>Automatisch</button>
       </div>
+      <div class="setting"><span class="txt"><b>Schriftgröße</b></span>
+        <div class="segmented" data-pref="font"><button type="button" data-v="m">Normal</button><button type="button" data-v="l">Groß</button><button type="button" data-v="xl">Sehr groß</button></div></div>
+      <div class="setting"><span class="txt"><b>Animationen</b></span>
+        <div class="segmented" data-pref="motion"><button type="button" data-v="full">Alle</button><button type="button" data-v="calm">Reduziert</button></div></div>
     </div>
 
-
-    <div class="panel">
-      <div class="sec-label">Spielablauf</div>
-      <label class="setting"><span class="txt"><b>Dieses Gerät spielt mit</b><span>Standard für neue Spiele. Im Spiel jederzeit oben über „Mitspielen“ umschaltbar.</span></span>
-        <span class="switch"><input type="checkbox" data-set="hostPlays" /><span></span></span></label>
-      <label class="setting"><span class="txt"><b>Ergebnis automatisch zeigen</b><span>Sobald alle abgestimmt haben.</span></span>
-        <span class="switch"><input type="checkbox" data-set="autoReveal" /><span></span></span></label>
-      <label class="setting"><span class="txt"><b>Aussagen automatisch ziehen</b><span>„Wer hat’s gesagt?“: sobald alle geschrieben haben.</span></span>
-        <span class="switch"><input type="checkbox" data-set="autoDraw" /><span></span></span></label>
-      <label class="setting"><span class="txt"><b>Spieler dürfen Fragen einreichen</b><span>„Wer hat’s gesagt?“: eigene Meinungsfragen in der Lobby.</span></span>
-        <span class="switch"><input type="checkbox" data-set="allowSubmit" /><span></span></span></label>
+    <div class="panel set-group">
+      <div class="sec-label">Bedienung</div>
+      <label class="setting"><span class="txt"><b>Erfahrenenmodus</b><span>Keine Einführungen und Erklärtexte – nur das Nötigste.</span></span>
+        <span class="switch"><input type="checkbox" data-pref-bool="expert" /><span></span></span></label>
+      <label class="setting"><span class="txt"><b>Schulmodus</b><span>Ruhigere Darstellung, gut lesbare Schrift, nur altersgerechte Fragen.</span></span>
+        <span class="switch"><input type="checkbox" data-pref-bool="school" /><span></span></span></label>
     </div>
 
     <div class="panel">
@@ -327,6 +336,8 @@
           <div class="segmented" id="perRound"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
         <label class="setting"><span class="txt"><b>Spieler reichen Fragen ein</b></span>
           <span class="switch"><input type="checkbox" id="setupAllowSubmit" /><span></span></span></label>
+        <label class="setting"><span class="txt"><b>Aussagen automatisch ziehen</b><span>Sobald alle geschrieben haben.</span></span>
+          <span class="switch"><input type="checkbox" data-set="autoDraw" /><span></span></span></label>
       </div>
       <div id="optImp" class="hidden">
         <div class="setting"><span class="txt"><b>Impostor</b></span>
@@ -334,6 +345,8 @@
         <div class="setting"><span class="txt"><b>Hinweise für Impostor</b><span id="hintInfo"></span></span>
           <div class="segmented" id="hintSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="1">Leicht</button><button type="button" data-n="2">Mittel</button><button type="button" data-n="3">Schwer</button></div></div>
       </div>
+      <label class="setting" id="autoRevealRow"><span class="txt"><b>Ergebnis automatisch zeigen</b><span>Sobald alle abgestimmt haben.</span></span>
+        <span class="switch"><input type="checkbox" data-set="autoReveal" /><span></span></span></label>
       <label class="setting" id="hostPlaysRow"><span class="txt"><b>Ich spiele auf diesem Gerät mit</b></span>
         <span class="switch"><input type="checkbox" id="setupHostPlays" /><span></span></span></label>
     </div>
@@ -878,13 +891,28 @@ function show(id) {
 $('logo').onclick = (e) => { e.preventDefault(); show('home'); };
 
 function startSetup(mode) { cfg.mode = mode; save(); renderSetup(); show('setup'); }
-for (const b of document.querySelectorAll('.tile')) b.onclick = () => startSetup(b.dataset.mode);
+// Läuft schon ein Spiel? Eigenes App-Pop-up statt Browser-Dialog
+async function openSetup(mode) {
+  closeMenu();
+  if (session && state && state.phase !== 'end') {
+    const pick = await appDialog({
+      title: 'Es läuft schon ein Spiel',
+      text: `${MODES[state.mode]?.name || 'Spiel'} · Code ${state.code}`,
+      actions: [{ id: 'open', label: 'Laufendes Spiel öffnen', kind: 'primary' }, { id: 'new', label: 'Neues Spiel einrichten', kind: 'ghost' }],
+    });
+    if (pick === 'open') { show('game'); return; }
+    if (pick !== 'new') return;
+  }
+  if (typeof arenaSfx !== 'undefined') arenaSfx.play('select');
+  startSetup(mode);
+}
+for (const b of document.querySelectorAll('.tile')) b.onclick = () => openSetup(b.dataset.mode);
 // Hilfe: jedes Spiel mit derselben Erklär-Struktur (Kurz · So funktioniert's · Regeln)
 $('helpGames').innerHTML = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel', 'bomb'].map((m) => `<article class="panel help-game" style="--accent: var(--mc-${m})">
   <div class="help-game-head"><img class="help-logo" src="/logos/${m}.svg" alt="" width="48" height="48" /><div><h2>${esc(GAME_INFO[m].title)}</h2><span class="muted">${esc(GAME_INFO[m].players)}</span></div>
   <button type="button" class="small" data-start="${m}">Spielen</button></div>
   ${howToHTML(m)}</article>`).join('');
-$('helpGames').onclick = (e) => { const b = e.target.closest('[data-start]'); if (b) startSetup(b.dataset.start); };
+$('helpGames').onclick = (e) => { const b = e.target.closest('[data-start]'); if (b) openSetup(b.dataset.start); };
 // Vergleichsansicht: ?view=setup&m=career | settings | help öffnet direkt diese Seite (nur Anzeige, nichts wird gespeichert)
 {
   const v = LOOK_Q.get('view');
@@ -929,10 +957,7 @@ $('drawerBg').onclick = closeMenu;
 $('navGame').onclick = () => show('game');
 for (const b of document.querySelectorAll('[data-nav]')) b.onclick = () => { if (b.dataset.nav === 'settings') renderSettings(); show(b.dataset.nav); };
 for (const b of document.querySelectorAll('.nav-item[data-newmode]')) {
-  b.onclick = () => {
-    if (session && state && state.phase !== 'end' && !confirm('Es läuft noch ein Spiel. Trotzdem ein neues einrichten? (Das laufende kannst du über das Menü wieder öffnen.)')) return;
-    startSetup(b.dataset.newmode);
-  };
+  b.onclick = () => openSetup(b.dataset.newmode);
 }
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
@@ -942,12 +967,30 @@ $('navInstall').onclick = () => {
 };
 
 // ---------- Einstellungen ----------
+const AV_COLORS = ['#8B5CF6', '#FF4D9D', '#3B82F6', '#14B8A6', '#22C55E', '#F59E0B', '#FB923C', '#EF4444'];
 function renderSettings() {
   for (const i of document.querySelectorAll('[data-set]')) i.checked = !!cfg.settings[i.dataset.set];
+  const p = getPrefs();
+  if (document.activeElement !== $('profName')) $('profName').value = p.name;
+  const col = p.color >= 0 ? AV_COLORS[p.color % AV_COLORS.length] : 'var(--brand)';
+  $('profAv').style.background = col;
+  $('profAv').textContent = (p.name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+  $('profColors').innerHTML = AV_COLORS.map((c, i) => `<button type="button" role="radio" aria-checked="${p.color === i}" aria-label="Farbe ${i + 1}" class="av-color${p.color === i ? ' on' : ''}" data-c="${i}" style="--c:${c}"></button>`).join('');
+  for (const g of document.querySelectorAll('[data-pref]')) for (const b of g.children) b.classList.toggle('on', b.dataset.v === p[g.dataset.pref]);
+  for (const i of document.querySelectorAll('[data-pref-bool]')) i.checked = !!p[i.dataset.prefBool];
   const n = archive.reduce((a, x) => a + x.questions.length, 0);
   $('dataInfo').textContent = `Archiv: ${archive.filter((x) => x.questions.length).length} Sessions · ${n} Fragen · ${cfg.names.length} Namen · ${cfg.decks.custom.length} eigene Decks · ${quizSeen.size} Quizfragen schon gespielt`;
 }
 for (const i of document.querySelectorAll('[data-set]')) i.onchange = () => { cfg.settings[i.dataset.set] = i.checked; save(); };
+$('profName').oninput = () => { setPrefs({ name: $('profName').value.trim().slice(0, 24) }); renderSettings(); };
+$('profColors').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { setPrefs({ color: +b.dataset.c }); renderSettings(); } };
+for (const g of document.querySelectorAll('[data-pref]')) g.onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { setPrefs({ [g.dataset.pref]: b.dataset.v }); renderSettings(); } };
+for (const i of document.querySelectorAll('[data-pref-bool]')) i.onchange = () => {
+  setPrefs({ [i.dataset.prefBool]: i.checked });
+  renderSettings();
+  if (i.dataset.prefBool === 'school' && i.checked) toast('Schulmodus an – nur altersgerechte Fragen');
+  if (typeof rerenderHowtos === 'function') rerenderHowtos();
+};
 $('exportData').onclick = () => {
   const blob = new Blob([JSON.stringify({ app: 'votum', version: 2, setup: cfg, archive, crests: crestImgs }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -965,7 +1008,7 @@ $('importFile').onchange = async () => {
     for (const sess of data.archive || []) if (!archive.some((x) => x.id === sess.id)) archive.push(sess);
     archive.sort((a, b) => b.date - a.date);
     saveArchive();
-    if (data.setup && confirm('Auch Namen, Fragen, Decks und Einstellungen aus der Sicherung übernehmen?')) {
+    if (data.setup && (await appConfirm('Auch Namen, Fragen, Decks und Einstellungen aus der Sicherung übernehmen?'))) {
       cfg = Object.assign(cfg, data.setup); save(); $('title').value = cfg.title; renderNames(); renderSetup();
     }
     if (data.crests && typeof data.crests === 'object') { Object.assign(crestImgs, data.crests); saveCrestImgs(); }
@@ -974,10 +1017,10 @@ $('importFile').onchange = async () => {
   $('importFile').value = '';
   renderSettings();
 };
-$('clearSeen').onclick = () => { if (confirm('Alle Quizfragen wieder als „neu“ markieren?')) { quizSeen = new Set(); saveSeen(); renderSettings(); toast('Zurückgesetzt'); } };
-$('clearArchive').onclick = () => { if (confirm('Wirklich das komplette Archiv löschen?')) { archive = []; saveArchive(); renderSettings(); toast('Archiv geleert'); } };
-$('resetAll').onclick = () => {
-  if (!confirm('Alles zurücksetzen? Namen, Fragen, Decks, Wappen, Archiv und Einstellungen werden gelöscht.')) return;
+$('clearSeen').onclick = async () => { if ((await appConfirm('Alle Quizfragen wieder als „neu“ markieren?'))) { quizSeen = new Set(); saveSeen(); renderSettings(); toast('Zurückgesetzt'); } };
+$('clearArchive').onclick = async () => { if ((await appConfirm('Wirklich das komplette Archiv löschen?'))) { archive = []; saveArchive(); renderSettings(); toast('Archiv geleert'); } };
+$('resetAll').onclick = async () => {
+  if (!(await appConfirm('Alles zurücksetzen? Namen, Fragen, Decks, Wappen, Archiv und Einstellungen werden gelöscht.'))) return;
   for (const k of ['umfrage-setup', 'umfrage-archiv', 'umfrage-host', 'career-crest-img']) store.del(k);
   location.reload();
 };
@@ -994,6 +1037,8 @@ function renderSetup() {
   $('optQuiz').classList.toggle('hidden', m !== 'quiz');
   $('quizSummary').classList.toggle('hidden', m !== 'quiz');
   $('hostPlaysRow').classList.toggle('hidden', m === 'quiz' || m === 'career');
+  $('autoRevealRow').classList.toggle('hidden', !['host', 'open', 'impostor'].includes(m));
+  for (const i of document.querySelectorAll('#setup [data-set]')) i.checked = !!cfg.settings[i.dataset.set];
   $('careerSummary').classList.toggle('hidden', m !== 'career');
   $('optCareer').classList.toggle('hidden', m !== 'career');
   $('optPanel').classList.toggle('hidden', m === 'duel' || m === 'bomb');
@@ -1060,7 +1105,7 @@ let careerSeen = new Set(store.get('career-seen', []));
 // Hochgeladene Wappen liegen getrennt (größer), damit die Einstellungen nie am Speicherplatz scheitern
 const saveCrestImgs = () => {
   try { localStorage.setItem('career-crest-img', JSON.stringify(crestImgs)); return true; }
-  catch { alert('Der Speicher auf diesem Gerät ist voll – das Bild konnte nicht gespeichert werden.'); crestImgs = store.get('career-crest-img', {}); return false; }
+  catch { appAlert('Der Speicher auf diesem Gerät ist voll – das Bild konnte nicht gespeichert werden.'); crestImgs = store.get('career-crest-img', {}); return false; }
 };
 const badgeFor = (club) => ({ ...clubStyle(club), img: crestImgs[club] || cfg.career.crests[club] || (serverCrests[club] ? `/crest/${serverCrests[club]}` : '') });
 // Bilder werden einmal gesammelt geschickt (nicht pro Station), Links stecken im Wappen selbst
@@ -1091,7 +1136,7 @@ $('crestFile').onchange = () => {
   const url = URL.createObjectURL(f);
   const img = new Image();
   img.onload = () => { cropImg = img; crop = { z: 1, x: 0, y: 0 }; $('cropZoom').value = 1; $('cropTitle').textContent = cropClub; $('cropSheet').classList.remove('hidden'); drawCrop(); };
-  img.onerror = () => alert('Das Bild konnte nicht geladen werden.');
+  img.onerror = () => appAlert('Das Bild konnte nicht geladen werden.');
   img.src = url;
 };
 // Zuschneiden: Bild wird im quadratischen Rahmen verschoben und gezoomt
@@ -1166,7 +1211,7 @@ $('csSearch').oninput = renderCrests;
 $('csList').onchange = (e) => {
   const inp = e.target.closest('[data-club]'); if (!inp) return;
   const v = inp.value.trim();
-  if (v && !/^https?:\/\/\S+$/i.test(v)) { inp.value = ''; alert('Bitte einen Link mit https:// einfügen.'); return; }
+  if (v && !/^https?:\/\/\S+$/i.test(v)) { inp.value = ''; appAlert('Bitte einen Link mit https:// einfügen.'); return; }
   if (v) cfg.career.crests[inp.dataset.club] = v; else delete cfg.career.crests[inp.dataset.club];
   save();
   refreshCrestRow(inp.dataset.club);
@@ -1243,8 +1288,8 @@ $('csAuto').onclick = async () => {
   autoBusy = false; $('csAuto').disabled = false;
   renderCrests();
 };
-$('csClear').onclick = () => {
-  if (!confirm('Alle eigenen Wappen entfernen? Dann gibt es wieder die Farbschilde.')) return;
+$('csClear').onclick = async () => {
+  if (!(await appConfirm('Alle eigenen Wappen entfernen? Dann gibt es wieder die Farbschilde.'))) return;
   crestImgs = {}; cfg.career.crests = {}; saveCrestImgs(); save(); renderCrests(); $('csAutoMsg').textContent = '';
 };
 const closeCrests = () => { $('crestSheet').classList.add('hidden'); renderSetup(); };
@@ -1317,8 +1362,8 @@ function addNames(list) {
 }
 $('nameForm').onsubmit = (e) => { e.preventDefault(); addNames([$('nameInput').value]); $('nameInput').value = ''; $('nameInput').focus(); };
 $('chips').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; cfg.names.splice(+b.dataset.i, 1); save(); renderNames(); };
-$('pasteNames').onclick = () => { const t = prompt('Namen eingeben – getrennt durch Komma oder Zeilenumbruch:'); if (t) addNames(t.split(/[,\n;]/)); };
-$('clearNames').onclick = () => { if (cfg.names.length && confirm('Alle Namen löschen?')) { cfg.names = []; save(); renderNames(); } };
+$('pasteNames').onclick = async () => { const t = (await appPrompt('Namen eingeben – getrennt durch Komma oder Zeilenumbruch:')); if (t) addNames(t.split(/[,\n;]/)); };
+$('clearNames').onclick = async () => { if (cfg.names.length && (await appConfirm('Alle Namen löschen?'))) { cfg.names = []; save(); renderNames(); } };
 
 // ---------- Archiv (Daten) ----------
 let archive = store.get('umfrage-archiv', []);
@@ -1342,9 +1387,11 @@ let activeCat = null;
 
 function pool() {
   const mode = pickTarget === 'lobby' && state ? state.mode : cfg.mode;
-  return mode === 'said'
+  const P = mode === 'said'
     ? { cats: PROMPT_CATEGORIES, all: PROMPTS, sel: 'saidSelected', custom: 'saidCustom', said: true }
     : { cats: CATEGORIES, all: SUGGESTIONS, sel: 'selected', custom: 'custom', said: false };
+  if (isSchool()) { P.cats = P.cats.filter(schoolOk); P.all = P.cats.flatMap((c) => c.questions); }
+  return P;
 }
 const customs = () => cfg[pool().custom];
 const pickList = () => (pickTarget === 'lobby' ? lobbyQs : cfg[pool().sel]);
@@ -1487,7 +1534,7 @@ $('qForm').onsubmit = (e) => {
 };
 $('random10').onclick = () => addPicks(shuffle(pool().all.filter((q) => !isPicked(q))).slice(0, 10));
 $('shuffleSel').onclick = () => setPickList(shuffle(pickList().slice()));
-$('clearSel').onclick = () => { if (!pickList().length || confirm('Alle ausgewählten Fragen rausnehmen?')) setPickList([]); };
+$('clearSel').onclick = async () => { if (!pickList().length || (await appConfirm('Alle ausgewählten Fragen rausnehmen?'))) setPickList([]); };
 
 // ---------- Archiv-Fenster ----------
 let arView = null;
@@ -1534,13 +1581,13 @@ $('navArchive').onclick = () => {
 $('arClose').onclick = () => $('archive').classList.add('hidden');
 $('archive').onclick = (e) => { if (e.target === $('archive')) $('archive').classList.add('hidden'); };
 $('arBack').onclick = () => { arView = null; renderArchive(); };
-$('arBody').onclick = (e) => {
+$('arBody').onclick = async (e) => {
   const sess = e.target.closest('[data-s]');
   if (sess) { arView = sess.dataset.s; return renderArchive(); }
   const s = archive.find((x) => x.id === arView); if (!s) return;
   if (e.target.closest('#arAll')) { addPicks(s.questions.map((q) => q.t)); toast('Fragen übernommen ✓'); }
   else if (e.target.closest('#arDel')) {
-    if (!confirm(`Session „${s.title}“ aus dem Archiv löschen?`)) return;
+    if (!(await appConfirm(`Session „${s.title}“ aus dem Archiv löschen?`))) return;
     archive = archive.filter((x) => x !== s); saveArchive(); arView = null;
   } else {
     const li = e.target.closest('[data-i]'); if (!li) return;
@@ -1634,7 +1681,7 @@ function renderDecks() {
     </div>
     ${d.builtin ? '' : '<div class="toolbar"><button class="ghost small" id="dkRename">Umbenennen</button><button class="ghost small" id="dkDelete">Deck löschen</button></div>'}`;
 }
-$('dkBody').onclick = (e) => {
+$('dkBody').onclick = async (e) => {
   const sel = e.target.closest('[data-dsel]'), edit = e.target.closest('[data-dedit]');
   if (edit) { dkView = edit.dataset.dedit; return renderDecks(); }
   if (sel) {
@@ -1643,7 +1690,7 @@ $('dkBody').onclick = (e) => {
     save(); return renderDecks();
   }
   if (e.target.closest('#dkNew')) {
-    const name = prompt('Name des neuen Decks:'); if (!name || !name.trim()) return;
+    const name = (await appPrompt('Name des neuen Decks:')); if (!name || !name.trim()) return;
     const id = 'c' + Date.now();
     cfg.decks.custom.push({ id, name: name.trim().slice(0, 40), words: [] });
     cfg.decks.sel.push(id);
@@ -1659,9 +1706,9 @@ $('dkBody').onclick = (e) => {
     if (custom) custom.words = custom.words.filter((x) => x !== w);
     else cfg.decks.extra[dkView] = (cfg.decks.extra[dkView] || []).filter((x) => x !== w);
   } else if (e.target.closest('#dkRename') && custom) {
-    const n = prompt('Neuer Name:', custom.name); if (n && n.trim()) custom.name = n.trim().slice(0, 40);
+    const n = (await appPrompt('Neuer Name:', custom.name)); if (n && n.trim()) custom.name = n.trim().slice(0, 40);
   } else if (e.target.closest('#dkDelete') && custom) {
-    if (!confirm(`Deck „${custom.name}“ löschen?`)) return;
+    if (!(await appConfirm(`Deck „${custom.name}“ löschen?`))) return;
     cfg.decks.custom = cfg.decks.custom.filter((x) => x !== custom);
     cfg.decks.sel = cfg.decks.sel.filter((x) => x !== custom.id);
     dkView = null;
@@ -1694,17 +1741,18 @@ let qrFor = null;
 
 const joinUrl = (code) => `${location.origin}/play.html?r=${code}`;
 
-$('startLobby').onclick = () => {
+$('startLobby').onclick = async () => {
   $('setupErr').textContent = '';
   const m = cfg.mode;
-  const qs = isQuestionMode(m) ? cfg[pool().sel] : [];
+  let qs = isQuestionMode(m) ? cfg[pool().sel] : [];
+  if (isSchool() && qs.length) { const ok = new Set(pool().all); qs = qs.filter((q) => ok.has(q) || customs().includes(q)); }
   const selfNamed = SELF_NAMED.includes(m);
   if (!selfNamed && cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Namen eintragen.');
   if ((m === 'host' || m === 'said') && !qs.length) return ($('setupErr').textContent = 'Bitte mindestens 1 Frage auswählen.');
   if (m === 'impostor' && !wordPool().length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.');
   if (m === 'quiz' && !quizPool().length) return ($('setupErr').textContent = 'Bitte mindestens eine Fragen-Stufe auswählen.');
   if (m === 'bomb') { const e = boSetupError(); if (e) return ($('setupErr').textContent = e); }
-  if (m === 'duel' && cfg.duel?.catMode === 'manual' && !(cfg.duel.cats || []).slice(0, cfg.duel.roundCount).some((x) => x?.length) && !confirm('Du hast keine Kategorien gewählt – alle werden zufällig gezogen. Trotzdem starten?')) return;
+  if (m === 'duel' && cfg.duel?.catMode === 'manual' && !(cfg.duel.cats || []).slice(0, cfg.duel.roundCount).some((x) => x?.length) && !(await appConfirm('Du hast keine Kategorien gewählt – alle werden zufällig gezogen. Trotzdem starten?'))) return;
   const payload = {
     title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
     allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hintLevel: cfg.hintLevel,
@@ -1749,22 +1797,22 @@ $('openVoteBtn').onclick = () => send('host:openVote');
 $('xNext').onclick = () => next();
 $('nextRound').onclick = () => { $('reErr').textContent = ''; next('reErr'); };
 $('finishBtn').onclick = () => send('host:end');
-$('toVote').onclick = () => {
-  if (state.covered.length < state.alive.length && !confirm('Noch nicht alle haben verdeckt. Trotzdem abstimmen?')) return;
+$('toVote').onclick = async () => {
+  if (state.covered.length < state.alive.length && !(await appConfirm('Noch nicht alle haben verdeckt. Trotzdem abstimmen?'))) return;
   next('iErr');
 };
 $('ivSolve').onclick = () => send('host:reveal');
-$('endRoundBtn').onclick = () => { if (confirm('Runde beenden und Wort + Impostor auflösen?')) send('host:endRound'); };
+$('endRoundBtn').onclick = async () => { if ((await appConfirm('Runde beenden und Wort + Impostor auflösen?'))) send('host:endRound'); };
 $('kNext').onclick = () => { $('kErr').textContent = ''; next('kErr'); };
-$('kEnd').onclick = () => {
-  if (state.result) { if (confirm('Spiel beenden?')) send('host:end'); }
-  else if (confirm('Runde beenden und Wort + Impostor auflösen?')) send('host:endRound');
+$('kEnd').onclick = async () => {
+  if (state.result) { if ((await appConfirm('Spiel beenden?'))) send('host:end'); }
+  else if ((await appConfirm('Runde beenden und Wort + Impostor auflösen?'))) send('host:endRound');
 };
 $('roNext').onclick = () => { $('roErr').textContent = ''; next('roErr'); };
 $('roFinish').onclick = () => send('host:end');
-$('endGame').onclick = () => { if (confirm('Spiel jetzt beenden und Gesamtergebnis zeigen?')) send('host:end'); };
-$('newGame').onclick = () => {
-  if (state && state.phase !== 'end' && !confirm('Laufendes Spiel verlassen?')) return;
+$('endGame').onclick = async () => { if ((await appConfirm('Spiel jetzt beenden und Gesamtergebnis zeigen?'))) send('host:end'); };
+$('newGame').onclick = async () => {
+  if (state && state.phase !== 'end' && !(await appConfirm('Laufendes Spiel verlassen?'))) return;
   store.del('umfrage-host'); session = null; state = null; submissions = [];
   playing = false;
   renderSetup();
@@ -1775,10 +1823,10 @@ $('qrBox').onclick = openQr;
 $('showQr').onclick = openQr;
 $('rosterQr').onclick = openQr;
 // Spieler entfernen (Lobby, oder getrennte Spieler im Spiel)
-function rosterRemove(e) {
+async function rosterRemove(e) {
   const b = e.target.closest('[data-rm]'); if (!b || !state) return;
   const name = state.options[+b.dataset.rm];
-  if (!confirm(`${name} entfernen?`)) return;
+  if (!(await appConfirm(`${name} entfernen?`))) return;
   send('host:removePlayer', { name: +b.dataset.rm }, (res) => { if (res?.error) toast(res.error); });
 }
 $('claimRow').onclick = rosterRemove;
@@ -2243,16 +2291,16 @@ function renderCareer() {
       <span class="lives-ctl"><button class="ghost small icon-btn" data-sc="-1" data-n="${n}">−</button><button class="ghost small icon-btn" data-sc="1" data-n="${n}">+</button></span></div></div>`)
     .join('');
 }
-$('crTimeline').onclick = (e) => {
+$('crTimeline').onclick = async (e) => {
   const b = e.target.closest('[data-tl]'); if (!b || b.disabled) return;
   const i = +b.dataset.tl;
   const open = crinfo.unlockedIdx.includes(i);
-  if (open && !confirm('Diesen Verein wieder verstecken?')) return;
+  if (open && !(await appConfirm('Diesen Verein wieder verstecken?'))) return;
   send('host:crUnlock', { idx: i, hide: open });
 };
 $('crBuzz').onclick = (e) => { const b = e.target.closest('[data-judge]'); if (b) send('host:crJudge', { correct: b.dataset.judge === '1', name: state.buzzers[0] }); };
-$('crRevealBtn').onclick = () => { if (confirm('Auflösen, ohne dass jemand Punkte bekommt?')) send('host:crReveal'); };
-$('crNextBtn').onclick = () => { if (state.revealed || confirm('Nächster Spieler, ohne aufzulösen?')) next(); };
+$('crRevealBtn').onclick = async () => { if ((await appConfirm('Auflösen, ohne dass jemand Punkte bekommt?'))) send('host:crReveal'); };
+$('crNextBtn').onclick = async () => { if (state.revealed || (await appConfirm('Nächster Spieler, ohne aufzulösen?'))) next(); };
 $('crCrestLive').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { cfg.career.crestOnly = b.dataset.v === '1'; save(); send('host:crCrestOnly', { on: cfg.career.crestOnly }); } };
 $('crFreeAll').onclick = () => send('host:crFree', {});
 $('crLocks').onclick = (e) => { const b = e.target.closest('[data-free]'); if (b) send('host:crFree', { name: +b.dataset.free }); };
@@ -2343,16 +2391,16 @@ $('qzPlayers').onchange = (e) => {
 $('qzRight').onclick = () => send('host:mark', { correct: true, seq: qinfo?.current?.seq });
 $('qzWrong').onclick = () => send('host:mark', { correct: false, seq: qinfo?.current?.seq });
 $('qzSkip').onclick = () => send('host:skipq', { seq: qinfo?.current?.seq });
-$('qzEnd').onclick = () => { if (confirm('Runde jetzt beenden?')) send('host:quizEndRound'); };
+$('qzEnd').onclick = async () => { if ((await appConfirm('Runde jetzt beenden?'))) send('host:quizEndRound'); };
 $('qzTimerBtn').onclick = () => send('host:timer', { action: state.timer.running ? 'pause' : 'start' });
 $('qzTimerAdd').onclick = () => send('host:timer', { action: 'add', seconds: 30 });
 $('qzToVote').onclick = () => { $('qzErr').textContent = ''; next('qzErr'); };
 $('qvSolve').onclick = () => send('host:reveal');
-$('qtOptions').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b && confirm(`${state.options[+b.dataset.i]} verliert ein Leben?`)) send('host:pickLoser', { name: +b.dataset.i }); };
+$('qtOptions').onclick = async (e) => { const b = e.target.closest('[data-i]'); if (b && (await appConfirm(`${state.options[+b.dataset.i]} verliert ein Leben?`))) send('host:pickLoser', { name: +b.dataset.i }); };
 $('qlNext').onclick = () => next();
-$('qfEval').onclick = () => {
+$('qfEval').onclick = async () => {
   const done = state.finalProgress.every((n) => n >= 10);
-  if (!done && !confirm('Noch nicht beide fertig. Trotzdem auswerten?')) return;
+  if (!done && !(await appConfirm('Noch nicht beide fertig. Trotzdem auswerten?'))) return;
   next();
 };
 

@@ -2,7 +2,7 @@
 <html lang="de" data-skin="arena">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Mitspielen – Votum</title>
   <meta name="theme-color" content="#F2EEFF" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#07051A" media="(prefers-color-scheme: dark)" />
@@ -72,8 +72,8 @@
 
     <!-- Name eintragen (alle Spiele außer "Wer würde am ehesten?") -->
     <form id="vClaim" class="card name-card hidden" autocomplete="off">
-      <div class="name-ico" aria-hidden="true" data-gi="hand"></div>
-      <h2>Wie heißt du?</h2>
+      <div class="join-info" id="claimInfo"></div>
+      <h2 id="claimTitle">Wie heißt du?</h2>
       <p class="real-name">Bitte benutze deinen echten Namen!</p>
       <input type="text" id="nameField" maxlength="20" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" />
       <div class="spacer"></div>
@@ -306,8 +306,8 @@ $('menuBtn').innerHTML = ICONS.menu;
 for (const el of document.querySelectorAll('[data-ico]')) el.innerHTML = ICONS[el.dataset.ico];
 $('menuBtn').onclick = (e) => { e.stopPropagation(); $('menuPop').classList.toggle('hidden'); };
 document.addEventListener('click', (e) => { if (!e.target.closest('#menuPop')) $('menuPop').classList.add('hidden'); });
-$('mLeave').onclick = () => {
-  if (!confirm('Spiel verlassen?')) return;
+$('mLeave').onclick = async () => {
+  if (!(await appConfirm('Spiel verlassen?'))) return;
   const go = () => { location.href = '/play.html'; };
   if (socket.connected && code) { socket.emit('player:leave', {}, go); setTimeout(go, 800); } else go();
 };
@@ -316,7 +316,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inst
 $('mInstall').onclick = () => {
   $('menuPop').classList.add('hidden');
   if (installEvt) { installEvt.prompt(); installEvt = null; }
-  else alert('iPhone: In Safari auf „Teilen“ → „Zum Home-Bildschirm“.\nAndroid: Im Chrome-Menü (⋮) → „App installieren“.');
+  else appAlert('iPhone: In Safari auf „Teilen“ → „Zum Home-Bildschirm“.\nAndroid: Im Chrome-Menü (⋮) → „App installieren“.');
 };
 // Hinweis vor dem Schreiben: einmal pro Runde bestätigen
 let ackRound = null;
@@ -401,16 +401,16 @@ $('vqOptions').onclick = $('gOptions').onclick = (e) => {
   if (b) vote(+b.dataset.i);
 };
 
-const lastName = () => { try { return localStorage.getItem('umfrage-name') || ''; } catch { return ''; } };
+const lastName = () => getPrefs().name || '';
 let sendingName = false;
 function sendName(name, takeover) {
   sendingName = true;
   $('nameBtn').disabled = true;
-  socket.emit('player:name', { name, takeover }, (res) => {
+  socket.emit('player:name', { name, takeover }, async (res) => {
     sendingName = false;
     $('nameBtn').disabled = false;
     if (res?.takeover) {
-      if (confirm(`„${res.name}“ ist gerade nicht verbunden. Bist du das? Dann spielst du auf diesem Gerät weiter.`)) sendName(name, true);
+      if ((await appConfirm(`„${res.name}“ ist gerade nicht verbunden. Bist du das? Dann spielst du auf diesem Gerät weiter.`))) sendName(name, true);
       else $('claimErr').textContent = 'Wähle bitte einen anderen Namen (z. B. mit Anfangsbuchstabe des Nachnamens).';
       return;
     }
@@ -540,7 +540,13 @@ function render(s) {
   }
 
   switch (view) {
-    case 'vClaim':
+    case 'vClaim': {
+      const others = s.selfNamed ? s.options.filter((_, i) => s.presence?.[i] >= 0) : [];
+      $('claimInfo').innerHTML = `<div class="ji-code"><span>Code</span><b>${esc(s.code)}</b></div>
+        <div class="ji-game"><img src="/logos/${s.mode}.svg" alt="" width="40" height="40" /><div><b>${esc(MODES[s.mode].name)}</b><span>${s.phase === 'lobby' ? 'Wartet auf den Start' : 'Läuft schon'}</span></div></div>
+        ${others.length ? `<div class="ji-who">${others.slice(0, 8).map((n) => `<span class="ji-av" style="--c:${colorFor(s.options.indexOf(n))}" title="${esc(n)}">${esc(n.slice(0, 1).toUpperCase())}</span>`).join('')}<span class="muted">${others.length === 1 ? `${esc(others[0])} ist dabei` : `${others.length} sind dabei`}</span></div>` : ''}`;
+      $('claimTitle').textContent = me.myName == null && lastName() ? 'Beitreten als' : 'Wie heißt du?';
+    }
       $('claimHint').textContent = s.phase !== 'lobby' ? 'Das Spiel läuft schon – du steigst direkt ein.'
         : said ? 'Deine Stimmen bleiben anonym.' : '';
       $('nameCancel').classList.toggle('hidden', me.myName == null);
@@ -548,7 +554,7 @@ function render(s) {
       if (!nameFilled) {
         nameFilled = true;
         $('nameField').value = me.myName != null ? s.options[me.myName] : lastName();
-        if (!EMBED) setTimeout(() => $('nameField').focus(), 80);
+        if (!EMBED && !$('nameField').value) setTimeout(() => $('nameField').focus(), 80);
       }
       break;
     case 'vDisclaimer':

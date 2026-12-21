@@ -178,6 +178,7 @@ const GAME_INFO = {
 function howToHTML(mode, { short = true } = {}) {
   const g = GAME_INFO[mode];
   if (!g) return '';
+  if (getPrefs().expert) return `<div class="howto howto-min"><button type="button" class="ghost small howto-more" data-rules="${mode}">Spielregeln</button></div>`;
   return `<div class="howto">
     ${short ? `<p class="howto-short">${esc(g.short)}</p>` : ''}
     <div class="howto-label">So funktioniert’s</div>
@@ -356,6 +357,46 @@ function explainHTML(s) {
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
+
+// ---------- App-Dialoge (statt Browser-alert/confirm/prompt) ----------
+// appDialog liefert ein Promise: true/false bei Bestätigen, Text bzw. null bei Eingabe.
+function appDialog({ title = '', text = '', ok = 'OK', cancel = 'Abbrechen', danger = false, input = null, actions = null } = {}) {
+  return new Promise((resolve) => {
+    const prevFocus = document.activeElement;
+    const ov = document.createElement('div');
+    ov.className = 'app-dialog-bg';
+    const acts = actions || [...(cancel ? [{ id: false, label: cancel, kind: 'ghost' }] : []), { id: true, label: ok, kind: danger ? 'danger' : 'primary' }];
+    ov.innerHTML = `<div class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="adT">
+      ${title ? `<h2 id="adT">${esc(title)}</h2>` : ''}${text ? `<p${title ? '' : ' id="adT"'}>${esc(text).replace(/\n/g, '<br>')}</p>` : ''}
+      ${input ? `<input class="app-dialog-in" type="text" maxlength="${input.max || 200}" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" />` : ''}
+      <div class="app-dialog-acts">${acts.map((a, i) => `<button type="button" class="ad-btn ${a.kind || 'ghost'}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div>`;
+    const inp = ov.querySelector('input');
+    const done = (v) => {
+      ov.classList.add('out');
+      document.removeEventListener('keydown', key, true);
+      setTimeout(() => ov.remove(), 160);
+      try { prevFocus?.focus?.({ preventScroll: true }); } catch { /* egal */ }
+      resolve(v);
+    };
+    const val = (a) => (input ? (a.id === true ? inp.value : null) : a.id);
+    const key = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); done(input ? null : (actions ? null : false)); }
+      else if (e.key === 'Enter' && (input || !actions)) { e.preventDefault(); done(input ? inp.value : true); }
+    };
+    ov.addEventListener('click', (e) => {
+      const b = e.target.closest('.ad-btn');
+      if (b) done(val(acts[+b.dataset.i]));
+      else if (e.target === ov) done(input ? null : (actions ? null : false));
+    });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(ov);
+    if (typeof arenaSfx !== 'undefined') arenaSfx.play(danger ? 'warn' : 'pop');
+    setTimeout(() => (inp || ov.querySelector('.ad-btn.primary, .ad-btn.danger, .ad-btn'))?.focus(), 30);
+  });
+}
+const appConfirm = (text, o = {}) => appDialog({ text, ok: 'Ja', cancel: 'Abbrechen', ...o });
+const appAlert = (text, o = {}) => appDialog({ text, ok: 'Alles klar', cancel: null, ...o });
+const appPrompt = (text, value = '', o = {}) => appDialog({ title: text, input: { value, max: o.max || 200, placeholder: o.placeholder || '' }, ok: o.ok || 'Übernehmen' });
 
 function toast(msg) {
   const t = document.createElement('div');
@@ -671,3 +712,40 @@ new MutationObserver((list) => {
   }
 }).observe(document.documentElement, { childList: true, subtree: true });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyTheme()); else applyTheme();
+
+// Kein Pinch-Zoom (iOS ignoriert user-scalable=no) – die Schriftgröße ist in den Einstellungen wählbar
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.target.closest('.crop-box')) e.preventDefault(); }, { passive: false });
+
+// ---------- Persönliche App-Einstellungen (gelten auf diesem Gerät für die ganze App) ----------
+const PREFS_KEY = 'votum-prefs';
+const PREF_DEFAULTS = { name: '', color: -1, font: 'm', motion: 'full', expert: false, school: false };
+function getPrefs() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch { /* egal */ }
+  p = Object.assign({}, PREF_DEFAULTS, p);
+  if (!p.name) { try { p.name = localStorage.getItem('umfrage-name') || ''; } catch { /* egal */ } }
+  return p;
+}
+function setPrefs(patch) {
+  const p = Object.assign(getPrefs(), patch);
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+    if (patch.name != null) localStorage.setItem('umfrage-name', p.name);
+  } catch { /* egal */ }
+  applyPrefs();
+  return p;
+}
+function applyPrefs() {
+  const p = getPrefs(), r = document.documentElement;
+  r.dataset.font = p.font;
+  r.dataset.motion = p.school ? 'calm' : p.motion;
+  r.classList.toggle('expert', !!p.expert);
+  r.classList.toggle('school', !!p.school);
+}
+applyPrefs();
+const isExpert = () => getPrefs().expert;
+const isSchool = () => getPrefs().school;
+// Schulmodus: diese Fragen-Kategorien sind nicht altersgerecht und werden ausgeblendet
+const SCHOOL_BLOCK = new Set(['heikel', 'party', 'dating', 'liebe', 'schamlos', 'hot', 'szenarien', 'konkret', 'peinlich']);
+const schoolOk = (cat) => !isSchool() || !SCHOOL_BLOCK.has(cat.id);

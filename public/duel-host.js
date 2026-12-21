@@ -220,8 +220,7 @@ function duTeamsClick(e) {
   if (a === 'mode') { send('host:duelTeamMode', { mode: b.dataset.v }, duErr); cfg.duel.teamMode = b.dataset.v; save(); }
   if (a === 'rename') {
     const t = +b.dataset.team;
-    const name = prompt('Neuer Teamname:', state.duel.teams[t].name);
-    if (name && name.trim()) send('host:duelRename', { team: t, name: name.trim() }, duErr);
+    appPrompt('Neuer Teamname:', state.duel.teams[t].name, { max: 24 }).then((name) => { if (name && name.trim()) send('host:duelRename', { team: t, name: name.trim() }, duErr); });
   }
 }
 function duTeamsChange(e) {
@@ -396,7 +395,7 @@ function duGameClick(e) {
     case 'answerer': send('host:duelAnswerer', { name: +b.dataset.name }, duErr); break;
     case 'swap': send('host:duelSwap', {}, duErr); break;
     case 'unpix': send('host:duelUnpix', {}, duErr); break;
-    case 'endround': if (confirm('Runde jetzt beenden? Offene Felder werden nicht mehr gespielt.')) send('host:duelEndRound', {}, duErr); break;
+    case 'endround': appConfirm('Runde jetzt beenden? Offene Felder werden nicht mehr gespielt.').then((ok) => ok && send('host:duelEndRound', {}, duErr)); break;
     case 'adj': send('host:duelAdjust', { team: +b.dataset.team, delta: +b.dataset.d }, duErr); break;
     case 'tbstart': send('host:duelTiebreak', { action: 'start' }, duErr); break;
     case 'tbwin': send('host:duelTiebreak', { action: 'win', team: +b.dataset.team }, duErr); break;

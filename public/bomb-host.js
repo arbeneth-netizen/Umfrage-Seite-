@@ -206,7 +206,7 @@ function boRenderGame() {
   boFuse(s, true);
   boKeepAwake(true);
 }
-function boGameClick(e) {
+async function boGameClick(e) {
   const b = e.target.closest('[data-bact]');
   if (!b) return;
   const a = b.dataset.bact;
@@ -216,7 +216,7 @@ function boGameClick(e) {
     case 'pass': b.disabled = true; send('host:bombPass', { turn: +b.dataset.turn, word: $('boWord')?.value || '' }, quiet); break;
     case 'wrong': b.disabled = true; send('host:bombWrong', { turn: +b.dataset.turn }, quiet); break;
     case 'task': send('host:bombNewTask', {}, quiet); break;
-    case 'end': if (confirm('Spiel beenden und Ergebnis zeigen?')) send('host:bombEnd', {}, quiet); break;
+    case 'end': if ((await appConfirm('Spiel beenden und Ergebnis zeigen?'))) send('host:bombEnd', {}, quiet); break;
     default: break;
   }
 }
