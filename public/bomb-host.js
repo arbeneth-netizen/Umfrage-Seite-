@@ -2,7 +2,7 @@
 // Bei „Ein Handy“ ist dieses Gerät gleichzeitig das Spielgerät, das am Tisch weitergereicht wird.
 
 // Wird vor dem Haupt-Skript geladen: cfg erst bei Bedarf ergänzen
-function boDefaults() { cfg.bomb = Object.assign({ variant: 'local', names: [], preset: 'alles', types: ['letter', 'ending', 'chain', 'topic'], themes: [], custom: '', useCustom: true, rounds: 5, elim: false, sfx: true, plan: [] }, cfg.bomb || {}); if (!Array.isArray(cfg.bomb.plan)) cfg.bomb.plan = []; return cfg.bomb; }
+function boDefaults() { cfg.bomb = Object.assign({ variant: 'local', pass: true, names: [], preset: 'alles', types: ['letter', 'ending', 'chain', 'topic'], themes: [], custom: '', useCustom: true, rounds: 5, elim: false, sfx: true, plan: [] }, cfg.bomb || {}); if (!Array.isArray(cfg.bomb.plan)) cfg.bomb.plan = []; return cfg.bomb; }
 const boPlanRows = (c) => (c.elim ? Math.max(5, Math.min(12, c.plan.filter(Boolean).length + 1)) : c.rounds);
 function boPlanInfo(c) {
   const own = c.plan.slice(0, boPlanRows(c)).filter(Boolean).length, n = boPlanRows(c);
@@ -39,18 +39,12 @@ function boSetupRender() {
   const typeOn = (t) => c.types.includes(t);
   $('bombSetup').innerHTML = `
     <div class="panel">
-      <div class="sec-label">Spielvariante</div>
-      <div class="bo-variants">
-        <button type="button" class="bo-var${local ? ' on' : ''}" data-bset="variant" data-v="local">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>
-          <b>Ein Handy</b><span>Ihr reicht dieses Gerät am Tisch weiter.</span></button>
-        <button type="button" class="bo-var${!local ? ' on' : ''}" data-bset="variant" data-v="multi">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="8" height="14" rx="1.8"/><rect x="13.5" y="5" width="8" height="14" rx="1.8"/></svg>
-          <b>Jeder sein Handy</b><span>Beitreten per QR-Code, alles synchron.</span></button>
-      </div>
+      <div class="sec-row"><div class="sec-label">Ablauf</div>
+        <div class="segmented"><button type="button" class="${c.pass !== false ? 'on' : ''}" data-bset="pass" data-v="1">Mit Weitergeben</button><button type="button" class="${c.pass === false ? 'on' : ''}" data-bset="pass" data-v="0">Ohne Weitergeben</button></div></div>
+      <p class="hint" style="margin:8px 0 0">${c.pass !== false ? 'Wer geantwortet hat, gibt das Handy weiter.' : 'Das Handy liegt in der Mitte – reihum antworten, beim Knall wird getippt, wen es erwischt hat.'}</p>
     </div>
 
-    ${local ? `<div class="panel">
+    ${true ? `<div class="panel">
       <div class="sec-row"><div class="sec-label">Spieler <span class="muted">(${c.names.length})</span></div>
         ${c.names.length > 1 ? '<button type="button" class="ghost small" data-bset="shuffle">Mischen</button>' : ''}</div>
       <form class="add-row" id="boNameForm"><input type="text" id="boNameIn" maxlength="24" placeholder="Name hinzufügen …" autocomplete="off" />
@@ -93,6 +87,7 @@ document.addEventListener('click', (e) => {
   if (!b || !$('bombSetup').contains(b) || b.tagName === 'INPUT') return;
   const c = boDefaults(), v = b.dataset.v, k = b.dataset.bset;
   if (k === 'variant') c.variant = v;
+  else if (k === 'pass') c.pass = v === '1';
   else if (k === 'shuffle') c.names = shuffle(c.names.slice());
   else if (k === 'up') { const i = +b.dataset.i; [c.names[i - 1], c.names[i]] = [c.names[i], c.names[i - 1]]; }
   else if (k === 'del') c.names.splice(+b.dataset.i, 1);
@@ -105,7 +100,6 @@ document.addEventListener('click', (e) => {
   else if (k === 'planreset') c.plan = [];
   else return;
   save(); boSetupRender();
-  if (k === 'variant') $('startLobby').textContent = v === 'multi' ? 'Lobby starten' : 'Spiel starten';
 
 });
 // Runden-Themen: direkt beim Tippen speichern, beim Verlassen neu zeichnen (Zähler, ✕)
@@ -132,9 +126,10 @@ document.addEventListener('change', (e) => {
   boDefaults()[i.dataset.bset] = i.checked; save();
   if (i.dataset.bset === 'elim') boSetupRender();
 });
+let boLocalStart = false;
 function boSetupError() {
   const c = boDefaults();
-  if (c.variant === 'local' && c.names.length < 2) return 'Bitte mindestens 2 Spieler eintragen.';
+  if (boLocalStart && c.names.length < 2) return 'Bitte mindestens 2 Spieler eintragen.';
   const n = boPlanRows(c);
   if (!c.types.length && c.plan.slice(0, n).filter(Boolean).length < n) return 'Bitte eine Aufgabenart für die zufälligen Runden wählen – oder alle Runden selbst ausfüllen.';
   return '';
@@ -184,7 +179,7 @@ function boRenderGame() {
     root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'boWord') { e.preventDefault(); root.querySelector('[data-bact="pass"]')?.click(); } });
   }
   document.body.classList.toggle('bo-local', local);
-  $('boRound').innerHTML = b.round ? `Runde ${b.round}${b.roundsTotal ? `<small>/${b.roundsTotal}</small>` : ''}${b.elim ? ` <span class="muted">· ${b.seats.filter((x) => !x.out).length} übrig</span>` : ''}` : 'Bomb It';
+  $('boRound').innerHTML = b.round ? `Runde ${b.round}${b.roundsTotal ? `<small>/${b.roundsTotal}</small>` : ''}${b.elim ? ` <span class="muted">· ${b.seats.filter((x) => !x.out).length} übrig</span>` : ''}` : 'Kaboom';
   boTableMount($('boTable'), s);
   const holder = b.holder != null ? s.options[b.holder] : '';
   const hc = b.holder != null ? colorFor(b.holder) : 'var(--accent)';

@@ -179,3 +179,20 @@ geheimer Zünder, Knall während einer Übergabe, Ausscheiden, eigene Aufgaben, 
   `/offline-data.js` (aus `bomb-tasks.js` und `duel-bank.js` erzeugt).
 - Service Worker: „Netz zuerst, sonst abgelegte Kopie“; Socket.io, `/api/` und QR-Codes werden nie abgelegt. Ohne Netz leiten Startseite und
   Spielerseite zu `/offline.html` um.
+
+## 12. Überarbeitung: Lebenszyklus, Lobby, Profilbilder
+
+- **Spiel-Lebenszyklus (Host, `index.html`):** `leaveGame(abort)` ist der einzige Weg aus einem Spiel – optional `host:end`, bei
+  Party-Spielen `party:back`, danach Sitzung/Zustand gelöscht. `show()` schließt ein beendetes Spiel automatisch, sobald man die
+  Ergebnisse verlässt; `host:resume` öffnet beendete Spiele nach dem Neuladen nicht wieder und springt nur von der Startseite aus ins
+  Spiel (vorher landete man aus der Einrichtung heraus wieder im alten Spiel). `openSetup` beendet ein laufendes Spiel, bevor ein
+  neues entsteht.
+- **TV-Link:** In installierten Apps (`display-mode: standalone`) öffnet `window.open` die Seite im selben Fenster ohne Zurück – daher
+  dort standardmäßig eine Vollbild-Ebene (`iframe` + „Zurück zur Steuerung“, `history.pushState` für die Zurück-Geste, `postMessage`
+  vom „← Zurück“ der TV-Seite). Im Browser: neuer Tab, bei Pop-up-Sperre automatisch die Ebene.
+- **Einheitlicher Start:** Einrichtung → `#startLobby` (online) oder `#startOffline` (Übergabe per `localStorage['votum-offline-handoff']`
+  an `offline.html?handoff=1`, dort „Offline-Lobby“ mit eingeklappten, übernommenen Einstellungen).
+- **Kaboom auf einem Gerät** läuft nur noch in der Offline-Engine (`ENG_BOMB`: `pass` true/false, Aufgabenarten, Themen, Runden-Plan);
+  die Server-Variante bleibt für „Jeder sein Handy“.
+- **Profilbilder:** `pickAvatar()`/`cropAvatar()` (common.js) erzeugen ein 128-px-JPEG; `party.js` prüft `cleanAvatar` (Data-URL,
+  Typ, ≤ 16 000 Zeichen). Spiel-Räume übertragen keine Bilder (Zustand wird oft gesendet) – `avatarFor(name)` nimmt sie aus der Party.

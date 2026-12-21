@@ -12,14 +12,14 @@ const COLORS = [
 const colorFor = (i) => COLORS[i % COLORS.length];
 
 const MODES = {
-  host: { name: 'Abstimmung', emoji: '🎤' },
+  host: { name: 'Fingerzeig', emoji: '🎤' },
   open: { name: 'Fragen-Mix', emoji: '✍️' },
   said: { name: 'Wer hat’s gesagt?', emoji: '🕵️' },
   impostor: { name: 'Impostor', emoji: '🎭' },
   quiz: { name: 'Wer fliegt?', emoji: '🧠' },
   career: { name: 'Wer ist der Spieler?', emoji: '⚽' },
   duel: { name: 'Quiz-Duell', emoji: '🏆' },
-  bomb: { name: 'Bomb It', emoji: '💣' },
+  bomb: { name: 'Kaboom', emoji: '💣' },
 };
 
 // ---------- Spielerklärungen: EINE Quelle für Spielkarte, Einrichtung, Hilfe und Handy-Lobby ----------
@@ -154,18 +154,19 @@ const GAME_INFO = {
     ],
   },
   bomb: {
-    title: 'Bomb It',
+    title: 'Kaboom',
     players: '2–16 an einem Handy · bis 40 mit eigenen Handys',
     short: 'Antwort sagen, Bombe weitergeben – wer sie beim Knall hält, verliert die Runde.',
     steps: [
-      'Ein Handy für alle oder jeder mit seinem eigenen – beides geht.',
+      'Auf einem Handy: mit Weitergeben (Handy wandert) oder ohne (Handy liegt in der Mitte). Oder jeder mit eigenem Handy.',
       'Die Bombe wird gezündet und eine Aufgabe erscheint, z. B. „Tier mit K“.',
       'Wer die Bombe hat, nennt eine passende Antwort und tippt auf WEITER – im Uhrzeigersinn.',
       'Irgendwann knallt es. Wer die Bombe dann hält, verliert die Runde.',
     ],
     rules: [
       ['Der Zünder', 'Die Zeit ist geheim und zufällig – mal 15 Sekunden, mal drei Minuten. Sie läuft die ganze Runde durch und wird beim Weitergeben nicht neu gestartet. Niemand sieht sie, auch der Moderator nicht.'],
-      ['Ein Handy', 'Namen vorher eintragen, in Sitzreihenfolge. Das Handy wandert von Hand zu Hand – WEITER ist riesig, damit es auch in der Hektik klappt.'],
+      ['Mit Weitergeben', 'Namen vorher eintragen, in Sitzreihenfolge. Das Handy wandert von Hand zu Hand – WEITER ist riesig, damit es auch in der Hektik klappt.'],
+      ['Ohne Weitergeben', 'Das Handy liegt in der Mitte und zeigt nur Aufgabe und Bombe. Ihr antwortet reihum. Knallt es, tippt ihr an, wen es erwischt hat.'],
       ['Mehrere Handys', 'Alle treten per QR-Code bei. In der Lobby legst du die Sitzordnung fest. Nur wer die Bombe hat, kann weitergeben – auf allen anderen Handys ist der Knopf weg.'],
       ['Falsche Antwort', 'Der Moderator tippt auf „Falsche Antwort“: Die Bombe kommt zurück, der Spieler muss nochmal. Zur Strafe tickt die Bombe heimlich 3 Sekunden länger.'],
       ['Buchstaben-Kette', 'Das nächste Wort beginnt mit dem letzten Buchstaben des vorigen (Hund → Dachs → Schaf). Kein Wort doppelt. Ä, Ö, Ü zählen als A, O, U, ß als S.'],
@@ -178,7 +179,8 @@ const GAME_INFO = {
 function howToHTML(mode, { short = true } = {}) {
   const g = GAME_INFO[mode];
   if (!g) return '';
-  if (getPrefs().expert) return `<div class="howto howto-min"><button type="button" class="ghost small howto-more" data-rules="${mode}">Spielregeln</button></div>`;
+  // Erfahren: Kurzfassung in einer Zeile + Regeln auf Knopfdruck (nichts Wichtiges verschwindet)
+  if (getPrefs().expert) return `<div class="howto howto-min"><p class="howto-short">${esc(g.short)}</p><button type="button" class="ghost small howto-more" data-rules="${mode}">${ICONS.info || ''}Regeln</button></div>`;
   return `<div class="howto">
     ${short ? `<p class="howto-short">${esc(g.short)}</p>` : ''}
     <div class="howto-label">So funktioniert’s</div>
@@ -328,12 +330,17 @@ const ICONS = {
   eye: ICON('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   eyeOff: ICON('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
   leave: ICON('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'),
+  phone: ICON('<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>'),
+  info: ICON('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>'),
+  camera: ICON('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
   qr: ICON('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M20 18v3h1"/>'),
 };
 
 // Spielerliste mit Verbindungsstatus. remove: 'all' = jeden entfernen (Lobby), 'offline' = nur Getrennte
 // Wer neu dazukommt, wird einmal animiert (nicht bei jeder Aktualisierung alle Chips)
 const rosterSeen = new Set();
+// Profilbilder im Spiel: kommen aus der Party (Name → Bild); ohne Party bleibt der farbige Punkt
+var avatarFor = null;
 function rosterHTML(s, mine, remove) {
   const list = (s.presence || []).map((p, i) => ({ p, i })).filter((x) => x.p >= 0);
   if (!list.length) return '';
@@ -342,7 +349,7 @@ function rosterHTML(s, mine, remove) {
     const key = `${s.code}:${s.options[i]}`;
     const fresh = !rosterSeen.has(key);
     rosterSeen.add(key);
-    return `<span class="r-chip${p ? ' on' : ' off'}${i === mine ? ' mine' : ''}${fresh ? ' new' : ''}" style="--c:${colorFor(i)}"><span class="r-dot"></span>${esc(s.options[i])}${p ? '' : '<small>getrennt</small>'}${rm ? `<button type="button" data-rm="${i}" aria-label="Entfernen">✕</button>` : ''}</span>`;
+    return `<span class="r-chip${p ? ' on' : ' off'}${i === mine ? ' mine' : ''}${fresh ? ' new' : ''}" style="--c:${colorFor(i)}">${(() => { const a = avatarFor && avatarFor(s.options[i]); return a ? `<img class="r-img" src="${esc(a)}" alt="" />` : '<span class="r-dot"></span>'; })()}${esc(s.options[i])}${p ? '' : '<small>getrennt</small>'}${rm ? `<button type="button" data-rm="${i}" aria-label="Entfernen">✕</button>` : ''}</span>`;
   }).join('');
 }
 
@@ -362,6 +369,8 @@ function esc(s) {
 // ---------- App-Dialoge (statt Browser-alert/confirm/prompt) ----------
 // appDialog liefert ein Promise: true/false bei Bestätigen, Text bzw. null bei Eingabe.
 function appDialog({ title = '', text = '', ok = 'OK', cancel = 'Abbrechen', danger = false, input = null, actions = null } = {}) {
+  // Erfahren + „Weniger Rückfragen“: einfache Ja/Nein-Rückfragen ohne Risiko werden übersprungen
+  try { const p = getPrefs(); if (p.expert && p.fewConfirms && !actions && !input && !danger && cancel) return Promise.resolve(true); } catch { /* egal */ }
   return new Promise((resolve) => {
     const prevFocus = document.activeElement;
     const ov = document.createElement('div');
@@ -720,7 +729,7 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !e.t
 
 // ---------- Persönliche App-Einstellungen (gelten auf diesem Gerät für die ganze App) ----------
 const PREFS_KEY = 'votum-prefs';
-const PREF_DEFAULTS = { name: '', color: -1, font: 'm', motion: 'full', expert: false, school: false };
+const PREF_DEFAULTS = { name: '', color: -1, avatar: '', font: 'm', motion: 'full', expert: false, school: false, quick: false, fewConfirms: false, fast: false, volume: 'normal' };
 function getPrefs() {
   let p = {};
   try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch { /* egal */ }
@@ -742,6 +751,7 @@ function applyPrefs() {
   r.dataset.font = p.font;
   r.dataset.motion = p.school ? 'calm' : p.motion;
   r.classList.toggle('expert', !!p.expert);
+  r.classList.toggle('fast', !!(p.expert && p.fast));
   r.classList.toggle('school', !!p.school);
 }
 applyPrefs();
@@ -750,3 +760,91 @@ const isSchool = () => getPrefs().school;
 // Schulmodus: diese Fragen-Kategorien sind nicht altersgerecht und werden ausgeblendet
 const SCHOOL_BLOCK = new Set(['heikel', 'party', 'dating', 'liebe', 'schamlos', 'hot', 'szenarien', 'konkret', 'peinlich']);
 const schoolOk = (cat) => !isSchool() || !SCHOOL_BLOCK.has(cat.id);
+
+
+// ---------- Kompakte Hinweise (Erfahrenenmodus) ----------
+// Erklärtexte in Einstellungen verschwinden nicht, sondern wandern hinter ein kleines ⓘ.
+function compactTips(root = document) {
+  for (const sp of root.querySelectorAll('.setting .txt > span:not([id]):not(.keep):not([data-tip])')) {
+    sp.dataset.tip = '1';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tip-btn'; b.ariaLabel = 'Info'; b.innerHTML = ICONS.info || 'i';
+    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); sp.classList.toggle('tip-open'); });
+    sp.parentElement.querySelector('b')?.after(b);
+  }
+}
+if (typeof document !== 'undefined') {
+  const runTips = () => compactTips();
+  document.addEventListener('DOMContentLoaded', () => {
+    runTips();
+    let t = 0;
+    new MutationObserver(() => { clearTimeout(t); t = setTimeout(runTips, 60); }).observe(document.body, { childList: true, subtree: true });
+  });
+}
+
+// ---------- Profilbild ----------
+const avatarHTML = (name, avatar, cls = 'chip-av') => (avatar
+  ? `<span class="${cls} has-img"><img src="${esc(avatar)}" alt="" /></span>`
+  : `<span class="${cls}">${esc(String(name || '?').trim().slice(0, 1).toUpperCase() || '?')}</span>`);
+// Bild aus Galerie/Kamera wählen, im Kreis zuschneiden (ziehen + zoomen), als kleines JPEG zurückgeben
+function pickAvatar() {
+  return new Promise((resolve) => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files?.[0];
+      if (!f) return resolve(null);
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => cropAvatar(img).then((r) => { URL.revokeObjectURL(url); resolve(r); });
+      img.onerror = () => { URL.revokeObjectURL(url); toast('Das Bild konnte nicht geladen werden.'); resolve(null); };
+      img.src = url;
+    };
+    inp.click();
+  });
+}
+function cropAvatar(img) {
+  return new Promise((resolve) => {
+    const V = 260; // Vorschaugröße
+    const base = V / Math.min(img.width, img.height);
+    let zoom = 1, x = 0, y = 0; // Verschiebung in Vorschau-Pixeln
+    const ov = document.createElement('div');
+    ov.className = 'app-dialog-bg';
+    ov.innerHTML = `<div class="app-dialog crop-dlg" role="dialog" aria-modal="true"><h2>Profilbild zuschneiden</h2>
+      <div class="crop-box" style="width:${V}px;height:${V}px"><img alt="" draggable="false" /><span class="crop-ring"></span></div>
+      <input type="range" class="crop-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom" />
+      <div class="app-dialog-acts"><button type="button" class="ad-btn ghost" data-c="0">Abbrechen</button><button type="button" class="ad-btn primary" data-c="1">Speichern</button></div></div>`;
+    const box = ov.querySelector('.crop-box'), im = ov.querySelector('img'), zr = ov.querySelector('.crop-zoom');
+    im.src = img.src;
+    const clamp = () => {
+      const w = img.width * base * zoom, h = img.height * base * zoom;
+      x = Math.min((w - V) / 2, Math.max(-(w - V) / 2, x));
+      y = Math.min((h - V) / 2, Math.max(-(h - V) / 2, y));
+      im.style.width = `${w}px`; im.style.height = `${h}px`;
+      im.style.transform = `translate(${-w / 2 + V / 2 + x}px, ${-h / 2 + V / 2 + y}px)`;
+    };
+    clamp();
+    let drag = null;
+    box.addEventListener('pointerdown', (e) => { drag = { px: e.clientX, py: e.clientY, x, y }; box.setPointerCapture(e.pointerId); });
+    box.addEventListener('pointermove', (e) => { if (!drag) return; x = drag.x + e.clientX - drag.px; y = drag.y + e.clientY - drag.py; clamp(); });
+    box.addEventListener('pointerup', () => { drag = null; });
+    box.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(4, Math.max(1, zoom * (e.deltaY < 0 ? 1.08 : 0.93))); zr.value = zoom; clamp(); }, { passive: false });
+    zr.oninput = () => { zoom = +zr.value; clamp(); };
+    const done = (ok) => {
+      let out = null;
+      if (ok) {
+        const S = 128, c = document.createElement('canvas');
+        c.width = c.height = S;
+        const k = base * zoom; // Vorschau-Pixel pro Bild-Pixel
+        const w = img.width * k, h = img.height * k;
+        const sx = (w / 2 - V / 2 - x) / k, sy = (h / 2 - V / 2 - y) / k, ss = V / k;
+        c.getContext('2d').drawImage(img, sx, sy, ss, ss, 0, 0, S, S);
+        out = c.toDataURL('image/jpeg', 0.82);
+      }
+      ov.classList.add('out'); setTimeout(() => ov.remove(), 160);
+      resolve(out);
+    };
+    ov.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1'); });
+    document.body.appendChild(ov);
+  });
+}

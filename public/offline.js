@@ -25,13 +25,13 @@ const savedNames = () => store.get(NAMES_KEY, []);
 
 // Offline-Spiele (Klassisch + Fragen-Mix = Abstimmung mit unterschiedlichen Fragen)
 const OFF_GAMES = {
-  vote: { name: 'Abstimmung', logo: 'host', min: 3, desc: 'Wer würde am ehesten …? Klassisch, eigene Fragen oder „Wer hat’s gesagt?“.' },
+  vote: { name: 'Fingerzeig', logo: 'host', min: 3, desc: 'Wer würde am ehesten …? Klassisch, eigene Fragen oder „Wer hat’s gesagt?“.' },
   said: { name: 'Wer hat’s gesagt?', logo: 'said', min: 3, desc: 'Jeder antwortet geheim – dann wird geraten.', variant: true },
   impostor: { name: 'Impostor', logo: 'impostor', min: 3, desc: 'Alle kennen das Wort – nur einer nicht.' },
   quiz: { name: 'Wer fliegt?', logo: 'quiz', min: 2, desc: 'Reihum Quizfragen – wer keine Leben mehr hat, fliegt.' },
   career: { name: 'Wer ist der Spieler?', logo: 'career', min: 2, desc: 'Stationen nacheinander aufdecken – wer errät ihn?' },
   duel: { name: 'Quiz-Duell', logo: 'duel', min: 2, desc: 'Teams, Spielbrett, 100–500 Punkte.' },
-  bomb: { name: 'Bomb It', logo: 'bomb', min: 2, desc: 'Antworten und weitergeben, bevor es knallt.' },
+  bomb: { name: 'Kaboom', logo: 'bomb', min: 2, desc: 'Antworten, bevor es knallt – mit oder ohne Weitergeben.' },
 };
 const MODE_MAP = { host: 'vote', open: 'vote', said: 'said', impostor: 'impostor', quiz: 'quiz', career: 'career', duel: 'duel', bomb: 'bomb' };
 
@@ -44,6 +44,7 @@ function paint(html, key) {
 }
 function render() {
   bombLoop(false);
+  $('offClose')?.classList.toggle('hidden', !S || S.phase === 'setup');
   if (!S) return hubView();
   document.body.dataset.mode = S.mode;
   const G = ENGINES[S.mode];
@@ -79,7 +80,11 @@ function setupView() {
   const G = ENGINES[S.mode];
   const variant = S.mode === 'vote' ? (S.opt.src === 'own' ? 'open' : 'host') : S.mode === 'said' ? 'said' : null;
   const varHTML = variant ? `<div class="card"><div class="sec-label">Variante</div><div class="segmented" data-variant-seg>${[['host', 'Klassisch'], ['open', 'Fragen-Mix'], ['said', 'Wer hat’s gesagt?']].map(([v, t]) => `<button type="button" data-act="variant" data-v="${v}" class="${v === variant ? 'on' : ''}">${t}</button>`).join('')}</div></div>` : '';
-  paint(`${head('Einrichten', esc(OFF_GAMES[S.mode].desc))}${varHTML}${namesHTML()}${G.setupHTML ? G.setupHTML() : ''}
+  const opts = G.setupHTML ? G.setupHTML() : '';
+  // Aus der normalen Einrichtung übernommen: nur noch Spieler prüfen und los – Einstellungen bleiben eingeklappt
+  const lobby = S.handoff;
+  paint(`${head(lobby ? 'Offline-Lobby' : 'Einrichten', lobby ? 'Alle spielen an diesem Gerät – kein Internet nötig' : esc(OFF_GAMES[S.mode].desc))}${lobby ? '' : varHTML}${namesHTML()}
+    ${lobby && opts ? `<details class="card off-more"><summary>Einstellungen <span class="muted">übernommen</span></summary>${varHTML}${opts}</details>` : varHTML && lobby ? '' : opts}
     <p class="err" id="offErr"></p>
     <button type="button" class="big" data-act="start">Spiel starten</button>
     <div class="toolbar" style="justify-content:center;margin-top:10px">${btn('hub', 'Anderes Spiel', 'ghost small')}</div>`, 'setup-' + S.mode);
@@ -99,11 +104,20 @@ const optRow = (label, inner) => `<div class="off-opt"><span>${label}</span>${in
 function privateSheet({ name, body, doneLabel = 'Karte schließen', onMount, onDone, canDone }) {
   const el = document.createElement('div');
   el.className = 'hs-sheet';
-  el.innerHTML = `<div class="hs-box"><div class="hs-step1"><div class="hs-av">${esc(name.slice(0, 1).toUpperCase())}</div><h2>Nur ${esc(name)} schaut hin</h2><p class="muted">Gib das Handy an ${esc(name)}. Alle anderen schauen weg.</p>
-    <button type="button" class="big" data-hs="show">Ich bin ${esc(name)} – aufdecken</button><button type="button" class="ghost small" data-hs="cancel">Abbrechen</button></div>
+  const ci = S.names.indexOf(name);
+  el.innerHTML = `<div class="hs-box" style="--c:${colorFor(ci >= 0 ? ci : 0)}"><div class="hs-step1"><h2>Nur ${esc(name)} schaut hin</h2>
+    <button type="button" class="hs-bigcard" data-hs="show" aria-label="Karte aufdecken"><span class="hs-c-av">${esc(name.slice(0, 1).toUpperCase())}</span><b>${esc(name)}</b><small>Antippen oder hochwischen</small></button>
+    <button type="button" class="ghost small" data-hs="cancel">Abbrechen</button></div>
     <div class="hs-step2 hidden"><div class="hs-body"></div><button type="button" class="big" data-hs="done">${doneLabel}</button></div></div>`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
+  // Hochwischen auf der Karte deckt auf
+  const bc = el.querySelector('.hs-bigcard');
+  let y0 = null;
+  bc.addEventListener('pointerdown', (e) => { y0 = e.clientY; });
+  bc.addEventListener('pointermove', (e) => { if (y0 == null) return; const d = Math.min(0, e.clientY - y0); bc.style.transform = `translateY(${d}px) rotate(${d / 30}deg)`; if (d < -70) { y0 = null; bc.click(); } });
+  const reset = () => { y0 = null; bc.style.transform = ''; };
+  bc.addEventListener('pointerup', reset); bc.addEventListener('pointercancel', reset);
   const close = () => { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => el.remove(), 200); };
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-hs]');
@@ -128,9 +142,12 @@ function privateSheet({ name, body, doneLabel = 'Karte schließen', onMount, onD
   });
   return el;
 }
+// Spielkarten: Rückseite mit Muster + Name, erledigt = umgedreht mit Haken
 const cardsHTML = (doneSet, label) => `<div class="hs-cards">${S.names.map((n, i) => {
   const done = doneSet.includes(i);
-  return `<button type="button" class="hs-card${done ? ' done' : ''}" data-act="card" data-i="${i}" style="--c:${colorFor(i)}"><span class="hs-c-av">${done ? glyph('check') : esc(n.slice(0, 1).toUpperCase())}</span><b>${esc(n)}</b><small>${done ? label : 'Tippen'}</small></button>`;
+  return `<button type="button" class="hs-card${done ? ' done' : ''}" data-act="card" data-i="${i}" style="--c:${colorFor(i)}" aria-label="${esc(n)}${done ? ` – ${label}` : ''}">
+    <span class="hs-c-back"><span class="hs-c-av">${done ? glyph('check') : esc(n.slice(0, 1).toUpperCase())}</span></span>
+    <b>${esc(n)}</b><small>${done ? label : 'Antippen'}</small></button>`;
 }).join('')}</div>`;
 async function openCard(i, doneSet, open) {
   if (doneSet.includes(i) && !(await appConfirm('Karte wirklich erneut ansehen?', { ok: 'Ja, ansehen' }))) return;
@@ -144,20 +161,21 @@ const ENG_VOTE = {
   setupHTML() {
     const o = S.opt;
     return `<div class="card"><h2 style="margin:0 0 10px">Fragen</h2>
-      ${optRow('Woher', segHTML('src', [['cats', 'Vorschläge'], ['own', 'Eigene Fragen']], o.src))}
-      ${o.src === 'cats' ? `<div class="chips off-catchips">${voteCats().map((c) => `<button type="button" class="off-cat${o.cats.includes(c.id) ? ' on' : ''}" data-act="cat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+      ${optRow('Woher', segHTML('src', [...(o.list?.length ? [['list', `Ausgewählt (${o.list.length})`]] : []), ['cats', 'Vorschläge'], ['own', 'Eigene Fragen']], o.src))}
+      ${o.src === 'list' ? '' : o.src === 'cats' ? `<div class="chips off-catchips">${voteCats().map((c) => `<button type="button" class="off-cat${o.cats.includes(c.id) ? ' on' : ''}" data-act="cat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
         ${optRow('Anzahl', segHTML('count', [[5, '5'], [10, '10'], [15, '15']], o.count))}`
         : `<textarea id="offOwn" rows="5" placeholder="Eine Frage pro Zeile, z. B.\nWer würde am ehesten verschlafen?">${esc(o.own)}</textarea>`}</div>`;
   },
   check() {
     const o = S.opt;
+    if (o.src === 'list') return o.list?.length ? '' : 'Keine Fragen übernommen.';
     if (o.src === 'own') { o.own = $('offOwn')?.value || o.own; if (!o.own.split('\n').some((x) => x.trim())) return 'Bitte mindestens eine Frage eintragen.'; }
     else if (!o.cats.length) return 'Bitte mindestens eine Kategorie wählen.';
     return '';
   },
   start() {
     const o = S.opt;
-    const qs = o.src === 'own' ? o.own.split('\n').map((x) => x.trim()).filter(Boolean) : shuffle(voteCats().filter((c) => o.cats.includes(c.id)).flatMap((c) => c.questions)).slice(0, o.count);
+    const qs = o.src === 'list' ? o.list.slice() : o.src === 'own' ? o.own.split('\n').map((x) => x.trim()).filter(Boolean) : shuffle(voteCats().filter((c) => o.cats.includes(c.id)).flatMap((c) => c.questions)).slice(0, o.count);
     Object.assign(S, { phase: 'vote', qs, k: 0, votes: {}, hist: [] });
   },
   view() {
@@ -257,10 +275,10 @@ const ENG_IMP = {
       ${optRow('Impostor', segHTML('imps', [[1, '1'], [2, '2']], o.imps))}
       ${optRow('Tipp für Impostor', segHTML('hint', [['false', 'Nein'], ['true', 'Oberbegriff']], String(o.hint)))}</div>`;
   },
-  check() { if (!S.opt.decks.length) return 'Bitte mindestens ein Deck wählen.'; if (S.opt.imps >= S.names.length - 1) return 'Zu wenige Spieler für 2 Impostor.'; return ''; },
+  check() { if (!S.opt.decks.length && !S.opt.words?.length) return 'Bitte mindestens ein Deck wählen.'; if (S.opt.imps >= S.names.length - 1) return 'Zu wenige Spieler für 2 Impostor.'; return ''; },
   start() { S.used = S.used || []; S.score = S.score || {}; ENG_IMP.round(); },
   round() {
-    const words = DECKS.filter((d) => S.opt.decks.includes(d.id)).flatMap((d) => d.words.map((w) => ({ ...w, deck: d.name })));
+    const words = S.opt.words?.length ? S.opt.words.map((x) => ({ w: x.w, deck: x.d })) : DECKS.filter((d) => S.opt.decks.includes(d.id)).flatMap((d) => d.words.map((w) => ({ ...w, deck: d.name })));
     let pool = words.filter((w) => !S.used.includes(w.w));
     if (!pool.length) { S.used = []; pool = words; }
     const w = pick(pool);
@@ -470,36 +488,49 @@ const ENG_DUEL = {
 // ======================= BOMB IT =======================
 function bombTask() {
   const B = typeof OFFLINE_BOMB !== 'undefined' ? OFFLINE_BOMB : null;
+  const own = (S.opt.plan || [])[S.round - 1];
+  if (own) return { t: own, s: `Runde ${S.round}` };
   if (!B) return { t: 'Nenne ein Tier', s: '' };
-  const type = pick(['letter', 'letter', 'ending', 'chain', 'topic', 'topic']);
+  const types = S.opt.types?.length ? S.opt.types : ['letter', 'ending', 'chain', 'topic'];
+  const type = pick(types.flatMap((t) => (t === 'letter' || t === 'topic' ? [t, t] : [t])));
   if (type === 'letter') { const x = pick(B.LETTER_SUBJECTS); return { t: `Nenne ${x.s} mit ${pick(x.letters.split(''))}`, s: 'Buchstabe' }; }
   if (type === 'ending') return { t: `Nenne ein Wort, das auf „-${pick(B.ENDINGS)}“ endet`, s: 'Wortende' };
   if (type === 'chain') { const c = pick(B.CHAINS); return { t: `Buchstaben-Kette: ${c.name}`, s: `z. B. ${c.ex}` }; }
-  const th = pick(B.THEMES); return { t: pick(th.tasks), s: th.name };
+  const themes = S.opt.themes?.length ? B.THEMES.filter((t) => S.opt.themes.includes(t.id)) : B.THEMES;
+  const th = pick(themes.length ? themes : B.THEMES); return { t: pick(th.tasks), s: th.name };
 }
+// Kaboom auf einem Gerät: „Mit Weitergeben“ (Handy wandert) oder „Ohne Weitergeben“ (Handy liegt in der Mitte)
 const ENG_BOMB = {
-  defaults: () => ({ rounds: 5 }),
-  setupHTML() { return `<div class="card">${optRow('Runden', segHTML('rounds', [[3, '3'], [5, '5'], [10, '10']], S.opt.rounds))}<p class="hint" style="margin:8px 0 0">Die Reihenfolge der Namen ist die Sitzordnung im Uhrzeigersinn.</p></div>`; },
+  defaults: () => ({ rounds: 5, pass: true, types: [], themes: [], plan: [] }),
+  setupHTML() { return `<div class="card">${optRow('Ablauf', segHTML('pass', [['true', 'Mit Weitergeben'], ['false', 'Ohne Weitergeben']], String(S.opt.pass !== false)))}${optRow('Runden', segHTML('rounds', [[3, '3'], [5, '5'], [10, '10']], S.opt.rounds))}<p class="hint" style="margin:8px 0 0">Die Reihenfolge der Namen ist die Sitzordnung im Uhrzeigersinn.</p></div>`; },
   start() { Object.assign(S, { round: 0, strikes: S.names.map(() => 0), start: Math.floor(Math.random() * S.names.length) }); ENG_BOMB.round(); },
   round() {
     S.round++;
     const dur = rnd(20, 55) * 1000;
-    Object.assign(S, { phase: 'ready', holder: (S.start + S.round - 1) % S.names.length, task: bombTask(), dur, ends: 0 });
+    Object.assign(S, { phase: 'ready', holder: (S.start + S.round - 1) % S.names.length, task: bombTask(), dur, ends: 0, hit: null });
   },
   view() {
-    const seats = `<div class="off-seats">${S.names.map((n, i) => `<span class="${i === S.holder && S.phase !== 'end' ? 'hold' : ''}" style="--c:${colorFor(i)}"><b>${esc(n)}</b>${S.strikes[i] ? `<i>${'✹'.repeat(S.strikes[i])}</i>` : ''}</span>`).join('')}</div>`;
+    const pass = S.opt.pass !== false;
+    const seats = `<div class="off-seats">${S.names.map((n, i) => `<span class="${pass && i === S.holder && S.phase !== 'end' ? 'hold' : ''}${S.hit === i ? ' hit' : ''}" style="--c:${colorFor(i)}"><b>${esc(n)}</b>${S.strikes[i] ? `<i>${'✹'.repeat(S.strikes[i])}</i>` : ''}</span>`).join('')}</div>`;
+    const bar = `<div class="off-round"><span>Runde ${S.round}/${S.opt.rounds}</span><span>${pass ? 'Mit Weitergeben' : 'Ohne Weitergeben'}</span></div>`;
     if (S.phase === 'ready') {
-      return paint(`${head(`Runde ${S.round} von ${S.opt.rounds}`)}<div class="card off-task"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
-        <p class="center muted">${esc(S.names[S.holder])} beginnt. Antworten, dann weitergeben – niemand weiß, wann es knallt.</p>${btn('light', 'Zünden!', 'big')}${seats}`, `ready-${S.round}`);
+      return paint(`${bar}<div class="card off-task"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
+        <div class="off-bomb idle">${typeof boBombHTML === 'function' ? boBombHTML(0, { lit: false, big: true }) : '<img src="/logos/bomb.svg" alt="" />'}</div>
+        <p class="center muted">${esc(S.names[S.holder])} beginnt.</p>${btn('light', 'Zünden', 'big')}${seats}`, `ready-${S.round}`);
     }
     if (S.phase === 'live') {
-      return paint(`<div class="card off-task small"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
-        <div class="off-bomb" id="offBomb"><img src="/logos/bomb.svg" alt="" /></div>
-        <div class="off-holder" style="--c:${colorFor(S.holder)}"><small>Bombe hat</small><b>${esc(S.names[S.holder])}</b></div>
-        <button type="button" class="big off-pass" data-act="pass">Weiter ➜ ${esc(S.names[(S.holder + 1) % S.names.length])}</button>${seats}`, `live-${S.round}`);
+      return paint(`${bar}<div class="card off-task small"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
+        <div class="off-bomb" id="offBomb">${typeof boBombHTML === 'function' ? boBombHTML(0, { lit: true, big: true }) : '<img src="/logos/bomb.svg" alt="" />'}</div>
+        ${pass ? `<div class="off-holder" style="--c:${colorFor(S.holder)}"><small>Bombe hat</small><b>${esc(S.names[S.holder])}</b></div>
+        <button type="button" class="big off-pass" data-act="pass">Weiter ➜ ${esc(S.names[(S.holder + 1) % S.names.length])}</button>` : '<p class="center muted">Reihum antworten – das Handy bleibt liegen.</p>'}${seats}`, `live-${S.round}`);
     }
     if (S.phase === 'boom') {
-      return paint(`<div class="off-boom"><b>BOOM!</b><span>${esc(S.names[S.holder])}</span></div>${seats}
+      if (!pass && S.hit == null) {
+        return paint(`<div class="off-boom"><b>BOOM!</b><span>Wen hat’s erwischt?</span></div>
+          <div class="off-votes">${S.names.map((n, i) => `<button type="button" class="vote-btn" data-act="hit" data-i="${i}" style="--c:${colorFor(i)}">${esc(n)}</button>`).join('')}</div>`, `boomask-${S.round}`);
+      }
+      const who = pass ? S.holder : S.hit;
+      return paint(`<div class="off-boom"><b>BOOM!</b><span>${esc(S.names[who])}</span></div>${seats}
         ${btn('nextr', S.round < S.opt.rounds ? 'Nächste Runde' : 'Zum Ergebnis', 'big')}`, `boom-${S.round}`);
     }
     if (S.phase === 'end') {
@@ -509,9 +540,10 @@ const ENG_BOMB = {
         <div class="card">${S.names.map((n, i) => [n, S.strikes[i]]).sort((a, b) => a[1] - b[1]).map(([n, k]) => `<div class="off-hist"><span>${esc(n)}</span><b>${k}× BOOM</b></div>`).join('')}</div>${endButtons()}`, 'end');
     }
   },
-  act(a) {
+  act(a, b) {
     if (a === 'light') { S.phase = 'live'; S.ends = Date.now() + S.dur; sfx('ignite'); buzz(30); }
     if (a === 'pass') { S.holder = (S.holder + 1) % S.names.length; sfx('pass'); buzz(15); }
+    if (a === 'hit') { S.hit = +b.dataset.i; S.strikes[S.hit]++; sfx('tap'); }
     if (a === 'nextr') { if (S.round < S.opt.rounds) ENG_BOMB.round(); else { S.phase = 'end'; sfx('win'); setTimeout(() => celebrate(document.querySelector('.off-big')), 60); } }
   },
 };
@@ -526,10 +558,10 @@ function bombLoop(on) {
     const heat = Math.min(1, Math.max(0, 1 - left / S.dur));
     try { arenaSfx.fuse(true, heat); } catch {}
     const el = $('offBomb');
-    if (el) el.style.setProperty('--heat', heat.toFixed(2));
+    if (el) { el.style.setProperty('--heat', heat.toFixed(2)); const bb = el.querySelector('.bo-bomb'); if (bb) bb.className = `bo-bomb lit big${heat > 0.33 ? ` heat-${heat > 0.8 ? 3 : heat > 0.6 ? 2 : 1}` : ''}`; }
     if (left <= 0) {
       bombLoop(false);
-      S.strikes[S.holder]++; S.phase = 'boom'; save();
+      if (S.opt.pass !== false) S.strikes[S.holder]++; S.phase = 'boom'; save();
       sfx('boom'); buzz([200, 80, 300]);
       document.body.classList.add('off-shake'); setTimeout(() => document.body.classList.remove('off-shake'), 600);
       render();
@@ -587,6 +619,15 @@ APP.addEventListener('click', async (e) => {
   G.act(a, b);
   save(); render();
 });
+$('offClose').innerHTML = ICONS.close;
+$('offClose').onclick = async () => {
+  if (!S) return;
+  if (S.phase !== 'end') {
+    const a = await appDialog({ title: 'Spiel wirklich beenden?', actions: [{ id: null, label: 'Weiter spielen', kind: 'ghost' }, { id: 'end', label: 'Spiel beenden', kind: 'danger' }] });
+    if (a !== 'end') return;
+  }
+  S.phase = 'setup'; bombLoop(false); save(); render();
+};
 $('offMenu').onclick = async () => {
   const pick2 = await appDialog({ title: 'Menü', actions: [
     ...(S && S.phase !== 'setup' ? [{ id: 'end', label: 'Spiel beenden', kind: 'ghost' }] : []),
@@ -599,9 +640,16 @@ $('offMenu').onclick = async () => {
 // ---------- Start ----------
 // ?m=duel öffnet direkt die Einrichtung dieses Spiels (aus der Startseite „Offline auf einem Gerät“)
 {
-  const m = MODE_MAP[new URLSearchParams(location.search).get('m')];
-  const own = new URLSearchParams(location.search).get('m') === 'open';
-  if (m && !(S && S.mode === m && S.phase !== 'setup')) newGame(m, m === 'vote' ? { src: own ? 'own' : 'cats' } : null);
+  const q = new URLSearchParams(location.search);
+  const m = MODE_MAP[q.get('m')];
+  const own = q.get('m') === 'open';
+  const h = q.get('handoff') ? store.get('votum-offline-handoff', null) : null;
+  store.del('votum-offline-handoff');
+  if (m && h) {
+    // Aus der normalen Einrichtung: Einstellungen übernehmen, Offline-Lobby zeigen
+    S = { mode: m, phase: 'setup', handoff: true, names: h.names?.length ? h.names.slice(0, 20) : savedNames(), opt: Object.assign({}, ENGINES[m].defaults(), h.opt || {}) };
+    save(); render();
+  } else if (m && !(S && S.mode === m && S.phase !== 'setup')) newGame(m, m === 'vote' ? { src: own ? 'own' : 'cats' } : null);
   else render();
   history.replaceState(null, '', '/offline.html');
 }

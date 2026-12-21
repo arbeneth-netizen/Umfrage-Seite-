@@ -47,6 +47,9 @@
     .tv-start { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(4, 3, 16, .82); backdrop-filter: blur(6px); }
     .tv-start button { font-size: 1.6em; padding: .8em 1.6em; border-radius: 16px; }
     .tv-start p { color: #cfd3ff; text-align: center; margin-top: 1em; }
+    .tv-exit { position: fixed; top: 10px; left: 10px; z-index: 60; font-size: 15px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(10,8,30,.7); color: #fff; cursor: pointer; opacity: .35; transition: opacity .2s; }
+    .tv-exit:hover, .tv-exit:focus-visible, body.tv-touch .tv-exit { opacity: 1; }
+    body.tv-embed .tv-start { display: none; }
     .tv-err { color: var(--danger, #f66); text-align: center; font-size: 1.4em; }
   </style>
 </head>
@@ -64,6 +67,7 @@
     <div class="tv-main" id="tvMain"><p class="tv-note">Verbinde …</p></div>
   </div>
 </div>
+<button type="button" class="tv-exit" id="tvExit">← Zurück</button>
 <div class="tv-start" id="tvStart">
   <div><button class="primary" id="tvGo">Vollbild &amp; Ton an</button><p>Einmal antippen bzw. klicken – danach läuft alles von selbst.</p></div>
 </div>
@@ -78,6 +82,16 @@
 // nie Lösungen oder private Infos – die richtige Antwort kommt erst mit der Auflösung.
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+// Zurück-Knopf: im App-Fenster (eingebettet) schließt er die Vollbild-Ansicht, im eigenen Tab das Fenster –
+// geht beides nicht (z. B. als installierte App), führt er zurück zur Startseite. Man bleibt nie hängen.
+const tvEmbedded = window.top !== window;
+if (tvEmbedded) document.body.classList.add('tv-embed');
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('tv-touch');
+document.getElementById('tvExit').onclick = () => {
+  if (tvEmbedded) { try { parent.postMessage({ votum: 'tv-close' }, location.origin); } catch (e) { /* egal */ } return; }
+  try { window.close(); } catch (e) { /* egal */ }
+  setTimeout(() => { if (!window.closed) location.href = '/'; }, 250);
+};
 const code = String(params.get('r') || '').trim().toUpperCase();
 const joinUrl = `${location.origin}/play.html?r=${code}`;
 let state = null, key = '', lastStage = '';

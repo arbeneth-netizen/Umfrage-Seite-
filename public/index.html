@@ -34,10 +34,12 @@
 <header class="topbar">
   <div class="topbar-inner">
     <button class="icon-only" id="menuBtn" aria-label="Menü öffnen"></button>
-    <a class="logo" href="/" id="logo"><span id="logoMark"></span>votum</a>
+    <a class="logo" href="/" id="logo"><span id="logoMark"></span><span class="logo-word">votum<small>Game Arena</small></span></a>
     <span class="grow"></span>
     <span class="pill hidden" id="modePill"></span>
     <button class="play-toggle hidden" id="playToggle" title="Dieses Gerät spielt mit"><span data-ico="user"></span><span id="playToggleTxt">Mitspielen</span></button>
+    <button class="me-chip" id="meChip" aria-label="Profil &amp; Einstellungen"></button>
+    <button class="icon-only game-x hidden" id="gameClose" aria-label="Spiel beenden" title="Spiel beenden"></button>
   </div>
   <div class="pane-tabs hidden" id="paneTabs">
     <button data-tab="host" class="on">Spielleitung</button>
@@ -54,12 +56,12 @@
     <button class="nav-item" data-nav="home"><span data-ico="home"></span>Start</button>
     <button class="nav-item" id="navParty"><span data-ico="users"></span><span id="navPartyTxt">Party erstellen</span></button>
     <div class="label">Neues Spiel</div>
-    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" /><span>Abstimmung<small>Klassisch · Fragen-Mix · Wer hat’s gesagt?</small></span><span class="dotc c-host"></span></button>
+    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" /><span>Fingerzeig<small>Klassisch · Fragen-Mix · Wer hat’s gesagt?</small></span><span class="dotc c-host"></span></button>
     <button class="nav-item" data-newmode="impostor"><img class="nav-logo" src="/logos/impostor.svg" alt="" width="24" height="24" />Impostor<span class="dotc c-impostor"></span></button>
     <button class="nav-item" data-newmode="quiz"><img class="nav-logo" src="/logos/quiz.svg" alt="" width="24" height="24" />Wer fliegt?<span class="dotc c-quiz"></span></button>
     <button class="nav-item" data-newmode="career"><img class="nav-logo" src="/logos/career.svg" alt="" width="24" height="24" />Wer ist der Spieler?<span class="dotc c-career"></span></button>
     <button class="nav-item" data-newmode="duel"><img class="nav-logo" src="/logos/duel.svg" alt="" width="24" height="24" />Quiz-Duell<span class="dotc c-duel"></span></button>
-    <button class="nav-item" data-newmode="bomb"><img class="nav-logo" src="/logos/bomb.svg" alt="" width="24" height="24" />Bomb It<span class="dotc c-bomb"></span></button>
+    <button class="nav-item" data-newmode="bomb"><img class="nav-logo" src="/logos/bomb.svg" alt="" width="24" height="24" />Kaboom<span class="dotc c-bomb"></span></button>
     <div class="label">App</div>
     <a class="nav-item" href="/offline.html" style="text-decoration:none"><span data-ico="play"></span>Offline spielen (ein Gerät)</a>
     <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
@@ -83,6 +85,7 @@
   <!-- ============ STARTSEITE ============ -->
   <section id="home" class="view">
     <div class="hero-card">
+      <div class="hero-strip" aria-hidden="true"><img src="/logos/host.svg" alt="" /><img src="/logos/impostor.svg" alt="" /><img src="/logos/duel.svg" alt="" /><img src="/logos/bomb.svg" alt="" /><img src="/logos/quiz.svg" alt="" /><img src="/logos/career.svg" alt="" /></div>
       <div class="hero-text">
         <span class="hero-eyebrow"><span class="live-dot"></span>Multiplayer · live am Handy</span>
         <h1>Euer Spieleabend.<br><span class="hero-hl">Ein Code. Alle dabei.</span></h1>
@@ -98,21 +101,25 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <img src="/logos/career.svg" alt="" class="ha ha1" /><img src="/logos/impostor.svg" alt="" class="ha ha2" /><img src="/logos/host.svg" alt="" class="ha ha3" />
-        <img src="/logos/quiz.svg" alt="" class="ha ha4" /><img src="/logos/said.svg" alt="" class="ha ha5" /><img src="/logos/open.svg" alt="" class="ha ha6" />
+        <img src="/logos/quiz.svg" alt="" class="ha ha4" /><img src="/logos/bomb.svg" alt="" class="ha ha5" /><img src="/logos/duel.svg" alt="" class="ha ha6" />
       </div>
     </div>
 
+    <div class="home-party hidden" id="homePartyCard"></div>
+    <div class="resume-wrap hidden" id="resumeWrap">
+      <button class="resume" id="resumeCard"><span data-ico="play"></span><span><b>Laufendes Spiel öffnen</b><small id="resumeSub"></small></span><span class="chev">›</span></button>
+      <button class="ghost small" id="resumeEnd">Beenden</button>
+    </div>
     <div class="section-title"><h2>Spielbibliothek</h2></div>
     <div class="game-cats arena-only" id="gameCats" role="tablist" aria-label="Kategorien">
       <button type="button" class="on" data-cat="all">Alle</button><button type="button" data-cat="party" data-gl="popper">Party</button><button type="button" data-cat="bluff" data-gl="mask">Bluff</button><button type="button" data-cat="quiz" data-gl="quizq">Quiz</button><button type="button" data-cat="fussball" data-gl="ball">Fußball</button>
     </div>
 
-    <button class="resume hidden" id="resumeCard"><span data-ico="play"></span><span><b>Laufendes Spiel fortsetzen</b><small id="resumeSub"></small></span><span class="chev">›</span></button>
 
     <div class="tiles">
       <button class="tile t-host" data-mode="host" data-cats="party quiz">
         <img class="tile-logo" src="/logos/host.svg" alt="" width="56" height="56" />
-        <span class="tile-name">Abstimmung</span>
+        <span class="tile-name">Fingerzeig</span>
         <span class="tile-desc">Wer würde am ehesten …? – mit Vorschlägen, eigenen Fragen oder als „Wer hat’s gesagt?“.</span>
         <span class="tile-meta"><span>3–40 Spieler</span><span>3 Varianten</span></span>
         <span class="tile-go" aria-hidden="true"></span>
@@ -149,7 +156,7 @@
       <button class="tile t-bomb" data-mode="bomb" data-cats="party">
         <span class="tile-badge">NEU</span>
         <img class="tile-logo" src="/logos/bomb.svg" alt="" width="56" height="56" />
-        <span class="tile-name">Bomb It</span>
+        <span class="tile-name">Kaboom</span>
         <span class="tile-desc">Antwort sagen, weitergeben – wer die Bombe beim Knall hält, verliert.</span>
         <span class="tile-meta"><span>2–16 Spieler</span><span>Ein Handy oder alle</span></span>
         <span class="tile-go" aria-hidden="true"></span>
@@ -197,10 +204,11 @@
     <div class="panel set-group">
       <div class="sec-label">Profil</div>
       <div class="profile-row">
-        <span class="profile-av" id="profAv"></span>
+        <button type="button" class="profile-av" id="profAv" aria-label="Profilbild ändern"></button>
         <label class="profile-name"><span class="muted">Dein Name</span>
           <input type="text" id="profName" maxlength="24" autocomplete="nickname" placeholder="Wie heißt du?" /></label>
       </div>
+      <div class="toolbar" style="margin:10px 0 0"><button type="button" class="ghost small" id="profPic"><span data-ico="camera"></span>Profilbild wählen</button><button type="button" class="ghost small hidden" id="profPicDel">Bild entfernen</button></div>
       <div class="av-colors" id="profColors" role="radiogroup" aria-label="Farbe"></div>
       <p class="hint keep" style="margin:10px 0 0">Wird beim Beitreten automatisch eingetragen.</p>
     </div>
@@ -216,12 +224,22 @@
         <div class="segmented" data-pref="font"><button type="button" data-v="m">Normal</button><button type="button" data-v="l">Groß</button><button type="button" data-v="xl">Sehr groß</button></div></div>
       <div class="setting"><span class="txt"><b>Animationen</b></span>
         <div class="segmented" data-pref="motion"><button type="button" data-v="full">Alle</button><button type="button" data-v="calm">Reduziert</button></div></div>
+      <div class="setting"><span class="txt"><b>Sound</b></span>
+        <div class="segmented" data-pref="volume"><button type="button" data-v="normal">Normal</button><button type="button" data-v="low">Leise</button></div></div>
     </div>
 
     <div class="panel set-group">
       <div class="sec-label">Bedienung</div>
-      <label class="setting"><span class="txt"><b>Erfahrenenmodus</b><span>Keine Einführungen und Erklärtexte – nur das Nötigste.</span></span>
+      <label class="setting"><span class="txt"><b>Erfahrener Modus</b><span>Kompakte Bedienung: kurze Beschriftungen, Erklärungen hinter dem ⓘ.</span></span>
         <span class="switch"><input type="checkbox" data-pref-bool="expert" /><span></span></span></label>
+      <div class="expert-opts" id="expertOpts">
+        <label class="setting"><span class="txt"><b>Schnellstart</b><span>Spiel antippen startet sofort die Online-Lobby mit deinen letzten Einstellungen.</span></span>
+          <span class="switch"><input type="checkbox" data-pref-bool="quick" /><span></span></span></label>
+        <label class="setting"><span class="txt"><b>Weniger Rückfragen</b><span>Einfache Bestätigungen entfallen. Beenden und Löschen fragen weiter nach.</span></span>
+          <span class="switch"><input type="checkbox" data-pref-bool="fewConfirms" /><span></span></span></label>
+        <label class="setting"><span class="txt"><b>Kurze Übergänge</b><span>Wechsel zwischen Ansichten ohne Verzögerung.</span></span>
+          <span class="switch"><input type="checkbox" data-pref-bool="fast" /><span></span></span></label>
+      </div>
       <label class="setting"><span class="txt"><b>Schulmodus</b><span>Ruhigere Darstellung, gut lesbare Schrift, nur altersgerechte Fragen.</span></span>
         <span class="switch"><input type="checkbox" data-pref-bool="school" /><span></span></span></label>
     </div>
@@ -375,7 +393,10 @@
     <div class="actionbar">
       <div class="actionbar-inner">
         <p class="err" id="setupErr" style="flex:1"></p>
-        <button id="startLobby" style="padding:16px 28px;font-size:17px">Lobby starten</button>
+        <div class="start-acts">
+          <button class="ghost" id="startOffline" title="Alle spielen nacheinander an diesem Gerät – ohne Internet"><span data-ico="phone"></span><span id="startOfflineTxt">Offline-Lobby</span></button>
+          <button id="startLobby"><span data-ico="qr"></span><span id="startLobbyTxt">Online-Lobby starten</span></button>
+        </div>
       </div>
     </div>
   </section>
@@ -892,10 +913,14 @@ for (const el of document.querySelectorAll('.logoMark2')) el.innerHTML = LOGO_SV
 $('menuBtn').innerHTML = ICONS.menu;
 $('drawerClose').innerHTML = ICONS.close;
 $('backHome').innerHTML = ICONS.back;
+$('gameClose').innerHTML = ICONS.close;
 
 // ---------- Ansichten ----------
 let current = 'home';
 function show(id) {
+  // Ein beendetes Spiel wird beim Verlassen der Ergebnisansicht geschlossen – es taucht danach nirgends mehr als „laufend“ auf
+  if (id !== 'game' && session && state && state.phase === 'end') leaveGame(false);
+  if (id === 'game' && !state) id = 'home';
   current = id;
   for (const v of ['home', 'party', 'setup', 'game', 'settings', 'help']) $(v).classList.toggle('hidden', v !== id);
   const mode = id === 'game' && state ? state.mode : id === 'setup' ? cfg.mode : null;
@@ -914,9 +939,47 @@ function show(id) {
   if (id === 'home') renderHome();
   if (id === 'party') renderParty();
   updatePlayUI();
+  updateGameX();
+  renderMeChip();
   closeMenu();
   window.scrollTo(0, 0);
 }
+// Eindeutiger Lebenszyklus: Spiel verlassen = Sitzung weg. abort=true beendet ein laufendes Spiel zuerst auf dem Server.
+function leaveGame(abort) {
+  if (session && state) {
+    if (abort && state.phase !== 'end') send('host:end');
+    if (hparty && state.party === hparty.code) socket.emit('party:back', partyCreds(), () => {});
+  }
+  if (typeof boSfx !== 'undefined') { try { boSfx.fuse(false); } catch { /* egal */ } }
+  if (typeof boKeepAwake === 'function') boKeepAwake(false);
+  document.body.classList.remove('bo-local', 'bo-shake');
+  store.del('umfrage-host'); session = null; state = null; submissions = []; playing = false; qrFor = null;
+}
+// Profil oben rechts: zeigt Bild/Initiale, führt zu den Einstellungen (im Spiel ausgeblendet – dort sitzt das X)
+function renderMeChip() {
+  const c = $('meChip'); if (!c) return;
+  const p = getPrefs();
+  c.classList.toggle('hidden', current === 'game');
+  c.style.setProperty('--c', p.color >= 0 && AV_COLORS ? AV_COLORS[p.color % AV_COLORS.length] : 'var(--brand)');
+  c.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="" />` : esc((p.name || '?').trim().slice(0, 1).toUpperCase() || '?');
+}
+const isRunning = () => !!(session && state && state.phase !== 'end');
+function updateGameX() {
+  const b = $('gameClose'); if (!b) return;
+  b.classList.toggle('hidden', !(current === 'game' && state));
+  b.title = b.ariaLabel = state && state.phase === 'end' ? 'Schließen' : 'Spiel beenden';
+}
+$('meChip').onclick = () => show('settings');
+$('gameClose').onclick = async () => {
+  if (!state) return show('home');
+  const back = hparty && state.party === hparty.code ? 'party' : 'home';
+  if (state.phase !== 'end') {
+    const a = await appDialog({ title: 'Spiel wirklich beenden?', actions: [{ id: null, label: 'Weiter spielen', kind: 'ghost' }, { id: 'end', label: 'Spiel beenden', kind: 'danger' }] });
+    if (a !== 'end') return;
+    leaveGame(true);
+  } else leaveGame(false);
+  show(back);
+};
 $('logo').onclick = (e) => { e.preventDefault(); show('home'); };
 
 function startSetup(mode) {
@@ -932,28 +995,22 @@ function startSetup(mode) {
 async function openSetup(mode, fromParty = false) {
   closeMenu();
   partyCtx = !!fromParty && !!hparty;
-  if (session && state && state.phase !== 'end') {
+  if (isRunning()) {
     const pick = await appDialog({
       title: 'Es läuft schon ein Spiel',
       text: `${MODES[state.mode]?.name || 'Spiel'} · Code ${state.code}`,
-      actions: [{ id: 'open', label: 'Laufendes Spiel öffnen', kind: 'primary' }, { id: 'new', label: 'Neues Spiel einrichten', kind: 'ghost' }],
+      actions: [{ id: 'open', label: 'Zum laufenden Spiel', kind: 'primary' }, { id: 'new', label: 'Beenden & neues Spiel', kind: 'ghost' }],
     });
     if (pick === 'open') { show('game'); return; }
     if (pick !== 'new') return;
-  }
+    leaveGame(true);
+  } else if (session) leaveGame(false);
   if (typeof arenaSfx !== 'undefined') arenaSfx.play('select');
-  // Online (mehrere Handys) oder offline (ein Gerät, Handy wird weitergegeben)? Aus der Party immer online.
-  if (!partyCtx) {
-    if (!navigator.onLine) { location.href = `/offline.html?m=${mode}`; return; }
-    const how = await appDialog({
-      title: MODES[mode]?.name || 'Spiel',
-      text: 'Wie wollt ihr spielen?',
-      actions: [{ id: 'off', label: 'Offline auf einem Gerät', kind: 'ghost' }, { id: 'on', label: 'Online mit mehreren Geräten', kind: 'primary' }],
-    });
-    if (how === 'off') { location.href = `/offline.html?m=${mode}`; return; }
-    if (how !== 'on') return;
-  }
+  if (!navigator.onLine && !partyCtx) { location.href = `/offline.html?m=${mode}`; return; }
   startSetup(mode);
+  // Schnellstart (erfahrener Modus): direkt mit den letzten Einstellungen los – bei fehlenden Angaben bleibt die Einrichtung offen
+  const pr = getPrefs();
+  if (pr.expert && pr.quick) setTimeout(() => (mode === 'bomb' ? $('startOffline') : $('startLobby')).click(), 0);
 }
 for (const b of document.querySelectorAll('.tile')) b.onclick = () => openSetup(b.dataset.mode);
 // Hilfe: jedes Spiel mit derselben Erklär-Struktur (Kurz · So funktioniert's · Regeln)
@@ -976,6 +1033,11 @@ $('variantSeg').onclick = (e) => {
   startSetup(b.dataset.variant);
 };
 $('resumeCard').onclick = () => show('game');
+$('resumeEnd').onclick = async () => {
+  const a = await appDialog({ title: 'Spiel wirklich beenden?', actions: [{ id: null, label: 'Weiter spielen', kind: 'ghost' }, { id: 'end', label: 'Spiel beenden', kind: 'danger' }] });
+  if (a === 'end') { leaveGame(true); renderHome(); }
+};
+$('homePartyCard').onclick = (e) => { if (e.target.closest('[data-hp="open"]')) openParty(); };
 $('homeArchive').onclick = () => $('navArchive').click();
 // Tab-Leiste & Schnell-Beitreten
 $('tabbar').onclick = (e) => {
@@ -996,14 +1058,23 @@ $('homeJoin').onsubmit = (e) => {
 function renderHome() {
   $('homePartyTxt').textContent = hparty ? `Zur Party${partyState ? ` „${partyState.name}“` : ''}` : 'Party erstellen';
   $('navPartyTxt').textContent = hparty ? 'Zur Party' : 'Party erstellen';
-  const running = session && state && state.phase !== 'end';
-  $('resumeCard').classList.toggle('hidden', !running);
-  if (running) $('resumeSub').textContent = `${MODES[state.mode].name} · Code ${state.code}`;
+  const running = isRunning();
+  $('resumeWrap').classList.toggle('hidden', !running);
+  // Aktive Party: Name, Mitglieder (mit Bild), Code + QR – ein Tipp öffnet die Party-Lobby
+  const hp = $('homePartyCard'), on = !!(hparty && partyState);
+  hp.classList.toggle('hidden', !on);
+  if (on) {
+    const p = partyState, mem = p.members;
+    hp.innerHTML = `<button type="button" class="hp-main" data-hp="open"><img class="hp-qr" src="/qr.svg?u=${encodeURIComponent(partyUrl(p.code))}" alt="" />
+      <span class="hp-txt"><small><span class="live-dot"></span>Aktive Party · Code ${esc(p.code)}</small><b>${esc(p.name)}</b>
+      <span class="hp-avs">${mem.slice(0, 7).map((m, i) => `<span style="--c:${colorFor(m.color >= 0 ? m.color : i)}" class="${m.online ? '' : 'off'}">${avatarHTML(m.name, m.avatar, 'hp-av')}</span>`).join('')}${mem.length > 7 ? `<em>+${mem.length - 7}</em>` : ''}<i>${mem.length ? `${mem.length} dabei` : 'Noch niemand da'}</i></span></span><span class="chev">›</span></button>`;
+  }
+  if (running) $('resumeSub').textContent = `${MODES[state.mode].name} · ${state.phase === 'lobby' ? 'Lobby' : 'läuft'} · Code ${state.code}`;
 }
 
 // ---------- Menü ----------
 function openMenu() {
-  $('navGame').classList.toggle('hidden', !session || !state);
+  $('navGame').classList.toggle('hidden', !isRunning());
   if (state) $('navGameSub').textContent = `${MODES[state.mode].name} · Code ${state.code}`;
   for (const b of document.querySelectorAll('.nav-item[data-nav]')) b.classList.toggle('on', b.dataset.nav === current);
   $('drawerWrap').classList.remove('hidden');
@@ -1026,14 +1097,19 @@ $('navInstall').onclick = () => {
 };
 
 // ---------- Einstellungen ----------
-const AV_COLORS = ['#8B5CF6', '#FF4D9D', '#3B82F6', '#14B8A6', '#22C55E', '#F59E0B', '#FB923C', '#EF4444'];
+var AV_COLORS = ['#8B5CF6', '#FF4D9D', '#3B82F6', '#14B8A6', '#22C55E', '#F59E0B', '#FB923C', '#EF4444'];
+renderMeChip();
 function renderSettings() {
   for (const i of document.querySelectorAll('[data-set]')) i.checked = !!cfg.settings[i.dataset.set];
   const p = getPrefs();
   if (document.activeElement !== $('profName')) $('profName').value = p.name;
   const col = p.color >= 0 ? AV_COLORS[p.color % AV_COLORS.length] : 'var(--brand)';
   $('profAv').style.background = col;
-  $('profAv').textContent = (p.name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+  if (p.avatar) $('profAv').innerHTML = `<img src="${esc(p.avatar)}" alt="" />`;
+  else $('profAv').textContent = (p.name || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+  $('profPicDel').classList.toggle('hidden', !p.avatar);
+  $('expertOpts').classList.toggle('hidden', !p.expert);
+  renderMeChip();
   $('profColors').innerHTML = AV_COLORS.map((c, i) => `<button type="button" role="radio" aria-checked="${p.color === i}" aria-label="Farbe ${i + 1}" class="av-color${p.color === i ? ' on' : ''}" data-c="${i}" style="--c:${c}"></button>`).join('');
   for (const g of document.querySelectorAll('[data-pref]')) for (const b of g.children) b.classList.toggle('on', b.dataset.v === p[g.dataset.pref]);
   for (const i of document.querySelectorAll('[data-pref-bool]')) i.checked = !!p[i.dataset.prefBool];
@@ -1042,6 +1118,10 @@ function renderSettings() {
 }
 for (const i of document.querySelectorAll('[data-set]')) i.onchange = () => { cfg.settings[i.dataset.set] = i.checked; save(); };
 $('profName').oninput = () => { setPrefs({ name: $('profName').value.trim().slice(0, 24) }); renderSettings(); };
+// Profilbild: wählen → zuschneiden → speichern; geht sofort an die Party
+const setAvatar = (a) => { setPrefs({ avatar: a || '' }); renderSettings(); if (hparty) socket.emit('party:resume', { ...partyCreds(), avatar: a || null }, () => {}); };
+$('profPic').onclick = $('profAv').onclick = async () => { const a = await pickAvatar(); if (a) { setAvatar(a); toast('Profilbild gespeichert'); } };
+$('profPicDel').onclick = () => setAvatar('');
 $('profColors').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { setPrefs({ color: +b.dataset.c }); renderSettings(); } };
 for (const g of document.querySelectorAll('[data-pref]')) g.onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { setPrefs({ [g.dataset.pref]: b.dataset.v }); renderSettings(); } };
 for (const i of document.querySelectorAll('[data-pref-bool]')) i.onchange = () => {
@@ -1096,7 +1176,7 @@ function renderSetup() {
   const isVar = m in VARIANT_HINT;
   $('variantPanel').classList.toggle('hidden', !isVar);
   if (isVar) { for (const b of $('variantSeg').children) b.classList.toggle('on', b.dataset.variant === m); $('variantHint').textContent = VARIANT_HINT[m]; }
-  $('setupEyebrow').textContent = isVar && m !== 'host' ? `Abstimmung · ${MODES[m].name}` : MODES[m].name;
+  $('setupEyebrow').textContent = isVar && m !== 'host' ? `Fingerzeig · ${MODES[m].name}` : MODES[m].name;
   $('qSummary').classList.toggle('hidden', !isQuestionMode(m));
   $('deckSummary').classList.toggle('hidden', m !== 'impostor');
   $('optSaid').classList.toggle('hidden', m !== 'said');
@@ -1113,7 +1193,13 @@ function renderSetup() {
   if (m === 'duel') duSetupRender();
   $('bombSetup').classList.toggle('hidden', m !== 'bomb');
   if (m === 'bomb') boSetupRender();
-  $('startLobby').textContent = m === 'bomb' && cfg.bomb?.variant !== 'multi' ? 'Spiel starten' : 'Lobby starten';
+  // Start erst ganz am Ende: online (Lobby mit QR) oder offline (alle an diesem Gerät). Kaboom ist von Haus aus ein Ein-Gerät-Spiel.
+  const boLocal = m === 'bomb';
+  $('startOfflineTxt').textContent = boLocal ? 'Spiel starten' : 'Offline-Lobby';
+  $('startLobbyTxt').textContent = boLocal ? 'Jeder sein Handy' : 'Online-Lobby starten';
+  $('startOffline').className = boLocal ? '' : 'ghost';
+  $('startLobby').className = boLocal ? 'ghost' : '';
+  $('startOffline').classList.toggle('hidden', !!partyCtx && !boLocal);
   // Namen gibt der Moderator nur bei "Wer würde am ehesten?" vor – sonst melden sich die Spieler selbst an
   $('namesPanel').classList.toggle('hidden', SELF_NAMED.includes(m));
   for (const b of $('crScoreSel').children) b.classList.toggle('on', b.dataset.v === cfg.career.scoring);
@@ -1815,10 +1901,11 @@ $('startLobby').onclick = async () => {
   if (isSchool() && qs.length) { const ok = new Set(pool().all); qs = qs.filter((q) => ok.has(q) || customs().includes(q)); }
   const selfNamed = SELF_NAMED.includes(m);
   if (!selfNamed && cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Namen eintragen.');
-  if ((m === 'host' || m === 'said') && !qs.length) return ($('setupErr').textContent = 'Bitte mindestens 1 Frage auswählen.');
+  // Nichts ausgewählt? Kein Fehler – 10 zufällige Fragen aus den Vorschlägen
+  if ((m === 'host' || m === 'said') && !qs.length) { qs = shuffle(pool().all.slice()).slice(0, 10); toast('10 zufällige Fragen gewählt'); }
   if (m === 'impostor' && !wordPool().length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.');
   if (m === 'quiz' && !quizPool().length) return ($('setupErr').textContent = 'Bitte mindestens eine Fragen-Stufe auswählen.');
-  if (m === 'bomb') { const e = boSetupError(); if (e) return ($('setupErr').textContent = e); }
+  if (m === 'bomb') { boDefaults().variant = 'multi'; boLocalStart = false; const e = boSetupError(); if (e) return ($('setupErr').textContent = e); }
   if (m === 'duel' && cfg.duel?.catMode === 'manual' && !(cfg.duel.cats || []).slice(0, cfg.duel.roundCount).some((x) => x?.length) && !(await appConfirm('Du hast keine Kategorien gewählt – alle werden zufällig gezogen. Trotzdem starten?'))) return;
   const payload = {
     title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
@@ -1847,6 +1934,33 @@ $('startLobby').onclick = async () => {
     // Ein Handy: keine Lobby nötig – direkt an den Tisch
     if (m === 'bomb' && res.state.bomb?.variant === 'local') send('host:next', { from: 'lobby' });
   });
+};
+
+// Offline-Lobby: dieselben Einstellungen gehen an die Ein-Gerät-Version (offline.html) – kein Server, kein zweites Handy
+$('startOffline').onclick = () => {
+  $('setupErr').textContent = '';
+  const m = cfg.mode;
+  const partyNames = hparty && partyState ? [...new Set([partyState.host, ...partyState.members.map((x) => x.name)].filter(Boolean))] : [];
+  const h = { mode: m, names: partyNames, opt: {} };
+  if (m === 'host' || m === 'open') {
+    let qs = cfg[pool().sel] || [];
+    if (isSchool() && qs.length) { const ok = new Set(pool().all); qs = qs.filter((q) => ok.has(q) || customs().includes(q)); }
+    if (!qs.length) qs = shuffle(pool().all.slice()).slice(0, 10);
+    h.opt = { src: 'list', list: qs };
+    if (cfg.names.length >= 2) h.names = cfg.names.slice();
+  }
+  if (m === 'impostor') { const w = wordPool(); if (!w.length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.'); h.opt = { words: w.map((x) => ({ w: x.w, d: x.d })), imps: Math.min(2, cfg.impCount || 1) }; }
+  if (m === 'quiz') h.opt = { lives: Math.min(3, cfg.quiz.lives || 2), levels: cfg.quiz.levels.slice() };
+  if (m === 'bomb') {
+    const c = boDefaults(); boLocalStart = true;
+    const e = boSetupError(); boLocalStart = false;
+    if (e) return ($('setupErr').textContent = e);
+    h.names = c.names.slice();
+    h.opt = { rounds: c.elim ? 10 : c.rounds, pass: c.pass !== false, types: c.types.slice(), themes: c.themes.slice(), plan: c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()) };
+  }
+  store.set('votum-offline-handoff', h);
+  if (typeof arenaSfx !== 'undefined') arenaSfx.play('start');
+  location.href = `/offline.html?m=${m}&handoff=1`;
 };
 
 // Nur Wappen schicken, die der Server noch nicht hat oder die hier selbst zugeschnitten wurden
@@ -1880,9 +1994,8 @@ $('roNext').onclick = () => { $('roErr').textContent = ''; next('roErr'); };
 $('roFinish').onclick = () => send('host:end');
 $('endGame').onclick = async () => { if ((await appConfirm('Spiel jetzt beenden und Gesamtergebnis zeigen?'))) send('host:end'); };
 $('newGame').onclick = async () => {
-  if (state && state.phase !== 'end' && !(await appConfirm('Laufendes Spiel verlassen?'))) return;
-  store.del('umfrage-host'); session = null; state = null; submissions = [];
-  playing = false;
+  if (isRunning() && !(await appConfirm('Laufendes Spiel verlassen?'))) return;
+  leaveGame(true);
   renderSetup();
   show('setup');
 };
@@ -1892,12 +2005,32 @@ $('showQr').onclick = openQr;
 $('rosterQr').onclick = openQr;
 // TV-Ansicht (Quiz-Duell): eigener Link ohne Steuerung und ohne Lösungen – für Fernseher, Beamer, zweiten Bildschirm
 const tvUrl = (c) => `${location.origin}/tv.html?r=${c}`;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// TV-Ansicht in der App: Vollbild-Ebene über der Steuerung – jederzeit mit „Zurück zur Steuerung“ verlassbar.
+// Die Moderations-Verbindung läuft darunter weiter (gleiche Seite, kein Neuladen).
+function tvOverlay(url) {
+  closeTvOverlay();
+  const ov = document.createElement('div');
+  ov.id = 'tvOverlay'; ov.className = 'tv-overlay';
+  ov.innerHTML = `<iframe src="${esc(url)}" title="TV-Ansicht" allow="fullscreen; autoplay"></iframe><button type="button" class="tv-ov-back">← Zurück zur Steuerung</button>`;
+  ov.querySelector('.tv-ov-back').onclick = closeTvOverlay;
+  document.body.appendChild(ov);
+  history.pushState({ tv: 1 }, '');
+}
+function closeTvOverlay() { const o = $('tvOverlay'); if (o) { o.remove(); if (history.state?.tv) history.back(); } }
+window.addEventListener('popstate', () => { const o = $('tvOverlay'); if (o) o.remove(); });
+window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.votum === 'tv-close') closeTvOverlay(); });
 async function openTv() {
   if (!state) return;
   const url = tvUrl(state.code);
-  const a = await appDialog({ title: 'TV-Ansicht', text: `Öffne diesen Link auf dem Fernseher oder Beamer:\n${url}\nDort erscheinen Spielbrett, Fragen und Punkte – die Lösung erst bei der Auflösung.`,
-    actions: [{ id: null, label: 'Schließen', kind: 'ghost' }, { id: 'copy', label: 'Link kopieren', kind: 'ghost' }, { id: 'open', label: 'In neuem Fenster öffnen', kind: 'primary' }] });
-  if (a === 'open') window.open(url, 'votum-tv');
+  const app = isStandalone();
+  const a = await appDialog({ title: 'TV-Ansicht', text: `Für Fernseher, Beamer oder Bildschirm teilen:\n${url}`,
+    actions: [{ id: 'copy', label: 'Link kopieren', kind: 'ghost' }, ...(app ? [] : [{ id: 'tab', label: 'In neuem Tab öffnen', kind: 'primary' }]), { id: 'here', label: 'Hier als Vollbild', kind: app ? 'primary' : 'ghost' }, { id: null, label: 'Schließen', kind: 'ghost' }] });
+  if (a === 'tab') {
+    // Eigener Tab: Steuerung bleibt in diesem Fenster. Blockiert der Browser das Fenster, zeigen wir die Ansicht hier.
+    const w = window.open(url, '_blank');
+    if (!w) tvOverlay(url + '&embed=1');
+  } else if (a === 'here') tvOverlay(url + '&embed=1');
   else if (a === 'copy') { try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch { toast(url); } }
 }
 $('tvBtn').onclick = openTv;
@@ -1977,6 +2110,7 @@ var hparty = store.get('votum-party', null); // { code, token }
 var partyState = null;
 var partyCtx = false; // Einrichtung wurde aus der Party geöffnet
 const partyUrl = (c) => `${location.origin}/play.html?p=${c}`;
+avatarFor = (n) => (partyState ? (partyState.members.find((m) => m.name === n)?.avatar || (partyState.host === n ? partyState.hostAvatar : null)) : null) || (n && n === getPrefs().name ? getPrefs().avatar : null);
 function partyCreds() { return hparty ? { code: hparty.code, token: hparty.token } : null; }
 async function openParty() {
   closeMenu();
@@ -1984,7 +2118,7 @@ async function openParty() {
   const me0 = getPrefs().name;
   const name = await appPrompt('Wie heißt eure Party?', me0 ? `Party von ${me0}` : 'Unsere Party', { title: 'Party erstellen', ok: 'Erstellen' });
   if (name == null) return;
-  socket.emit('party:create', { name: name.trim() || 'Party', hostName: me0 }, (res) => {
+  socket.emit('party:create', { name: name.trim() || 'Party', hostName: me0, avatar: getPrefs().avatar || null }, (res) => {
     if (res?.error) return toast(res.error);
     hparty = { code: res.code, token: res.token };
     store.set('votum-party', hparty);
@@ -1995,7 +2129,7 @@ async function openParty() {
 }
 function partyResume() {
   if (!hparty) return;
-  socket.emit('party:resume', partyCreds(), (res) => {
+  socket.emit('party:resume', { ...partyCreds(), avatar: getPrefs().avatar || null, hostName: getPrefs().name || undefined }, (res) => {
     if (res?.error) { hparty = null; partyState = null; store.del('votum-party'); renderHome(); if (current === 'party') show('home'); return; }
     partyState = res.party;
     if (current === 'party') renderParty();
@@ -2008,6 +2142,7 @@ socket.on('party', (p) => {
   partyState = p;
   if (p.members.length > before && current === 'party') arenaSfx.play('player');
   if (current === 'party') renderParty();
+  if (current === 'home') renderHome();
   if (state?.party === p.code) updatePartyBtn();
 });
 const PH_MODES = ['host', 'impostor', 'quiz', 'career', 'duel', 'bomb']; // Fragen-Mix und Wer hat’s gesagt sind Varianten der Abstimmung
@@ -2024,7 +2159,7 @@ function renderParty() {
   if (g) $('phRunning').innerHTML = `<img src="/logos/${g.mode}.svg" alt="" width="44" height="44" /><div><b>${esc(MODES[g.mode].name)}</b><div class="muted">läuft · Code ${esc(g.code)}</div></div><button class="small" type="button" data-ph="game">Zum Spiel</button>`;
   $('phCount').textContent = `(${p.members.length})`;
   $('phRoster').innerHTML = p.members.length
-    ? p.members.map((m, i) => `<span class="chip${m.online ? '' : ' off'}" style="--c:${colorFor(m.color >= 0 ? m.color : i)}"><span class="chip-av">${esc(m.name.slice(0, 1).toUpperCase())}</span>${esc(m.name)}<button type="button" data-kick="${esc(m.name)}" aria-label="${esc(m.name)} entfernen">✕</button></span>`).join('')
+    ? p.members.map((m, i) => `<span class="chip${m.online ? '' : ' off'}" style="--c:${colorFor(m.color >= 0 ? m.color : i)}">${avatarHTML(m.name, m.avatar)}${esc(m.name)}<button type="button" data-kick="${esc(m.name)}" aria-label="${esc(m.name)} entfernen">✕</button></span>`).join('')
     : '<span class="muted">Noch niemand da – teile den Link oder lass den QR-Code scannen.</span>';
   if (!$('phGames').innerHTML) $('phGames').innerHTML = PH_MODES.map((m) => `<button type="button" class="ph-game" data-phmode="${m}"><img src="/logos/${m}.svg" alt="" />${esc(MODES[m].name)}</button>`).join('');
 }
@@ -2066,8 +2201,7 @@ function updatePartyBtn() {
   $('backParty').classList.toggle('hidden', !on);
 }
 $('backParty').onclick = () => {
-  socket.emit('party:back', partyCreds(), () => {});
-  store.del('umfrage-host'); session = null; state = null; submissions = []; playing = false; qrFor = null;
+  leaveGame(false);
   show('party');
 };
 
@@ -2075,7 +2209,9 @@ socket.on('connect', () => {
   partyResume();
   if (session) socket.emit('host:resume', session, (res) => {
     if (res.error) { store.del('umfrage-host'); session = null; renderHome(); return; }
-    const first = !state;
+    // Beendete Spiele werden nach dem Neuladen nicht wieder geöffnet
+    if (res.state?.phase === 'end' && !state) { store.del('umfrage-host'); session = null; renderHome(); return; }
+    const first = !state && current === 'home';
     handleInfo(res.info);
     showGame(res.state);
     if (first) { playing = !!cfg.settings.hostPlays; show('game'); }
@@ -2196,6 +2332,7 @@ function showGame(s) {
   if (s.phase !== 'lobby') $('pickerSheet').classList.add('hidden');
   if (!['roles', 'voting'].includes(s.phase)) $('guessSheet').classList.add('hidden');
   $('endGame').classList.toggle('hidden', s.phase === 'end');
+  updateGameX();
   if (current === 'game') { $('modePill').innerHTML = `<img src="/logos/${s.mode}.svg" alt="" width="18" height="18" />${esc(MODES[s.mode].name)}`; updatePlayUI(); }
   const allVoted = s.players > 0 && s.voted >= s.players;
   // QR-Code + Beitritts-Link sind in jeder Phase verfügbar (Nachzügler)

@@ -19,7 +19,7 @@ body.m-bomb { --accent: var(--mc-bomb); --accent-2: #FFD23F; }
 }
 
 /* ---------- Kleinteile ---------- */
-.bo-bomb-svg { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.bo-bomb-svg { display: block; width: 100%; height: auto; }
 .bo-loss { display: inline-flex; align-items: center; gap: 2px; font-family: var(--display); font-weight: 800; font-size: 12px; color: var(--text); }
 .bo-loss .bo-bomb-svg { width: 16px; filter: drop-shadow(0 0 1px rgba(255, 255, 255, .7)); }
 .bo-snd { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: inline-grid; place-items: center; background: var(--surface-2); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); border: 0; cursor: pointer; }
@@ -378,3 +378,4 @@ body.bo-shake > :not(#boBoom):not(#boToast):not(.conn-banner) { animation: boScr
 /* Übergabe sichtbar: Mini-Bombe fliegt im Bogen zum Nächsten */
 .bo-token.fly { animation: boFly .45s cubic-bezier(.3, .8, .3, 1.1); }
 @keyframes boFly { 50% { transform: translate(-50%, -50%) scale(1.6) rotate(25deg); } }
+.bo-spark i, .bo-smoke i { border-radius: 50%; }

@@ -71,7 +71,8 @@
       <div class="pt-head"><span class="pt-ico" data-gl="popper"></span><div><div class="eyebrow">Party</div><h1 id="ptName">Party</h1><div class="muted" id="ptHost"></div></div><div class="pt-code"><span>Code</span><b id="ptCode"></b></div></div>
       <form id="ptJoin" class="pt-join hidden" autocomplete="off">
         <label class="sec-label" for="ptNameIn" id="ptJoinLabel">Dein Name</label>
-        <input type="text" id="ptNameIn" maxlength="20" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" />
+        <div class="pt-namerow"><button type="button" class="pt-avbtn" id="ptAv" aria-label="Profilbild wählen"></button>
+        <input type="text" id="ptNameIn" maxlength="20" placeholder="Dein Name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" /></div>
         <button class="big" type="submit" id="ptJoinBtn">Party beitreten</button>
         <p class="err" id="ptErr"></p>
       </form>
@@ -446,9 +447,18 @@ function partyGone(msg) {
   $('bootLoader').classList.add('gone');
   if (!code) { $('vParty').classList.add('hidden'); $('vGame').classList.add('hidden'); $('vJoin').classList.remove('hidden'); $('joinErr').textContent = msg || ''; history.replaceState(null, '', '/play.html'); }
 }
+// Profilbild direkt beim Beitreten wählen (bleibt gespeichert, gilt für alle Partys)
+function ptAvRender() { const a = getPrefs().avatar; $('ptAv').innerHTML = a ? `<img src="${esc(a)}" alt="" />` : (ICONS.camera || '+'); }
+ptAvRender();
+$('ptAv').onclick = async () => {
+  const a = await pickAvatar(); if (!a) return;
+  setPrefs({ avatar: a }); ptAvRender();
+  if (partyMe) partyJoin(partyMe, true);
+};
+avatarFor = (n) => (party ? (party.members.find((m) => m.name === n)?.avatar || (party.host === n ? party.hostAvatar : null)) : null) || (n && me && n === me.name ? getPrefs().avatar : null);
 function partyJoin(name, silent) {
   $('ptJoinBtn').disabled = true;
-  socket.emit('party:join', { code: partyCode, pid, name, color: getPrefs().color }, (res) => {
+  socket.emit('party:join', { code: partyCode, pid, name, color: getPrefs().color, avatar: getPrefs().avatar || null }, (res) => {
     $('ptJoinBtn').disabled = false;
     if (res?.error) {
       if (!res.party && /gibt es nicht/.test(res.error)) return partyGone(res.error);
@@ -518,7 +528,7 @@ function partyRender() {
   const list = party.members;
   $('ptCount').textContent = `(${list.length})`;
   $('ptRoster').innerHTML = list.length
-    ? list.map((m, i) => `<span class="chip${m.online ? '' : ' off'}${m.name === partyMe ? ' me' : ''}" style="--c:${colorFor(m.color >= 0 ? m.color : i)}"><span class="chip-av">${esc(m.name.slice(0, 1).toUpperCase())}</span>${esc(m.name)}</span>`).join('')
+    ? list.map((m, i) => `<span class="chip${m.online ? '' : ' off'}${m.name === partyMe ? ' me' : ''}" style="--c:${colorFor(m.color >= 0 ? m.color : i)}">${avatarHTML(m.name, m.avatar)}${esc(m.name)}</span>`).join('')
     : '<span class="muted">Noch niemand da – du bist die/der Erste.</span>';
 }
 $('ptJoin').onsubmit = (e) => {
@@ -702,8 +712,10 @@ function render(s) {
   }
 
   // Aus der Party: Name schon bekannt → automatisch eintragen (kein zweites Tippen)
-  if (view === 'vClaim' && partyCode && s.party === partyCode && partyMe && !wantRename && !sendingName && autoNamed !== s.code) {
-    autoNamed = s.code; sendName(partyMe, false);
+  // Ohne Party: gespeicherter Spielername aus den Einstellungen (nur einmal pro Spiel – ist er belegt, tippt man selbst)
+  const savedNm = (partyCode && s.party === partyCode && partyMe) || (s.selfNamed && getPrefs().name.trim().length >= 2 ? getPrefs().name.trim() : '');
+  if (view === 'vClaim' && savedNm && !wantRename && !sendingName && autoNamed !== s.code) {
+    autoNamed = s.code; sendName(savedNm, false);
   }
   switch (view) {
     case 'vClaim': {

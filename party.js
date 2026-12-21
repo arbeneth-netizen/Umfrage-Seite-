@@ -16,13 +16,17 @@ function newPartyCode() {
   return code;
 }
 
-function create({ name, hostName }) {
+// Profilbild: kleines, vorab zugeschnittenes JPEG/PNG/WebP als Data-URL (max. ~12 KB)
+const cleanAvatar = (a) => (typeof a === 'string' && a.length <= 16000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a) ? a : null);
+
+function create({ name, hostName, avatar }) {
   const code = newPartyCode();
   const p = {
     code,
     token: crypto.randomBytes(16).toString('hex'),
     name: clean(name, 60) || 'Party',
     hostName: clean(hostName, 20),
+    hostAvatar: cleanAvatar(avatar),
     members: new Map(), // pid -> { name, color, at }
     conn: new Map(), // pid -> Anzahl offener Verbindungen
     game: null, // { code, mode }
@@ -42,7 +46,8 @@ function publicParty(p, rooms) {
     code: p.code,
     name: p.name,
     host: p.hostName,
-    members: [...p.members.entries()].sort((a, b) => a[1].at - b[1].at).map(([pid, m]) => ({ name: m.name, color: m.color, online: (p.conn.get(pid) || 0) > 0 })),
+    hostAvatar: p.hostAvatar || null,
+    members: [...p.members.entries()].sort((a, b) => a[1].at - b[1].at).map(([pid, m]) => ({ name: m.name, color: m.color, avatar: m.avatar || null, online: (p.conn.get(pid) || 0) > 0 })),
     game: room ? { code: room.code, mode: room.mode, title: room.title, phase: room.phase } : null,
     played: p.played,
   };
@@ -99,6 +104,8 @@ function setup(io, rooms) {
       socket.join([`party:${p.code}`, `party:${p.code}:host`]);
       socket.data.party = { code: p.code, host: true };
       p.touched = Date.now();
+      if (payload && 'avatar' in payload) { const a = cleanAvatar(payload.avatar); if (a !== p.hostAvatar) { p.hostAvatar = a; emit(p); } }
+      if (payload?.hostName) { const n = clean(payload.hostName, 20); if (n && n !== p.hostName) { p.hostName = n; emit(p); } }
       ack?.({ party: publicParty(p, rooms) });
     });
 
@@ -125,7 +132,7 @@ function setup(io, rooms) {
       }
       if (!p.members.has(pid) && p.members.size >= MAX_MEMBERS) return ack?.({ error: 'Die Party ist voll.' });
       const prev = p.members.get(pid);
-      p.members.set(pid, { name, color: Number.isInteger(payload?.color) ? payload.color : -1, at: prev?.at || Date.now() });
+      p.members.set(pid, { name, color: Number.isInteger(payload?.color) ? payload.color : -1, avatar: cleanAvatar(payload?.avatar), at: prev?.at || Date.now() });
       if (socket.data.party?.code !== p.code || socket.data.party?.pid !== pid) {
         leaveCurrent();
         socket.join(`party:${p.code}`);

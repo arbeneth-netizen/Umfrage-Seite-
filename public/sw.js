@@ -1,7 +1,7 @@
 // Service Worker: macht Votum installierbar und offline spielbar.
 // Online wird immer zuerst das Netz gefragt (alles bleibt aktuell); ohne Netz kommt die abgelegte Kopie.
 // Live-Verbindungen (Socket.io), Schnittstellen und QR-Codes werden nie zwischengespeichert.
-const CACHE = 'votum-v2';
+const CACHE = 'votum-v3';
 const CORE = [
   '/', '/index.html', '/play.html', '/offline.html', '/manifest.webmanifest',
   '/style.css', '/arena.css', '/duel.css', '/bomb.css', '/offline.css',

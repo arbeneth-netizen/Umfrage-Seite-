@@ -129,8 +129,29 @@ function duSetupRender() {
       <textarea id="duOwn" placeholder="# Unsere Clique&#10;1 | Wie heißt unser Hund? | Bello&#10;3 | [est:2017:1:] In welchem Jahr haben wir uns kennengelernt? | 2017&#10;4 | [video:https://youtu.be/…] Aus welchem Urlaub ist das Video? | Kroatien">${esc(D.custom)}</textarea>
     </details>
   </div>`;
-  $('duelSetup').innerHTML = html;
+  const root = $('duelSetup');
+  root.innerHTML = html;
+  // Übersichtlich gruppiert: aufklappbare Bereiche mit Kurzinfo, offen bleibt, was man zuletzt geöffnet hat
+  const [pTeam, pWrong, pRounds, pCats] = root.querySelectorAll(':scope > .panel');
+  const mk = (key, title, sum, panels) => {
+    const d = document.createElement('details');
+    d.className = 'panel du-grp'; d.dataset.g = key; d.open = duOpen.has(key);
+    d.innerHTML = `<summary><span class="du-grp-t">${title}</span><span class="du-grp-s">${esc(sum)}</span></summary>`;
+    for (const p of panels) { if (!p) continue; p.classList.replace('panel', 'du-sub'); d.appendChild(p); }
+    return d;
+  };
+  const wrongTxt = { close: 'Feld schließen', steal: 'Klauen per Buzzer', open: 'Feld bleibt offen' }[D.afterWrong] || '';
+  root.replaceChildren(
+    mk('teams', 'Spieler & Teams', D.teamMode === 'teams' ? `${D.teamCount} Teams · ${D.answerMode === 'team' ? 'Team berät' : 'Einzelantwort'}` : 'Jeder für sich', [pTeam]),
+    mk('cats', 'Kategorien & Fragen', `${D.catMode === 'random' ? 'Zufällig' : 'Selbst gewählt'}${ownLines ? ` · ${ownLines} eigene` : ''}`, [pCats]),
+    mk('rules', 'Punkte & Spielregeln', `${D.roundCount} ${D.roundCount === 1 ? 'Runde' : 'Runden'} · ${DU_VALUE_PRESETS[D.preset]?.name || 'Eigene Werte'} · ${wrongTxt}`, [pRounds, pWrong]),
+  );
 }
+const duOpen = new Set(['teams']);
+document.getElementById('duelSetup').addEventListener('toggle', (e) => {
+  const d = e.target.closest?.('.du-grp'); if (!d || e.target !== d) return;
+  if (d.open) duOpen.add(d.dataset.g); else duOpen.delete(d.dataset.g);
+}, true);
 
 document.getElementById('duelSetup').addEventListener('click', (e) => {
   duDefaults();
@@ -200,7 +221,7 @@ function duTeamsCardHTML(s, { inGame = false } = {}) {
   return `<div class="sec-row"><h2 style="margin:0">Teams</h2>
       <div class="row" style="gap:6px">${!inGame ? `<div class="du-step"><button type="button" class="ghost small" data-du="count" data-v="-1" aria-label="Ein Team weniger">−</button><span>${d.teams.length}</span><button type="button" class="ghost small" data-du="count" data-v="1" aria-label="Ein Team mehr">+</button></div>
       <button class="ghost small" data-du="shuffle">Zufällig verteilen</button><button class="ghost small" data-du="mode" data-v="solo">Einzel</button>` : ''}</div></div>
-    <p class="hint" style="margin:6px 0 10px">${inGame ? 'Spieler per Auswahl in ein anderes Team verschieben. Nachzügler landen automatisch im kleinsten Team.' : 'Spieler wählen ihr Team am Handy. Du kannst umbenennen und verschieben. Wer beim Start kein Team hat, kommt ins kleinste.'}</p>
+    <p class="hint long-hint" style="margin:6px 0 10px">${inGame ? 'Spieler per Auswahl in ein anderes Team verschieben. Nachzügler landen automatisch im kleinsten Team.' : 'Spieler wählen ihr Team am Handy. Du kannst umbenennen und verschieben. Wer beim Start kein Team hat, kommt ins kleinste.'}</p>
     <div class="du-tcols">${d.teams.map(col).join('')}</div>
     ${!inGame && un.length ? `<div class="du-unassigned"><div class="sec-label">Noch ohne Team (${un.length})</div><div class="du-mlist">${un.map((n) => duMemberHTML(s, n, -1, inGame)).join('')}</div></div>` : ''}`;
 }
@@ -256,7 +277,7 @@ function duRenderGame() {
     root.dataset.built = '1';
     root.innerHTML = `<div class="du-top"><div class="du-round" id="duRound"></div><div id="duScores"></div></div>
       <div class="du-layout"><div class="du-main" id="duMain"></div><aside class="du-mod" id="duMod"></aside></div>
-      <details class="card du-teams-ingame" id="duTeamsGame"><summary>Teams &amp; Punkte korrigieren</summary><div id="duTeamsBody"></div></details>`;
+      <details class="card du-teams-ingame" id="duTeamsGame"><summary>Teams bearbeiten</summary><div id="duTeamsBody"></div></details>`;
     root.addEventListener('click', duGameClick);
     root.addEventListener('change', duTeamsChange);
   }

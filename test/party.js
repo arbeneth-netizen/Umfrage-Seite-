@@ -40,6 +40,14 @@ const client = () => io(URL, { transports: ['websocket'], forceNew: true });
     await sleep(80);
     check(again.ok && hostParty.members.length === 3, 'Doppelter Beitritt erzeugt keinen zweiten Eintrag');
     check(hostParty.members.every((m) => m.online), 'Alle online');
+    // Profilbilder: gültiges Bild wird übernommen, ungültiges verworfen
+    const AV = 'data:image/jpeg;base64,' + 'A'.repeat(400);
+    const withAv = await call(ms[0].sock, 'party:join', { code: P.code, pid: ms[0].pid, name: 'Anna', avatar: AV });
+    check(withAv.party.members.find((m) => m.name === 'Anna')?.avatar === AV, 'Profilbild wird in der Party gezeigt');
+    const badAv = await call(ms[0].sock, 'party:join', { code: P.code, pid: ms[0].pid, name: 'Anna', avatar: 'javascript:alert(1)' });
+    check(badAv.party.members.find((m) => m.name === 'Anna')?.avatar === null, 'Ungültiges Profilbild wird verworfen');
+    const big = await call(ms[0].sock, 'party:join', { code: P.code, pid: ms[0].pid, name: 'Anna', avatar: 'data:image/jpeg;base64,' + 'A'.repeat(20000) });
+    check(big.party.members.find((m) => m.name === 'Anna')?.avatar === null, 'Zu großes Profilbild wird verworfen');
     check((await call(ms[1].sock, 'party:back', { code: P.code, token: 'falsch' })).error, 'Mitspieler kann keine Moderator-Aktion');
 
     // Wiederverbinden: Ben trennt sich und kommt mit neuer Verbindung zurück

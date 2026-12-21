@@ -1,3 +1,5 @@
+// Lautstärke aus den Einstellungen (normal / leise)
+function arenaVol() { try { return getPrefs().volume === 'low' ? 0.16 : 0.5; } catch { return 0.5; } }
 // Game Arena – gemeinsames Sounddesign für alle Spiele.
 // Alle Töne werden im Browser erzeugt (Web Audio, keine Dateien) – funktionieren also auch offline.
 // Sounds gehören fest zum Spiel: es gibt keinen globalen Aus-Schalter. Lautstärke bewusst angenehm (Kompressor + Master).
@@ -15,7 +17,7 @@ const arenaSfx = (() => {
         ctx = new AC();
         const comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
-        out = ctx.createGain(); out.gain.value = 0.5;
+        out = ctx.createGain(); out.gain.value = arenaVol();
         out.connect(comp); comp.connect(ctx.destination);
         noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
         const d = noiseBuf.getChannelData(0);
