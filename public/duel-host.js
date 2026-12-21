@@ -261,12 +261,8 @@ function duRenderGame() {
     root.addEventListener('click', duGameClick);
     root.addEventListener('change', duTeamsChange);
   }
-  const vals = d.rounds[d.round - 1] || [];
-  const steal = d.afterWrong === 'steal';
-  const pw = d.penWrong?.on ? (d.penWrong.kind === 'half' ? '½ Wert' : d.penWrong.kind === 'full' ? 'voller Wert' : duPts(d.penWrong.amount)) : null;
-  const ps = steal && d.penSteal?.on ? (d.penSteal.kind === 'half' ? '½ Wert' : d.penSteal.kind === 'full' ? 'voller Wert' : duPts(d.penSteal.amount)) : null;
   $('duRound').innerHTML = `<span class="du-round-n">Runde ${d.round}<small>/${d.roundsTotal}</small></span>${d.board ? `<span class="muted">${d.board.flatMap((x) => x.cells).filter((x) => x.state === 'done').length}/25 gespielt</span>` : ''}
-    <span class="du-rulechips"><span>Fehler ${pw ? `−${pw}` : '±0'}</span>${steal ? `<span>Klau-Fehler ${ps ? `−${ps}` : '±0'}</span>` : ''}${vals.length ? `<span>${duPts(vals[0])}–${duPts(vals[4])}</span>` : ''}</span>`;
+    <span class="du-round-tools">${duSoundBtnHTML()}</span>`;
   $('duScores').innerHTML = duScoresHTML(s);
   duAnimateScores($('duScores'));
 
@@ -279,7 +275,7 @@ function duRenderGame() {
     const animate = duLastStage !== d.stage && !(DU_Q_STAGES.includes(duLastStage) && showQ);
     duMainKey = key;
     let main = '';
-    if (showQ) main = duQuestionHTML(s, { forHost: true, info }) + (['reveal', 'tiebreakDone', 'stealReady', 'steal'].includes(d.stage) || (d.stage === 'question' && c?.result) ? duResultHTML(s) : '');
+    if (showQ) main = duStatusLineHTML(s) + duQuestionHTML(s, { forHost: true, info }) + (['reveal', 'tiebreakDone'].includes(d.stage) ? duResultHTML(s) : '');
     else if (d.stage === 'roundEnd') main = `<div class="card du-roundend"><div class="eyebrow">Runde ${d.round} geschafft</div><h2>Zwischenstand</h2>${duStandingsHTML(s)}${duPlayerStatsHTML(s)}</div>`;
     else if (d.stage === 'tie') main = `<div class="card du-roundend"><div class="du-winner neutral"><div class="small">Gleichstand</div><div class="name">${d.tie.teams.map((i) => esc(duTeam(s, i).name)).join(' & ')}</div><div class="sub2">je ${duPts(duTeam(s, d.tie.teams[0]).score)} Punkte</div></div>${duStandingsHTML(s)}</div>`;
     else main = duBoardHTML(s, { clickable: d.stage === 'board' });
@@ -291,6 +287,7 @@ function duRenderGame() {
   $('duMod').innerHTML = duModHTML(s);
   $('duMod').className = `du-mod card st-${d.stage}`;
   if ($('duTeamsGame').open || !$('duTeamsBody').innerHTML) $('duTeamsBody').innerHTML = duTeamsIngameHTML(s);
+  duFx(s);
 }
 
 // Moderator-Pult: nur die Aktionen, die im aktuellen Zustand Sinn ergeben
@@ -315,33 +312,27 @@ function duModHTML(s) {
         ${tools(['<button class="ghost small" data-act="cancel">Anderes Feld</button>', '<button class="ghost small" data-act="swap">Frage tauschen</button>'])}`;
     case 'question': {
       const st = c.attempt === 'steal';
-      const t = st ? c.stealTeam : c.team;
-      const team = duTeam(s, t);
+      const team = duTeam(s, st ? c.stealTeam : c.team);
       const pen = duPenText(d, st, c.value);
-      const who = d.answerMode === 'single' && !st
+      const who = d.answerMode === 'single' && !st && team.members.length > 1
         ? `<div class="du-answerer">${team.members.map((n) => `<button type="button" class="du-tp${n === c.answerer ? ' on' : ''}" data-act="answerer" data-name="${n}" style="--tc:${team.color}">${esc(s.options[n] || '')}</button>`).join('')}</div>` : '';
-      // Was passiert bei "Falsch"? – füllt den Platz mit der Information, die der Moderator jetzt braucht
-      const others = d.teams.map((x, i) => i).filter((i) => i !== c.team && (d.teamMode === 'solo' || d.teams[i].members.length));
-      const ifWrong = !st ? `<div class="du-next-info"><span class="small">Bei Falsch</span><b>${pen ? `${esc(team.name)} −${duPts(pen)}` : 'Kein Abzug'}</b><span>${d.afterWrong === 'steal' ? `danach dürfen ${others.length === 1 ? esc(duTeam(s, others[0]).name) : `${others.length} Teams`} per Buzzer klauen${d.penSteal?.on ? ` (Fehler −${duPts(duPenText(d, true, c.value))})` : ''}` : d.afterWrong === 'open' ? 'Feld bleibt für später offen' : 'Feld wird geschlossen'}</span></div>` : '';
-      return `${imgNote}${st ? duBuzzWinHTML(s, 'host') : head(team, 'Antwortet')}${who}
+      return `${imgNote}${who}
         <div class="du-judge">
           <button class="du-right" data-act="right">${glyph('check')}<span>Richtig</span><small>+${duPts(c.value)}</small></button>
           <button class="du-wrong" data-act="wrong">${glyph('x')}<span>Falsch</span><small>${pen ? `−${duPts(pen)}` : '±0'}</small></button>
         </div>
-        ${ifWrong}
         ${tools([c.question?.type === 'pixel' ? '<button class="ghost small" data-act="unpix">Bild schärfer</button>' : '', !st && !c.result ? '<button class="ghost small" data-act="swap">Tauschen</button>' : '', '<button class="ghost small" data-act="close">Frage schließen</button>', undo])}`;
     }
     case 'stealReady':
     case 'steal': {
-      const live = d.stage === 'steal';
       const el = c.eligible || [];
-      return `<div class="du-buzzpanel${live ? ' live' : ''}">
-          <div class="bp-head">${live ? '<span class="du-buzzdot"></span>' : glyph('bolt')}<div><b>${live ? 'Buzzer offen' : 'Frage klauen?'}</b><span>${live ? 'Wer zuerst drückt, darf antworten' : `${el.length} ${el.length === 1 ? 'Team darf' : 'Teams dürfen'} buzzern`}</span></div></div>
+      return `<div class="du-buzzwait">
+          <span class="small">Warten auf Buzzer</span>
           <div class="bp-teams">${el.map((i) => `<span class="bp-team" style="--tc:${duTeam(s, i).color}"><i></i>${esc(duTeam(s, i).name)}</span>`).join('')}</div>
-          <div class="bp-rule"><span>Richtig <b class="ok">+${duPts(c.value)}</b></span><span>Falsch <b class="${d.penSteal?.on ? 'no' : ''}">${d.penSteal?.on ? `−${duPts(duPenText(d, true, c.value))}` : '±0'}</b></span></div>
         </div>
-        ${live ? '<button class="du-act stop" data-act="stealend">Buzzer schließen</button>' : `<button class="du-act steal" data-act="stealstart">${glyph('bolt')}Buzzer freigeben</button>`}
-        ${tools([live ? '' : '<button class="ghost small" data-act="close">Frage schließen</button>', undo])}`;
+        ${d.stage === 'stealReady' ? `<button class="du-act steal" data-act="stealstart">${glyph('bolt')}Buzzer freigeben</button>` : ''}
+        <button class="du-act stop" data-act="stealend">Keine Antwort</button>
+        ${tools([undo])}`;
     }
     case 'reveal': {
       const done = d.board.every((x) => x.cells.every((y) => y.state === 'done'));

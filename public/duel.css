@@ -44,14 +44,11 @@ body.m-duel {
   transition: box-shadow .25s, background .25s;
 }
 .du-team::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 10px 0 0 10px; background: var(--tc); }
-.du-team.active { background: color-mix(in srgb, var(--tc) 12%, var(--surface)); box-shadow: inset 0 0 0 2px var(--tc), 0 8px 24px -14px var(--tc); }
-.du-team.r-steal, .du-team.r-buzz { animation: duPulse 1.2s ease-in-out infinite; }
-.du-team.r-picked, .du-team.r-buzzWait, .du-team.r-stole { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent), var(--shadow-sm); }
+.du-team.active { background: color-mix(in srgb, var(--tc) 12%, var(--surface)); box-shadow: inset 0 0 0 2px var(--tc); }
 .du-team.mine { margin: 0; display: block; gap: 0; text-align: left; }
 .du-team.mine .du-tname small { color: var(--muted); font-weight: 600; }
 .du-tag { position: absolute; top: -8px; right: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--tc); padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
 .du-team:not(.active) .du-tag { background: var(--surface-3); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); }
-.du-team.r-stole .du-tag { background: var(--tc); color: #fff; }
 .du-tname { font-weight: 700; font-size: 14px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
 .du-tline { display: flex; align-items: baseline; gap: 8px; padding-left: 4px; min-width: 0; }
 .du-tscore { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: color .3s; }
@@ -167,13 +164,7 @@ button.du-cell:active { transform: scale(.97); }
 .du-sol.hidden-ans:not(.peek) .du-sol-a, .du-sol.hidden-ans:not(.peek) .du-sol-x { filter: blur(10px); user-select: none; }
 .du-sol.hidden-ans:not(.peek)::after { content: "Antippen zum Aufdecken"; position: absolute; left: 0; right: 0; top: 44px; text-align: center; font-weight: 700; font-size: 14px; color: var(--qs-text); }
 @keyframes duPop { from { opacity: 0; transform: translateY(6px); } }
-/* Wer ist gefragt? */
-.du-who { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; text-align: left; gap: 10px; margin: 16px -22px -20px; padding: 11px 16px; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--tc) 22%, #070B26); color: var(--qs-text); font-size: 15px; border-top: 1px solid color-mix(in srgb, var(--tc) 45%, transparent); }
-.du-who b { color: #fff; }
-.du-who.steal { background: rgba(255, 255, 255, .04); border-top-color: rgba(43, 60, 158, .7); }
-.du-who.steal.live { background: linear-gradient(90deg, rgba(249, 115, 22, .25), rgba(242, 201, 76, .2)); border-top-color: rgba(249, 115, 22, .6); }
-.du-who .dot, .du-status .dot, .du-turn .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tc) 25%, transparent); flex: none; animation: duBlink 1.4s ease-in-out infinite; }
-.du-who.steal .dot { background: #F97316; box-shadow: 0 0 0 4px rgba(249, 115, 22, .25); }
+.du-status .dot, .du-turn .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tc) 25%, transparent); flex: none; }
 @keyframes duBlink { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--tc) 8%, transparent); } }
 
 /* Ergebnis-Zeilen (alle Versuche der Frage) */
@@ -196,8 +187,6 @@ button.du-cell:active { transform: scale(.97); }
 .du-round { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
 .du-round-n { font-family: var(--display); font-weight: 800; font-size: 20px; }
 .du-round-n small { color: var(--muted); font-weight: 600; }
-.du-rulechips { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-.du-rulechips span { font-size: 12.5px; font-weight: 650; padding: 3px 9px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; }
 .du-layout { display: grid; gap: 12px; }
 @media (min-width: 1000px) { .du-layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .du-mod { position: sticky; top: 84px; } }
 .du-mod { display: grid; gap: 10px; padding: 14px; }
@@ -247,55 +236,48 @@ button.du-cell:active { transform: scale(.97); }
 .du-adj-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .du-adj-row .pts { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; margin-right: 4px; }
 
-/* ---------- Buzzer-Moment ---------- */
-.du-buzzwin {
-  position: relative; overflow: hidden; text-align: center; padding: 16px 14px 14px; border-radius: 12px; color: #fff;
-  background: radial-gradient(ellipse 120% 90% at 50% 0%, color-mix(in srgb, var(--tc) 55%, transparent), transparent 70%), linear-gradient(180deg, #121A4D, #080D2E);
-  box-shadow: inset 0 0 0 2px var(--qs-gold), 0 0 0 1px rgba(242, 201, 76, .25), 0 16px 40px -18px color-mix(in srgb, var(--tc) 80%, transparent);
-}
-.du-buzzwin .bw-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--qs-gold); }
-.du-buzzwin .bw-label .gl { width: 16px; height: 16px; }
-.du-buzzwin .bw-name { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.15; margin: 6px 0 8px; text-shadow: 0 0 24px color-mix(in srgb, var(--tc) 70%, transparent); overflow-wrap: anywhere; }
-.du-buzzwin .bw-sub { display: inline-flex; max-width: 100%; text-align: left; line-height: 1.3; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #DCE3FF; padding: 5px 12px; border-radius: 99px; background: color-mix(in srgb, var(--tc) 28%, rgba(255, 255, 255, .04)); }
-.du-buzzwin .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent); animation: duBlink 1.4s ease-in-out infinite; }
-.du-buzzwin.mine .bw-name { font-size: 30px; }
-/* Einblendung: kurzer Lichtschweif + leichtes Einskalieren, nur beim ersten Erscheinen */
-.du-buzzwin.enter { animation: duBwIn .55s cubic-bezier(.2, .9, .3, 1.25) both; }
-.du-buzzwin.enter::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 236, 170, .55) 48%, transparent 66%); transform: translateX(-110%); animation: duSweep .9s ease-out .25s both; pointer-events: none; }
-.du-buzzwin.enter .bw-name { animation: duBwName .6s cubic-bezier(.2, .9, .3, 1.3) .1s both; }
-@keyframes duBwIn { from { opacity: 0; transform: scale(.9); box-shadow: inset 0 0 0 2px var(--qs-gold), 0 0 60px 10px rgba(242, 201, 76, .7); } }
-@keyframes duBwName { from { opacity: 0; transform: translateY(8px) scale(.94); letter-spacing: .04em; } }
-@keyframes duSweep { to { transform: translateX(110%); } }
-.du-buzzlock { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
-.du-buzzlock .gl { width: 26px; height: 26px; color: var(--muted); flex: none; }
-.du-buzzlock b { display: block; font-family: var(--display); font-size: 17px; color: var(--text); }
-.du-buzzlock span { font-size: 14px; }
-.du-buzzlock.enter { animation: duLock .45s ease both; }
-@keyframes duLock { 0% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
-.du-team.flash { animation: duFlash 1s ease-out both, duPulse 1.2s ease-in-out 1s infinite; }
-@keyframes duFlash { 0% { box-shadow: inset 0 0 0 2px var(--qs-gold), 0 0 0 0 rgba(242, 201, 76, .9); transform: scale(1.04); } 100% { box-shadow: inset 0 0 0 2px var(--tc), 0 0 0 14px rgba(242, 201, 76, 0); transform: none; } }
-.du-team.r-locked { opacity: .55; }
-.du-team.r-locked .du-tag { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.du-team.r-steal .du-tag { background: var(--qs-gold); color: #1A1340; }
+/* ---------- Statuszeile, Einblendungen, Ton ---------- */
+/* Eine ruhige Zeile über der Frage: Teamfarbe als Balken + Text (Farbe ist nie das einzige Merkmal) */
+.du-line { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 14px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; animation: duLineIn .25s ease both; }
+.du-line .sw { width: 6px; align-self: stretch; border-radius: 3px; background: var(--tc, var(--qs-gold)); flex: none; }
+.du-line b { font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 1.2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.du-line .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.du-line .who { color: var(--muted); font-size: 14px; font-weight: 600; }
+.du-line .tag { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 5px; background: var(--qs-gold); color: #1A1340; }
+.du-line.live { background: color-mix(in srgb, var(--qs-gold) 14%, var(--surface)); box-shadow: inset 0 0 0 2px var(--qs-gold); }
+.du-line.live .gl { width: 20px; height: 20px; color: var(--qs-gold-2); flex: none; }
+.du-line.mine { box-shadow: inset 0 0 0 2px var(--tc); background: color-mix(in srgb, var(--tc) 10%, var(--surface)); }
+#duMain > .du-line { margin-bottom: 10px; }
+@keyframes duLineIn { from { opacity: 0; transform: translateY(-4px); } }
+.du-statusrow { display: flex; align-items: stretch; gap: 8px; }
+.du-statusrow > :first-child { flex: 1; min-width: 0; }
+.du-snd { flex: none; width: 46px; min-height: 46px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 0; background: var(--surface); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.du-snd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.du-snd svg path:first-child { fill: currentColor; stroke: none; }
+.du-snd.on { color: var(--text); }
+.du-round-tools { margin-left: auto; }
+.du-round-tools .du-snd { width: 40px; min-height: 40px; }
 
-/* Pult: Klau-Phase und Info "Bei Falsch" */
-.du-buzzpanel { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
-.du-buzzpanel.live { background: linear-gradient(180deg, rgba(249, 115, 22, .14), rgba(242, 201, 76, .06)); box-shadow: inset 0 0 0 1px rgba(249, 115, 22, .55); }
-.bp-head { display: flex; align-items: center; gap: 10px; }
-.bp-head .gl { width: 22px; height: 22px; color: #F97316; flex: none; }
-.bp-head b { display: block; font-family: var(--display); font-size: 17px; }
-.bp-head span { font-size: 13px; color: var(--muted); }
+/* Kurze Einblendung oben – blockiert nichts (Buzzer bleibt sofort drückbar) */
+.du-flash { width: max-content; min-width: min(260px, calc(100vw - 32px)); white-space: nowrap; position: fixed; z-index: 900; left: 50%; top: calc(14px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 12px 20px 12px 14px; border-radius: 14px; background: #0B1238; color: #fff; box-shadow: inset 0 0 0 2px var(--fc, var(--qs-gold)), 0 18px 40px -14px rgba(0, 0, 0, .7); pointer-events: none; opacity: 0; transform: translate(-50%, -16px) scale(.96); transition: opacity .22s ease, transform .22s ease; }
+.du-flash.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.du-flash .gl { width: 30px; height: 30px; flex: none; padding: 5px; border-radius: 50%; background: var(--fc); color: #fff; }
+.du-flash > div { min-width: 0; }
+.du-flash b { display: block; font-family: var(--display); font-size: 24px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
+.du-flash span { display: block; font-size: 14px; color: #C9D2F5; margin-top: 2px; }
+.du-flash.ok { --fc: #16A34A; } .du-flash.no { --fc: #DC2626; } .du-flash.gold { --fc: var(--qs-gold-2); } .du-flash.muted { --fc: #5B67A8; }
+.du-flash.gold .gl { color: #1A1340; }
+
+/* Score-Karten: wer bei dieser Frage schon falsch lag, ist abgeblendet */
+.du-team.r-out { opacity: .5; }
+
+/* Moderator: Warten auf Buzzer */
+.du-buzzwait { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.du-buzzwait .small { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .bp-teams { display: flex; flex-wrap: wrap; gap: 6px; }
-.bp-team { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 6px; font-size: 13.5px; font-weight: 700; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 50%, transparent); }
+.bp-team { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 6px; font-size: 14px; font-weight: 700; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 50%, transparent); }
 .bp-team i { width: 8px; height: 8px; border-radius: 50%; background: var(--tc); }
-.du-buzzpanel.live .bp-team i { animation: duBlink 1s ease-in-out infinite; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent); }
-.bp-rule { display: flex; gap: 14px; font-size: 13px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
-.bp-rule b { font-family: var(--display); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.bp-rule b.ok { color: var(--green); } .bp-rule b.no { color: var(--red); }
-.du-next-info { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
-.du-next-info .small { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.du-next-info b { font-family: var(--display); font-size: 15px; }
-.du-next-info span:last-child { font-size: 13px; color: var(--text-2); }
+.du-result .stl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--qs-gold-2); }
 
 /* Flaggen */
 .du-flag { display: grid; place-items: center; padding: 18px; background: rgba(255, 255, 255, .03); }
@@ -315,7 +297,7 @@ button.du-cell:focus-visible { outline: 2px solid var(--qs-gold); outline-offset
 .du-buzzer .ring { position: absolute; inset: -8px; border-radius: 50%; box-shadow: inset 0 0 0 6px var(--surface-3); }
 .du-buzzer .cap { position: relative; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .06em; color: rgba(255, 255, 255, .75); }
 .du-buzzer.live { background: radial-gradient(circle at 50% 32%, #FF6A6A, #E11D2E 62%, #9F1020); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .25), 0 18px 40px -12px rgba(225, 29, 46, .8); animation: duBuzzIn .35s cubic-bezier(.2, .9, .3, 1.4) both; }
-.du-buzzer.live .ring { box-shadow: inset 0 0 0 6px rgba(242, 201, 76, .8); animation: duRing 1.1s ease-out infinite; }
+.du-buzzer.live .ring { box-shadow: inset 0 0 0 6px rgba(242, 201, 76, .8); animation: duRing 1.8s ease-out infinite; }
 .du-buzzer.live .cap { color: #fff; font-size: 40px; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
 .du-buzzer.pressed { transform: scale(.94); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .3), 0 6px 16px -8px rgba(225, 29, 46, .8); }
 .du-buzz-hint { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
@@ -415,7 +397,6 @@ button.du-cell:focus-visible { outline: 2px solid var(--qs-gold); outline-offset
 .du-status.mine b { font-family: var(--display); font-size: 20px; }
 .du-status.mine span { opacity: .9; font-size: 14px; }
 #dpMain .du-q { padding: 14px 14px 16px; }
-#dpMain .du-who { margin: 14px -14px -16px; }
 #dpMain .du-q-text { font-size: clamp(20px, 6vw, 26px); }
 
 /* ---------- Rangliste & Ende ---------- */
@@ -453,7 +434,6 @@ button.du-cell:focus-visible { outline: 2px solid var(--qs-gold); outline-offset
   .du-cell b { font-size: 17px; }
   .du-won small { display: none; }
   .du-q { padding: 14px 14px 16px; }
-  .du-who { margin: 14px -14px -16px; font-size: 14px; }
   .du-q-body { padding: 16px 0 2px; }
   .du-q-text { font-size: 22px; }
   .du-q-val { font-size: 18px; padding: 2px 10px; }
@@ -461,12 +441,10 @@ button.du-cell:focus-visible { outline: 2px solid var(--qs-gold); outline-offset
   .du-rval { grid-template-columns: 58px repeat(5, minmax(0, 1fr)); gap: 4px; }
   .du-rval .v, .du-rval input { font-size: 13px; }
   .du-tscore { font-size: 24px; }
-  .du-rulechips { margin-left: 0; }
-  .du-result { padding: 10px 12px; gap: 10px; }
+    .du-result { padding: 10px 12px; gap: 10px; }
   .du-result .nm { font-size: 16px; }
   .du-delta { font-size: 21px; }
   .du-flag { padding: 10px; }
-  .du-buzzwin .bw-name { font-size: 24px; }
   .du-media { margin-left: -4px; margin-right: -4px; }
 }
 @media (max-width: 380px) {
@@ -474,6 +452,8 @@ button.du-cell:focus-visible { outline: 2px solid var(--qs-gold); outline-offset
   .du-cat { font-size: 8.5px; }
   .du-cell b { font-size: 15px; }
 }
+@media (max-width: 420px) { .du-line { padding: 10px 12px; gap: 8px; } .du-line b { font-size: 16.5px; } .du-line .tag { font-size: 10px; padding: 3px 6px; } .du-flash b { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) {
-  .du-cell.cur, .du-cell.s-picked, .du-board-wrap.can .du-cell.s-open, .du-winner::before, .du-crown, .du-team.r-steal, .du-team.r-buzz, .du-buzzer.live .ring, .du-buzzdot, .du-buzzwin.enter, .du-buzzwin.enter::after, .du-buzzwin.enter .bw-name, .du-team.flash, .du-buzzlock.enter { animation: none; }
+  .du-cell.cur, .du-cell.s-picked, .du-board-wrap.can .du-cell.s-open, .du-winner::before, .du-crown, .du-buzzer.live .ring, .du-line { animation: none; }
+  .du-flash { transition: opacity .15s; transform: translate(-50%, 0); }
 }

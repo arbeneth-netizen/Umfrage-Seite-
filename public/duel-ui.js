@@ -17,31 +17,19 @@ function duLvlBadge(l) {
 // ---------- Punktetafel ----------
 // Animiertes Hochzählen: zuletzt gezeigte Werte je Team merken
 const duShown = new Map();
-// Rolle jedes Teams bei der aktuellen Frage: am Zug / hat gewählt / antwortet / stiehlt / Buzzer frei
+// Rolle jedes Teams: nur „Am Zug“ wird beschriftet; wer bei der Frage schon falsch lag, wird abgeblendet
 function duRoles(s) {
   const d = s.duel, c = d.cur, roles = {};
   if (s.phase !== 'duel') return roles;
   const st = d.stage;
-  if (['roundEnd', 'tie', 'tiebreak', 'tiebreakDone'].includes(st)) return roles;
-  if (st === 'board') { roles[d.turn] = 'turn'; if (d.teams.length > 2 && d.next !== d.turn) roles[d.next] = 'next'; return roles; }
-  if (!c) return roles;
-  if (st === 'picked') roles[c.team] = 'picked';
-  if (st === 'question') {
-    if (c.attempt === 'steal') {
-      roles[c.team] = 'picked';
-      // Wer noch hätte buzzern können, ist jetzt gesperrt
-      for (const i of d.teams.map((t, k) => k)) if (i !== c.team && i !== c.stealTeam && !(c.tried || []).includes(i) && (d.teamMode === 'solo' || d.teams[i].members.length)) roles[i] = 'locked';
-      roles[c.stealTeam] = 'steal';
-    } else roles[c.team] = 'answer';
-  }
-  if (st === 'stealReady' || st === 'steal') { roles[c.team] = 'picked'; for (const i of c.eligible || []) roles[i] = st === 'steal' ? 'buzz' : 'buzzWait'; }
-  if (st === 'reveal') { roles[c.team] = 'picked'; if (c.result?.steal && c.result.ok) roles[c.result.team] = 'stole'; }
+  if (st === 'board') { roles[d.turn] = 'turn'; return roles; }
+  if (!c || !['picked', 'question', 'stealReady', 'steal'].includes(st)) return roles;
+  for (const i of c.tried || []) roles[i] = 'out';
+  if (st === 'picked') roles[c.team] = 'turn';
+  if (st === 'question') roles[c.attempt === 'steal' ? c.stealTeam : c.team] = 'turn';
   return roles;
 }
-const DU_ROLE = {
-  turn: ['Am Zug', 'Am Zug'], next: ['Als Nächstes', 'Danach'], picked: ['Hat gewählt', 'Gewählt'], answer: ['Antwortet', 'Antwortet'],
-  steal: ['Zuerst gebuzzert', 'Zuerst!'], buzz: ['Buzzer frei', 'Buzzer'], buzzWait: ['Darf klauen', 'Klauen?'], stole: ['Geklaut!', 'Geklaut'], locked: ['Gesperrt', 'Gesperrt'],
-};
+const DU_ROLE = { turn: ['Am Zug', 'Am Zug'] };
 // Punkteänderungen der aktuellen Frage je Team (auch mehrere Versuche: falsch → Steal)
 function duDeltas(s) {
   const d = s.duel, out = {};
@@ -54,27 +42,67 @@ const duOnce = new Set();
 function duFresh(k) { if (duOnce.has(k)) return false; duOnce.add(k); return true; }
 const duBuzzKey = (s) => { const d = s.duel, c = d.cur || {}; return `${d.round}|${c.col}|${c.row}|${(c.tried || []).length}|${c.stealTeam}`; };
 
-// Großer Buzzer-Moment: Wer war zuerst?  view: 'host' | 'winner' | 'locked' | 'other'
-function duBuzzWinHTML(s, view = 'host') {
+// Eine einzige Statuszeile über der Frage: wer ist am Zug bzw. Buzzer frei
+function duStatusLineHTML(s, { myTeam = null } = {}) {
   const d = s.duel, c = d.cur;
-  if (!c || d.stage !== 'question' || c.attempt !== 'steal' || c.stealTeam == null) return '';
-  const t = duTeam(s, c.stealTeam);
-  const who = c.buzzedBy != null ? s.options[c.buzzedBy] : null;
+  if (!c) return '';
   const solo = d.teamMode === 'solo';
-  const fresh = duFresh(`bw|${view}|${duBuzzKey(s)}`) ? ' enter' : '';
-  if (view === 'locked') {
-    return `<div class="du-buzzlock${fresh}" style="--tc:${t.color}">${glyph('lock')}<div><b>Buzzer gesperrt</b><span>${esc(t.name)} war schneller.</span></div></div>`;
+  if (d.stage === 'steal' || d.stage === 'stealReady') {
+    return `<div class="du-line live">${glyph('bolt')}<b>Frage freigegeben!</b></div>`;
   }
-  const label = view === 'winner' ? 'Antwortrecht gewonnen!' : 'Frage geklaut!';
-  const name = view === 'winner' ? (solo ? 'Du bist zuerst!' : 'Ihr seid zuerst!') : `${esc(t.name)} ist zuerst!`;
-  const sub = view === 'winner' ? (c.answerer != null && c.answerer !== me?.myName ? `${esc(s.options[c.answerer] || '')} antwortet jetzt.` : 'Antwortet jetzt laut.')
-    : `${who && !solo ? `${esc(who)} hat gebuzzert · ` : ''}antwortet jetzt`;
-  return `<div class="du-buzzwin${fresh}${view === 'winner' ? ' mine' : ''}" style="--tc:${t.color}">
-    <div class="bw-label">${glyph('bolt')}${label}</div>
-    <div class="bw-name">${name}</div>
-    <div class="bw-sub"><span class="dot"></span>${sub}</div>
-  </div>`;
+  if (d.stage !== 'question' && d.stage !== 'picked') return '';
+  const steal = c.attempt === 'steal';
+  const t = steal ? c.stealTeam : c.team;
+  const tm = duTeam(s, t);
+  const mine = myTeam != null && myTeam === t;
+  const who = mine ? (solo ? 'Du bist am Zug' : 'Ihr seid am Zug') : `${esc(tm.name)} ist am Zug`;
+  const person = d.stage === 'question' && c.answerer != null && !solo ? s.options[c.answerer] : null;
+  return `<div class="du-line" style="--tc:${tm.color}"><span class="sw"></span><b>${who}</b>${person ? `<span class="who">${esc(person)} antwortet</span>` : ''}${steal ? '<span class="tag">Geklaut</span>' : ''}</div>`;
 }
+
+// Kurze Einblendung + Sound bei Spielereignissen (Falsch, Geklaut, Richtig, Keine Antwort).
+// Jedes Ereignis hat eine laufende Nummer – es erscheint genau einmal und verschwindet von selbst.
+let duFxSeen = null, duFxTimer = 0;
+function duFx(s, { myTeam = null } = {}) {
+  const d = s.duel, f = d?.fx, n = f?.n || 0;
+  if (duFxSeen == null || n < duFxSeen) { duFxSeen = n; return; } // beim Laden nichts nachspielen
+  if (n === duFxSeen || !f) return;
+  duFxSeen = n;
+  const tm = f.team != null ? duTeam(s, f.team) : null;
+  const name = tm ? esc(tm.name) : '';
+  const r = d.cur?.result;
+  const MSG = {
+    wrong: { cls: 'no', icon: 'x', title: `${name}: Falsch!`, sound: 'wrong' },
+    right: { cls: 'ok', icon: 'check', title: 'Richtig!', sub: r && r.team === f.team ? `${name} ${duSigned(r.delta)}` : name, sound: 'right' },
+    steal: { cls: 'gold', icon: 'bolt', title: 'Geklaut!', sound: 'buzz' },
+    none: { cls: 'muted', icon: 'hourglass', title: 'Keine Antwort', sound: 'timeup' },
+    pick: { sound: 'pick' },
+  }[f.kind];
+  if (!MSG) return;
+  duSfx?.play(MSG.sound);
+  if (f.kind === 'steal' && myTeam != null && myTeam === f.team && navigator.vibrate) navigator.vibrate([80, 50, 80]);
+  if (!MSG.title) return;
+  let el = document.getElementById('duFlash');
+  if (!el) { el = document.createElement('div'); el.id = 'duFlash'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  el.className = `du-flash ${MSG.cls}`;
+  el.style.setProperty('--tc', tm?.color || 'var(--qs-gold)');
+  el.innerHTML = `${glyph(MSG.icon)}<div><b>${MSG.title}</b>${MSG.sub ? `<span>${MSG.sub}</span>` : ''}</div>`;
+  void el.offsetWidth; el.classList.add('show');
+  clearTimeout(duFxTimer);
+  duFxTimer = setTimeout(() => el.classList.remove('show'), 1700);
+}
+// Ton an/aus – pro Gerät
+function duSoundBtnHTML() {
+  const on = typeof duSfx !== 'undefined' && duSfx.enabled();
+  const ico = on ? '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>';
+  return `<button type="button" class="du-snd${on ? ' on' : ''}" aria-pressed="${on}" aria-label="Soundeffekte ${on ? 'ausschalten' : 'einschalten'}" title="Soundeffekte ${on ? 'an' : 'aus'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico}</svg></button>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.du-snd');
+  if (!b || typeof duSfx === 'undefined') return;
+  duSfx.set(!duSfx.enabled());
+  b.outerHTML = duSoundBtnHTML();
+});
 
 function duScoresHTML(s, { compact = false, myTeam = null } = {}) {
   const d = s.duel;
@@ -83,12 +111,11 @@ function duScoresHTML(s, { compact = false, myTeam = null } = {}) {
   return `<div class="du-scores${compact ? ' compact' : ''}" style="--n:${order.length}">${order.map((i) => {
     const t = d.teams[i];
     const role = roles[i];
-    const hot = ['turn', 'answer', 'steal', 'buzz'].includes(role);
+    const hot = role === 'turn';
     const from = duShown.has(i) ? duShown.get(i) : t.score;
     const dl = deltas[i];
-    const flash = role === 'steal' && duFresh(`sc|${duBuzzKey(s)}|${compact}`);
-    return `<div class="du-team${hot ? ' active' : ''}${flash ? ' flash' : ''}${role ? ` r-${role}` : ''}${myTeam === i ? ' mine' : ''}" style="--tc:${t.color}">
-      ${role ? `<span class="du-tag">${DU_ROLE[role][compact ? 1 : 0]}</span>` : ''}
+    return `<div class="du-team${hot ? ' active' : ''}${role ? ` r-${role}` : ''}${myTeam === i ? ' mine' : ''}" style="--tc:${t.color}">
+      ${DU_ROLE[role] ? `<span class="du-tag">${DU_ROLE[role][compact ? 1 : 0]}</span>` : ''}
       <div class="du-tname">${esc(t.name)}${myTeam === i ? ' <small>(du)</small>' : ''}</div>
       <div class="du-tline"><span class="du-tscore" data-team="${i}" data-from="${from}" data-to="${t.score}">${duPts(from)}</span>${dl != null ? `<span class="du-dchip ${dl > 0 ? 'up' : dl < 0 ? 'down' : 'zero'}">${duSigned(dl)}</span>` : ''}</div>
       ${compact ? '' : `<div class="du-tstat"><span class="ok">${glyph('check')}${t.right}</span><span class="no">${glyph('x')}${t.wrong}</span>${d.teamMode === 'teams' ? `<span class="mem">${t.members.length} Spieler</span>` : ''}</div>`}
@@ -211,7 +238,6 @@ function duQuestionHTML(s, { forHost = false, info = null } = {}) {
       <div class="du-q-text${q.q.length > 90 ? ' long' : ''}">${esc(q.q)}</div>
     </div>
     ${c.answer != null ? duSolutionHTML(s) : forHost ? duHostSolutionHTML(info) : ''}
-    ${duWhoHTML(s)}
   </div>`;
 }
 // Lösung für den Moderator – kommt aus dem Host-Kanal, nie aus dem öffentlichen Zustand
@@ -225,21 +251,6 @@ function duHostSolutionHTML(info) {
     ${est ? `<div class="du-sol-x">Exakt ${duNum(est.value)}${est.unit ? ` ${esc(est.unit)}` : ''} · richtig von <b>${duNum(est.value - est.tol)}</b> bis <b>${duNum(est.value + est.tol)}</b></div>` : ''}
     ${info.explain ? `<div class="du-sol-x">${esc(info.explain)}</div>` : ''}
   </div>`;
-}
-// Wer ist gerade gefragt? (Team, ggf. Person, Klau-Phase)
-function duWhoHTML(s) {
-  const d = s.duel, c = d.cur;
-  if (!c) return '';
-  if (d.stage === 'stealReady' || d.stage === 'steal') {
-    const prev = duTeam(s, c.result?.team ?? c.team);
-    return `<div class="du-who steal${d.stage === 'steal' ? ' live' : ''}" style="--tc:${prev.color}"><span class="dot"></span><span><b>${esc(prev.name)}</b> lag falsch · ${d.stage === 'steal' ? '<b>Buzzer offen – wer klaut die Frage?</b>' : 'andere Teams dürfen klauen'}</span></div>`;
-  }
-  if (d.stage !== 'question') return '';
-  const steal = c.attempt === 'steal';
-  const team = duTeam(s, steal ? c.stealTeam : c.team);
-  if (steal) return `<div class="du-who stole" style="--tc:${team.color}"><span class="dot"></span><span><b>${esc(team.name)}</b> hat die Frage geklaut und antwortet</span></div>`;
-  const person = c.answerer != null ? s.options[c.answerer] : null;
-  return `<div class="du-who" style="--tc:${team.color}"><span class="dot"></span><span><b>${esc(team.name)}</b> antwortet${person ? ` · ${esc(person)}` : ''}</span></div>`;
 }
 function duSolutionHTML(s) {
   const c = s.duel.cur;
@@ -259,17 +270,15 @@ function duResultHTML(s) {
   }
   const chain = [];
   for (let x = r; x; x = x.prev) chain.unshift(x);
-  const last = chain[chain.length - 1];
-  const closedNoWin = s.duel.stage === 'reveal' && !last.ok;
   return `<div class="du-results">${chain.map((x) => {
     const t = duTeam(s, x.team);
     const person = x.answerer != null ? s.options[x.answerer] : null;
     return `<div class="du-result ${x.ok ? 'ok' : 'no'}${x.ok ? ' win' : ''}" style="--tc:${t.color}">
-      <span class="lbl">${x.ok ? (x.steal ? 'Frage geklaut!' : 'Richtig') : x.steal ? 'Geklaut, aber falsch' : 'Falsch'}</span>
-      <b class="nm">${esc(t.name)}${person ? ` <small>· ${esc(person)}</small>` : ''}</b>
+      <span class="lbl">${x.ok ? 'Richtig' : 'Falsch'}</span>
+      <b class="nm">${esc(t.name)}${person ? ` <small>· ${esc(person)}</small>` : ''}${x.steal ? ' <small class="stl">geklaut</small>' : ''}</b>
       <span class="du-delta">${duSigned(x.delta)}</span>
     </div>`;
-  }).join('')}${closedNoWin && s.duel.cur.answer != null ? '<div class="du-result-note">Niemand hat die Punkte geholt.</div>' : ''}</div>`;
+  }).join('')}</div>`;
 }
 
 // ---------- Rangliste / Ende ----------

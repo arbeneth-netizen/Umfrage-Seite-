@@ -109,11 +109,17 @@ erscheinen sie erst, wenn das Feld gewertet und geschlossen ist.
 wird abgelehnt. Ein Feld wählen darf nur das Team am Zug, und nur solange kein Feld gewählt ist – gleichzeitige
 Klicks verschiedener Geräte führen zu genau einem gewählten Feld.
 
-**Klauen per Buzzer.** Nach einer falschen Antwort geht die Frage in `stealReady`; der Moderator öffnet mit
-`host:duelSteal` die Phase `steal`. Der erste `player:duelBuzz` eines berechtigten Teams (nicht das ursprüngliche,
+**Klauen per Buzzer.** Nach einer falschen Antwort (mit `afterWrong: 'steal'`) geht die Frage direkt in `steal` – während
+`question` gibt es nie einen Buzzer. Der erste `player:duelBuzz` eines berechtigten Teams (nicht das ursprüngliche,
 nicht schon versucht) setzt `stealTeam` und schaltet zurück auf `question` – weil Node Ereignisse nacheinander
-verarbeitet, gibt es genau einen Gewinner, alle späteren bekommen „… war schneller“. Minuspunkte kommen aus
-`penWrong` bzw. `penSteal` (`{ on, kind: half|full|fixed, amount }`).
+verarbeitet, gewinnt immer genau ein Team. `host:duelSteal {action:'end'}` („Keine Antwort“) schließt das Feld.
+Minuspunkte getrennt: `penWrong` bzw. `penSteal` (`{ on, kind: half|full|fixed, amount }`). Die Stufe `stealReady`
+(Freigabe durch den Moderator) wird nicht mehr betreten, bleibt aber für alte Zustände lesbar.
+
+**Ereignisse für Einblendung und Ton.** Der Server setzt bei Feldwahl, Wertung, Buzzer-Gewinn und „Keine Antwort“
+`du.fx = { n, kind: pick|right|wrong|steal|none, team }`. Jedes Gerät zeigt ein Ereignis genau einmal (laufende
+Nummer `n`; beim Laden wird nichts nachgespielt) als kurze Einblendung (`duFx` in `duel-ui.js`) und spielt den Ton
+aus `duel-sound.js` (Web Audio, synthetisch, keine Dateien; entsperrt beim ersten Tippen; pro Gerät abschaltbar).
 
 **Verbindung.** Teams hängen am Namen (Geräte-ID → Name), nicht an der Verbindung. Wer neu lädt, landet wieder
 in seinem Team; Nachzügler kommen ins kleinste Team (Einzelmodus: eigenes Team). Abbrüche blockieren nichts.

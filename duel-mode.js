@@ -257,6 +257,7 @@ function duelState(room, base) {
       rounds: du.rounds.map((r) => r.values),
       stage: du.stage,
       seq: du.seq,
+      fx: du.fx || null,
       teams,
       unassigned: room.phase === 'lobby' ? claimedNames(room).filter((n) => !assigned.has(n)) : [],
       turn: du.turn,
@@ -346,6 +347,7 @@ function pickCell(room, col, row) {
   cell.state = 'picked';
   du.cur = { col, row, value: cell.v, q: cell.q, team: du.turn, attempt: 'first', cat: { name: du.board[col].name, color: du.board[col].color, icon: du.board[col].icon }, unpix: 0 };
   du.stage = 'picked';
+  fx(du, 'pick', du.turn);
   bump(du);
   return true;
 }
@@ -367,6 +369,8 @@ function eligibleSteal(du) {
   const tried = new Set(du.cur?.tried || []);
   return du.teams.map((t, i) => i).filter((i) => !tried.has(i) && (du.teamMode === 'solo' || membersOf(du, i).length));
 }
+// Kurzes Spielereignis für Meldung und Sound auf allen Geräten (Zähler n, damit jedes Ereignis nur einmal erscheint)
+function fx(du, kind, team) { du.fx = { n: (du.fx?.n || 0) + 1, kind, team: team ?? null }; }
 function closeField(du, right, t) {
   const c = du.cur;
   const cell = du.board[c.col].cells[c.row];
@@ -414,6 +418,7 @@ function judge(room, right) {
   du.undo = snap;
   du.seq++;
 
+  fx(du, right ? 'right' : 'wrong', t);
   if (right) { closeField(du, true, t); return true; }
   if (du.afterWrong === 'steal') {
     c.tried = [...(c.tried || []), t];
@@ -421,7 +426,9 @@ function judge(room, right) {
     if ((!steal || du.stealAgain) && eligibleSteal(du).length) {
       c.attempt = 'stealWait';
       c.stealTeam = null; c.buzzedBy = null; c.answerer = null;
-      du.stage = 'stealReady';
+      // Buzzer ist sofort frei – nur für die Teams, die es noch nicht versucht haben
+      du.stage = 'steal';
+      c.buzzOpenedAt = Date.now();
       return true;
     }
   }
@@ -439,6 +446,7 @@ function judge(room, right) {
 // Steal-Buzzer: Moderator gibt frei, das erste gültige Buzzern gewinnt
 function stealOpen(room) {
   const du = room.du;
+  if (du.stage === 'steal') return true; // schon frei (Standard nach „Falsch“)
   if (du.stage !== 'stealReady' || !eligibleSteal(du).length) return false;
   du.stage = 'steal';
   du.cur.buzzOpenedAt = Date.now();
@@ -450,6 +458,7 @@ function closeQuestion(room) {
   const du = room.du;
   if (!['question', 'stealReady', 'steal'].includes(du.stage) || !du.cur || du.cur.col < 0) return false;
   if (du.stage === 'question' && !du.cur.result) du.undo = snapshot(du);
+  if (du.stage === 'steal' || du.stage === 'stealReady') fx(du, 'none', null);
   closeField(du, false, null);
   du.seq++;
   return true;
@@ -466,6 +475,7 @@ function buzz(room, n) {
   c.buzzMs = Date.now() - (c.buzzOpenedAt || Date.now());
   c.answerer = du.answerMode === 'single' ? n : null;
   du.stage = 'question';
+  fx(du, 'steal', t);
   du.seq++;
   return { ok: true };
 }

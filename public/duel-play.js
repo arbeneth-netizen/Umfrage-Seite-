@@ -38,9 +38,8 @@ function duBuzz() {
 function duBuzzerHTML(s) {
   const d = s.duel;
   if (!me.duelCanBuzz) return '';
-  const live = d.stage === 'steal';
-  return `<button type="button" class="du-buzzer${live ? ' live' : ''}" ${live ? '' : 'disabled'} aria-label="Buzzer"><span class="ring"></span><span class="cap">${live ? 'BUZZ!' : 'Gleich …'}</span></button>
-    <p class="du-buzz-hint">${live ? 'Wer zuerst drückt, darf die Frage klauen.' : 'Frage klauen? Der Buzzer wird gleich freigegeben.'}</p>`;
+  if (d.stage !== 'steal') return '';
+  return '<button type="button" class="du-buzzer live" aria-label="Buzzer – Frage klauen"><span class="ring"></span><span class="cap">BUZZ!</span></button>';
 }
 function duPlayRender(s) {
   const d = s.duel, c = d.cur;
@@ -62,30 +61,19 @@ function duPlayRender(s) {
   const mine = me.duelTeam;
   $('dpScores').innerHTML = duScoresHTML(s, { compact: true, myTeam: mine });
   duAnimateScores($('dpScores'));
+  duFx(s, { myTeam: me.duelTeam });
 
-  // Statuszeile: Wer ist dran, was passiert gerade
+  // Eine Statuszeile: wer ist dran bzw. was passiert gerade – sonst nichts
   const turn = duTeam(s, d.turn);
   const myTurn = mine != null && mine === d.turn;
   const solo = d.teamMode === 'solo';
   let st = '';
-  if (d.stage === 'board') st = myTurn ? `<div class="du-status mine" style="--tc:${turn.color}"><b>${solo ? 'Du bist dran!' : 'Ihr seid dran!'}</b><span>Wählt ein Feld auf dem Board.</span></div>`
-    : `<div class="du-status" style="--tc:${turn.color}"><span class="dot"></span><span><b>${esc(turn.name)}</b> wählt ein Feld …</span></div>`;
-  else if (d.stage === 'picked') st = `<div class="du-status" style="--tc:${turn.color}"><span class="dot"></span><span><b>${esc(c.cat.name)}</b> für <b>${duPts(c.value)}</b> – gleich geht’s los</span></div>`;
-  else if (d.stage === 'question') {
-    const t = c.attempt === 'steal' ? c.stealTeam : c.team;
-    const tm = duTeam(s, t);
-    const meAns = c.answerer != null && c.answerer === me.myName;
-    if (c.attempt === 'steal') {
-      // Buzzer-Moment: Gewinner groß, alle anderen sehen sofort, dass der Buzzer gesperrt ist
-      const couldBuzz = mine != null && mine !== c.team && !(c.tried || []).includes(mine);
-      st = duBuzzWinHTML(s, mine === t ? 'winner' : couldBuzz ? 'locked' : 'other');
-      if (mine === t && navigator.vibrate && duFresh(`vib|${duBuzzKey(s)}`)) navigator.vibrate([80, 50, 80]);
-    } else if (meAns) st = `<div class="du-status mine" style="--tc:${tm.color}"><b>Du antwortest!</b><span>Sag deine Antwort laut.</span></div>`;
-    else if (mine === t) st = `<div class="du-status mine" style="--tc:${tm.color}"><b>${solo ? 'Deine Frage!' : 'Eure Frage!'}</b><span>${c.answerer != null ? `${esc(s.options[c.answerer] || '')} antwortet.` : solo ? 'Sag deine Antwort laut.' : 'Beratet euch und antwortet laut.'}</span></div>`;
-  } else if (d.stage === 'stealReady' || d.stage === 'steal') {
-    if (!me.duelCanBuzz) st = `<div class="du-status"><span>${(c.tried || []).includes(mine) ? 'Leider falsch – jetzt dürfen die anderen die Frage klauen.' : 'Die anderen Teams dürfen die Frage klauen.'}</span></div>`;
-  } else if (d.stage === 'roundEnd') st = '<div class="du-status"><span>Runde beendet – Zwischenstand</span></div>';
-  else if (d.stage === 'tie') st = '<div class="du-status"><span>Gleichstand! Der Moderator entscheidet über eine Stechfrage.</span></div>';
+  if (d.stage === 'board') st = myTurn ? `<div class="du-line mine" style="--tc:${turn.color}"><span class="sw"></span><b>${solo ? 'Du bist am Zug' : 'Ihr seid am Zug'}</b><span class="who">Feld wählen</span></div>`
+    : `<div class="du-line" style="--tc:${turn.color}"><span class="sw"></span><b>${esc(turn.name)} ist am Zug</b></div>`;
+  else if (['picked', 'question', 'steal', 'stealReady'].includes(d.stage)) st = duStatusLineHTML(s, { myTeam: mine });
+  else if (d.stage === 'roundEnd') st = '<div class="du-line"><b>Runde beendet</b></div>';
+  else if (d.stage === 'tie') st = '<div class="du-line"><b>Gleichstand!</b></div>';
+  st = `<div class="du-statusrow">${st || '<span></span>'}${duSoundBtnHTML()}</div>`;
   $('dpStatus').innerHTML = st;
   const bz = duBuzzerHTML(s);
   if ($('dpBuzz').dataset.k !== `${bz.length}|${d.stage}`) { $('dpBuzz').innerHTML = bz; $('dpBuzz').dataset.k = `${bz.length}|${d.stage}`; if (bz && d.stage === 'steal' && navigator.vibrate) navigator.vibrate([20, 30, 20]); }
@@ -96,7 +84,7 @@ function duPlayRender(s) {
   if (key === duPlayKey) return;
   duPlayKey = key;
   let html;
-  if (showQ) html = duQuestionHTML(s) + (['reveal', 'tiebreakDone', 'stealReady', 'steal'].includes(d.stage) || (d.stage === 'question' && c?.result) ? duResultHTML(s) : '');
+  if (showQ) html = duQuestionHTML(s) + (['reveal', 'tiebreakDone'].includes(d.stage) ? duResultHTML(s) : '');
   else if (d.stage === 'roundEnd') html = `<div class="card"><div class="eyebrow">Runde ${d.round} von ${d.roundsTotal}</div><h2>Zwischenstand</h2>${duStandingsHTML(s)}</div>`;
   else if (d.stage === 'tie') html = `<div class="card">${duStandingsHTML(s)}</div>`;
   else html = `<div class="du-board-wrap${myTurn && d.stage === 'board' ? ' can' : ''}">${duBoardHTML(s, { clickable: myTurn && d.stage === 'board' })}</div>`;

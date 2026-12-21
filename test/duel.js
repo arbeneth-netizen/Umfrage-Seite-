@@ -190,17 +190,21 @@ async function main() {
     await sleep(110);
     await s2.H('host:duelOpen', { seq: d2().seq });
     await sleep(110);
+    check(/nicht frei/.test((await call(s2.ps[1].sock, 'player:duelBuzz', {})).error || '') && !s2.ps[1].me.duelCanBuzz, 'Kein Buzzer während der normalen Antwort');
+    const fx0 = d2().fx?.n || 0;
     await s2.H('host:duelJudge', { right: false, seq: d2().seq });
     await sleep(110);
-    check(d2().teams[0].score === -50 && d2().stage === 'stealReady', 'Falsch: −50 (eigener Wert), Steal-Phase bereit');
-    check(/nicht frei/.test((await call(s2.ps[1].sock, 'player:duelBuzz', {})).error || ''), 'Buzzer erst nach Freigabe durch den Moderator');
-    await s2.H('host:duelSteal', { action: 'start', seq: d2().seq });
-    await sleep(110);
+    check(d2().teams[0].score === -50 && d2().stage === 'steal', 'Falsch: −50 (eigener Wert), Buzzer sofort frei');
+    check(d2().fx.kind === 'wrong' && d2().fx.team === 0 && d2().fx.n === fx0 + 1, 'Ereignis „Falsch“ genau einmal');
     check(s2.ps[1].me.duelCanBuzz && !s2.ps[0].me.duelCanBuzz, 'Nur der Gegner hat den Buzzer');
     check(!(await call(s2.ps[0].sock, 'player:duelBuzz', {})).ok, 'Ursprüngliches Team kann nicht buzzern');
     check((await call(s2.ps[1].sock, 'player:duelBuzz', {})).ok, 'Gegner buzzert');
     await sleep(110);
     check(d2().stage === 'question' && d2().cur.stealTeam === 1 && d2().cur.attempt === 'steal', 'Gegner stiehlt die Frage');
+    check(d2().fx.kind === 'steal' && d2().fx.team === 1 && d2().fx.n === fx0 + 2, 'Ereignis „Geklaut“ genau einmal');
+    check(/schneller/.test((await call(s2.ps[1].sock, 'player:duelBuzz', {})).error || ''), 'Zweites Buzzern wird abgewiesen');
+    await sleep(110);
+    check(d2().fx.n === fx0 + 2 && d2().cur.stealTeam === 1, 'Kein zweites Ereignis, Gewinner bleibt');
     check(d2().cur.answer === null, 'Beim Steal noch keine Lösung sichtbar');
     await s2.H('host:duelJudge', { right: true, seq: d2().seq });
     await sleep(110);
@@ -265,7 +269,7 @@ async function main() {
     let v = await S.ask();
     const origin = S.d().cur.team;
     await S.judge(false);
-    check(S.d().stage === 'stealReady' && S.scores().every((x) => x === 0), 'Normale falsche Antwort: 0 Punkte (nur Steal-Fehler bestraft)');
+    check(S.d().stage === 'steal' && S.scores().every((x) => x === 0), 'Normale falsche Antwort: 0 Punkte (nur Steal-Fehler bestraft)');
     const ans = S.h.info.answer;
     await S.steal('start');
     check(S.d().stage === 'steal' && S.team(origin).every((p) => !p.me.duelCanBuzz), 'Steal-Buzzer offen, ursprüngliches Team gesperrt');
@@ -295,6 +299,7 @@ async function main() {
     // Niemand buzzert
     await S.ask(); await S.judge(false); const sc = S.scores().join(); await S.steal('start');
     check((await S.steal('end')).ok && S.d().stage === 'reveal' && S.d().cur.answer && S.scores().join() === sc, 'Niemand buzzert: Moderator beendet, keine Punktänderung');
+    check(S.d().fx?.kind === 'none', 'Ereignis „Keine Antwort“');
     check(S.d().board.flatMap((c) => c.cells).filter((x) => x.state === 'done').length === 3, 'Gestohlene/verfallene Felder sind gespielt');
     S.close();
 
@@ -306,7 +311,7 @@ async function main() {
     const t1 = S.ps.find((p) => p.me.duelTeam !== o3);
     await call(t1.sock, 'player:duelBuzz', {}); await sleep(120);
     await S.judge(false);
-    check(S.scores()[t1.me.duelTeam] === 0 && S.d().stage === 'stealReady', 'Steal-Fehler ohne Abzug, zweite Steal-Runde möglich');
+    check(S.scores()[t1.me.duelTeam] === 0 && S.d().stage === 'steal', 'Steal-Fehler ohne Abzug, zweite Steal-Runde möglich');
     await S.steal('start');
     check(!(await call(t1.sock, 'player:duelBuzz', {})).ok, 'Wer schon gestohlen hat, darf nicht nochmal');
     const t2 = S.ps.find((p) => p.me.duelTeam !== o3 && p !== t1);

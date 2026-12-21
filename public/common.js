@@ -146,7 +146,7 @@ const GAME_INFO = {
       ['Das Board', 'Pro Runde 5 Kategorien mit je 5 Feldern. Höhere Werte sind wirklich schwerer – nicht nur mehr Punkte. Gespielte Felder sind gesperrt.'],
       ['Ein Zug', 'Nur das Team am Zug kann am Handy ein Feld wählen. Du öffnest es, alle sehen die Frage. Die Lösung siehst nur du – auf den Handys erscheint sie erst nach deiner Wertung.'],
       ['Wertung', 'Richtig: Punkte fürs Team. Falsch: je nach Einstellung keine Strafe, halber oder voller Wert abgezogen oder ein fester Betrag. Danach ist das nächste Team dran. Verklickt? „Rückgängig“ nimmt die Wertung zurück.'],
-      ['Falsch beantwortet', 'Je nach Einstellung wird das Feld geschlossen, der Moderator gibt den Buzzer zum Klauen frei oder das Feld bleibt für später offen. Beim Klauen drücken die anderen Teams am Handy – wer zuerst buzzert, darf antworten.'],
+      ['Falsch beantwortet', 'Je nach Einstellung wird das Feld geschlossen, der Buzzer ist sofort für die anderen Teams frei oder das Feld bleibt für später offen. Wer zuerst buzzert, klaut die Frage und darf antworten. Drückt niemand, tippt der Moderator auf „Keine Antwort“.'],
       ['Minuspunkte', 'Vorher einstellbar: keine, nur bei normalen Fehlern, nur bei Fehlern beim Klauen oder bei beiden – jeweils ½ Wert, voller Wert, 50, 100, 200 oder ein eigener Wert.'],
       ['Antworten', 'Teamdiskussion: Das Team berät und antwortet gemeinsam. Einzelantwort: Pro Frage antwortet eine Person – reihum oder von dir bestimmt.'],
       ['Runden & Ende', 'Jede Runde bringt ein neues Board mit neuen Kategorien und Fragen. Am Ende gewinnt das Team mit den meisten Punkten. Bei Gleichstand kannst du eine Stechfrage starten.'],
