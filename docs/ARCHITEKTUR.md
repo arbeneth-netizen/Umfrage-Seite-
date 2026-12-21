@@ -127,3 +127,31 @@ in seinem Team; Nachzügler kommen ins kleinste Team (Einzelmodus: eigenes Team)
 **Test:** `node test/duel.js` (läuft bei `npm test` mit) – Teams wählen/wechseln, Umbenennen, Zuordnen, Zugreihenfolge,
 gleichzeitige Feldwahl, keine Lösung auf Handys, Steal-Buzzer (gleichzeitiges Buzzern, niemand buzzert, erneutes Klauen), alle Minuspunkt-Kombinationen, Doppelwertung, Abzüge, Klauen, Rückgängig, Überspringen,
 Nachzügler, Wiederverbinden, mehrere Runden ohne Wiederholung, eigene Kategorien, Gleichstand mit Stechfrage, Revanche.
+
+## 8. Bombenrunde
+
+**Dateien.** `bomb-mode.js` (Spiellogik, Zünder, Socket-Ereignisse), `bomb-tasks.js` (Buchstaben, Endungen, Ketten,
+Themen, Vorlagen). Client: `public/bomb-ui.js` (Pixel-Bombe, Tisch, Aufgabe, Explosion – gemeinsam für beide Seiten),
+`public/bomb-host.js` (Einrichtung, Lobby-Sitzordnung, Moderator-/Ein-Handy-Ansicht), `public/bomb-play.js`
+(Spieler-Handy), `public/bomb-sound.js` (Web Audio, synthetisch), `public/bomb.css`. Katalog für die Einrichtung:
+`GET /api/bomb/catalog`.
+
+**Zünder.** `explodeAt` liegt nur im Server-Speicher und wird nie an Clients geschickt. Beim Zünden wird eine zufällige
+Dauer gezogen (gewichtet, 15–180 s; `BOMB_FIXED_MS` erzwingt für Tests eine feste Dauer). Weitergeben ändert den
+Zeitpunkt nicht. „Falsche Antwort“ setzt `explodeAt += 3000` und plant den Timer neu. Clients bekommen nur eine grobe
+Hitzestufe 0–3; die Schwellen werden pro Runde zufällig gewählt, damit man aus der Stufe nicht die Restzeit ablesen kann.
+
+**Eindeutigkeit.** Jede Übergabe trägt die Zugnummer `turn`; der Server nimmt nur `turn === bo.turn` vom aktuellen
+Halter an (`player:bombPass`) bzw. vom Moderator (`host:bombPass`). Doppeltipps und verspätete Klicks laufen damit ins
+Leere. Node verarbeitet Ereignisse nacheinander: Kommt der Knall vor der Übergabe, ist die Runde schon `boom` und die
+Übergabe wird abgelehnt – der bisherige Halter verliert. Kommt die Übergabe zuerst, hält der Nächste die Bombe.
+
+**Verbindung.** Spieler hängen am Namen (Geräte-ID → Name). Neu laden beendet keine Runde; der Halter bekommt seinen
+WEITER-Knopf zurück. Bei mehreren Handys werden Spieler ohne Verbindung beim Weitergeben übersprungen (nie der Halter
+selbst). Ereignisse (`bo.fx = { n, kind: start|pass|wrong|task|boom }`) spielt jedes Gerät genau einmal ab.
+
+**Socket-Ereignisse.** Host: `host:bombNext {stage}`, `host:bombPass {turn, word}`, `host:bombWrong {turn}`,
+`host:bombNewTask`, `host:bombOrder {order}`, `host:bombRestart`, `host:bombEnd`. Spieler: `player:bombPass {turn, word}`.
+
+**Test:** `node test/bomb.js` (läuft bei `npm test` mit) – beide Varianten, Uhrzeigersinn, Doppel-Übergabe, Falsch +3 s,
+geheimer Zünder, Knall während einer Übergabe, Ausscheiden, eigene Aufgaben, Kette, Reconnect, Neustart, kein Timer-Leck.

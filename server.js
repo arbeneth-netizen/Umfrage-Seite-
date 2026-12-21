@@ -23,6 +23,8 @@ const crests = require('./crests');
 const duel = require('./duel-mode');
 const duelImages = require('./duel-images');
 const duelBank = require('./duel-bank');
+const bomb = require('./bomb-mode');
+const bombTasks = require('./bomb-tasks');
 
 const PORT = process.env.PORT || 3000;
 const MAX_QUESTIONS = 300;
@@ -30,7 +32,7 @@ const MAX_PLAYERS = 40;
 const GRACE_MS = 10 * 1000; // kurz weg (Handy gesperrt, Funkloch) zählt noch als verbunden
 // In diesen Modi tragen sich die Spieler selbst mit Namen ein.
 // "Wer würde am ehesten?" (host/open): Der Moderator gibt die Namen vor, Spieler stimmen nur ab.
-const SELF_NAMED = new Set(['said', 'impostor', 'quiz', 'career', 'duel']);
+const SELF_NAMED = new Set(['said', 'impostor', 'quiz', 'career', 'duel', 'bomb']);
 const ROOM_TTL_MS = 12 * 60 * 60 * 1000; // Räume nach 12 h Inaktivität löschen
 
 const app = express();
@@ -44,6 +46,10 @@ const io = new Server(server, {
 app.use(express.static(path.join(__dirname, 'public')));
 crests.mount(app);
 duelImages.mount(app);
+app.get('/api/bomb/catalog', (req, res) => res.set('Cache-Control', 'no-cache').json({
+  themes: bombTasks.THEMES.map((t) => ({ id: t.id, name: t.name, count: t.tasks.length, sample: t.tasks.slice(0, 3) })),
+  chains: bombTasks.CHAINS, endings: bombTasks.ENDINGS.length, letters: bombTasks.LETTER_SUBJECTS.reduce((a, x) => a + x.letters.length, 0),
+}));
 app.get('/api/duel/catalog', (req, res) => res.set('Cache-Control', 'no-cache').json({ cats: duelBank.catalog() }));
 // fehlende Wappen einmal im Hintergrund von Wikipedia holen
 setTimeout(() => crests.fillMissing(), 5000).unref();
@@ -157,7 +163,7 @@ function publicState(room) {
     phase: room.phase,
     players: activePlayers(room).length,
     presence: presenceOf(room),
-    selfNamed: SELF_NAMED.has(room.mode),
+    selfNamed: SELF_NAMED.has(room.mode) && room.bo?.variant !== 'local',
     submissions: room.submissions.length,
     allowSubmit: canSubmit(room),
     totalQuestions: room.questions.length,
@@ -169,6 +175,7 @@ function publicState(room) {
   if (room.mode === 'quiz') return quiz.quizState(room, base, tally);
   if (room.mode === 'career') return career.careerState(room, base);
   if (room.mode === 'duel') return duel.duelState(room, base);
+  if (room.mode === 'bomb') return bomb.bombState(room, base);
 
   if (room.mode !== 'said') {
     const q = room.current;
@@ -297,6 +304,7 @@ function privateInfo(room, pid) {
     ...(room.mode === 'quiz' ? quiz.quizPrivate(room, pid) : {}),
     ...(room.mode === 'career' ? career.careerPrivate(room, pid) : {}),
     ...(room.mode === 'duel' ? duel.duelPrivate(room, pid) : {}),
+    ...(room.mode === 'bomb' ? bomb.bombPrivate(room, pid) : {}),
   };
 }
 function impostorPrivate(room, pid) {
@@ -396,11 +404,14 @@ function startRound(room) {
 io.on('connection', (socket) => {
   // ================= Host =================
   socket.on('host:create', (payload, ack) => {
-    const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel'].includes(payload?.mode) ? payload.mode : 'host';
-    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?', duel: 'Quiz-Duell' }[mode];
+    const mode = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel', 'bomb'].includes(payload?.mode) ? payload.mode : 'host';
+    const defaultTitle = { host: 'Wer würde am ehesten …?', open: 'Wer würde am ehesten …?', said: 'Wer hat’s gesagt?', impostor: 'Impostor', quiz: 'Wer fliegt?', career: 'Wer ist der Spieler?', duel: 'Quiz-Duell', bomb: 'Bombenrunde' }[mode];
     const title = String(payload?.title || '').trim().slice(0, 120) || defaultTitle;
     // Bei Spielen mit Selbst-Anmeldung kommen die Namen von den Spielern selbst
-    const options = SELF_NAMED.has(mode) ? [] : cleanList(payload?.options, 30, 40);
+    const bo = mode === 'bomb' ? bomb.initBomb(payload) : null;
+    // Bombenrunde mit einem Gerät: die Namen kommen vom Moderator
+    const options = bo?.variant === 'local' ? bo.names : SELF_NAMED.has(mode) ? [] : cleanList(payload?.options, 30, 40);
+    if (bo?.variant === 'local' && options.length < 2) return ack?.({ error: 'Bitte mindestens 2 Spieler eintragen.' });
     const questions = cleanList(payload?.questions, MAX_QUESTIONS, 200);
     const perRound = Math.min(4, Math.max(1, Number(payload?.perRound) || 2));
     if (!SELF_NAMED.has(mode) && options.length < 2) return ack?.({ error: 'Bitte mindestens 2 Namen eintragen.' });
@@ -464,6 +475,7 @@ io.on('connection', (socket) => {
       qz,
       cr,
       du,
+      bo,
       touched: Date.now(),
     };
     room._openVote = () => openVote(room);
@@ -505,6 +517,10 @@ io.on('connection', (socket) => {
     }
     if (room.mode === 'duel') {
       if (duel.duelNext(room, ack)) broadcast(room);
+      return;
+    }
+    if (room.mode === 'bomb') {
+      if (bomb.bombNext(room, ack)) { ack?.({ ok: true }); broadcast(room); }
       return;
     }
     if (room.mode === 'impostor') {
@@ -728,6 +744,7 @@ io.on('connection', (socket) => {
     if (!room) return;
     if (room.mode === 'impostor' && room.word && !room.result && !['lobby', 'roundOver'].includes(room.phase)) finishImpostorRound(room, null, 'Spiel beendet.');
     if (room.mode !== 'impostor' && room.phase === 'voting') room.history.push({ question: room.questions[room.current], counts: tally(room, room.voteKey) });
+    if (room.mode === 'bomb') bomb.onEnd(room);
     room.phase = 'end';
     broadcast(room);
   });
@@ -746,6 +763,7 @@ io.on('connection', (socket) => {
     broadcast(room);
   });
 
+  bomb.registerBomb(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
   duel.registerDuel(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
   career.registerCareer(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
   quiz.registerQuiz(socket, { hostRoom, playerRoom: () => { const r = rooms.get(socket.data.code); return r && socket.data.pid ? r : null; }, broadcast });
@@ -873,6 +891,7 @@ io.on('connection', (socket) => {
     room.claims.set(pid, target);
     room.players.add(pid);
     if (room.du) duel.onJoin(room, target);
+    if (room.bo) bomb.onJoin(room, target);
     if (room.mode === 'said' && room.phase === 'writing' && !room.assign.has(pid)) assignPrompt(room, pid);
     ack?.({ ok: true });
     broadcast(room);
@@ -974,6 +993,7 @@ function releaseName(room, pid) {
   for (const [p, n] of room.claims) if (n > idx) room.claims.set(p, n - 1);
   if (room.qz) room.qz.order = room.qz.order.filter((n) => n !== idx).map((n) => (n > idx ? n - 1 : n));
   if (room.du) duel.onRelease(room, idx);
+  if (room.bo) bomb.onRelease(room, idx);
 }
 // Spielstand von einem Gerät auf ein anderes übertragen (Rückkehr mit neuem Gerät)
 function transferPid(room, from, to) {
@@ -998,7 +1018,7 @@ function transferPid(room, from, to) {
 // Alte Räume aufräumen
 setInterval(() => {
   const now = Date.now();
-  for (const [code, room] of rooms) if (now - room.touched > ROOM_TTL_MS) rooms.delete(code);
+  for (const [code, room] of rooms) if (now - room.touched > ROOM_TTL_MS) { if (room.bo) bomb.onEnd(room); rooms.delete(code); }
 }, 30 * 60 * 1000).unref();
 
 server.listen(PORT, () => {

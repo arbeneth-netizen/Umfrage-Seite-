@@ -26,6 +26,7 @@
   <!-- Game Arena: das Votum-Designsystem (baut auf style.css auf) -->
   <link rel="stylesheet" href="arena.css" />
   <link rel="stylesheet" href="duel.css" />
+  <link rel="stylesheet" href="bomb.css" />
 </head>
 <body>
 <!-- Ladeanimation (nur Game Arena) – verschwindet beim ersten Spielstand -->
@@ -268,6 +269,9 @@
     <!-- ===== Quiz-Duell ===== -->
     <div id="vDuelPlay" class="hidden"></div>
 
+    <!-- ===== Bombenrunde ===== -->
+    <div id="vBombPlay" class="hidden"></div>
+
     <div id="vEnd" class="hidden">
       <div class="eyebrow">Spiel vorbei</div>
       <h2 style="font-size:26px">Ergebnisse</h2>
@@ -289,6 +293,9 @@
 <script src="duel-sound.js"></script>
 <script src="duel-ui.js"></script>
 <script src="duel-play.js"></script>
+<script src="bomb-sound.js"></script>
+<script src="bomb-ui.js"></script>
+<script src="bomb-play.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 $('logoMark').innerHTML = LOGO_SVG;
@@ -492,8 +499,9 @@ function render(s) {
   $('bootLoader').classList.add('gone');
   const prev = state;
   state = s;
-  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career', 'm-duel');
+  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career', 'm-duel', 'm-bomb');
   document.body.classList.add(`m-${s.mode}`);
+  if (prev?.mode === 'bomb' && !(s.mode === 'bomb' && s.phase === 'bomb')) boPlayLeave();
   $('vJoin').classList.add('hidden');
   $('vGame').classList.remove('hidden');
   $('gTitle').textContent = s.title;
@@ -516,7 +524,8 @@ function render(s) {
   const needName = s.selfNamed && s.phase !== 'end' && (me.myName == null || (wantRename && s.phase === 'lobby'));
   const needAck = said && s.phase === 'writing' && !needName && ackRound === null && !me.myAnswer;
   const dum = s.mode === 'duel';
-  const view = needName ? 'vClaim' : needAck ? 'vDisclaimer' : dum ? { lobby: 'vLobby', duel: 'vDuelPlay', end: 'vEnd' }[s.phase] : crm ? { lobby: 'vLobby', career: 'vCareerPlay', end: 'vEnd' }[s.phase] : qz ? {
+  const bom = s.mode === 'bomb';
+  const view = needName ? 'vClaim' : needAck ? 'vDisclaimer' : bom ? { lobby: 'vLobby', bomb: 'vBombPlay', end: 'vEnd' }[s.phase] : dum ? { lobby: 'vLobby', duel: 'vDuelPlay', end: 'vEnd' }[s.phase] : crm ? { lobby: 'vLobby', career: 'vCareerPlay', end: 'vEnd' }[s.phase] : qz ? {
     lobby: 'vLobby', round: 'vQPlay', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
   }[s.phase] : imp ? {
     lobby: 'vLobby', roles: me.role ? 'vRole' : 'vImpOver', voting: 'vImpVote', kicked: 'vKicked', roundOver: 'vImpOver', end: 'vEnd',
@@ -525,7 +534,7 @@ function render(s) {
     guess: 'vGuess', reveal: 'vReveal', roundEnd: 'vRoundEnd', end: 'vEnd',
   }[s.phase];
   const changed = !prev || prev.phase !== s.phase || prev.voteKey !== s.voteKey || $(view).classList.contains('hidden');
-  for (const v of ['vClaim', 'vDisclaimer', 'vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRole', 'vImpVote', 'vKicked', 'vImpOver', 'vQPlay', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareerPlay', 'vDuelPlay', 'vEnd']) {
+  for (const v of ['vClaim', 'vDisclaimer', 'vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRole', 'vImpVote', 'vKicked', 'vImpOver', 'vQPlay', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareerPlay', 'vDuelPlay', 'vBombPlay', 'vEnd']) {
     $(v).classList.toggle('hidden', v !== view);
     if (v === view && changed) { $(v).classList.remove('view'); void $(v).offsetWidth; $(v).classList.add('view'); }
   }
@@ -548,8 +557,8 @@ function render(s) {
     case 'vLobby':
       $('duelTeamPick').classList.toggle('hidden', !dum);
       if (dum) $('duelTeamPick').innerHTML = duPlayLobbyHTML(s);
-      $('lobbyHello').textContent = (said || imp || qz || crm || dum) && me.myName != null ? `Hi ${s.options[me.myName]}!` : 'Du bist drin!';
-      $('changeName').classList.toggle('hidden', !(said || imp || qz || crm || dum));
+      $('lobbyHello').textContent = (said || imp || qz || crm || dum || bom) && me.myName != null ? `Hi ${s.options[me.myName]}!` : 'Du bist drin!';
+      $('changeName').classList.toggle('hidden', !(said || imp || qz || crm || dum || bom));
       $('lobbyPlayers').textContent = `${s.players} ${s.players === 1 ? 'Spieler' : 'Spieler'} verbunden` + (s.mode === 'open' ? ` · ${s.submissions} Fragen eingereicht` : '');
       $('lobbyRoster').innerHTML = s.selfNamed ? rosterHTML(s, me.myName) : '';
       if ($('lobbyHowto').dataset.mode !== s.mode) { $('lobbyHowto').dataset.mode = s.mode; $('lobbyHowto').innerHTML = howToHTML(s.mode); }
@@ -649,6 +658,7 @@ function render(s) {
         : (s.result ? impResultHTML(s.options, s.result) : '') + scoreboardHTML(s.options, s.scores);
       break;
     case 'vDuelPlay': duPlayRender(s); break;
+    case 'vBombPlay': boPlayRender(s); break;
     case 'vCareerPlay': {
       // Nur die freigeschalteten Vereine – chronologisch, ohne Gesamtzahl
       if (s.revealed && s.answer) {

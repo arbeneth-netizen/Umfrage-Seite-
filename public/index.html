@@ -27,6 +27,7 @@
   <!-- Game Arena: das Votum-Designsystem (baut auf style.css auf) -->
   <link rel="stylesheet" href="arena.css" />
   <link rel="stylesheet" href="duel.css" />
+  <link rel="stylesheet" href="bomb.css" />
 </head>
 <body class="has-tabbar">
 
@@ -59,6 +60,7 @@
     <button class="nav-item" data-newmode="quiz"><img class="nav-logo" src="/logos/quiz.svg" alt="" width="24" height="24" />Wer fliegt?<span class="dotc c-quiz"></span></button>
     <button class="nav-item" data-newmode="career"><img class="nav-logo" src="/logos/career.svg" alt="" width="24" height="24" />Wer ist der Spieler?<span class="dotc c-career"></span></button>
     <button class="nav-item" data-newmode="duel"><img class="nav-logo" src="/logos/duel.svg" alt="" width="24" height="24" />Quiz-Duell<span class="dotc c-duel"></span></button>
+    <button class="nav-item" data-newmode="bomb"><img class="nav-logo" src="/logos/bomb.svg" alt="" width="24" height="24" />Bombenrunde<span class="dotc c-bomb"></span></button>
     <div class="label">App</div>
     <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
     <button class="nav-item" id="navDecks"><span data-ico="cards"></span>Wort-Decks</button>
@@ -153,6 +155,14 @@
         <span class="tile-name">Quiz-Duell</span>
         <span class="tile-desc">Die Quizshow fürs Wohnzimmer: Teams, Board, 25 Felder pro Runde.</span>
         <span class="tile-meta"><span>Teams oder Einzel</span><span>Moderiert</span></span>
+        <span class="tile-go" aria-hidden="true"></span>
+      </button>
+      <button class="tile t-bomb" data-mode="bomb" data-cats="party">
+        <span class="tile-badge">NEU</span>
+        <img class="tile-logo" src="/logos/bomb.svg" alt="" width="56" height="56" />
+        <span class="tile-name">Bombenrunde</span>
+        <span class="tile-desc">Antwort sagen, weitergeben – wer die Bombe beim Knall hält, verliert.</span>
+        <span class="tile-meta"><span>2–16 Spieler</span><span>Ein Handy oder alle</span></span>
         <span class="tile-go" aria-hidden="true"></span>
       </button>
     </div>
@@ -282,6 +292,9 @@
     <!-- Quiz-Duell: komplette Einrichtung (duel-host.js) -->
     <div id="duelSetup" class="hidden"></div>
 
+    <!-- Bombenrunde: komplette Einrichtung (bomb-host.js) -->
+    <div id="bombSetup" class="hidden"></div>
+
     <div class="panel" id="optPanel">
       <div class="sec-label">Optionen</div>
       <div id="optCareer" class="hidden">
@@ -368,6 +381,7 @@
           </div>
 
           <div class="card hidden du-lobby" id="duelLobbyCard"></div>
+          <div class="card hidden" id="bombLobbyCard"></div>
 
           <div class="card hidden" id="orderCard">
             <h2>Reihenfolge</h2>
@@ -630,6 +644,7 @@
 
         <!-- Quiz-Duell -->
         <div id="vDuel" class="hidden"></div>
+        <div id="vBomb" class="hidden"></div>
 
         <!-- Ende -->
         <div id="vEnd" class="card hidden">
@@ -778,6 +793,8 @@
 <script src="common.js"></script>
 <script src="duel-sound.js"></script>
 <script src="duel-ui.js"></script>
+<script src="bomb-sound.js"></script>
+<script src="bomb-ui.js"></script>
 <script src="questions.js"></script>
 <script src="questions-more.js"></script>
 <script src="decks.js"></script>
@@ -795,6 +812,7 @@
 <script src="quiz-final.js"></script>
 <script src="quiz.js"></script>
 <script src="duel-host.js"></script>
+<script src="bomb-host.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const lc = (s) => s.toLowerCase();
@@ -814,7 +832,7 @@ cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: tr
 cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
 cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8 }, cfg.career || {});
 if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
-const SELF_NAMED = ['said', 'impostor', 'quiz', 'career', 'duel']; // Spieler tragen sich selbst ein
+const SELF_NAMED = ['said', 'impostor', 'quiz', 'career', 'duel', 'bomb']; // Spieler tragen sich selbst ein
 const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
 let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Verein: data:image/... }
 // Zentral auf dem Server gespeicherte Wappen { Verein: key } – stehen jedem Gerät sofort zur Verfügung
@@ -840,7 +858,7 @@ function show(id) {
   current = id;
   for (const v of ['home', 'setup', 'game', 'settings', 'help']) $(v).classList.toggle('hidden', v !== id);
   const mode = id === 'game' && state ? state.mode : id === 'setup' ? cfg.mode : null;
-  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career', 'm-duel');
+  document.body.classList.remove('m-host', 'm-open', 'm-said', 'm-impostor', 'm-quiz', 'm-career', 'm-duel', 'm-bomb', 'bo-local', 'bo-shake');
   if (mode) document.body.classList.add(`m-${mode}`);
   // App-Navigation unten: nur auf den Hauptseiten, nicht im Spiel oder in der Einrichtung
   const tabs = ['home', 'settings', 'help'].includes(id);
@@ -862,7 +880,7 @@ $('logo').onclick = (e) => { e.preventDefault(); show('home'); };
 function startSetup(mode) { cfg.mode = mode; save(); renderSetup(); show('setup'); }
 for (const b of document.querySelectorAll('.tile')) b.onclick = () => startSetup(b.dataset.mode);
 // Hilfe: jedes Spiel mit derselben Erklär-Struktur (Kurz · So funktioniert's · Regeln)
-$('helpGames').innerHTML = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel'].map((m) => `<article class="panel help-game" style="--accent: var(--mc-${m})">
+$('helpGames').innerHTML = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel', 'bomb'].map((m) => `<article class="panel help-game" style="--accent: var(--mc-${m})">
   <div class="help-game-head"><img class="help-logo" src="/logos/${m}.svg" alt="" width="48" height="48" /><div><h2>${esc(GAME_INFO[m].title)}</h2><span class="muted">${esc(GAME_INFO[m].players)}</span></div>
   <button type="button" class="small" data-start="${m}">Spielen</button></div>
   ${howToHTML(m)}</article>`).join('');
@@ -965,7 +983,7 @@ $('resetAll').onclick = () => {
 };
 
 // ---------- Einrichtung ----------
-const isQuestionMode = (m) => !['impostor', 'quiz', 'career', 'duel'].includes(m);
+const isQuestionMode = (m) => !['impostor', 'quiz', 'career', 'duel', 'bomb'].includes(m);
 function renderSetup() {
   const m = cfg.mode;
   $('setupEyebrow').textContent = MODES[m].name;
@@ -978,9 +996,12 @@ function renderSetup() {
   $('hostPlaysRow').classList.toggle('hidden', m === 'quiz' || m === 'career');
   $('careerSummary').classList.toggle('hidden', m !== 'career');
   $('optCareer').classList.toggle('hidden', m !== 'career');
-  $('optPanel').classList.toggle('hidden', m === 'duel');
+  $('optPanel').classList.toggle('hidden', m === 'duel' || m === 'bomb');
   $('duelSetup').classList.toggle('hidden', m !== 'duel');
   if (m === 'duel') duSetupRender();
+  $('bombSetup').classList.toggle('hidden', m !== 'bomb');
+  if (m === 'bomb') boSetupRender();
+  $('startLobby').textContent = m === 'bomb' && cfg.bomb?.variant !== 'multi' ? 'Spiel starten' : 'Lobby starten';
   // Namen gibt der Moderator nur bei "Wer würde am ehesten?" vor – sonst melden sich die Spieler selbst an
   $('namesPanel').classList.toggle('hidden', SELF_NAMED.includes(m));
   for (const b of $('crScoreSel').children) b.classList.toggle('on', b.dataset.v === cfg.career.scoring);
@@ -1682,6 +1703,7 @@ $('startLobby').onclick = () => {
   if ((m === 'host' || m === 'said') && !qs.length) return ($('setupErr').textContent = 'Bitte mindestens 1 Frage auswählen.');
   if (m === 'impostor' && !wordPool().length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.');
   if (m === 'quiz' && !quizPool().length) return ($('setupErr').textContent = 'Bitte mindestens eine Fragen-Stufe auswählen.');
+  if (m === 'bomb') { const e = boSetupError(); if (e) return ($('setupErr').textContent = e); }
   if (m === 'duel' && cfg.duel?.catMode === 'manual' && !(cfg.duel.cats || []).slice(0, cfg.duel.roundCount).some((x) => x?.length) && !confirm('Du hast keine Kategorien gewählt – alle werden zufällig gezogen. Trotzdem starten?')) return;
   const payload = {
     title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
@@ -1690,6 +1712,7 @@ $('startLobby').onclick = () => {
     quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
     fallbackPrompts: m === 'said' ? PROMPTS : [],
     duel: m === 'duel' ? duPayload() : null,
+    bomb: m === 'bomb' ? boPayload() : null,
     careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestsToSend() : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
   socket.emit('host:create', payload, (res) => {
@@ -1701,10 +1724,12 @@ $('startLobby').onclick = () => {
       archiveSession(session.archiveId, res.state.title, m);
       for (const q of qs) if (customs().includes(q)) archiveAdd(session.archiveId, q, 'host');
     }
-    playing = !!cfg.settings.hostPlays && !['quiz', 'career', 'duel'].includes(m);
+    playing = !!cfg.settings.hostPlays && !['quiz', 'career', 'duel', 'bomb'].includes(m);
     handleInfo(res.info);
     showGame(res.state);
     show('game');
+    // Ein Handy: keine Lobby nötig – direkt an den Tisch
+    if (m === 'bomb' && res.state.bomb?.variant === 'local') send('host:next', { from: 'lobby' });
   });
 };
 
@@ -1793,7 +1818,7 @@ $('gsWrong').onclick = () => sendGuess(false);
 let playing = false;
 let paneTab = 'host';
 function updatePlayUI() {
-  const inGame = current === 'game' && session && state && !['quiz', 'career', 'duel'].includes(state.mode);
+  const inGame = current === 'game' && session && state && !['quiz', 'career', 'duel', 'bomb'].includes(state.mode);
   $('playToggle').classList.toggle('hidden', !inGame);
   $('playToggle').classList.toggle('on', playing);
   $('playToggleTxt').textContent = playing ? 'Spielt mit' : 'Mitspielen';
@@ -1865,7 +1890,7 @@ $('wPerSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) s
 
 function renderLobbyExtras() {
   if (!state || state.mode === 'impostor') return;
-  if (!['quiz', 'career', 'duel'].includes(state.mode)) $('lobbyQs').textContent = lobbyQs.length;
+  if (!['quiz', 'career', 'duel', 'bomb'].includes(state.mode)) $('lobbyQs').textContent = lobbyQs.length;
   $('subCount').textContent = submissions.length ? `(${submissions.length})` : '';
   $('noSubs').classList.toggle('hidden', submissions.length > 0);
   const p = pickTarget; pickTarget = 'lobby';
@@ -1907,6 +1932,7 @@ const pct = (a, b) => (b ? `${Math.min(100, (a / b) * 100)}%` : '0');
 function showGame(s) {
   const prev = state;
   state = s;
+  if (prev?.mode === 'bomb' && !(s.mode === 'bomb' && s.phase === 'bomb')) { boSfx.fuse(false); boKeepAwake(false); document.body.classList.remove('bo-local'); }
   $('gTitle').textContent = s.title;
   // Keine Dopplung: Steht der Spielname schon im Titel, zeigt die Zeile darüber nur Lobby bzw. Code
   const dupTitle = [MODES[s.mode].name, GAME_INFO[s.mode]?.title].some((t) => lc(t || '') === lc(s.title || ''));
@@ -1919,12 +1945,13 @@ function showGame(s) {
   $('gTop').classList.toggle('hidden', !showHead);
   if (current === 'game') $('modePill').classList.toggle('hidden', showHead);
   $('newGame').classList.toggle('hidden', s.phase !== 'end');
-  const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vCrAuto', 'vDuel', 'vEnd'];
+  const views = ['vLobby', 'vVoting', 'vResults', 'vWriting', 'vGuess', 'vReveal', 'vRoundEnd', 'vRoles', 'vImpVote', 'vKicked', 'vRoundOver', 'vQRound', 'vQVote', 'vQTie', 'vQLoss', 'vQFinal', 'vQReview', 'vCareer', 'vCrAuto', 'vDuel', 'vBomb', 'vEnd'];
   const imp = s.mode === 'impostor';
   const qz = s.mode === 'quiz';
   const cr = s.mode === 'career';
   const du = s.mode === 'duel';
-  const phaseView = du ? { lobby: 'vLobby', duel: 'vDuel', end: 'vEnd' }[s.phase] : cr ? { lobby: 'vLobby', career: s.auto ? 'vCrAuto' : 'vCareer', end: 'vEnd' }[s.phase] : qz ? {
+  const bo = s.mode === 'bomb';
+  const phaseView = bo ? { lobby: 'vLobby', bomb: 'vBomb', end: 'vEnd' }[s.phase] : du ? { lobby: 'vLobby', duel: 'vDuel', end: 'vEnd' }[s.phase] : cr ? { lobby: 'vLobby', career: s.auto ? 'vCrAuto' : 'vCareer', end: 'vEnd' }[s.phase] : qz ? {
     lobby: 'vLobby', round: 'vQRound', vote: 'vQVote', tie: 'vQTie', loss: 'vQLoss', final: 'vQFinal', review: 'vQReview', end: 'vEnd',
   }[s.phase] : {
     lobby: 'vLobby', voting: imp ? 'vImpVote' : 'vVoting', results: 'vResults', writing: 'vWriting', guess: 'vGuess', reveal: 'vReveal',
@@ -1947,8 +1974,8 @@ function showGame(s) {
     $('qrFullCode').textContent = s.code;
     $('qrFullUrl').textContent = `${location.host}/play.html`;
   }
-  $('showQr').classList.toggle('hidden', s.phase === 'end');
-  const showRoster = s.selfNamed && s.mode !== 'duel' && !['lobby', 'end'].includes(s.phase);
+  $('showQr').classList.toggle('hidden', s.phase === 'end' || (s.mode === 'bomb' && s.bomb?.variant === 'local'));
+  const showRoster = s.selfNamed && s.mode !== 'duel' && s.mode !== 'bomb' && !['lobby', 'end'].includes(s.phase);
   $('rosterCard').classList.toggle('hidden', !showRoster);
   if (showRoster) {
     const on = s.presence.filter((x) => x === 1).length;
@@ -1968,9 +1995,11 @@ function showGame(s) {
       if (imp) $('lobbyQs').textContent = s.words;
       if (qz) { $('lobbyQs').textContent = s.maxLives; $('lobbyQsLabel').textContent = 'Leben'; }
       if (cr) { $('lobbyQs').textContent = CAREERS.length; $('lobbyQsLabel').textContent = 'Fußballer'; }
-      $('lobbyEdit').classList.toggle('hidden', qz || cr || du);
+      $('lobbyEdit').classList.toggle('hidden', qz || cr || du || bo);
       $('duelLobbyCard').classList.toggle('hidden', !du);
       if (du) duRenderLobby(s);
+      $('bombLobbyCard').classList.toggle('hidden', !bo || s.bomb?.variant === 'local');
+      if (bo) { $('lobbyQs').textContent = s.bomb?.roundsTotal || '∞'; $('lobbyQsLabel').textContent = 'Runden'; boRenderLobby(s); }
       $('orderCard').classList.toggle('hidden', !qz);
       if (qz) renderOrder();
       $('lobbyEdit').textContent = imp ? 'Decks bearbeiten' : 'Fragen bearbeiten';
@@ -1978,7 +2007,7 @@ function showGame(s) {
       $('subCard').classList.toggle('hidden', !subs);
       $('subTitle').textContent = s.mode === 'said' ? 'Eingereichte Fragen – schlechte rauskicken' : 'Eingereichte Fragen';
       $('takeAllSubs').classList.toggle('hidden', s.mode === 'said' || !submissions.some((x) => !isPicked(x.text)));
-      $('claimCard').classList.toggle('hidden', !s.selfNamed || du);
+      $('claimCard').classList.toggle('hidden', !s.selfNamed || du || bo);
       if (s.selfNamed) {
         const n = s.presence.filter((x) => x >= 0).length;
         $('claimCount').textContent = n ? `(${n})` : '';
@@ -2072,6 +2101,7 @@ function showGame(s) {
     case 'round': renderQuizRound(); break;
     case 'career': if (s.auto) renderCrAuto(); else renderCareer(); break;
     case 'duel': duRenderGame(); break;
+    case 'bomb': boRenderGame(); break;
     case 'vote':
       $('qvHead').textContent = `Runde ${s.round}`;
       $('qvVoted').textContent = `${s.voted}/${s.voters}`;
@@ -2101,8 +2131,8 @@ function showGame(s) {
     case 'review': renderReview(); break;
     case 'end':
       if (changed) $('endSummary').innerHTML = summaryHTML(s);
-      $('qzRestart').classList.toggle('hidden', !qz && !du);
-      $('qzRestart').textContent = du ? 'Revanche – gleiche Teams, neue Fragen' : 'Nochmal spielen – gleiche Spieler, neue Fragen';
+      $('qzRestart').classList.toggle('hidden', !qz && !du && !bo);
+      $('qzRestart').textContent = bo ? 'Nochmal – gleiche Spieler' : du ? 'Revanche – gleiche Teams, neue Fragen' : 'Nochmal spielen – gleiche Spieler, neue Fragen';
       break;
   }
 }
@@ -2231,7 +2261,7 @@ $('crScores').onclick = (e) => { const b = e.target.closest('[data-sc]'); if (b)
 
 $('qzRestart').onclick = () => {
   $('qzRestartErr').textContent = '';
-  send(state?.mode === 'duel' ? 'host:duelRestart' : 'host:quizRestart', {}, (res) => { if (res?.error) $('qzRestartErr').textContent = res.error; });
+  send(state?.mode === 'bomb' ? 'host:bombRestart' : state?.mode === 'duel' ? 'host:duelRestart' : 'host:quizRestart', {}, (res) => { if (res?.error) $('qzRestartErr').textContent = res.error; });
 };
 
 // ---------- Wer fliegt? (Spielleitung) ----------

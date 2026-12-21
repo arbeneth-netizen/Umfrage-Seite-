@@ -19,6 +19,7 @@ const MODES = {
   quiz: { name: 'Wer fliegt?', emoji: '🧠' },
   career: { name: 'Wer ist der Spieler?', emoji: '⚽' },
   duel: { name: 'Quiz-Duell', emoji: '🏆' },
+  bomb: { name: 'Bombenrunde', emoji: '💣' },
 };
 
 // ---------- Spielerklärungen: EINE Quelle für Spielkarte, Einrichtung, Hilfe und Handy-Lobby ----------
@@ -150,6 +151,26 @@ const GAME_INFO = {
       ['Minuspunkte', 'Vorher einstellbar: keine, nur bei normalen Fehlern, nur bei Fehlern beim Klauen oder bei beiden – jeweils ½ Wert, voller Wert, 50, 100, 200 oder ein eigener Wert.'],
       ['Antworten', 'Teamdiskussion: Das Team berät und antwortet gemeinsam. Einzelantwort: Pro Frage antwortet eine Person – reihum oder von dir bestimmt.'],
       ['Runden & Ende', 'Jede Runde bringt ein neues Board mit neuen Kategorien und Fragen. Am Ende gewinnt das Team mit den meisten Punkten. Bei Gleichstand kannst du eine Stechfrage starten.'],
+    ],
+  },
+  bomb: {
+    title: 'Bombenrunde',
+    players: '2–16 an einem Handy · bis 40 mit eigenen Handys',
+    short: 'Antwort sagen, Bombe weitergeben – wer sie beim Knall hält, verliert die Runde.',
+    steps: [
+      'Ein Handy für alle oder jeder mit seinem eigenen – beides geht.',
+      'Die Bombe wird gezündet und eine Aufgabe erscheint, z. B. „Tier mit K“.',
+      'Wer die Bombe hat, nennt eine passende Antwort und tippt auf WEITER – im Uhrzeigersinn.',
+      'Irgendwann knallt es. Wer die Bombe dann hält, verliert die Runde.',
+    ],
+    rules: [
+      ['Der Zünder', 'Die Zeit ist geheim und zufällig – mal 15 Sekunden, mal drei Minuten. Sie läuft die ganze Runde durch und wird beim Weitergeben nicht neu gestartet. Niemand sieht sie, auch der Moderator nicht.'],
+      ['Ein Handy', 'Namen vorher eintragen, in Sitzreihenfolge. Das Handy wandert von Hand zu Hand – WEITER ist riesig, damit es auch in der Hektik klappt.'],
+      ['Mehrere Handys', 'Alle treten per QR-Code bei. In der Lobby legst du die Sitzordnung fest. Nur wer die Bombe hat, kann weitergeben – auf allen anderen Handys ist der Knopf weg.'],
+      ['Falsche Antwort', 'Der Moderator tippt auf „Falsche Antwort“: Die Bombe kommt zurück, der Spieler muss nochmal. Zur Strafe tickt die Bombe heimlich 3 Sekunden länger.'],
+      ['Buchstaben-Kette', 'Das nächste Wort beginnt mit dem letzten Buchstaben des vorigen (Hund → Dachs → Schaf). Kein Wort doppelt. Ä, Ö, Ü zählen als A, O, U, ß als S.'],
+      ['Aufgaben', 'Buchstaben, Endungen, Ketten und über 20 Themen von Fußball bis Gaming. Eigene Aufgaben kommen dazu, ohne die eingebauten zu ersetzen.'],
+      ['Ausscheiden', 'Optional: Wer explodiert, ist raus – bis nur noch einer übrig ist. Sonst zählt am Ende, wer am seltensten die Bombe hatte.'],
     ],
   },
 };
@@ -515,6 +536,7 @@ function careerTableHTML(s) {
 
 function summaryHTML(s) {
   if (s.mode === 'duel' && s.duel && typeof duEndHTML === 'function') return duEndHTML(s);
+  if (s.mode === 'bomb' && s.bomb && typeof boEndHTML === 'function') return boEndHTML(s);
   if (s.mode === 'career') {
     const rounds = (s.summary || []).map((h) => `<div class="score-row"><span class="rank">${h.round}.</span><b>${esc(h.name)}</b><span class="pts" style="font-size:15px">${h.by != null ? `${esc(s.options[h.by])} +${h.pts}` : '–'}</span></div>`).join('');
     const sc = s.scores || [];

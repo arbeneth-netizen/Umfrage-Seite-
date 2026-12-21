@@ -1,0 +1,237 @@
+// Bombenrunde – Moderator-Gerät (index.html): Einrichtung, Lobby-Reihenfolge, Spielansicht.
+// Bei „Ein Handy“ ist dieses Gerät gleichzeitig das Spielgerät, das am Tisch weitergereicht wird.
+
+// Wird vor dem Haupt-Skript geladen: cfg erst bei Bedarf ergänzen
+function boDefaults() { cfg.bomb = Object.assign({ variant: 'local', names: [], preset: 'alles', types: ['letter', 'ending', 'chain', 'topic'], themes: [], custom: '', useCustom: true, rounds: 5, elim: false, sfx: true }, cfg.bomb || {}); return cfg.bomb; }
+let boCatalog = null;
+function boLoadCatalog() {
+  if (boCatalog) return;
+  fetch('/api/bomb/catalog').then((r) => r.json()).then((d) => { boCatalog = d; if (current === 'setup' && cfg.mode === 'bomb') boSetupRender(); }).catch(() => {});
+}
+const BO_TYPES = [
+  ['letter', 'Buchstaben', 'Nenne ein Tier mit K'],
+  ['ending', 'Endungen', 'Wort auf „-ung“'],
+  ['chain', 'Buchstaben-Kette', 'Letzter Buchstabe = nächster Anfang'],
+  ['topic', 'Kategorien', 'Nenne einen Bundesliga-Verein'],
+];
+const BO_PRESETS = [
+  ['alles', 'Alles gemischt'], ['buchstaben', 'Buchstaben'], ['endungen', 'Endungen'], ['kette', 'Buchstaben-Kette'],
+  ['kategorien', 'Kategorien'], ['fussball', 'Fußball'], ['unterhaltung', 'Unterhaltung'],
+];
+const BO_PRESET_DEF = {
+  alles: { types: ['letter', 'ending', 'chain', 'topic'], themes: [] },
+  buchstaben: { types: ['letter'], themes: [] }, endungen: { types: ['ending'], themes: [] }, kette: { types: ['chain'], themes: [] },
+  kategorien: { types: ['topic'], themes: [] }, fussball: { types: ['topic'], themes: ['fussball'] },
+  unterhaltung: { types: ['topic'], themes: ['film', 'helden', 'musik', 'gaming', 'promis'] },
+};
+const boCustomCount = () => boDefaults().custom.split('\n').filter((l) => l.trim() && !/^#/.test(l.trim())).length;
+
+function boSetupRender() {
+  boLoadCatalog();
+  const c = boDefaults();
+  const local = c.variant === 'local';
+  const themes = boCatalog?.themes || [];
+  const typeOn = (t) => c.types.includes(t);
+  $('bombSetup').innerHTML = `
+    <div class="panel">
+      <div class="sec-label">Spielvariante</div>
+      <div class="bo-variants">
+        <button type="button" class="bo-var${local ? ' on' : ''}" data-bset="variant" data-v="local">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>
+          <b>Ein Handy</b><span>Ihr reicht dieses Gerät am Tisch weiter.</span></button>
+        <button type="button" class="bo-var${!local ? ' on' : ''}" data-bset="variant" data-v="multi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="8" height="14" rx="1.8"/><rect x="13.5" y="5" width="8" height="14" rx="1.8"/></svg>
+          <b>Jeder sein Handy</b><span>Beitreten per QR-Code, alles synchron.</span></button>
+      </div>
+    </div>
+
+    ${local ? `<div class="panel">
+      <div class="sec-row"><div class="sec-label">Spieler <span class="muted">(${c.names.length})</span></div>
+        ${c.names.length > 1 ? '<button type="button" class="ghost small" data-bset="shuffle">Mischen</button>' : ''}</div>
+      <form class="add-row" id="boNameForm"><input type="text" id="boNameIn" maxlength="24" placeholder="Name hinzufügen …" autocomplete="off" />
+        <button type="submit" class="icon-only dark" aria-label="Hinzufügen">＋</button></form>
+      <ol class="bo-order">${c.names.map((nm, i) => `<li style="--pc:${colorFor(i)}"><span class="av">${esc(boInitials(nm))}</span><b>${esc(nm)}</b>
+        <button type="button" class="ghost small" data-bset="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Nach oben">↑</button>
+        <button type="button" class="ghost small" data-bset="del" data-i="${i}" aria-label="Entfernen">✕</button></li>`).join('')}</ol>
+      <p class="hint" style="margin:8px 0 0">${c.names.length < 2 ? 'Mindestens 2 Spieler.' : 'So sitzt ihr am Tisch – die Bombe wandert im Uhrzeigersinn von oben nach unten.'}</p>
+    </div>` : ''}
+
+    <div class="panel">
+      <div class="sec-label">Aufgaben</div>
+      <div class="bo-presets">${BO_PRESETS.map(([id, nm]) => `<button type="button" class="chip-btn${c.preset === id ? ' on' : ''}" data-bset="preset" data-v="${id}">${nm}</button>`).join('')}</div>
+      <details class="sel-details" style="margin-top:12px"${c.preset === 'eigene' ? ' open' : ''}>
+        <summary>Arten und Themen anpassen</summary>
+        <div class="bo-types">${BO_TYPES.map(([id, nm, ex]) => `<button type="button" class="bo-type${typeOn(id) ? ' on' : ''}" data-bset="type" data-v="${id}"><b>${nm}</b><span>${ex}</span></button>`).join('')}</div>
+        ${typeOn('topic') ? `<div class="sec-label" style="margin-top:12px">Themen <span class="muted">${c.themes.length ? `(${c.themes.length})` : '(alle)'}</span></div>
+          <div class="bo-themes">${themes.map((t) => `<button type="button" class="chip-btn${c.themes.includes(t.id) ? ' on' : ''}" data-bset="theme" data-v="${t.id}" title="${esc(t.sample.join(' · '))}">${esc(t.name)} <small>${t.count}</small></button>`).join('') || '<span class="muted">Lädt …</span>'}</div>` : ''}
+      </details>
+      <details class="sel-details" style="margin-top:8px">
+        <summary>Eigene Aufgaben <span class="muted">${boCustomCount() ? `(${boCustomCount()})` : ''}</span></summary>
+        <p class="muted" style="font-size:14px;margin:8px 0">Eine pro Zeile. <b># Name</b> startet eine eigene Kategorie. Ein einzelner Buchstabe (<b>M</b>) = Buchstaben-Aufgabe, <b>-ung</b> = Endung, <b>Kette: Automarken</b> = Buchstaben-Kette.</p>
+        <textarea id="boCustom" rows="5" placeholder="# Unsere Freundesgruppe&#10;Nenne einen gemeinsamen Urlaubsort&#10;Nenne einen Spitznamen aus unserer Gruppe&#10;-ung&#10;Kette: Automarken">${esc(c.custom)}</textarea>
+        <label class="setting"><span class="txt"><b>Eigene Aufgaben mitmischen</b><span>Bleiben auf diesem Gerät gespeichert, ersetzen nichts.</span></span>
+          <span class="switch"><input type="checkbox" data-bset="useCustom" ${c.useCustom ? 'checked' : ''} /><span></span></span></label>
+      </details>
+    </div>
+
+    <div class="panel">
+      <div class="sec-label">Optionen</div>
+      <label class="setting"><span class="txt"><b>Ausscheiden</b><span>Wer explodiert, ist raus. Der Letzte gewinnt.</span></span>
+        <span class="switch"><input type="checkbox" data-bset="elim" ${c.elim ? 'checked' : ''} /><span></span></span></label>
+      ${c.elim ? '' : `<div class="setting"><span class="txt"><b>Runden</b><span>Danach kommt das Ergebnis.</span></span>
+        <div class="segmented">${[3, 5, 10, 0].map((n) => `<button type="button" class="${c.rounds === n ? 'on' : ''}" data-bset="rounds" data-v="${n}">${n || '∞'}</button>`).join('')}</div></div>`}
+      <label class="setting"><span class="txt"><b>Sounds</b><span>Zündschnur, Übergabe, Explosion.</span></span>
+        <span class="switch"><input type="checkbox" data-bset="sfx" ${c.sfx ? 'checked' : ''} /><span></span></span></label>
+      <p class="hint" style="margin:6px 0 0">Die Zündzeit ist geheim und jede Runde zufällig – irgendwo zwischen einer Viertelminute und drei Minuten.</p>
+    </div>`;
+  $('boNameForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('boNameIn').value.trim().slice(0, 24);
+    if (!v) return;
+    if (c.names.some((x) => x.toLowerCase() === v.toLowerCase())) return toast('Den Namen gibt es schon.');
+    if (c.names.length >= 16) return toast('Maximal 16 Spieler an einem Handy.');
+    c.names.push(v); save(); boSetupRender(); setTimeout(() => $('boNameIn')?.focus(), 0);
+  });
+  $('boCustom').oninput = () => { c.custom = $('boCustom').value.slice(0, 20000); save(); };
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bset]');
+  if (!b || !$('bombSetup').contains(b) || b.tagName === 'INPUT') return;
+  const c = boDefaults(), v = b.dataset.v, k = b.dataset.bset;
+  if (k === 'variant') c.variant = v;
+  else if (k === 'shuffle') c.names = shuffle(c.names.slice());
+  else if (k === 'up') { const i = +b.dataset.i; [c.names[i - 1], c.names[i]] = [c.names[i], c.names[i - 1]]; }
+  else if (k === 'del') c.names.splice(+b.dataset.i, 1);
+  else if (k === 'preset') { c.preset = v; c.types = BO_PRESET_DEF[v].types.slice(); c.themes = BO_PRESET_DEF[v].themes.slice(); }
+  else if (k === 'type') { c.types = c.types.includes(v) ? c.types.filter((x) => x !== v) : [...c.types, v]; c.preset = 'eigene'; }
+  else if (k === 'theme') { c.themes = c.themes.includes(v) ? c.themes.filter((x) => x !== v) : [...c.themes, v]; c.preset = 'eigene'; }
+  else if (k === 'rounds') c.rounds = +v;
+  else return;
+  save(); boSetupRender();
+  if (k === 'variant') $('startLobby').textContent = v === 'multi' ? 'Lobby starten' : 'Spiel starten';
+  if (k === 'type' || k === 'theme') $('bombSetup').querySelector('details')?.setAttribute('open', '');
+});
+document.addEventListener('change', (e) => {
+  const i = e.target.closest('input[data-bset]');
+  if (!i || !$('bombSetup').contains(i)) return;
+  boDefaults()[i.dataset.bset] = i.checked; save();
+  if (i.dataset.bset === 'elim') boSetupRender();
+});
+function boSetupError() {
+  const c = boDefaults();
+  if (c.variant === 'local' && c.names.length < 2) return 'Bitte mindestens 2 Spieler eintragen.';
+  if (!c.types.length && !(c.useCustom && boCustomCount())) return 'Bitte mindestens eine Aufgabenart wählen.';
+  return '';
+}
+function boPayload() {
+  const c = boDefaults();
+  return { variant: c.variant, names: c.names, types: c.types, themes: c.themes, custom: c.custom, useCustom: c.useCustom, rounds: c.elim ? 0 : c.rounds, elim: c.elim, sfx: c.sfx };
+}
+
+// ---------- Lobby (mehrere Geräte): Sitzordnung ----------
+function boRenderLobby(s) {
+  const b = s.bomb;
+  const seats = b.seats;
+  $('bombLobbyCard').innerHTML = `<div class="sec-row"><h2 style="margin:0">Sitzordnung</h2>${seats.length > 1 ? '<button type="button" class="ghost small" data-bact="shuffle">Mischen</button>' : ''}</div>
+    <p class="hint" style="margin:6px 0 10px">${seats.length ? 'Im Uhrzeigersinn – so wandert die Bombe. Setzt euch am besten auch so hin.' : 'Sobald jemand beitritt, erscheint er hier.'}</p>
+    <ol class="bo-order">${seats.map((x, i) => `<li style="--pc:${colorFor(x.n)}"><span class="av">${esc(boInitials(s.options[x.n]))}</span><b>${esc(s.options[x.n])}</b>
+      <button type="button" class="ghost small" data-bact="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Nach oben">↑</button></li>`).join('')}</ol>`;
+}
+
+// ---------- Spiel ----------
+let boWake = null;
+function boKeepAwake(on) {
+  try {
+    if (on && !boWake && navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { boWake = w; w.addEventListener('release', () => (boWake = null)); }).catch(() => {});
+    if (!on && boWake) { boWake.release(); boWake = null; }
+  } catch { /* egal */ }
+}
+function boNextName(s) {
+  const b = s.bomb, seats = b.seats;
+  const i = seats.findIndex((x) => x.n === b.holder);
+  for (let k = 1; k <= seats.length; k++) { const x = seats[(i + k) % seats.length]; if (!x.out && (x.on || b.variant === 'local')) return s.options[x.n]; }
+  return '';
+}
+function boRenderGame() {
+  const s = state;
+  if (!s || s.mode !== 'bomb' || s.phase !== 'bomb') return;
+  const b = s.bomb;
+  const local = b.variant === 'local';
+  const root = $('vBomb');
+  if (!root.dataset.built) {
+    root.dataset.built = '1';
+    root.innerHTML = `<div class="bo-game">
+      <div class="bo-top"><span class="bo-round" id="boRound"></span><span id="boSnd"></span></div>
+      <div class="bo-grid"><div class="bo-tablewrap" id="boTable"></div><div class="bo-side" id="boSide"></div></div>
+    </div>`;
+    root.addEventListener('click', boGameClick);
+    root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'boWord') { e.preventDefault(); root.querySelector('[data-bact="pass"]')?.click(); } });
+  }
+  document.body.classList.toggle('bo-local', local);
+  $('boRound').innerHTML = b.round ? `Runde ${b.round}${b.roundsTotal ? `<small>/${b.roundsTotal}</small>` : ''}${b.elim ? ` <span class="muted">· ${b.seats.filter((x) => !x.out).length} übrig</span>` : ''}` : 'Bombenrunde';
+  if (!$('boSnd').innerHTML) $('boSnd').innerHTML = boSoundBtnHTML();
+  boTableMount($('boTable'), s);
+  const holder = b.holder != null ? s.options[b.holder] : '';
+  const hc = b.holder != null ? colorFor(b.holder) : 'var(--accent)';
+  let side = '';
+  const sideKey = `${b.stage}|${b.turn}|${b.task?.title}|${b.chain.length}|${b.final}`;
+  if ($('boSide').dataset.k === sideKey) { boFx(s); boFuse(s, true); return; }
+  $('boSide').dataset.k = sideKey;
+  if (b.stage === 'ready') {
+    side = `<div class="bo-ready"><div class="bo-ready-n">${b.round ? `Runde ${b.round + 1}` : 'Runde 1'}</div>
+      <p>${local ? 'Legt das Handy in die Mitte. Die Aufgabe erscheint, sobald die Bombe brennt.' : 'Alle bereit? Die Aufgabe erscheint auf allen Handys, sobald die Bombe brennt.'}</p>
+      <button class="bo-go" data-bact="next" data-stage="ready">Bombe zünden</button></div>`;
+  } else if (b.stage === 'live') {
+    const chain = b.task?.kind === 'chain';
+    side = `${boTaskHTML(s)}
+      <div class="bo-holder" style="--pc:${hc}"><span class="av">${esc(boInitials(holder))}</span><div><b>${esc(holder)}</b><span>hat die Bombe</span></div></div>
+      ${local ? `${chain ? `<input id="boWord" class="bo-word" maxlength="40" placeholder="Dein Wort (optional, für die Kette)" autocomplete="off" />` : ''}
+        <button class="bo-pass" data-bact="pass" data-turn="${b.turn}"><span>WEITER</span><small>an ${esc(boNextName(s))}</small></button>` : ''}
+      <div class="bo-mod">
+        <button class="bo-wrong" data-bact="wrong" data-turn="${b.turn}">Falsche Antwort</button>
+        ${local ? '' : `<button class="ghost small" data-bact="pass" data-turn="${b.turn}">Für ${esc(holder)} weitergeben</button>`}
+        <button class="ghost small" data-bact="task">Neue Aufgabe</button>
+      </div>
+      <p class="bo-modhint">${b.passes ? '„Falsche Antwort“ holt die Bombe zum vorigen Spieler zurück – er muss nochmal.' : '„Falsche Antwort“: der Spieler muss nochmal.'}</p>`;
+  } else if (b.stage === 'boom') {
+    side = `<div class="bo-result"><div class="bo-result-boom">BOOM!</div><div class="bo-result-who" style="--pc:${colorFor(b.loser)}">${esc(s.options[b.loser])} hat die Bombe!</div>
+      ${b.elim ? `<p class="muted" style="margin:4px 0 0">${b.final ? `${esc(s.options[b.winner] ?? '')} gewinnt!` : `${esc(s.options[b.loser])} ist raus.`}</p>` : ''}
+      <div class="bo-result-task">Aufgabe: ${esc(b.task?.title || '')}</div></div>
+      ${boRankHTML(s)}
+      <button class="bo-go" data-bact="next" data-stage="boom">${b.final ? 'Zum Ergebnis' : 'Nächste Runde'}</button>`;
+  }
+  $('boSide').innerHTML = side;
+  $('boSide').className = `bo-side st-${b.stage}`;
+  boFx(s);
+  boFuse(s, true);
+  boKeepAwake(true);
+}
+function boGameClick(e) {
+  const b = e.target.closest('[data-bact]');
+  if (!b) return;
+  const a = b.dataset.bact;
+  const quiet = (res) => { if (res?.error && !res.stale && !/Schon/.test(res.error)) toast(res.error); };
+  switch (a) {
+    case 'next': b.disabled = true; send('host:bombNext', { stage: b.dataset.stage }, quiet); break;
+    case 'pass': b.disabled = true; send('host:bombPass', { turn: +b.dataset.turn, word: $('boWord')?.value || '' }, quiet); break;
+    case 'wrong': b.disabled = true; send('host:bombWrong', { turn: +b.dataset.turn }, quiet); break;
+    case 'task': send('host:bombNewTask', {}, quiet); break;
+    case 'end': if (confirm('Spiel beenden und Ergebnis zeigen?')) send('host:bombEnd', {}, quiet); break;
+    default: break;
+  }
+}
+// Lobby-Reihenfolge
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#bombLobbyCard [data-bact]');
+  if (!b || !state?.bomb) return;
+  const order = state.bomb.seats.map((x) => x.n);
+  if (b.dataset.bact === 'shuffle') shuffle(order);
+  else if (b.dataset.bact === 'up') { const i = +b.dataset.i; [order[i - 1], order[i]] = [order[i], order[i - 1]]; }
+  send('host:bombOrder', { order }, (res) => res?.error && toast(res.error));
+});
+// Leertaste = Weiter (Ein-Handy-Modus am Laptop)
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || state?.mode !== 'bomb' || state.phase !== 'bomb' || state.bomb.variant !== 'local' || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const p = document.querySelector('#vBomb [data-bact="pass"]:not([disabled])');
+  if (p) { e.preventDefault(); p.click(); }
+});
