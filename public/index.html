@@ -54,9 +54,7 @@
     <button class="nav-item" data-nav="home"><span data-ico="home"></span>Start</button>
     <button class="nav-item" id="navParty"><span data-ico="users"></span><span id="navPartyTxt">Party erstellen</span></button>
     <div class="label">Neues Spiel</div>
-    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" />Klassisch<span class="dotc c-host"></span></button>
-    <button class="nav-item" data-newmode="open"><img class="nav-logo" src="/logos/open.svg" alt="" width="24" height="24" />Fragen-Mix<span class="dotc c-open"></span></button>
-    <button class="nav-item" data-newmode="said"><img class="nav-logo" src="/logos/said.svg" alt="" width="24" height="24" />Wer hat’s gesagt?<span class="dotc c-said"></span></button>
+    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" /><span>Abstimmung<small>Klassisch · Fragen-Mix · Wer hat’s gesagt?</small></span><span class="dotc c-host"></span></button>
     <button class="nav-item" data-newmode="impostor"><img class="nav-logo" src="/logos/impostor.svg" alt="" width="24" height="24" />Impostor<span class="dotc c-impostor"></span></button>
     <button class="nav-item" data-newmode="quiz"><img class="nav-logo" src="/logos/quiz.svg" alt="" width="24" height="24" />Wer fliegt?<span class="dotc c-quiz"></span></button>
     <button class="nav-item" data-newmode="career"><img class="nav-logo" src="/logos/career.svg" alt="" width="24" height="24" />Wer ist der Spieler?<span class="dotc c-career"></span></button>
@@ -112,25 +110,11 @@
     <button class="resume hidden" id="resumeCard"><span data-ico="play"></span><span><b>Laufendes Spiel fortsetzen</b><small id="resumeSub"></small></span><span class="chev">›</span></button>
 
     <div class="tiles">
-      <button class="tile t-host" data-mode="host" data-cats="party">
+      <button class="tile t-host" data-mode="host" data-cats="party quiz">
         <img class="tile-logo" src="/logos/host.svg" alt="" width="56" height="56" />
-        <span class="tile-name">Klassisch</span>
-        <span class="tile-desc">Geheim abstimmen, wer am ehesten … – und danach gemeinsam lachen.</span>
-        <span class="tile-meta"><span>3–30 Spieler</span><span>Anonym</span></span>
-        <span class="tile-go" aria-hidden="true"></span>
-      </button>
-      <button class="tile t-open" data-mode="open" data-cats="party">
-        <img class="tile-logo" src="/logos/open.svg" alt="" width="56" height="56" />
-        <span class="tile-name">Fragen-Mix</span>
-        <span class="tile-desc">Ihr schreibt die Fragen selbst – der Host mischt sie ins Spiel.</span>
-        <span class="tile-meta"><span>3–30 Spieler</span><span>Eigene Fragen</span></span>
-        <span class="tile-go" aria-hidden="true"></span>
-      </button>
-      <button class="tile t-said" data-mode="said" data-cats="party quiz">
-        <img class="tile-logo" src="/logos/said.svg" alt="" width="56" height="56" />
-        <span class="tile-name">Wer hat’s gesagt?</span>
-        <span class="tile-desc">Anonyme Aussagen, ein Verdacht: Wer hat das geschrieben?</span>
-        <span class="tile-meta"><span>3–40 Spieler</span><span>Raten</span></span>
+        <span class="tile-name">Abstimmung</span>
+        <span class="tile-desc">Wer würde am ehesten …? – mit Vorschlägen, eigenen Fragen oder als „Wer hat’s gesagt?“.</span>
+        <span class="tile-meta"><span>3–40 Spieler</span><span>3 Varianten</span></span>
         <span class="tile-go" aria-hidden="true"></span>
       </button>
       <button class="tile t-impostor" data-mode="impostor" data-cats="bluff party">
@@ -279,6 +263,11 @@
       <img class="setup-logo" id="setupLogo" alt="" width="52" height="52" />
     </div>
 
+    <div class="panel variant-panel hidden" id="variantPanel">
+      <div class="sec-label">Variante</div>
+      <div class="segmented variant-seg" id="variantSeg"><button type="button" data-variant="host">Klassisch</button><button type="button" data-variant="open">Fragen-Mix</button><button type="button" data-variant="said">Wer hat’s gesagt?</button></div>
+      <p class="hint" id="variantHint" style="margin:8px 0 0"></p>
+    </div>
     <div class="panel howto-panel" id="setupHowto"></div>
 
     <div class="panel">
@@ -979,7 +968,13 @@ $('helpGames').onclick = (e) => { const b = e.target.closest('[data-start]'); if
   if (v === 'setup' && MODES[LOOK_Q.get('m')]) setTimeout(() => startSetup(LOOK_Q.get('m')), 0);
   else if (v === 'settings' || v === 'help') setTimeout(() => show(v), 0);
 }
-$('backHome').onclick = () => show('home');
+$('backHome').onclick = () => show(partyCtx && hparty ? 'party' : 'home');
+$('variantSeg').onclick = (e) => {
+  const b = e.target.closest('[data-variant]');
+  if (!b || b.dataset.variant === cfg.mode) return;
+  arenaSfx.play('tap');
+  startSetup(b.dataset.variant);
+};
 $('resumeCard').onclick = () => show('game');
 $('homeArchive').onclick = () => $('navArchive').click();
 // Tab-Leiste & Schnell-Beitreten
@@ -1091,9 +1086,17 @@ $('resetAll').onclick = async () => {
 
 // ---------- Einrichtung ----------
 const isQuestionMode = (m) => !['impostor', 'quiz', 'career', 'duel', 'bomb'].includes(m);
+const VARIANT_HINT = {
+  host: 'Ihr stimmt geheim ab, wer am ehesten … – mit fertigen Fragen.',
+  open: 'Alle reichen eigene Fragen ein, der Moderator mischt sie ins Spiel.',
+  said: 'Jeder beantwortet geheim eine Frage – dann wird geraten, von wem die Antwort ist.',
+};
 function renderSetup() {
   const m = cfg.mode;
-  $('setupEyebrow').textContent = MODES[m].name;
+  const isVar = m in VARIANT_HINT;
+  $('variantPanel').classList.toggle('hidden', !isVar);
+  if (isVar) { for (const b of $('variantSeg').children) b.classList.toggle('on', b.dataset.variant === m); $('variantHint').textContent = VARIANT_HINT[m]; }
+  $('setupEyebrow').textContent = isVar && m !== 'host' ? `Abstimmung · ${MODES[m].name}` : MODES[m].name;
   $('qSummary').classList.toggle('hidden', !isQuestionMode(m));
   $('deckSummary').classList.toggle('hidden', m !== 'impostor');
   $('optSaid').classList.toggle('hidden', m !== 'said');
@@ -2007,7 +2010,7 @@ socket.on('party', (p) => {
   if (current === 'party') renderParty();
   if (state?.party === p.code) updatePartyBtn();
 });
-const PH_MODES = ['host', 'open', 'said', 'impostor', 'quiz', 'career', 'duel', 'bomb'];
+const PH_MODES = ['host', 'impostor', 'quiz', 'career', 'duel', 'bomb']; // Fragen-Mix und Wer hat’s gesagt sind Varianten der Abstimmung
 function renderParty() {
   const p = partyState;
   if (!hparty || !p) { $('phName').textContent = 'Party'; return; }

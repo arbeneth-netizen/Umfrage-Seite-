@@ -155,3 +155,27 @@ selbst). Ereignisse (`bo.fx = { n, kind: start|pass|wrong|task|boom }`) spielt j
 
 **Test:** `node test/bomb.js` (läuft bei `npm test` mit) – beide Varianten, Uhrzeigersinn, Doppel-Übergabe, Falsch +3 s,
 geheimer Zünder, Knall während einer Übergabe, Ausscheiden, eigene Aufgaben, Kette, Reconnect, Neustart, kein Timer-Leck.
+
+## 9. Party (`party.js`)
+
+- Eigene Map `parties` (5-stelliger Code, Moderator-Token). Mitglieder: Geräte-ID → Name; Verbindungen werden gezählt (online/offline).
+- Ereignisse: `party:create|resume|peek|join|leave|kick|rename|back|close`. Gleicher Name wird nur übernommen, wenn das andere Gerät getrennt ist;
+  derselbe Beitritt zweimal erzeugt keinen zweiten Eintrag.
+- `host:create` mit `party: {code, token}` verknüpft das neue Spiel (`room.party`). Alle Party-Sockets bekommen `party` mit `game` und springen hinein;
+  `party:back` schickt `partyBack` an den Spielraum → Handys verlassen das Spiel und zeigen wieder die Party.
+- Test: `node test/party.js` (Beitritt, Duplikate, Wiederverbinden, Gerätewechsel, Spiel starten/zurück, Rechte, Beenden).
+
+## 10. TV-Ansicht (`public/tv.html`)
+
+- `tv:join {code}` tritt nur dem öffentlichen Raum bei (kein Spieler, keine Host-/Privatkanäle). Der öffentliche Zustand enthält beim Quiz-Duell
+  die Lösung erst nach der Wertung (`answer: solved ? … : null`) – die Sperre liegt also auf dem Server, nicht im CSS.
+- `test/duel.js` prüft: TV erhält nie die Lösung vorher, keine `hostinfo`/`private`, zählt nicht als Spieler, kann nicht werten.
+
+## 11. Offline-Modus (`public/offline.html`, `offline.js`, `sw.js`)
+
+- Eigene Ein-Gerät-Spiellogik ohne Server; Zustand in `localStorage` (`votum-offline-v1`), Namen in `votum-offline-names`.
+- Hotseat: Namenskarten → „Nur X schaut hin“ → Inhalt → schließen (Karte erledigt, erneutes Öffnen mit Bestätigung).
+- Inhalte: Fragen/Decks/Quiz/Werdegänge kommen aus den vorhandenen Datendateien; Bomb-It-Aufgaben und Quiz-Duell-Textfragen liefert
+  `/offline-data.js` (aus `bomb-tasks.js` und `duel-bank.js` erzeugt).
+- Service Worker: „Netz zuerst, sonst abgelegte Kopie“; Socket.io, `/api/` und QR-Codes werden nie abgelegt. Ohne Netz leiten Startseite und
+  Spielerseite zu `/offline.html` um.

@@ -795,3 +795,7 @@
 .hero-acts { margin: 14px 0 10px; }
 .hero-acts .big { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .hero-acts .big svg { width: 22px; height: 22px; }
+/* Abstimmung: drei Varianten kompakt nebeneinander */
+.variant-seg { display: grid; grid-template-columns: repeat(3, 1fr); }
+.variant-seg button { font-size: 14px; line-height: 1.2; padding: 9px 6px; min-height: 48px; }
+.variant-seg button::before { display: none !important; }

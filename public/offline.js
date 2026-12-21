@@ -25,8 +25,8 @@ const savedNames = () => store.get(NAMES_KEY, []);
 
 // Offline-Spiele (Klassisch + Fragen-Mix = Abstimmung mit unterschiedlichen Fragen)
 const OFF_GAMES = {
-  vote: { name: 'Abstimmung', logo: 'host', min: 3, desc: 'Wer würde am ehesten …? Jeder stimmt geheim ab.' },
-  said: { name: 'Wer hat’s gesagt?', logo: 'said', min: 3, desc: 'Jeder antwortet geheim – dann wird geraten.' },
+  vote: { name: 'Abstimmung', logo: 'host', min: 3, desc: 'Wer würde am ehesten …? Klassisch, eigene Fragen oder „Wer hat’s gesagt?“.' },
+  said: { name: 'Wer hat’s gesagt?', logo: 'said', min: 3, desc: 'Jeder antwortet geheim – dann wird geraten.', variant: true },
   impostor: { name: 'Impostor', logo: 'impostor', min: 3, desc: 'Alle kennen das Wort – nur einer nicht.' },
   quiz: { name: 'Wer fliegt?', logo: 'quiz', min: 2, desc: 'Reihum Quizfragen – wer keine Leben mehr hat, fliegt.' },
   career: { name: 'Wer ist der Spieler?', logo: 'career', min: 2, desc: 'Stationen nacheinander aufdecken – wer errät ihn?' },
@@ -59,7 +59,7 @@ const btn = (act, label, cls = '', extra = '') => `<button type="button" class="
 function hubView() {
   delete document.body.dataset.mode;
   paint(`<div class="off-head"><span class="pt-ico" data-gl="phone"></span><div><div class="eyebrow">Offline</div><h1>Auf einem Gerät spielen</h1><div class="muted">Kein Internet nötig – das Handy wird weitergegeben.</div></div></div>
-    <div class="off-games">${Object.entries(OFF_GAMES).map(([id, g]) => `<button type="button" class="off-game" data-act="pick" data-m="${id}"><img src="/logos/${g.logo}.svg" alt="" width="48" height="48" /><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span></button>`).join('')}</div>
+    <div class="off-games">${Object.entries(OFF_GAMES).filter(([, g]) => !g.variant).map(([id, g]) => `<button type="button" class="off-game" data-act="pick" data-m="${id}"><img src="/logos/${g.logo}.svg" alt="" width="48" height="48" /><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span></button>`).join('')}</div>
     <p class="hint center" style="margin-top:16px">Mit mehreren Handys spielen? <a href="/">Online-Modus</a></p>`, 'hub');
 }
 
@@ -77,7 +77,9 @@ function namesHTML() {
 }
 function setupView() {
   const G = ENGINES[S.mode];
-  paint(`${head('Einrichten', esc(OFF_GAMES[S.mode].desc))}${namesHTML()}${G.setupHTML ? G.setupHTML() : ''}
+  const variant = S.mode === 'vote' ? (S.opt.src === 'own' ? 'open' : 'host') : S.mode === 'said' ? 'said' : null;
+  const varHTML = variant ? `<div class="card"><div class="sec-label">Variante</div><div class="segmented" data-variant-seg>${[['host', 'Klassisch'], ['open', 'Fragen-Mix'], ['said', 'Wer hat’s gesagt?']].map(([v, t]) => `<button type="button" data-act="variant" data-v="${v}" class="${v === variant ? 'on' : ''}">${t}</button>`).join('')}</div></div>` : '';
+  paint(`${head('Einrichten', esc(OFF_GAMES[S.mode].desc))}${varHTML}${namesHTML()}${G.setupHTML ? G.setupHTML() : ''}
     <p class="err" id="offErr"></p>
     <button type="button" class="big" data-act="start">Spiel starten</button>
     <div class="toolbar" style="justify-content:center;margin-top:10px">${btn('hub', 'Anderes Spiel', 'ghost small')}</div>`, 'setup-' + S.mode);
@@ -565,6 +567,7 @@ APP.addEventListener('click', async (e) => {
   if (a === 'hub') { if (S && !['setup', 'end'].includes(S.phase) && !(await appConfirm('Laufendes Spiel beenden?'))) return; S = null; save(); render(); return; }
   if (!S) return;
   const G = ENGINES[S.mode];
+  if (a === 'variant') { const v = b.dataset.v; sfx('tap'); newGame(v === 'said' ? 'said' : 'vote', v === 'said' ? null : { src: v === 'open' ? 'own' : 'cats' }); return; }
   if (a === 'rmname') { S.names.splice(+b.dataset.i, 1); store.set(NAMES_KEY, S.names); save(); render(); return; }
   const toggle = (key, id) => { const l = S.opt[key]; S.opt[key] = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; sfx('tap'); save(); render(); };
   if (a === 'cat') return toggle('cats', b.dataset.id);

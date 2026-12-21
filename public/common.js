@@ -12,7 +12,7 @@ const COLORS = [
 const colorFor = (i) => COLORS[i % COLORS.length];
 
 const MODES = {
-  host: { name: 'Klassisch', emoji: '🎤' },
+  host: { name: 'Abstimmung', emoji: '🎤' },
   open: { name: 'Fragen-Mix', emoji: '✍️' },
   said: { name: 'Wer hat’s gesagt?', emoji: '🕵️' },
   impostor: { name: 'Impostor', emoji: '🎭' },
