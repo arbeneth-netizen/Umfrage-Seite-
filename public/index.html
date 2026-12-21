@@ -381,7 +381,7 @@
                   <div><div class="big-num" id="lobbyQs">0</div><div class="muted" id="lobbyQsLabel">Fragen</div></div>
                 </div>
                 <button class="big" id="startGame">Spiel starten</button>
-                <div class="toolbar"><button class="ghost small" id="lobbyEdit">Fragen bearbeiten</button></div>
+                <div class="toolbar"><button class="ghost small" id="lobbyEdit">Fragen bearbeiten</button><button class="ghost small hidden" id="lobbyTv">TV-Ansicht</button></div>
                 <p class="err" id="lobbyErr"></p>
               </div>
             </div>
@@ -670,6 +670,7 @@
 
         <div class="toolbar game-foot">
           <button class="ghost small" id="showQr"><span data-ico="qr"></span>QR-Code</button>
+          <button class="ghost small hidden" id="tvBtn" title="Öffentliche Ansicht für Fernseher oder Beamer – ohne Lösungen">TV-Ansicht</button>
           <button class="ghost small" id="endGame">Beenden</button>
           <button class="ghost small hidden" id="newGame">Neues Spiel</button>
         </div>
@@ -1823,6 +1824,18 @@ const openQr = () => { $('qrFull').classList.remove('hidden', 'qr-in'); void $('
 $('qrBox').onclick = openQr;
 $('showQr').onclick = openQr;
 $('rosterQr').onclick = openQr;
+// TV-Ansicht (Quiz-Duell): eigener Link ohne Steuerung und ohne Lösungen – für Fernseher, Beamer, zweiten Bildschirm
+const tvUrl = (c) => `${location.origin}/tv.html?r=${c}`;
+async function openTv() {
+  if (!state) return;
+  const url = tvUrl(state.code);
+  const a = await appDialog({ title: 'TV-Ansicht', text: `Öffne diesen Link auf dem Fernseher oder Beamer:\n${url}\nDort erscheinen Spielbrett, Fragen und Punkte – die Lösung erst bei der Auflösung.`,
+    actions: [{ id: null, label: 'Schließen', kind: 'ghost' }, { id: 'copy', label: 'Link kopieren', kind: 'ghost' }, { id: 'open', label: 'In neuem Fenster öffnen', kind: 'primary' }] });
+  if (a === 'open') window.open(url, 'votum-tv');
+  else if (a === 'copy') { try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch { toast(url); } }
+}
+$('tvBtn').onclick = openTv;
+$('lobbyTv').onclick = openTv;
 // Spieler entfernen (Lobby, oder getrennte Spieler im Spiel)
 async function rosterRemove(e) {
   const b = e.target.closest('[data-rm]'); if (!b || !state) return;
@@ -1867,7 +1880,7 @@ $('gsWrong').onclick = () => sendGuess(false);
 let playing = false;
 let paneTab = 'host';
 function updatePlayUI() {
-  const inGame = current === 'game' && session && state && !['quiz', 'career', 'duel', 'bomb'].includes(state.mode);
+  const inGame = current === 'game' && session && state && !['quiz', 'career', 'bomb'].includes(state.mode);
   $('playToggle').classList.toggle('hidden', !inGame);
   $('playToggle').classList.toggle('on', playing);
   $('playToggleTxt').textContent = playing ? 'Spielt mit' : 'Mitspielen';
@@ -2025,6 +2038,8 @@ function showGame(s) {
     $('qrFullUrl').textContent = `${location.host}/play.html`;
   }
   $('showQr').classList.toggle('hidden', s.phase === 'end' || (s.mode === 'bomb' && s.bomb?.variant === 'local'));
+  $('tvBtn').classList.toggle('hidden', s.mode !== 'duel' || s.phase === 'end');
+  $('lobbyTv').classList.toggle('hidden', s.mode !== 'duel');
   const showRoster = s.selfNamed && s.mode !== 'duel' && s.mode !== 'bomb' && !['lobby', 'end'].includes(s.phase);
   $('rosterCard').classList.toggle('hidden', !showRoster);
   if (showRoster) {

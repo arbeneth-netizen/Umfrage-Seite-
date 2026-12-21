@@ -266,7 +266,8 @@ function duRenderGame() {
   duAnimateScores($('duScores'));
 
   // Hauptbereich nur neu zeichnen, wenn sich etwas geändert hat (Videos laufen sonst neu an)
-  const info = { ...(duinfo || {}), hide: !!cfg.duel?.hideAnswer };
+  // Spielt der Moderator selbst mit, ist die Lösung zunächst verdeckt (Tippen zeigt sie kurz)
+  const info = { ...(duinfo || {}), hide: !!cfg.duel?.hideAnswer || (typeof playing !== 'undefined' && playing) };
   const showQ = DU_Q_STAGES.includes(d.stage);
   const key = showQ ? `q|${d.round}|${c?.col}|${c?.row}|${c?.question?.q}|${c?.question?.img}|${c?.question?.blocks}|${c?.answer}|${c?.stealTeam}|${c?.answerer}|${c?.buzzedBy}|${d.stage}|${JSON.stringify(c?.result)}|${info.answer}|${info.hide}`
     : ['roundEnd', 'tie'].includes(d.stage) ? `${d.stage}|${d.seq}` : `b|${JSON.stringify(d.board)}|${d.stage}|${c?.col}|${c?.row}`;
@@ -402,7 +403,7 @@ function duGameClick(e) {
     case 'tbreveal': send('host:duelTiebreak', { action: 'reveal' }, duErr); break;
     case 'draw': send('host:duelTiebreak', { action: 'draw' }, duErr); break;
     case 'hide': e.stopPropagation(); cfg.duel.hideAnswer = !cfg.duel.hideAnswer; save(); duRenderGame(); break;
-    case 'peek': if (cfg.duel.hideAnswer) { b.classList.toggle('peek'); } break;
+    case 'peek': if (cfg.duel.hideAnswer || playing) { b.classList.toggle('peek'); } break;
     default: break;
   }
 }

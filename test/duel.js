@@ -45,7 +45,7 @@ async function main() {
   await new Promise((r) => srv.stdout.on('data', (d) => String(d).includes('läuft') && r()));
   try {
     // ================= Teams, 3 Teams ungleich groß =================
-    const { h, ps, H } = await setup({
+    const { h, ps, H, sess } = await setup({
       teamMode: 'teams', teamCount: 3, answerMode: 'team', penalty: { kind: 'half' }, afterWrong: 'close',
       catMode: 'manual', rounds: [{ values: [100, 200, 300, 400, 500], cats: ['fussball', 'geo', 'tiere', 'musik', 'laender'] }, { values: [200, 400, 600, 800, 1000] }],
       custom: '# Unsere Clique\n1 | Wie heißt unser Hund? | Bello\n3 | Wo war der letzte Urlaub? | Mallorca | 2024',
@@ -62,6 +62,15 @@ async function main() {
     check(h.state.duel.teams.map((t) => t.members.length).join() === '2,4,1', `Teamgrößen 2/4/1 nach Wechsel (${h.state.duel.teams.map((t) => t.members.length)})`);
     check((await H('host:duelRename', { team: 2, name: 'Die Füchse' })).ok && (await sleep(110), h.state.duel.teams[2].name === 'Die Füchse'), 'Moderator benennt Team um');
     check((await H('host:duelAssign', { name: 2, team: 2 })).ok && (await sleep(110), h.state.duel.teams[2].members.length === 2), 'Moderator verschiebt Spieler');
+    // TV-Bildschirm: nur öffentlicher Zustand, zählt nicht als Spieler
+    const tv = { raw: [], state: null };
+    tv.sock = client(() => ({ role: 'tv', code: sess.code }));
+    tv.sock.onAny((ev, data) => tv.raw.push(ev + ' ' + JSON.stringify(data)));
+    tv.sock.on('state', (s) => { if (!tv.state || s.rev >= tv.state.rev) tv.state = s; });
+    const tvj = await call(tv.sock, 'tv:join', { code: sess.code });
+    check(!!tvj.state && tvj.state.phase === 'lobby', 'TV-Ansicht verbunden');
+    check((await call(tv.sock, 'tv:join', { code: 'XXXXX' })).error, 'TV: falscher Code wird abgelehnt');
+    const playersBefore = h.state.players;
     check((await H('host:next', { from: 'lobby' })).ok, 'Spiel gestartet');
     await sleep(150);
     const d = () => h.state.duel;
@@ -89,6 +98,11 @@ async function main() {
     check(!!answer, `Moderator sieht die Lösung („${answer}“)`);
     check(ps.every((p) => !p.raw.some((r) => r.includes(JSON.stringify(answer)) && answer.length > 3)), 'Kein Handy hat die Lösung erhalten');
     check(d().cur.answer === null, 'Öffentlicher Stand ohne Lösung');
+    check(tv.state.duel.stage === 'question' && tv.state.duel.cur.question?.q, 'TV zeigt die Frage');
+    check(!tv.raw.some((r) => r.includes(JSON.stringify(answer))), 'TV hat die Lösung nie erhalten');
+    check(!tv.raw.some((r) => r.startsWith('hostinfo') || r.startsWith('private')), 'TV bekommt keine Host- oder Privatdaten');
+    check(h.state.players === playersBefore, 'TV zählt nicht als Spieler');
+    check(!!(await call(tv.sock, 'host:duelJudge', { right: true, seq: d().seq })).error, 'TV kann nicht werten');
     // RICHTIG doppelt → nur einmal Punkte
     const sq = d().seq;
     const j = await Promise.all([H('host:duelJudge', { right: true, seq: sq }), H('host:duelJudge', { right: true, seq: sq })]);
@@ -97,6 +111,8 @@ async function main() {
     const v0 = d().cur.value;
     check(d().stage === 'reveal' && d().teams[0].score === v0 && d().cur.answer === answer, `Richtig: +${v0}, Lösung jetzt für alle`);
     check(ps.every((p) => p.state.duel.cur.answer === answer), 'Alle Geräte sehen Auflösung synchron');
+    check(tv.state.duel.cur.answer === answer, 'TV zeigt die Lösung erst nach der Wertung');
+    tv.sock.close();
     await H('host:next', { from: 'duel' });
     await sleep(100);
     check(d().stage === 'board' && d().turn === 1, 'Danach ist Team Rot dran');

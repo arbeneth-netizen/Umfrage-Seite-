@@ -823,6 +823,17 @@ io.on('connection', (socket) => {
     ack?.({ state: stateNow(room), me: privateInfo(room, pid) });
   });
 
+  // Fernseher/zweiter Bildschirm: bekommt nur den öffentlichen Zustand (nie Lösungen oder Privates),
+  // zählt nicht als Spieler und kann nichts steuern.
+  socket.on('tv:join', (payload, ack) => {
+    const room = rooms.get(String(payload?.code || '').trim().toUpperCase());
+    if (!room) return ack?.({ error: 'Diesen Spielcode gibt es nicht.' });
+    if (socket.data.tv && socket.data.tv !== room.code) socket.leave(socket.data.tv);
+    socket.data.tv = room.code;
+    socket.join(room.code);
+    ack?.({ state: stateNow(room) });
+  });
+
   socket.on('disconnect', () => {
     const room = detach();
     if (room) broadcast(room);

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de" data-skin="arena" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>TV-Ansicht – Votum</title>
+  <meta name="theme-color" content="#07051A" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="arena.css" />
+  <link rel="stylesheet" href="duel.css" />
+  <style>
+    /* Großer Bildschirm: alles skaliert mit der Fensterbreite, keine Bedienelemente */
+    html, body { height: 100%; overflow: hidden; }
+    body.tv { font-size: clamp(14px, 1.25vw, 28px); }
+    .tv-wrap { height: 100%; display: flex; flex-direction: column; gap: 1.1vh; padding: 2vh 2.4vw; box-sizing: border-box; }
+    .tv-head { display: flex; align-items: center; gap: 1.2vw; flex: none; }
+    .tv-head .logo { font-size: 1.3em; }
+    .tv-head .grow { flex: 1; }
+    .tv-join { display: flex; align-items: center; gap: .8vw; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .4em .7em; }
+    .tv-join img { width: 4.2em; height: 4.2em; background: #fff; border-radius: 8px; padding: 3px; }
+    .tv-join small { display: block; color: var(--muted); font-size: .75em; }
+    .tv-join b { font-family: Sora, Inter, sans-serif; font-size: 1.5em; letter-spacing: .12em; }
+    .tv-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.2vh; }
+    .tv-main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+    .tv-main > * { margin-inline: auto; width: 100%; max-width: 1700px; }
+    body.tv .du-board { font-size: 1.25em; }
+    body.tv .du-q { font-size: 1.35em; }
+    body.tv .du-scores { font-size: 1.15em; }
+    body.tv .du-tscore { font-size: 2.6em; }
+    body.tv .du-tname { font-size: 1.15em; }
+    body.tv .du-line { font-size: 1.15em; justify-content: center; }
+    body.tv .du-flash { font-size: 2em; }
+    .tv-lobby { text-align: center; display: grid; gap: 2.5vh; justify-items: center; }
+    .tv-lobby h1 { font-size: 3em; margin: 0; }
+    .tv-lobby .big-qr { width: min(34vh, 30vw); height: min(34vh, 30vw); background: #fff; border-radius: 18px; padding: 10px; }
+    .tv-lobby .big-code { font-family: Sora, Inter, sans-serif; font-size: 4.2em; font-weight: 800; letter-spacing: .14em; line-height: 1; }
+    .tv-lobby .url { color: var(--muted); font-size: 1.2em; }
+    .tv-teams { display: flex; flex-wrap: wrap; gap: 1vw; justify-content: center; }
+    .tv-team { --tc: #888; min-width: 12em; padding: .7em 1em; border-radius: 14px; background: color-mix(in srgb, var(--tc) 16%, var(--surface)); border: 2px solid color-mix(in srgb, var(--tc) 60%, transparent); text-align: left; }
+    .tv-team b { display: block; font-size: 1.2em; color: var(--tc); }
+    .tv-team span { color: var(--muted); }
+    .tv-note { text-align: center; color: var(--muted); font-size: 1.4em; }
+    .tv-start { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(4, 3, 16, .82); backdrop-filter: blur(6px); }
+    .tv-start button { font-size: 1.6em; padding: .8em 1.6em; border-radius: 16px; }
+    .tv-start p { color: #cfd3ff; text-align: center; margin-top: 1em; }
+    .tv-err { color: var(--danger, #f66); text-align: center; font-size: 1.4em; }
+  </style>
+</head>
+<body class="tv m-duel">
+<div class="tv-wrap">
+  <header class="tv-head">
+    <span class="logo"><span id="logoMark"></span>votum</span>
+    <span class="pill" id="tvMode">TV-Ansicht</span>
+    <span class="grow"></span>
+    <div class="tv-join hidden" id="tvJoin"><img id="tvQr" alt="QR-Code zum Mitspielen" /><div><small>Mitspielen</small><b id="tvCode"></b></div></div>
+  </header>
+  <div class="tv-body">
+    <div id="tvScores"></div>
+    <div id="tvStatus"></div>
+    <div class="tv-main" id="tvMain"><p class="tv-note">Verbinde …</p></div>
+  </div>
+</div>
+<div class="tv-start" id="tvStart">
+  <div><button class="primary" id="tvGo">Vollbild &amp; Ton an</button><p>Einmal antippen bzw. klicken – danach läuft alles von selbst.</p></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="common.js"></script>
+<script src="arena-sound.js"></script>
+<script src="duel-sound.js"></script>
+<script src="duel-ui.js"></script>
+<script>
+// Öffentliche TV-Ansicht: zeigt nur den öffentlichen Spielstand. Der Server schickt diesem Bildschirm
+// nie Lösungen oder private Infos – die richtige Antwort kommt erst mit der Auflösung.
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const code = String(params.get('r') || '').trim().toUpperCase();
+const joinUrl = `${location.origin}/play.html?r=${code}`;
+let state = null, key = '', lastStage = '';
+try { $('logoMark').innerHTML = LOGO_SVG; } catch {}
+// Fernseher: standardmäßig dunkel (ruhiger im Raum); ?theme=light für hell
+const tvTheme = () => applyTheme(LOOK_THEME || 'dark');
+tvTheme(); document.addEventListener('DOMContentLoaded', tvTheme);
+
+$('tvGo').onclick = () => {
+  $('tvStart').remove();
+  try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+  try { arenaSfx.play('pop'); } catch {}
+};
+
+const socket = io({ auth: (cb) => cb({ role: 'tv', code }) });
+function join() {
+  if (!code) { $('tvMain').innerHTML = '<p class="tv-err">Kein Spielcode im Link.</p>'; return; }
+  socket.emit('tv:join', { code }, (res) => {
+    if (res?.error) { $('tvMain').innerHTML = `<p class="tv-err">${esc(res.error)}</p>`; return; }
+    render(res.state);
+  });
+}
+socket.on('connect', join);
+socket.on('state', (s) => { if (s.code === code && !(state && s.rev < state.rev)) render(s); });
+
+$('tvQr').src = `/qr.svg?u=${encodeURIComponent(joinUrl)}`;
+$('tvCode').textContent = code;
+
+function lobbyHTML(s) {
+  const d = s.duel;
+  const teams = d && d.teamMode !== 'solo' ? `<div class="tv-teams">${d.teams.map((t) => `<div class="tv-team" style="--tc:${t.color}"><b>${esc(t.name)}</b><span>${t.members.map((n) => esc(s.options[n] || '')).join(', ') || 'noch leer'}</span></div>`).join('')}</div>`
+    : `<div class="tv-note">${s.options.filter(Boolean).map(esc).join(' · ') || 'Noch niemand da'}</div>`;
+  return `<div class="tv-lobby"><h1>${esc(s.title || 'Quiz-Duell')}</h1>
+    <img class="big-qr" src="/qr.svg?u=${encodeURIComponent(joinUrl)}" alt="QR-Code" />
+    <div class="big-code">${esc(s.code)}</div><div class="url">${esc(location.host)}/play.html</div>${teams}</div>`;
+}
+
+const Q_STAGES = ['question', 'stealReady', 'steal', 'reveal', 'tiebreak', 'tiebreakDone'];
+function render(s) {
+  const prev = state;
+  state = s;
+  $('tvMode').textContent = (MODES[s.mode]?.name || 'Spiel') + ' · TV';
+  const lobby = s.phase === 'lobby';
+  $('tvJoin').classList.toggle('hidden', lobby || s.phase === 'end');
+  if (s.mode !== 'duel') {
+    $('tvScores').innerHTML = $('tvStatus').innerHTML = '';
+    $('tvMain').innerHTML = lobby ? lobbyHTML(s) : '<p class="tv-note">Die TV-Ansicht gibt es fürs Quiz-Duell.</p>';
+    key = ''; return;
+  }
+  if (!prev && s.phase !== 'lobby') arenaSfx.play('join');
+  if (lobby) {
+    $('tvScores').innerHTML = $('tvStatus').innerHTML = '';
+    const k = `lobby|${JSON.stringify(s.duel.teams)}|${s.options.join()}`;
+    if (k !== key) { key = k; $('tvMain').innerHTML = lobbyHTML(s); }
+    return;
+  }
+  if (s.phase === 'end') {
+    $('tvScores').innerHTML = $('tvStatus').innerHTML = '';
+    if (key !== 'end') { key = 'end'; $('tvMain').innerHTML = duEndHTML(s); arenaSfx.play('win'); }
+    return;
+  }
+  const d = s.duel, c = d.cur;
+  $('tvScores').innerHTML = duScoresHTML(s);
+  duAnimateScores($('tvScores'));
+  const turn = duTeam(s, d.turn);
+  let st = '';
+  if (d.stage === 'board') st = `<div class="du-line" style="--tc:${turn.color}"><span class="sw"></span><b>${esc(turn.name)} ist am Zug</b></div>`;
+  else if (['picked', 'question', 'steal', 'stealReady'].includes(d.stage)) st = duStatusLineHTML(s);
+  else if (d.stage === 'roundEnd') st = `<div class="du-line"><b>Runde ${d.round} beendet</b></div>`;
+  else if (d.stage === 'tie') st = '<div class="du-line"><b>Gleichstand!</b></div>';
+  $('tvStatus').innerHTML = st;
+  const showQ = Q_STAGES.includes(d.stage);
+  const k = showQ ? `q|${d.round}|${c?.col}|${c?.row}|${c?.question?.q}|${c?.question?.img}|${c?.question?.blocks}|${c?.answer}|${c?.stealTeam}|${c?.answerer}|${d.stage}|${JSON.stringify(c?.result)}`
+    : ['roundEnd', 'tie'].includes(d.stage) ? `${d.stage}|${d.seq}` : `b|${JSON.stringify(d.board)}|${d.stage}|${c?.col}|${c?.row}`;
+  if (k !== key) {
+    key = k;
+    let html;
+    if (showQ) html = duQuestionHTML(s) + (['reveal', 'tiebreakDone'].includes(d.stage) ? duResultHTML(s) : '');
+    else if (d.stage === 'roundEnd') html = `<div class="card du-roundend"><div class="eyebrow">Runde ${d.round} geschafft</div><h2>Zwischenstand</h2>${duStandingsHTML(s)}</div>`;
+    else if (d.stage === 'tie') html = `<div class="card du-roundend">${duStandingsHTML(s)}</div>`;
+    else html = duBoardHTML(s);
+    $('tvMain').innerHTML = html;
+    const same = showQ && Q_STAGES.includes(lastStage);
+    if (lastStage !== d.stage && !same) { $('tvMain').classList.remove('du-enter'); void $('tvMain').offsetWidth; $('tvMain').classList.add('du-enter'); }
+    duPixelate($('tvMain'));
+  }
+  lastStage = d.stage;
+  duFx(s);
+}
+</script>
+</body>
+</html>
