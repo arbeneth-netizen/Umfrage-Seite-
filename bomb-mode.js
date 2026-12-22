@@ -47,6 +47,8 @@ function initBomb(payload) {
   return {
     variant,
     names,
+    // Ohne Weitergeben (nur ein Handy): Handy liegt in der Mitte, beim Knall tippt der Moderator, wen es erwischt hat
+    pass: variant === 'multi' || b.pass !== false,
     types: types.length ? types : (custom.length && b.useCustom !== false ? [] : TYPES),
     themes: (Array.isArray(b.themes) ? b.themes : []).filter((t) => themeIds.has(t)),
     custom,
@@ -190,6 +192,7 @@ function startRound(room) {
   const last = bo.history[bo.history.length - 1]?.loser;
   bo.holder = last != null && seats(room).includes(last) ? nextSeat(room, last) : pick(live.filter((n) => connected(room, n)).length ? live.filter((n) => connected(room, n)) : live);
   if (bo.out.has(bo.holder)) bo.holder = nextSeat(room, bo.holder);
+  if (!bo.pass) bo.holder = null;
   bo.turn++;
   bo.stage = 'live';
   bo.loser = null;
@@ -213,10 +216,22 @@ function explode(room) {
   if (bo.stage !== 'live' || room.phase !== 'bomb') return;
   if (Date.now() < bo.explodeAt - 30) return schedule(room); // Zeit wurde verlängert
   clearTimers(bo);
-  const loser = bo.holder;
+  bo.heat = 3;
+  if (!bo.pass) {
+    // Wer hatte die Bombe? – entscheidet der Moderator
+    bo.stage = 'hit';
+    bo.turn++;
+    fx(bo, 'boom', { who: null });
+    bc(room);
+    return;
+  }
+  applyLoss(room, bo.holder);
+  bc(room);
+}
+function applyLoss(room, loser) {
+  const bo = room.bo;
   bo.stage = 'boom';
   bo.loser = loser;
-  bo.heat = 3;
   bo.turn++;
   bo.losses.set(loser, (bo.losses.get(loser) || 0) + 1);
   bo.history.push({ round: bo.round, task: bo.task.title, kind: bo.task.kind, loser, passes: bo.passes.length });
@@ -225,14 +240,13 @@ function explode(room) {
     const rest = alive(room);
     if (rest.length <= 1) { bo.final = true; bo.winner = rest[0] ?? null; }
   } else if (bo.rounds && bo.round >= bo.rounds) bo.final = true;
-  fx(bo, 'boom', { who: loser });
-  bc(room);
+  if (bo.pass) fx(bo, 'boom', { who: loser });
 }
 
 // Weitergeben: nur der aktuelle Halter (bzw. der Moderator für ihn), nur einmal pro Zug
 function pass(room, turn, word) {
   const bo = room.bo;
-  if (bo.stage !== 'live') return { error: 'Die Bombe ist gerade nicht scharf.' };
+  if (bo.stage !== 'live' || !bo.pass) return { error: 'Die Bombe ist gerade nicht scharf.' };
   if (Number(turn) !== bo.turn) return { error: 'Schon weitergegeben.', stale: true };
   const from = bo.holder;
   const to = nextSeat(room, from);
@@ -278,6 +292,7 @@ function bombState(room, base) {
     ...base,
     bomb: {
       variant: bo.variant,
+      pass: bo.pass,
       stage: bo.stage,
       round: bo.round,
       roundsTotal: bo.rounds,
@@ -356,9 +371,18 @@ function registerBomb(socket, { hostRoom, playerRoom, broadcast }) {
     if (room.phase !== 'bomb') return { error: 'Gerade nicht möglich.' };
     if (p.stage && p.stage !== bo.stage) return { error: 'Schon passiert.' };
     if (bo.stage === 'live') return { error: 'Die Bombe tickt noch.' };
+    if (bo.stage === 'hit') return { error: 'Erst antippen, wen es erwischt hat.' };
     if (bo.stage === 'boom' && bo.final) { clearTimers(bo); room.phase = 'end'; return null; }
     const err = startRound(room);
     return err ? { error: err } : null;
+  });
+  host('host:bombHit', (room, p) => {
+    const bo = room.bo;
+    const n = Number(p.who);
+    if (room.phase !== 'bomb' || bo.stage !== 'hit') return { error: 'Schon passiert.', stale: true };
+    if (!alive(room).includes(n)) return { error: 'Spieler gibt es nicht.' };
+    applyLoss(room, n);
+    return null;
   });
   host('host:bombPass', (room, p) => pass(room, p.turn, p.word));
   host('host:bombWrong', (room, p) => wrong(room, p.turn));

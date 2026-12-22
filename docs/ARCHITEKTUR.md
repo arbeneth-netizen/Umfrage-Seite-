@@ -177,8 +177,8 @@ geheimer Zünder, Knall während einer Übergabe, Ausscheiden, eigene Aufgaben, 
 - Hotseat: Namenskarten → „Nur X schaut hin“ → Inhalt → schließen (Karte erledigt, erneutes Öffnen mit Bestätigung).
 - Inhalte: Fragen/Decks/Quiz/Werdegänge kommen aus den vorhandenen Datendateien; Bomb-It-Aufgaben und Quiz-Duell-Textfragen liefert
   `/offline-data.js` (aus `bomb-tasks.js` und `duel-bank.js` erzeugt).
-- Service Worker: „Netz zuerst, sonst abgelegte Kopie“; Socket.io, `/api/` und QR-Codes werden nie abgelegt. Ohne Netz leiten Startseite und
-  Spielerseite zu `/offline.html` um.
+- Service Worker: „Netz zuerst, sonst abgelegte Kopie“; Socket.io, `/api/` und QR-Codes werden nie abgelegt. Ohne Socket.io legt die
+  Startseite einen Platzhalter für `io` an (kein Umleiten mehr); „Auf einem Gerät“ nutzt dann die Ein-Gerät-Engine.
 
 ## 12. Überarbeitung: Lebenszyklus, Lobby, Profilbilder
 
@@ -190,9 +190,25 @@ geheimer Zünder, Knall während einer Übergabe, Ausscheiden, eigene Aufgaben, 
 - **TV-Link:** In installierten Apps (`display-mode: standalone`) öffnet `window.open` die Seite im selben Fenster ohne Zurück – daher
   dort standardmäßig eine Vollbild-Ebene (`iframe` + „Zurück zur Steuerung“, `history.pushState` für die Zurück-Geste, `postMessage`
   vom „← Zurück“ der TV-Seite). Im Browser: neuer Tab, bei Pop-up-Sperre automatisch die Ebene.
-- **Einheitlicher Start:** Einrichtung → `#startLobby` (online) oder `#startOffline` (Übergabe per `localStorage['votum-offline-handoff']`
-  an `offline.html?handoff=1`, dort „Offline-Lobby“ mit eingeklappten, übernommenen Einstellungen).
-- **Kaboom auf einem Gerät** läuft nur noch in der Offline-Engine (`ENG_BOMB`: `pass` true/false, Aufgabenarten, Themen, Runden-Plan);
-  die Server-Variante bleibt für „Jeder sein Handy“.
+- **Einheitlicher Start (überholt, siehe Abschnitt 13).**
 - **Profilbilder:** `pickAvatar()`/`cropAvatar()` (common.js) erzeugen ein 128-px-JPEG; `party.js` prüft `cleanAvatar` (Data-URL,
   Typ, ≤ 16 000 Zeichen). Spiel-Räume übertragen keine Bilder (Zustand wird oft gesendet) – `avatarFor(name)` nimmt sie aus der Party.
+
+## 13. Ein Ablauf, ein Gerät, Qualitäts-Rebuild
+
+- **Start:** Einrichtung → `#startOffline` „Auf einem Gerät“ → `startLocal()`, `#startLobby` „Mit mehreren Geräten“ → `createGame(false)`.
+  `cfg.lastStart` merkt sich den Weg (Schnellstart nutzt ihn). `starting` + `lockStart()` verhindern Doppelstarts; `host:create` hat 8 s Timeout.
+- **Kaboom/Quiz-Duell lokal = Server-Raum:** `createGame(true)` sendet `local:true` + `localNames`. Kaboom nutzt die Variante „local“
+  (`pass` = Mit/Ohne Weitergeben; ohne Weitergeben endet die Zeit in Stufe `hit`, der Moderator tippt an, wen es erwischt hat →
+  `host:bombHit`). Quiz-Duell: `room.local` mit virtuellen Spielern (`local:i`), Teams reihum verteilt; geklaut wird per
+  `host:duelBuzzAs {team}`. Ohne Verbindung → Ein-Gerät-Engine.
+- **Andere Spiele lokal:** `startLocalEngine(m)` übersetzt `cfg` in die Engine-Optionen und übergibt mit `go:true` – die Engine startet
+  sofort, ihre Einrichtung erscheint nur, wenn etwas fehlt. `back` führt zurück zur Einrichtung bzw. Party.
+- **Wer ist der Spieler?:** `autoSec` frei 2–60 s (Schnellwahl 5/8/12/20 + eigenes Feld), lokal und online identisch. Lokal zeigt
+  `.cr-pitch` die Laufbahn auf einem Rasen mit Wappen (`crestHTML`, hochgeladene Wappen über `/crest/file`, vom Service Worker abgelegt).
+- **Pixel-Bombe** (`BO_BOMB_SVG`, 24×24-Raster, `crispEdges`) ist wieder die Referenz – online wie lokal.
+- **Einstellungen:** Info-Knöpfe in Schalterzeilen sind `<span role="button">` statt `<button>` – ein Button in einem `<label>` fing jeden
+  Tipp ab, die Schalter ließen sich nicht umlegen. Lautstärke Normal/Leise/Aus gilt sofort.
+- **Beitreten:** Code wird bereinigt (4 = Spiel, 5 = Party), Lade-Zustand „Prüfe Code …“, 9-s-Timeout mit Meldung, klare Fehler für
+  unbekannte Codes, zu kurze und doppelte Namen. Die Tab-Leiste „Beitreten“ öffnet direkt die Code-Eingabe.
+- **Startseite:** dunkle Arena-Bühne (`.arena-stage`: Scheinwerfer, Ring, Logo-Orbit), auch auf dem Handy.

@@ -39,20 +39,20 @@ function boSetupRender() {
   const typeOn = (t) => c.types.includes(t);
   $('bombSetup').innerHTML = `
     <div class="panel">
-      <div class="sec-row"><div class="sec-label">Ablauf</div>
+      <div class="sec-row"><div class="sec-label">Auf einem Gerät</div>
         <div class="segmented"><button type="button" class="${c.pass !== false ? 'on' : ''}" data-bset="pass" data-v="1">Mit Weitergeben</button><button type="button" class="${c.pass === false ? 'on' : ''}" data-bset="pass" data-v="0">Ohne Weitergeben</button></div></div>
       <p class="hint" style="margin:8px 0 0">${c.pass !== false ? 'Wer geantwortet hat, gibt das Handy weiter.' : 'Das Handy liegt in der Mitte – reihum antworten, beim Knall wird getippt, wen es erwischt hat.'}</p>
     </div>
 
     ${true ? `<div class="panel">
-      <div class="sec-row"><div class="sec-label">Spieler <span class="muted">(${c.names.length})</span></div>
-        ${c.names.length > 1 ? '<button type="button" class="ghost small" data-bset="shuffle">Mischen</button>' : ''}</div>
+      <div class="sec-row"><div class="sec-label">Spieler <span class="muted">(${cfg.names.length})</span></div>
+        ${cfg.names.length > 1 ? '<button type="button" class="ghost small" data-bset="shuffle">Mischen</button>' : ''}</div>
       <form class="add-row" id="boNameForm"><input type="text" id="boNameIn" maxlength="24" placeholder="Name hinzufügen …" autocomplete="off" />
         <button type="submit" class="icon-only dark" aria-label="Hinzufügen">＋</button></form>
-      <ol class="bo-order">${c.names.map((nm, i) => `<li style="--pc:${colorFor(i)}"><span class="av">${esc(boInitials(nm))}</span><b>${esc(nm)}</b>
+      <ol class="bo-order">${cfg.names.map((nm, i) => `<li style="--pc:${colorFor(i)}"><span class="av">${esc(boInitials(nm))}</span><b>${esc(nm)}</b>
         <button type="button" class="ghost small" data-bset="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Nach oben">↑</button>
         <button type="button" class="ghost small" data-bset="del" data-i="${i}" aria-label="Entfernen">✕</button></li>`).join('')}</ol>
-      <p class="hint" style="margin:8px 0 0">${c.names.length < 2 ? 'Mindestens 2 Spieler.' : 'So sitzt ihr am Tisch – die Bombe wandert im Uhrzeigersinn von oben nach unten.'}</p>
+      <p class="hint" style="margin:8px 0 0">${cfg.names.length < 2 ? 'Mindestens 2 Spieler – für „Auf einem Gerät“. Mit mehreren Handys tragen sich alle selbst ein.' : 'So sitzt ihr am Tisch – die Bombe wandert im Uhrzeigersinn von oben nach unten.'}</p>
     </div>` : ''}
 
     <div class="panel">
@@ -77,9 +77,9 @@ function boSetupRender() {
     e.preventDefault();
     const v = $('boNameIn').value.trim().slice(0, 24);
     if (!v) return;
-    if (c.names.some((x) => x.toLowerCase() === v.toLowerCase())) return toast('Den Namen gibt es schon.');
-    if (c.names.length >= 16) return toast('Maximal 16 Spieler an einem Handy.');
-    c.names.push(v); save(); boSetupRender(); setTimeout(() => $('boNameIn')?.focus(), 0);
+    if (cfg.names.some((x) => x.toLowerCase() === v.toLowerCase())) return toast('Den Namen gibt es schon.');
+    if (cfg.names.length >= 16) return toast('Maximal 16 Spieler an einem Handy.');
+    cfg.names.push(v); save(); boSetupRender(); setTimeout(() => $('boNameIn')?.focus(), 0);
   });
 }
 document.addEventListener('click', (e) => {
@@ -88,9 +88,9 @@ document.addEventListener('click', (e) => {
   const c = boDefaults(), v = b.dataset.v, k = b.dataset.bset;
   if (k === 'variant') c.variant = v;
   else if (k === 'pass') c.pass = v === '1';
-  else if (k === 'shuffle') c.names = shuffle(c.names.slice());
-  else if (k === 'up') { const i = +b.dataset.i; [c.names[i - 1], c.names[i]] = [c.names[i], c.names[i - 1]]; }
-  else if (k === 'del') c.names.splice(+b.dataset.i, 1);
+  else if (k === 'shuffle') cfg.names = shuffle(cfg.names.slice());
+  else if (k === 'up') { const i = +b.dataset.i; [cfg.names[i - 1], cfg.names[i]] = [cfg.names[i], cfg.names[i - 1]]; }
+  else if (k === 'del') cfg.names.splice(+b.dataset.i, 1);
   else if (k === 'preset') { c.preset = v; c.types = BO_PRESET_DEF[v].types.slice(); c.themes = BO_PRESET_DEF[v].themes.slice(); }
   else if (k === 'type') { c.types = c.types.includes(v) ? c.types.filter((x) => x !== v) : [...c.types, v]; c.preset = 'eigene'; }
   else if (k === 'theme') { c.themes = c.themes.includes(v) ? c.themes.filter((x) => x !== v) : [...c.themes, v]; c.preset = 'eigene'; }
@@ -129,14 +129,14 @@ document.addEventListener('change', (e) => {
 let boLocalStart = false;
 function boSetupError() {
   const c = boDefaults();
-  if (boLocalStart && c.names.length < 2) return 'Bitte mindestens 2 Spieler eintragen.';
+  if (boLocalStart && cfg.names.length < 2) return 'Bitte mindestens 2 Spieler eintragen.';
   const n = boPlanRows(c);
   if (!c.types.length && c.plan.slice(0, n).filter(Boolean).length < n) return 'Bitte eine Aufgabenart für die zufälligen Runden wählen – oder alle Runden selbst ausfüllen.';
   return '';
 }
 function boPayload() {
   const c = boDefaults();
-  return { variant: c.variant, names: c.names, types: c.types, themes: c.themes, custom: '', useCustom: false, rounds: c.elim ? 0 : c.rounds, elim: c.elim, plan: c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()) };
+  return { variant: c.variant, pass: c.pass !== false, names: cfg.names, types: c.types, themes: c.themes, custom: '', useCustom: false, rounds: c.elim ? 0 : c.rounds, elim: c.elim, plan: c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()) };
 }
 
 // ---------- Lobby (mehrere Geräte): Sitzordnung ----------
@@ -186,6 +186,7 @@ function boRenderGame() {
   let side = '';
   const sideKey = `${b.stage}|${b.turn}|${b.task?.title}|${b.chain.length}|${b.final}`;
   if ($('boSide').dataset.k === sideKey) { boFx(s); boFuse(s, true); return; }
+  if (local && $('boSide').dataset.k && $('boSide').dataset.k.split('|')[0] !== b.stage) window.scrollTo({ top: 0, behavior: 'smooth' });
   $('boSide').dataset.k = sideKey;
   if (b.stage === 'ready') {
     side = `<div class="bo-ready"><div class="bo-ready-n">${b.round ? `Runde ${b.round + 1}` : 'Runde 1'}</div>
@@ -193,9 +194,11 @@ function boRenderGame() {
       <button class="bo-go" data-bact="next" data-stage="ready">Bombe zünden</button></div>`;
   } else if (b.stage === 'live') {
     const chain = b.task?.kind === 'chain';
+    const np = b.pass === false;
     side = `${boTaskHTML(s)}
-      <div class="bo-holder" style="--pc:${hc}"><span class="av">${esc(boInitials(holder))}</span><div><b>${esc(holder)}</b><span>hat die Bombe</span></div></div>
-      ${local ? `${chain ? `<input id="boWord" class="bo-word" maxlength="40" placeholder="Dein Wort (optional, für die Kette)" autocomplete="off" />` : ''}
+      ${np ? `<div class="bo-holder mid"><span class="av">${BO_BOMB_SVG}</span><div><b>Handy in die Mitte</b><span>Reihum antworten – wer zögert, hat Pech.</span></div></div>`
+        : `<div class="bo-holder" style="--pc:${hc}"><span class="av">${esc(boInitials(holder))}</span><div><b>${esc(holder)}</b><span>hat die Bombe</span></div></div>`}
+      ${local && !np ? `${chain ? `<input id="boWord" class="bo-word" maxlength="40" placeholder="Dein Wort (optional, für die Kette)" autocomplete="off" />` : ''}
         <button class="bo-pass" data-bact="pass" data-turn="${b.turn}"><span>WEITER</span><small>an ${esc(boNextName(s))}</small></button>` : ''}
       <div class="bo-mod">
         <button class="bo-wrong" data-bact="wrong" data-turn="${b.turn}">Falsche Antwort</button>
@@ -203,6 +206,9 @@ function boRenderGame() {
         <button class="ghost small" data-bact="task">Neue Aufgabe</button>
       </div>
       <p class="bo-modhint">${b.passes ? '„Falsche Antwort“ holt die Bombe zum vorigen Spieler zurück – er muss nochmal.' : '„Falsche Antwort“: der Spieler muss nochmal.'}</p>`;
+  } else if (b.stage === 'hit') {
+    side = `<div class="bo-result"><div class="bo-result-boom">BOOM!</div><div class="bo-result-who">Wen hat's erwischt?</div></div>
+      <div class="bo-hit">${b.seats.filter((x) => !x.out).map((x) => `<button type="button" class="bo-hitbtn" data-bact="hit" data-n="${x.n}" style="--pc:${colorFor(x.n)}"><span class="av">${esc(boInitials(s.options[x.n]))}</span>${esc(s.options[x.n])}</button>`).join('')}</div>`;
   } else if (b.stage === 'boom') {
     side = `<div class="bo-result"><div class="bo-result-boom">BOOM!</div><div class="bo-result-who" style="--pc:${colorFor(b.loser)}">${esc(s.options[b.loser])} hat die Bombe!</div>
       ${b.elim ? `<p class="muted" style="margin:4px 0 0">${b.final ? `${esc(s.options[b.winner] ?? '')} gewinnt!` : `${esc(s.options[b.loser])} ist raus.`}</p>` : ''}
@@ -226,6 +232,7 @@ async function boGameClick(e) {
     case 'pass': b.disabled = true; send('host:bombPass', { turn: +b.dataset.turn, word: $('boWord')?.value || '' }, quiet); break;
     case 'wrong': b.disabled = true; send('host:bombWrong', { turn: +b.dataset.turn }, quiet); break;
     case 'task': send('host:bombNewTask', {}, quiet); break;
+    case 'hit': for (const x of document.querySelectorAll('[data-bact="hit"]')) x.disabled = true; send('host:bombHit', { who: +b.dataset.n }, quiet); break;
     case 'end': if ((await appConfirm('Spiel beenden und Ergebnis zeigen?'))) send('host:bombEnd', {}, quiet); break;
     default: break;
   }

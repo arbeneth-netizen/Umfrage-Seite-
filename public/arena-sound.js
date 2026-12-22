@@ -1,8 +1,8 @@
 // Lautstärke aus den Einstellungen (normal / leise)
-function arenaVol() { try { return getPrefs().volume === 'low' ? 0.16 : 0.5; } catch { return 0.5; } }
+function arenaVol() { try { const v = getPrefs().volume; return v === 'off' ? 0 : v === 'low' ? 0.16 : 0.5; } catch { return 0.5; } }
 // Game Arena – gemeinsames Sounddesign für alle Spiele.
 // Alle Töne werden im Browser erzeugt (Web Audio, keine Dateien) – funktionieren also auch offline.
-// Sounds gehören fest zum Spiel: es gibt keinen globalen Aus-Schalter. Lautstärke bewusst angenehm (Kompressor + Master).
+// Lautstärke (Normal / Leise / Aus) kommt aus den Einstellungen und gilt sofort. Klang bewusst angenehm (Kompressor + Master).
 // iOS/Android geben Ton erst nach einer Berührung frei: beim ersten Tippen wird der Audio-Kontext entsperrt
 // (inkl. stillem Puffer für ältere iPhones); nach App-Wechsel wird er wieder aufgeweckt.
 const arenaSfx = (() => {
@@ -26,6 +26,7 @@ const arenaSfx = (() => {
         const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);
       }
       if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume();
+      out.gain.value = arenaVol(); // Lautstärke aus den Einstellungen gilt sofort
     } catch { /* kein Ton möglich */ }
   }
   ['pointerdown', 'keydown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
@@ -140,13 +141,14 @@ const arenaSfx = (() => {
   return {
     // Spielt einen Sound; derselbe Sound innerhalb von 120 ms nur einmal (z. B. Host + Ereignis gleichzeitig)
     play(kind, delay = 0) {
-      if (!ctx || !S[kind]) return;
+      if (!ctx || !S[kind] || !arenaVol()) return;
+      out.gain.value = arenaVol();
       const now = performance.now();
       if (now - (last[kind] || 0) < 120) return;
       last[kind] = now;
       try { if (ctx.state !== 'running') ctx.resume(); S[kind](ctx.currentTime + 0.02 + delay); } catch { /* ignorieren */ }
     },
-    fuse(on, h = 0) { heat = h; if (on) { fuseOn(); setFuse(); } else fuseOff(); },
+    fuse(on, h = 0) { heat = h; if (on && arenaVol()) { fuseOn(); setFuse(); } else fuseOff(); },
     kinds: () => Object.keys(S),
   };
 })();

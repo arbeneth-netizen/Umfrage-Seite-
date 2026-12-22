@@ -648,6 +648,15 @@ function registerDuel(socket, { hostRoom, playerRoom, broadcast }) {
     if (room.phase !== 'duel') return false;
     if (!pickCell(room, Number(p.col), Number(p.row))) return ack?.({ error: 'Feld nicht verfügbar.' }), false;
   });
+  // Auf einem Gerät: der Moderator tippt an, welches Team zuerst gebuzzert hat
+  host('host:duelBuzzAs', (room, p, ack) => {
+    if (!room.local) return ack?.({ error: 'Nur auf einem Gerät.' }), false;
+    const t = Number(p.team);
+    const n = membersOf(room.du, t)[0];
+    if (n == null) return ack?.({ error: 'Team hat keine Spieler.' }), false;
+    const res = buzz(room, n);
+    if (res.error) return ack?.(res), false;
+  });
   host('host:duelCancel', (room) => {
     const du = room.du;
     if (du.stage !== 'picked' || !du.cur) return false;

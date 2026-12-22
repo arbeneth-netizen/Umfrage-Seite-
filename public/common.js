@@ -12,7 +12,7 @@ const COLORS = [
 const colorFor = (i) => COLORS[i % COLORS.length];
 
 const MODES = {
-  host: { name: 'Fingerzeig', emoji: '🎤' },
+  host: { name: 'Spotlight', emoji: '🎤' },
   open: { name: 'Fragen-Mix', emoji: '✍️' },
   said: { name: 'Wer hat’s gesagt?', emoji: '🕵️' },
   impostor: { name: 'Impostor', emoji: '🎭' },
@@ -400,13 +400,15 @@ function appDialog({ title = '', text = '', ok = 'OK', cancel = 'Abbrechen', dan
     });
     document.addEventListener('keydown', key, true);
     document.body.appendChild(ov);
+    // Eingabefeld sofort fokussieren (noch im Tipp) – sonst öffnet iOS keine Tastatur
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch { /* egal */ } }
     if (typeof arenaSfx !== 'undefined') arenaSfx.play(danger ? 'warn' : 'pop');
     setTimeout(() => (inp || ov.querySelector('.ad-btn.primary, .ad-btn.danger, .ad-btn'))?.focus(), 30);
   });
 }
 const appConfirm = (text, o = {}) => appDialog({ text, ok: 'Ja', cancel: 'Abbrechen', ...o });
 const appAlert = (text, o = {}) => appDialog({ text, ok: 'Alles klar', cancel: null, ...o });
-const appPrompt = (text, value = '', o = {}) => appDialog({ title: text, input: { value, max: o.max || 200, placeholder: o.placeholder || '' }, ok: o.ok || 'Übernehmen' });
+const appPrompt = (text, value = '', o = {}) => appDialog({ title: text, text: o.text || '', input: { value, max: o.max || 200, placeholder: o.placeholder || '' }, ok: o.ok || 'Übernehmen' });
 
 function toast(msg) {
   const t = document.createElement('div');
@@ -767,9 +769,13 @@ const schoolOk = (cat) => !isSchool() || !SCHOOL_BLOCK.has(cat.id);
 function compactTips(root = document) {
   for (const sp of root.querySelectorAll('.setting .txt > span:not([id]):not(.keep):not([data-tip])')) {
     sp.dataset.tip = '1';
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tip-btn'; b.ariaLabel = 'Info'; b.innerHTML = ICONS.info || 'i';
-    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); sp.classList.toggle('tip-open'); });
+    // Kein <button>: in einem <label> würde der Browser jeden Tipp auf die Zeile an den ersten Knopf weiterleiten –
+    // dann lässt sich der Schalter nicht mehr umlegen. Ein <span role="button"> ist nicht „beschriftbar“.
+    const b = document.createElement('span');
+    b.setAttribute('role', 'button'); b.tabIndex = 0; b.className = 'tip-btn'; b.setAttribute('aria-label', 'Info'); b.innerHTML = ICONS.info || 'i';
+    const tog = (e) => { e.preventDefault(); e.stopPropagation(); sp.classList.toggle('tip-open'); };
+    b.addEventListener('click', tog);
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') tog(e); });
     sp.parentElement.querySelector('b')?.after(b);
   }
 }

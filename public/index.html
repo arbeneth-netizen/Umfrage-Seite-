@@ -56,14 +56,13 @@
     <button class="nav-item" data-nav="home"><span data-ico="home"></span>Start</button>
     <button class="nav-item" id="navParty"><span data-ico="users"></span><span id="navPartyTxt">Party erstellen</span></button>
     <div class="label">Neues Spiel</div>
-    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" /><span>Fingerzeig<small>Klassisch · Fragen-Mix · Wer hat’s gesagt?</small></span><span class="dotc c-host"></span></button>
+    <button class="nav-item" data-newmode="host"><img class="nav-logo" src="/logos/host.svg" alt="" width="24" height="24" /><span>Spotlight<small>Klassisch · Fragen-Mix · Wer hat’s gesagt?</small></span><span class="dotc c-host"></span></button>
     <button class="nav-item" data-newmode="impostor"><img class="nav-logo" src="/logos/impostor.svg" alt="" width="24" height="24" />Impostor<span class="dotc c-impostor"></span></button>
     <button class="nav-item" data-newmode="quiz"><img class="nav-logo" src="/logos/quiz.svg" alt="" width="24" height="24" />Wer fliegt?<span class="dotc c-quiz"></span></button>
     <button class="nav-item" data-newmode="career"><img class="nav-logo" src="/logos/career.svg" alt="" width="24" height="24" />Wer ist der Spieler?<span class="dotc c-career"></span></button>
     <button class="nav-item" data-newmode="duel"><img class="nav-logo" src="/logos/duel.svg" alt="" width="24" height="24" />Quiz-Duell<span class="dotc c-duel"></span></button>
     <button class="nav-item" data-newmode="bomb"><img class="nav-logo" src="/logos/bomb.svg" alt="" width="24" height="24" />Kaboom<span class="dotc c-bomb"></span></button>
     <div class="label">App</div>
-    <a class="nav-item" href="/offline.html" style="text-decoration:none"><span data-ico="play"></span>Offline spielen (ein Gerät)</a>
     <button class="nav-item" id="navArchive"><span data-ico="archive"></span>Archiv</button>
     <button class="nav-item" id="navDecks"><span data-ico="cards"></span>Wort-Decks</button>
     <button class="nav-item" data-nav="settings"><span data-ico="settings"></span>Einstellungen</button>
@@ -85,9 +84,8 @@
   <!-- ============ STARTSEITE ============ -->
   <section id="home" class="view">
     <div class="hero-card">
-      <div class="hero-strip" aria-hidden="true"><img src="/logos/host.svg" alt="" /><img src="/logos/impostor.svg" alt="" /><img src="/logos/duel.svg" alt="" /><img src="/logos/bomb.svg" alt="" /><img src="/logos/quiz.svg" alt="" /><img src="/logos/career.svg" alt="" /></div>
       <div class="hero-text">
-        <span class="hero-eyebrow"><span class="live-dot"></span>Multiplayer · live am Handy</span>
+        <span class="hero-eyebrow"><span class="live-dot"></span>Game Arena · live am Handy</span>
         <h1>Euer Spieleabend.<br><span class="hero-hl">Ein Code. Alle dabei.</span></h1>
         <p>Party erstellen, Link teilen – alle bleiben für mehrere Spiele zusammen.</p>
         <div class="hero-acts">
@@ -99,9 +97,15 @@
           <button type="submit" class="small">Beitreten</button>
         </form>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <img src="/logos/career.svg" alt="" class="ha ha1" /><img src="/logos/impostor.svg" alt="" class="ha ha2" /><img src="/logos/host.svg" alt="" class="ha ha3" />
-        <img src="/logos/quiz.svg" alt="" class="ha ha4" /><img src="/logos/bomb.svg" alt="" class="ha ha5" /><img src="/logos/duel.svg" alt="" class="ha ha6" />
+      <!-- Arena-Bühne: Scheinwerfer, leuchtender Ring, die Spiele kreisen um das Votum-Zeichen -->
+      <div class="hero-art arena-stage" aria-hidden="true">
+        <span class="as-beam l"></span><span class="as-beam r"></span><span class="as-floor"></span>
+        <span class="as-ring"></span><span class="as-core"><img src="/icon.svg" alt="" /></span>
+        <span class="as-orbit">
+          <img src="/logos/career.svg" alt="" style="--i:0" /><img src="/logos/impostor.svg" alt="" style="--i:1" /><img src="/logos/host.svg" alt="" style="--i:2" />
+          <img src="/logos/quiz.svg" alt="" style="--i:3" /><img src="/logos/bomb.svg" alt="" style="--i:4" /><img src="/logos/duel.svg" alt="" style="--i:5" />
+        </span>
+        <span class="as-spark" style="--x:18%;--y:22%"></span><span class="as-spark" style="--x:82%;--y:30%;--d:-1.2s"></span><span class="as-spark" style="--x:30%;--y:80%;--d:-2.1s"></span><span class="as-spark" style="--x:70%;--y:76%;--d:-.6s"></span>
       </div>
     </div>
 
@@ -119,7 +123,7 @@
     <div class="tiles">
       <button class="tile t-host" data-mode="host" data-cats="party quiz">
         <img class="tile-logo" src="/logos/host.svg" alt="" width="56" height="56" />
-        <span class="tile-name">Fingerzeig</span>
+        <span class="tile-name">Spotlight</span>
         <span class="tile-desc">Wer würde am ehesten …? – mit Vorschlägen, eigenen Fragen oder als „Wer hat’s gesagt?“.</span>
         <span class="tile-meta"><span>3–40 Spieler</span><span>3 Varianten</span></span>
         <span class="tile-go" aria-hidden="true"></span>
@@ -225,7 +229,7 @@
       <div class="setting"><span class="txt"><b>Animationen</b></span>
         <div class="segmented" data-pref="motion"><button type="button" data-v="full">Alle</button><button type="button" data-v="calm">Reduziert</button></div></div>
       <div class="setting"><span class="txt"><b>Sound</b></span>
-        <div class="segmented" data-pref="volume"><button type="button" data-v="normal">Normal</button><button type="button" data-v="low">Leise</button></div></div>
+        <div class="segmented" data-pref="volume"><button type="button" data-v="normal">Normal</button><button type="button" data-v="low">Leise</button><button type="button" data-v="off">Aus</button></div></div>
     </div>
 
     <div class="panel set-group">
@@ -233,11 +237,11 @@
       <label class="setting"><span class="txt"><b>Erfahrener Modus</b><span>Kompakte Bedienung: kurze Beschriftungen, Erklärungen hinter dem ⓘ.</span></span>
         <span class="switch"><input type="checkbox" data-pref-bool="expert" /><span></span></span></label>
       <div class="expert-opts" id="expertOpts">
-        <label class="setting"><span class="txt"><b>Schnellstart</b><span>Spiel antippen startet sofort die Online-Lobby mit deinen letzten Einstellungen.</span></span>
+        <label class="setting"><span class="txt"><b>Schnellstart</b><span>Spiel antippen startet sofort mit den letzten Einstellungen – so, wie du zuletzt gespielt hast (ein Gerät oder mehrere).</span></span>
           <span class="switch"><input type="checkbox" data-pref-bool="quick" /><span></span></span></label>
         <label class="setting"><span class="txt"><b>Weniger Rückfragen</b><span>Einfache Bestätigungen entfallen. Beenden und Löschen fragen weiter nach.</span></span>
           <span class="switch"><input type="checkbox" data-pref-bool="fewConfirms" /><span></span></span></label>
-        <label class="setting"><span class="txt"><b>Kurze Übergänge</b><span>Wechsel zwischen Ansichten ohne Verzögerung.</span></span>
+        <label class="setting"><span class="txt"><b>Kurze Übergänge</b><span>Bildschirme und Fenster erscheinen sofort, ohne Einblend-Animation.</span></span>
           <span class="switch"><input type="checkbox" data-pref-bool="fast" /><span></span></span></label>
       </div>
       <label class="setting"><span class="txt"><b>Schulmodus</b><span>Ruhigere Darstellung, gut lesbare Schrift, nur altersgerechte Fragen.</span></span>
@@ -300,6 +304,7 @@
         <button type="submit" class="icon-only dark" aria-label="Hinzufügen">＋</button>
       </form>
       <div id="chips" class="chips"></div>
+      <p class="hint" id="namesHint" style="margin:8px 0 0"></p>
     </div>
 
     <!-- Fragen (Klassisch, Fragen-Mix, Wer hat's gesagt?) -->
@@ -348,8 +353,9 @@
       <div id="optCareer" class="hidden">
         <div class="setting"><span class="txt"><b>Ablauf</b><span id="crModeInfo"></span></span>
           <div class="segmented" id="crModeSel"><button type="button" data-v="host">Mit Moderator</button><button type="button" data-v="auto">Automatisch</button></div></div>
-        <div class="setting" id="crSecRow"><span class="txt"><b>Nächste Mannschaft nach</b><span>Der Timer startet nach jeder Mannschaft neu. Buzzern pausiert ihn.</span></span>
-          <div class="segmented" id="crSecSel"><button type="button" data-n="5">5 s</button><button type="button" data-n="8">8 s</button><button type="button" data-n="10">10 s</button></div></div>
+        <div class="setting col" id="crSecRow"><span class="txt"><b>Sekunden pro Station</b><span>Gilt auf einem Gerät und online. Buzzern pausiert den Timer, „Nächste Station“ überspringt.</span></span>
+          <div class="sec-pick"><div class="segmented" id="crSecSel"><button type="button" data-n="5">5 s</button><button type="button" data-n="8">8 s</button><button type="button" data-n="12">12 s</button><button type="button" data-n="20">20 s</button></div>
+          <label class="sec-own">Eigene <input type="number" id="crSecIn" min="2" max="60" inputmode="numeric" /> s</label></div></div>
         <div class="setting" id="crAutoFreeRow"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst erst, wenn alle einmal gebuzzert haben.</span></span>
           <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
         <div class="setting"><span class="txt"><b>Punkte</b><span id="crScoreInfo"></span></span>
@@ -394,8 +400,8 @@
       <div class="actionbar-inner">
         <p class="err" id="setupErr" style="flex:1"></p>
         <div class="start-acts">
-          <button class="ghost" id="startOffline" title="Alle spielen nacheinander an diesem Gerät – ohne Internet"><span data-ico="phone"></span><span id="startOfflineTxt">Offline-Lobby</span></button>
-          <button id="startLobby"><span data-ico="qr"></span><span id="startLobbyTxt">Online-Lobby starten</span></button>
+          <button class="ghost" id="startOffline"><span data-ico="phone"></span><span><b>Auf einem Gerät</b><small>Sofort los – Handy wird geteilt</small></span></button>
+          <button id="startLobby"><span data-ico="qr"></span><span><b>Mit mehreren Geräten</b><small>Code · QR · Link</small></span></button>
         </div>
       </div>
     </div>
@@ -848,8 +854,13 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-  // Ohne Netz (Live-Verbindung nicht ladbar): direkt zu den Offline-Spielen auf einem Gerät
-  if (typeof io === 'undefined') location.replace('/offline.html');
+  // Ohne Netz (Live-Verbindung nicht ladbar): App läuft trotzdem – „Auf einem Gerät“ geht ohne Server
+  if (typeof io === 'undefined') {
+    window.io = function () {
+      const s = { connected: false, on() { return s; }, off() { return s; }, emit() { return s; }, timeout() { return { emit(ev, p, cb) { if (typeof cb === 'function') setTimeout(() => cb(new Error('offline')), 0); } }; } };
+      return s;
+    };
+  }
 </script>
 <script src="common.js"></script>
 <script src="arena-sound.js"></script>
@@ -894,6 +905,8 @@ cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: tr
 cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
 cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8 }, cfg.career || {});
 if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
+// Eine Spielerliste für alle Spiele (früher eigene Liste bei Kaboom)
+if (!cfg.names.length && cfg.bomb?.names?.length) cfg.names = cfg.bomb.names.slice();
 const SELF_NAMED = ['said', 'impostor', 'quiz', 'career', 'duel', 'bomb']; // Spieler tragen sich selbst ein
 const ALL_CLUBS = [...new Set(CAREERS.flatMap((c) => c.stints.map((st) => st.club)))].sort((a, b) => a.localeCompare(b, 'de'));
 let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Verein: data:image/... }
@@ -985,7 +998,7 @@ $('logo').onclick = (e) => { e.preventDefault(); show('home'); };
 function startSetup(mode) {
   cfg.mode = mode;
   // Aus der Party: Namensliste mit den Party-Mitgliedern füllen (Klassisch, Fragen-Mix)
-  if (partyCtx && partyState && !SELF_NAMED.includes(mode)) {
+  if (partyCtx && partyState) {
     const names = [...new Set([partyState.host, ...partyState.members.map((m) => m.name)].filter(Boolean))];
     if (names.length >= 2) cfg.names = names;
   }
@@ -1006,11 +1019,10 @@ async function openSetup(mode, fromParty = false) {
     leaveGame(true);
   } else if (session) leaveGame(false);
   if (typeof arenaSfx !== 'undefined') arenaSfx.play('select');
-  if (!navigator.onLine && !partyCtx) { location.href = `/offline.html?m=${mode}`; return; }
   startSetup(mode);
   // Schnellstart (erfahrener Modus): direkt mit den letzten Einstellungen los – bei fehlenden Angaben bleibt die Einrichtung offen
   const pr = getPrefs();
-  if (pr.expert && pr.quick) setTimeout(() => (mode === 'bomb' ? $('startOffline') : $('startLobby')).click(), 0);
+  if (pr.expert && pr.quick) setTimeout(() => (cfg.lastStart === 'local' ? $('startOffline') : $('startLobby')).click(), 0);
 }
 for (const b of document.querySelectorAll('.tile')) b.onclick = () => openSetup(b.dataset.mode);
 // Hilfe: jedes Spiel mit derselben Erklär-Struktur (Kurz · So funktioniert's · Regeln)
@@ -1045,14 +1057,24 @@ $('tabbar').onclick = (e) => {
   const t = b.dataset.tabnav;
   if (t === 'archive') return $('navArchive').click();
   if (t === 'party') return openParty();
-  if (t === 'join') { show('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); return setTimeout(() => $('homeJoinCode').focus(), 250); }
+  if (t === 'join') return joinByCode();
   show(t); window.scrollTo(0, 0);
 };
+// Beitreten per Code: 4 Zeichen = Spiel, 5 Zeichen = Party. Das Handy-Fenster (play.html) prüft den Code und zeigt Fehler.
+const cleanCode = (v) => String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+function goJoin(c) { location.href = c.length === 5 ? `/play.html?p=${c}` : `/play.html?r=${c}`; }
+async function joinByCode() {
+  const v = await appPrompt('Beitreten', '', { text: 'Code vom anderen Bildschirm eingeben – 4 Zeichen fürs Spiel, 5 für eine Party.', placeholder: 'CODE', max: 5, ok: 'Beitreten' });
+  if (v == null) return;
+  const c = cleanCode(v);
+  if (c.length !== 4 && c.length !== 5) { toast('Der Code hat 4 oder 5 Zeichen.'); return joinByCode(); }
+  goJoin(c);
+}
 $('homeJoin').onsubmit = (e) => {
   e.preventDefault();
-  const c = $('homeJoinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.length < 4) { $('homeJoinCode').focus(); return toast('Bitte den Code eingeben (4 Zeichen fürs Spiel, 5 für eine Party).'); }
-  location.href = c.length === 5 ? `/play.html?p=${c}` : `/play.html?r=${c}`;
+  const c = cleanCode($('homeJoinCode').value);
+  if (c.length !== 4 && c.length !== 5) { $('homeJoinCode').focus(); return toast('Bitte den Code eingeben (4 Zeichen fürs Spiel, 5 für eine Party).'); }
+  goJoin(c);
 };
 
 function renderHome() {
@@ -1176,7 +1198,7 @@ function renderSetup() {
   const isVar = m in VARIANT_HINT;
   $('variantPanel').classList.toggle('hidden', !isVar);
   if (isVar) { for (const b of $('variantSeg').children) b.classList.toggle('on', b.dataset.variant === m); $('variantHint').textContent = VARIANT_HINT[m]; }
-  $('setupEyebrow').textContent = isVar && m !== 'host' ? `Fingerzeig · ${MODES[m].name}` : MODES[m].name;
+  $('setupEyebrow').textContent = isVar && m !== 'host' ? `Spotlight · ${MODES[m].name}` : MODES[m].name;
   $('qSummary').classList.toggle('hidden', !isQuestionMode(m));
   $('deckSummary').classList.toggle('hidden', m !== 'impostor');
   $('optSaid').classList.toggle('hidden', m !== 'said');
@@ -1193,20 +1215,21 @@ function renderSetup() {
   if (m === 'duel') duSetupRender();
   $('bombSetup').classList.toggle('hidden', m !== 'bomb');
   if (m === 'bomb') boSetupRender();
-  // Start erst ganz am Ende: online (Lobby mit QR) oder offline (alle an diesem Gerät). Kaboom ist von Haus aus ein Ein-Gerät-Spiel.
+  // Start erst ganz am Ende – dieselben Einstellungen für beide Wege. Kaboom ist von Haus aus ein Ein-Gerät-Spiel.
   const boLocal = m === 'bomb';
-  $('startOfflineTxt').textContent = boLocal ? 'Spiel starten' : 'Offline-Lobby';
-  $('startLobbyTxt').textContent = boLocal ? 'Jeder sein Handy' : 'Online-Lobby starten';
   $('startOffline').className = boLocal ? '' : 'ghost';
   $('startLobby').className = boLocal ? 'ghost' : '';
-  $('startOffline').classList.toggle('hidden', !!partyCtx && !boLocal);
-  // Namen gibt der Moderator nur bei "Wer würde am ehesten?" vor – sonst melden sich die Spieler selbst an
-  $('namesPanel').classList.toggle('hidden', SELF_NAMED.includes(m));
+  // Eine Spielerliste für alle Spiele: bei „Auf einem Gerät“ spielen genau diese Namen, online melden sich alle selbst an
+  // (bei Klassisch/Fragen-Mix wird online über diese Namen abgestimmt). Kaboom zeigt sie mit Sitzordnung im eigenen Bereich.
+  $('namesPanel').classList.toggle('hidden', m === 'bomb');
+  $('namesLabel').textContent = SELF_NAMED.includes(m) ? 'Spieler' : 'Spieler · über sie wird abgestimmt';
+  $('namesHint').textContent = SELF_NAMED.includes(m) ? (m === 'duel' ? 'Für „Auf einem Gerät“ – die Spieler werden reihum auf die Teams verteilt. Mit mehreren Geräten treten alle selbst bei.' : 'Für „Auf einem Gerät“. Mit mehreren Geräten trägt sich jeder selbst ein.') : '';
   for (const b of $('crScoreSel').children) b.classList.toggle('on', b.dataset.v === cfg.career.scoring);
   const crAuto = cfg.career.flow === 'auto';
   for (const b of $('crModeSel').children) b.classList.toggle('on', b.dataset.v === (crAuto ? 'auto' : 'host'));
   for (const b of $('crSecSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoSec);
-  $('crModeInfo').textContent = crAuto ? 'Dieses Gerät moderiert selbst: Mannschaften kommen per Timer, Antworten werden automatisch geprüft.' : 'Du deckst die Vereine auf und bewertest die Antworten.';
+  if (document.activeElement !== $('crSecIn')) $('crSecIn').value = cfg.career.autoSec;
+  $('crModeInfo').textContent = crAuto ? 'Stationen kommen per Timer. Online werden die Antworten automatisch geprüft, auf einem Gerät tippst du an, wer es erraten hat.' : 'Du deckst die Stationen auf und bewertest die Antworten.';
   $('crSecRow').classList.toggle('hidden', !crAuto);
   $('crAutoFreeRow').classList.toggle('hidden', crAuto);
   $('crScoreInfo').textContent = cfg.career.scoring === 'one' ? 'Jeder richtig erratene Spieler = 1 Punkt.' : 'Versteckte Vereine + 1 – früh raten lohnt sich.';
@@ -1247,6 +1270,8 @@ $('gameCats').onclick = (e) => {
 };
 $('crModeSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.flow = b.dataset.v; save(); renderSetup(); };
 $('crSecSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.career.autoSec = +b.dataset.n; save(); renderSetup(); };
+$('crSecIn').oninput = () => { const v = Math.round(+$('crSecIn').value); if (v >= 2 && v <= 60) { cfg.career.autoSec = v; save(); for (const b of $('crSecSel').children) b.classList.toggle('on', +b.dataset.n === v); } };
+$('crSecIn').onchange = () => { cfg.career.autoSec = Math.min(60, Math.max(2, Math.round(+$('crSecIn').value) || 8)); save(); renderSetup(); };
 $('crScoreSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.scoring = b.dataset.v; save(); renderSetup(); };
 $('setupHostPlays').onchange = () => { cfg.settings.hostPlays = $('setupHostPlays').checked; save(); };
 $('title').value = cfg.title;
@@ -1894,19 +1919,36 @@ let qrFor = null;
 
 const joinUrl = (code) => `${location.origin}/play.html?r=${code}`;
 
-$('startLobby').onclick = async () => {
-  $('setupErr').textContent = '';
-  const m = cfg.mode;
+// ---------- Start: EINE Einrichtung, am Ende nur noch die Spielart ----------
+// „Mit mehreren Geräten“ = Lobby mit Code/QR. „Auf einem Gerät“ = sofort los mit denselben Einstellungen und der Spielerliste.
+// Kaboom und Quiz-Duell laufen dabei über dieselbe Spiellogik auf dem Server (nur ohne zweite Handys);
+// Spiele mit geheimen Karten (Abstimmung, Impostor, Wer hat's gesagt?, Wer fliegt?, Wer ist der Spieler?) über die Ein-Gerät-Engine.
+let starting = false;
+const LOCAL_MIN = { host: 3, open: 3, said: 3, impostor: 3, quiz: 2, career: 2, duel: 2, bomb: 2 };
+function setupErr(msg) { $('setupErr').textContent = msg; if (msg) $('setupErr').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+function gameQuestions(m) {
   let qs = isQuestionMode(m) ? cfg[pool().sel] : [];
   if (isSchool() && qs.length) { const ok = new Set(pool().all); qs = qs.filter((q) => ok.has(q) || customs().includes(q)); }
-  const selfNamed = SELF_NAMED.includes(m);
-  if (!selfNamed && cfg.names.length < 2) return ($('setupErr').textContent = 'Bitte mindestens 2 Namen eintragen.');
   // Nichts ausgewählt? Kein Fehler – 10 zufällige Fragen aus den Vorschlägen
   if ((m === 'host' || m === 'said') && !qs.length) { qs = shuffle(pool().all.slice()).slice(0, 10); toast('10 zufällige Fragen gewählt'); }
-  if (m === 'impostor' && !wordPool().length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.');
-  if (m === 'quiz' && !quizPool().length) return ($('setupErr').textContent = 'Bitte mindestens eine Fragen-Stufe auswählen.');
-  if (m === 'bomb') { boDefaults().variant = 'multi'; boLocalStart = false; const e = boSetupError(); if (e) return ($('setupErr').textContent = e); }
+  return qs;
+}
+function checkCommon(m) {
+  if (m === 'impostor' && !wordPool().length) return 'Bitte mindestens ein Wort-Deck auswählen.';
+  if (m === 'quiz' && !quizPool().length) return 'Bitte mindestens eine Fragen-Stufe auswählen.';
+  return '';
+}
+async function createGame(local) {
+  setupErr('');
+  const m = cfg.mode;
+  const selfNamed = SELF_NAMED.includes(m);
+  if (!local && !selfNamed && cfg.names.length < 2) return setupErr('Bitte mindestens 2 Namen eintragen.');
+  if (local && cfg.names.length < LOCAL_MIN[m]) return setupErr(`Bitte mindestens ${LOCAL_MIN[m]} Spieler eintragen.`);
+  const err = checkCommon(m);
+  if (err) return setupErr(err);
+  if (m === 'bomb') { boDefaults().variant = local ? 'local' : 'multi'; boLocalStart = local; const e = boSetupError(); boLocalStart = false; if (e) return setupErr(e); }
   if (m === 'duel' && cfg.duel?.catMode === 'manual' && !(cfg.duel.cats || []).slice(0, cfg.duel.roundCount).some((x) => x?.length) && !(await appConfirm('Du hast keine Kategorien gewählt – alle werden zufällig gezogen. Trotzdem starten?'))) return;
+  const qs = gameQuestions(m);
   const payload = {
     title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
     allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hintLevel: cfg.hintLevel,
@@ -1915,11 +1957,16 @@ $('startLobby').onclick = async () => {
     fallbackPrompts: m === 'said' ? PROMPTS : [],
     duel: m === 'duel' ? duPayload() : null,
     bomb: m === 'bomb' ? boPayload() : null,
-    party: partyCtx && hparty && !(m === 'bomb' && cfg.bomb?.variant === 'local') ? partyCreds() : null,
+    local: local && m === 'duel', localNames: local ? cfg.names.slice() : [],
+    party: !local && partyCtx && hparty ? partyCreds() : null,
     careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestsToSend() : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
-  socket.emit('host:create', payload, (res) => {
-    if (res.error) return ($('setupErr').textContent = res.error);
+  if (!socket.connected) return setupErr('Keine Verbindung zum Server. „Auf einem Gerät“ geht auch ohne Internet.');
+  starting = true; lockStart(true);
+  socket.timeout(8000).emit('host:create', payload, (to, res) => {
+    starting = false; lockStart(false);
+    if (to) return setupErr('Der Server antwortet nicht. Bitte nochmal versuchen.');
+    if (res.error) return setupErr(res.error);
     session = { code: res.code, token: res.token, archiveId: `${res.code}-${Date.now()}` };
     if (m === 'career') setTimeout(loadServerCrests, 1500);
     store.set('umfrage-host', session);
@@ -1931,37 +1978,40 @@ $('startLobby').onclick = async () => {
     handleInfo(res.info);
     showGame(res.state);
     show('game');
-    // Ein Handy: keine Lobby nötig – direkt an den Tisch
-    if (m === 'bomb' && res.state.bomb?.variant === 'local') send('host:next', { from: 'lobby' });
+    // Auf einem Gerät: keine Lobby – direkt ins Spiel
+    if (local) { if (typeof arenaSfx !== 'undefined') arenaSfx.play('start'); send('host:next', { from: 'lobby' }); }
   });
-};
+}
+function lockStart(on) { for (const id of ['startLobby', 'startOffline']) { $(id).disabled = on; $(id).classList.toggle('busy', on); } }
 
-// Offline-Lobby: dieselben Einstellungen gehen an die Ein-Gerät-Version (offline.html) – kein Server, kein zweites Handy
-$('startOffline').onclick = () => {
-  $('setupErr').textContent = '';
-  const m = cfg.mode;
-  const partyNames = hparty && partyState ? [...new Set([partyState.host, ...partyState.members.map((x) => x.name)].filter(Boolean))] : [];
-  const h = { mode: m, names: partyNames, opt: {} };
-  if (m === 'host' || m === 'open') {
-    let qs = cfg[pool().sel] || [];
-    if (isSchool() && qs.length) { const ok = new Set(pool().all); qs = qs.filter((q) => ok.has(q) || customs().includes(q)); }
-    if (!qs.length) qs = shuffle(pool().all.slice()).slice(0, 10);
-    h.opt = { src: 'list', list: qs };
-    if (cfg.names.length >= 2) h.names = cfg.names.slice();
-  }
-  if (m === 'impostor') { const w = wordPool(); if (!w.length) return ($('setupErr').textContent = 'Bitte mindestens ein Wort-Deck auswählen.'); h.opt = { words: w.map((x) => ({ w: x.w, d: x.d })), imps: Math.min(2, cfg.impCount || 1) }; }
-  if (m === 'quiz') h.opt = { lives: Math.min(3, cfg.quiz.lives || 2), levels: cfg.quiz.levels.slice() };
-  if (m === 'bomb') {
-    const c = boDefaults(); boLocalStart = true;
-    const e = boSetupError(); boLocalStart = false;
-    if (e) return ($('setupErr').textContent = e);
-    h.names = c.names.slice();
-    h.opt = { rounds: c.elim ? 10 : c.rounds, pass: c.pass !== false, types: c.types.slice(), themes: c.themes.slice(), plan: c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()) };
-  }
-  store.set('votum-offline-handoff', h);
+// Ein-Gerät-Engine (offline.html): bekommt dieselbe Konfiguration und startet sofort – keine zweite Einrichtung
+function startLocalEngine(m) {
+  const names = cfg.names.slice(0, 20);
+  const opt = {};
+  if (m === 'host' || m === 'open') { opt.src = 'list'; opt.list = gameQuestions(m); }
+  if (m === 'said') opt.prompts = gameQuestions(m);
+  if (m === 'impostor') { opt.words = wordPool().map((x) => ({ w: x.w, d: x.d })); opt.imps = cfg.impCount || 1; opt.hint = (cfg.hintLevel || 0) > 0; }
+  if (m === 'quiz') { opt.lives = cfg.quiz.lives || 3; opt.levels = cfg.quiz.levels.slice(); }
+  if (m === 'career') { opt.auto = cfg.career.flow === 'auto'; opt.autoSec = cfg.career.autoSec || 8; opt.scoring = cfg.career.scoring; opt.crestOnly = !!cfg.career.crestOnly; opt.crests = Object.fromEntries(Object.entries(serverCrests).map(([k, v]) => [k, `/crest/${v}`])); }
+  if (m === 'bomb') { const c = boDefaults(); opt.rounds = c.elim ? 10 : c.rounds; opt.pass = c.pass !== false; opt.types = c.types.slice(); opt.themes = c.themes.slice(); opt.plan = c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()); }
+  if (m === 'duel') { const D = cfg.duel; opt.teamMode = D.teamMode; opt.teams = Array.from({ length: D.teamCount }, (_, i) => (D.teamNames[i] || '').trim() || `Team ${DU_TEAM_PRESET[i][0]}`); opt.rounds = duPayload().rounds; opt.pen = duPayload().penWrong; }
+  store.set('votum-offline-handoff', { mode: m, names, opt, go: true, back: partyCtx && hparty ? 'party' : 'setup' });
   if (typeof arenaSfx !== 'undefined') arenaSfx.play('start');
   location.href = `/offline.html?m=${m}&handoff=1`;
-};
+}
+async function startLocal() {
+  setupErr('');
+  const m = cfg.mode;
+  if (cfg.names.length < LOCAL_MIN[m]) return setupErr(`Bitte mindestens ${LOCAL_MIN[m]} Spieler eintragen – oben bei „Spieler“.`);
+  const err = checkCommon(m);
+  if (err) return setupErr(err);
+  cfg.lastStart = 'local'; save();
+  // Kaboom + Quiz-Duell: echte Spiellogik (Server), ohne Internet die Ein-Gerät-Engine
+  if ((m === 'bomb' || m === 'duel') && navigator.onLine && socket.connected) return createGame(true);
+  startLocalEngine(m);
+}
+$('startLobby').onclick = () => { if (starting) return; cfg.lastStart = 'online'; save(); createGame(false); };
+$('startOffline').onclick = () => { if (starting) return; startLocal(); };
 
 // Nur Wappen schicken, die der Server noch nicht hat oder die hier selbst zugeschnitten wurden
 function crestsToSend() {
@@ -2770,6 +2820,17 @@ $('qrvBoth').onclick = () => send('host:award', { who: 'both' });
 $('qrvNone').onclick = () => send('host:award', { who: 'none' });
 $('qrvPrev').onclick = () => send('host:reviewGo', { idx: state.review.idx - 1 });
 $('qrvNext').onclick = () => next();
+
+// Rückkehr aus einem Spiel auf einem Gerät: ?view=party bzw. ?view=setup&m=… öffnet wieder Party oder Einrichtung
+{
+  const q = new URLSearchParams(location.search);
+  const v = q.get('view'), m = q.get('m');
+  if (v) {
+    history.replaceState(null, '', '/');
+    if (v === 'party' && hparty) setTimeout(openParty, 60);
+    else if (v === 'setup' && MODES[m]) setTimeout(() => openSetup(m, false), 60);
+  }
+}
 </script>
 </body>
 </html>

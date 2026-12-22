@@ -1,21 +1,27 @@
 // Bombenrunde – gemeinsame Darstellung für Moderator (index.html) und Handy (play.html):
-// Bombe, runder Tisch mit wandernder Markierung, Aufgabe, Explosion, Ergebnis.
+// Pixel-Bombe, runder Tisch mit wandernder Markierung, Aufgabe, Explosion, Ergebnis.
 
-// ---------- Bombe (Vektor, gestochen scharf in jeder Größe) ----------
-const BO_BOMB_SVG = `<svg class="bo-bomb-svg" viewBox="0 0 24 24" aria-hidden="true">
-  <defs>
-    <radialGradient id="boBody" cx=".34" cy=".3" r=".78"><stop offset="0" stop-color="#6A5CC4"/><stop offset=".42" stop-color="#2E2660"/><stop offset="1" stop-color="#0D0922"/></radialGradient>
-    <linearGradient id="boCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6E9F4"/><stop offset="1" stop-color="#7E849E"/></linearGradient>
-  </defs>
-  <path d="M13.2 5.2c.9-2.2 2.4-3.6 4.6-4" fill="none" stroke="#3A2A12" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M13.2 5.2c.9-2.2 2.4-3.6 4.6-4" fill="none" stroke="#E6C07A" stroke-width=".85" stroke-linecap="round" stroke-dasharray="1 .7"/>
-  <circle cx="11.5" cy="14.6" r="8.7" fill="url(#boBody)"/>
-  <circle cx="11.5" cy="14.6" r="8.7" fill="none" stroke="#07050f" stroke-opacity=".7" stroke-width=".45"/>
-  <rect x="9.3" y="4.2" width="5.2" height="3.4" rx=".9" transform="rotate(18 11.9 5.9)" fill="url(#boCap)"/>
-  <rect x="9.3" y="4.2" width="5.2" height="1" rx=".5" transform="rotate(18 11.9 5.9)" fill="#fff" opacity=".55"/>
-  <ellipse cx="7.9" cy="10.6" rx="2.7" ry="1.7" transform="rotate(-38 7.9 10.6)" fill="#fff" opacity=".28"/>
-  <circle cx="7" cy="9.8" r=".85" fill="#fff" opacity=".9"/>
-</svg>`;
+// ---------- Pixel-Bombe (24×24 Raster, wird einmal erzeugt) ----------
+const BO_BOMB_SVG = (() => {
+  const C = { o: '#120E24', base: '#2E2758', shade: '#1D1840', light: '#463C85', hi: '#7568C9', shine: '#EDE9FF', cap: '#8E95AD', capHi: '#C7CCDA', fuse: '#D8B06A', fuseD: '#8E6A3A' };
+  const px = [];
+  const put = (x, y, c) => px.push(`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`);
+  const cx = 11.5, cy = 14.6, r = 8.7;
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy);
+    if (d > r) continue;
+    if (d > r - 1.15) { put(x, y, C.o); continue; }
+    const v = (dx * -0.6 + dy * -0.8) / r;
+    put(x, y, v > 0.55 ? C.hi : v > 0.22 ? C.light : v < -0.42 ? C.shade : C.base);
+  }
+  for (const [x, y] of [[7, 10], [8, 9], [7, 11]]) put(x, y, C.shine);
+  // Kappe
+  for (let y = 4; y <= 6; y++) for (let x = 9; x <= 14; x++) put(x, y, x === 9 || x === 14 || y === 4 ? C.o : y === 5 ? C.capHi : C.cap);
+  // Zündschnur
+  for (const [x, y] of [[12, 3], [13, 2], [14, 2], [15, 1], [16, 1], [17, 1]]) put(x, y, C.fuse);
+  for (const [x, y] of [[12, 4], [13, 3], [14, 3], [15, 2], [16, 2]]) put(x, y, C.fuseD);
+  return `<svg class="bo-bomb-svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">${px.join('')}</svg>`;
+})();
 // Funken + Rauch an der Zündschnur – reine CSS-Animation
 function boBombHTML(heat = 0, { lit = true, big = false } = {}) {
   return `<div class="bo-bomb heat-${heat}${lit ? ' lit' : ''}${big ? ' big' : ''}">

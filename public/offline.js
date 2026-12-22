@@ -25,7 +25,7 @@ const savedNames = () => store.get(NAMES_KEY, []);
 
 // Offline-Spiele (Klassisch + Fragen-Mix = Abstimmung mit unterschiedlichen Fragen)
 const OFF_GAMES = {
-  vote: { name: 'Fingerzeig', logo: 'host', min: 3, desc: 'Wer würde am ehesten …? Klassisch, eigene Fragen oder „Wer hat’s gesagt?“.' },
+  vote: { name: 'Spotlight', logo: 'host', min: 3, desc: 'Wer würde am ehesten …? Klassisch, eigene Fragen oder „Wer hat’s gesagt?“.' },
   said: { name: 'Wer hat’s gesagt?', logo: 'said', min: 3, desc: 'Jeder antwortet geheim – dann wird geraten.', variant: true },
   impostor: { name: 'Impostor', logo: 'impostor', min: 3, desc: 'Alle kennen das Wort – nur einer nicht.' },
   quiz: { name: 'Wer fliegt?', logo: 'quiz', min: 2, desc: 'Reihum Quizfragen – wer keine Leben mehr hat, fliegt.' },
@@ -44,6 +44,7 @@ function paint(html, key) {
 }
 function render() {
   bombLoop(false);
+  if (!S || S.mode !== 'bomb' || S.phase === 'end' || S.phase === 'setup') document.body.classList.remove('bo-local');
   $('offClose')?.classList.toggle('hidden', !S || S.phase === 'setup');
   if (!S) return hubView();
   document.body.dataset.mode = S.mode;
@@ -59,9 +60,9 @@ const btn = (act, label, cls = '', extra = '') => `<button type="button" class="
 // ---------- Startübersicht ----------
 function hubView() {
   delete document.body.dataset.mode;
-  paint(`<div class="off-head"><span class="pt-ico" data-gl="phone"></span><div><div class="eyebrow">Offline</div><h1>Auf einem Gerät spielen</h1><div class="muted">Kein Internet nötig – das Handy wird weitergegeben.</div></div></div>
+  paint(`<div class="off-head"><span class="pt-ico" data-gl="phone"></span><div><div class="eyebrow">Lokal</div><h1>Auf einem Gerät spielen</h1><div class="muted">Gerade kein Internet – alle Spiele laufen trotzdem, das Handy wird geteilt.</div></div></div>
     <div class="off-games">${Object.entries(OFF_GAMES).filter(([, g]) => !g.variant).map(([id, g]) => `<button type="button" class="off-game" data-act="pick" data-m="${id}"><img src="/logos/${g.logo}.svg" alt="" width="48" height="48" /><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span></button>`).join('')}</div>
-    <p class="hint center" style="margin-top:16px">Mit mehreren Handys spielen? <a href="/">Online-Modus</a></p>`, 'hub');
+    <p class="hint center" style="margin-top:16px"><a href="/">Zur Startseite</a></p>`, 'hub');
 }
 
 // ---------- Einrichtung (für alle gleich: Namen + ein paar Optionen) ----------
@@ -83,7 +84,7 @@ function setupView() {
   const opts = G.setupHTML ? G.setupHTML() : '';
   // Aus der normalen Einrichtung übernommen: nur noch Spieler prüfen und los – Einstellungen bleiben eingeklappt
   const lobby = S.handoff;
-  paint(`${head(lobby ? 'Offline-Lobby' : 'Einrichten', lobby ? 'Alle spielen an diesem Gerät – kein Internet nötig' : esc(OFF_GAMES[S.mode].desc))}${lobby ? '' : varHTML}${namesHTML()}
+  paint(`${head(lobby ? 'Fast startklar' : 'Auf einem Gerät', lobby ? 'Es fehlt noch etwas – dann geht’s sofort los.' : esc(OFF_GAMES[S.mode].desc))}${lobby ? '' : varHTML}${namesHTML()}
     ${lobby && opts ? `<details class="card off-more"><summary>Einstellungen <span class="muted">übernommen</span></summary>${varHTML}${opts}</details>` : varHTML && lobby ? '' : opts}
     <p class="err" id="offErr"></p>
     <button type="button" class="big" data-act="start">Spiel starten</button>
@@ -226,7 +227,7 @@ const saidPrompts = () => (typeof PROMPT_CATEGORIES !== 'undefined' ? PROMPT_CAT
 const ENG_SAID = {
   defaults: () => ({}),
   start() {
-    const ps = shuffle(saidPrompts());
+    const ps = shuffle(S.opt.prompts?.length ? S.opt.prompts : saidPrompts());
     Object.assign(S, { phase: 'write', prompts: S.names.map((_, i) => ps[i % ps.length]), answers: {}, order: [], k: 0, shown: false, round: (S.round || 0) + 1 });
   },
   view() {
@@ -376,24 +377,33 @@ const ENG_QUIZ = {
 
 // ======================= WER IST DER SPIELER? =======================
 const ENG_CAREER = {
-  defaults: () => ({ rounds: 10, auto: false }),
+  defaults: () => ({ rounds: 10, auto: false, autoSec: 8, scoring: 'clubs', crestOnly: false, crests: {} }),
   setupHTML() {
     const o = S.opt;
-    return `<div class="card">${optRow('Runden', segHTML('rounds', [[5, '5'], [10, '10'], [20, '20']], o.rounds))}${optRow('Nächste Station', segHTML('auto', [['false', 'Antippen'], ['true', 'Automatisch (8 s)']], String(o.auto)))}</div>`;
+    return `<div class="card">${optRow('Runden', segHTML('rounds', [[5, '5'], [10, '10'], [20, '20']], o.rounds))}${optRow('Nächste Station', segHTML('auto', [['false', 'Antippen'], ['true', 'Automatisch']], String(o.auto)))}
+      ${o.auto ? optRow('Sekunden pro Station', `<input type="number" class="sec-in" data-opt="autoSec" min="2" max="60" value="${o.autoSec || 8}" inputmode="numeric" />`) : ''}</div>`;
   },
-  start() { Object.assign(S, { phase: 'clue', pool: shuffle(CAREERS.map((_, i) => i)).slice(0, S.opt.rounds), k: 0, step: 1, score: S.names.map(() => 0), solved: null }); },
+  start() {
+    Object.assign(S, { phase: 'clue', pool: shuffle(CAREERS.map((_, i) => i)).slice(0, S.opt.rounds), k: 0, step: 1, score: S.names.map(() => 0), solved: null });
+    // Wappen dieser Spieler jetzt (mit Netz) laden – der Service Worker legt sie ab, damit sie auch ohne Internet da sind
+    if (navigator.onLine) for (const club of new Set(S.pool.flatMap((i) => CAREERS[i].stints.map((st) => st.club)))) { const u = crestUrl(club); if (u && u.startsWith('/')) fetch(u).catch(() => {}); }
+  },
   view() {
     const c = CAREERS[S.pool[S.k]];
     const total = c.stints.length;
-    const list = c.stints.slice(0, S.phase === 'clue' ? S.step : total).map((st) => `<li${st.loan ? ' class="loan"' : ''}><span>${esc(st.years || '')}</span><b>${esc(st.club)}</b>${st.loan ? '<small>Leihe</small>' : ''}</li>`).join('');
+    const shown = S.phase === 'clue' ? S.step : total;
+    const list = c.stints.map((st, i) => (i < shown
+      ? `<li class="cr-st${st.loan ? ' loan' : ''}${i === shown - 1 && S.phase === 'clue' ? ' new' : ''}">${careerCrest(st.club)}<span class="cr-club">${S.opt.crestOnly && S.phase === 'clue' ? '' : `<b>${esc(st.club)}</b>`}<span>${esc(st.years || '')}${st.loan ? ' · Leihe' : ''}</span></span></li>`
+      : S.phase === 'clue' ? `<li class="cr-st hidden-st"><span class="cr-q">?</span><span class="cr-club"><b>Station ${i + 1}</b></span></li>` : '')).join('');
     const board = `<div class="off-score">${S.names.map((n, i) => `<span style="--c:${colorFor(i)}"><b>${esc(n)}</b><i>${S.score[i]}</i></span>`).join('')}</div>`;
     if (S.phase === 'clue') {
-      return paint(`${head(`Spieler ${S.k + 1} von ${S.pool.length}`, `${esc(c.pos)} · Station ${S.step} von ${total}`)}${board}<ol class="off-career">${list}</ol>
+      return paint(`${head(`Spieler ${S.k + 1} von ${S.pool.length}`, `${esc(c.pos)} · Station ${S.step} von ${total} · ${careerPts(c)} ${careerPts(c) === 1 ? 'Punkt' : 'Punkte'}`)}${board}
+        ${S.opt.auto && S.step < total ? `<div class="cr-tick" style="--sec:${S.opt.autoSec || 8}s"><i></i></div>` : ''}<ol class="off-career cr-pitch">${list}</ol>
         <div class="off-judge">${S.step < total ? btn('more', 'Nächste Station', 'ghost') : ''}${btn('guess', `${glyph('check')}Erraten!`, 'ok')}</div>
         <div class="toolbar" style="justify-content:center">${btn('reveal', 'Auflösen (niemand weiß es)', 'ghost small')}</div>`, `clue-${S.k}`);
     }
     if (S.phase === 'solved') {
-      return paint(`${head(esc(c.name), `${esc(c.pos)} · ${esc(c.nation)}`)}${board}${S.solved != null ? `<div class="card center off-big win"><small>Erraten von</small><b>${esc(S.names[S.solved])}</b><p class="muted">+${S.gain} Punkte</p></div>` : ''}<ol class="off-career">${list}</ol>
+      return paint(`${head(esc(c.name), `${esc(c.pos)} · ${esc(c.nation)}`)}${board}${S.solved != null ? `<div class="card center off-big win"><small>Erraten von</small><b>${esc(S.names[S.solved])}</b><p class="muted">+${S.gain} Punkte</p></div>` : ''}<ol class="off-career cr-pitch">${list}</ol>
         ${btn('nextc', S.k + 1 < S.pool.length ? 'Nächster Spieler' : 'Zum Ergebnis', 'big')}`, `solved-${S.k}`);
     }
     if (S.phase === 'end') {
@@ -407,7 +417,7 @@ const ENG_CAREER = {
     if (a === 'guess') {
       appDialog({ title: 'Wer hat ihn erraten?', actions: [...S.names.map((n, i) => ({ id: i, label: n, kind: 'ghost' })), { id: null, label: 'Abbrechen', kind: 'ghost' }] }).then((i) => {
         if (i == null) return;
-        S.solved = i; S.gain = Math.max(1, c.stints.length - S.step + 1); S.score[i] += S.gain; S.phase = 'solved';
+        S.solved = i; S.gain = careerPts(c); S.score[i] += S.gain; S.phase = 'solved';
         sfx('right'); save(); render(); setTimeout(() => celebrate(document.querySelector('.off-big')), 60);
       });
       return;
@@ -419,11 +429,17 @@ let careerTimer = 0;
 setInterval(() => {
   if (!S || S.mode !== 'career' || S.phase !== 'clue' || !S.opt.auto || document.querySelector('.app-dialog-bg')) { careerTimer = 0; return; }
   careerTimer += 1;
-  if (careerTimer >= 8) { careerTimer = 0; const c = CAREERS[S.pool[S.k]]; if (S.step < c.stints.length) { S.step++; sfx('flip'); save(); render(); } }
+  if (careerTimer >= (S.opt.autoSec || 8)) { careerTimer = 0; const c = CAREERS[S.pool[S.k]]; if (S.step < c.stints.length) { S.step++; sfx('flip'); save(); render(); } }
 }, 1000);
 
+// Wappen: dieselben wie online (zentral auf dem Server, eigene Uploads aus diesem Gerät)
+const crestImgs = store.get('career-crest-img', {});
+const crestUrl = (club) => crestImgs[club] || S.opt.crests?.[club] || '';
+const careerCrest = (club) => (typeof crestHTML === 'function' && typeof clubStyle === 'function' ? crestHTML({ ...clubStyle(club), img: crestUrl(club) }, { size: 40 }) : '');
+const careerPts = (c) => (S.opt.scoring === 'one' ? 1 : Math.max(1, c.stints.length - S.step + 1));
+
 // ======================= QUIZ-DUELL =======================
-const DUEL_COLORS = [['Blau', '#3B82F6'], ['Rot', '#EF4444'], ['Grün', '#22C55E'], ['Gelb', '#EAB308']];
+const DUEL_COLORS = [['Blau', '#3B82F6'], ['Rot', '#EF4444'], ['Grün', '#22C55E'], ['Gelb', '#EAB308'], ['Lila', '#A855F7'], ['Orange', '#F97316'], ['Türkis', '#14B8A6'], ['Pink', '#EC4899']];
 const duelCats = () => (typeof OFFLINE_DUEL !== 'undefined' ? OFFLINE_DUEL : []);
 function duelTeamsHTML() {
   const t = S.opt.teams;
@@ -431,21 +447,31 @@ function duelTeamsHTML() {
     <div class="off-teams">${t.map((name, i) => `<label class="off-team" style="--c:${DUEL_COLORS[i][1]}"><span class="sw"></span><input type="text" data-team="${i}" maxlength="24" value="${esc(name)}" /></label>`).join('')}</div>`;
 }
 const ENG_DUEL = {
-  defaults: () => ({ teams: ['Team Blau', 'Team Rot'] }),
+  defaults: () => ({ teams: ['Team Blau', 'Team Rot'], teamMode: 'teams', rounds: null, pen: null }),
   check() { return duelCats().length >= 5 ? '' : 'Die Quiz-Inhalte sind noch nicht geladen – einmal online öffnen.'; },
+  // Dieselben Einstellungen wie online: Teams oder jeder für sich, Runden mit eigenen Punktwerten, gewählte Kategorien, Minuspunkte
   start() {
-    S.names = S.opt.teams.slice();
-    const cats = shuffle(duelCats()).slice(0, 5);
-    S.board = cats.map((c) => {
-      const used = new Set();
-      return { name: c.name, color: c.color, cells: [1, 2, 3, 4, 5].map((lvl) => {
-        let q = shuffle(c.qs.filter((x) => x.l === lvl && !used.has(x.q)))[0] || shuffle(c.qs.filter((x) => !used.has(x.q)))[0];
-        used.add(q.q);
-        return { q: q.q, a: q.a, x: q.x, v: lvl * 100, by: -1, done: false };
-      }) };
-    });
+    if (!S.players) S.players = S.names.slice();
+    S.names = S.opt.teamMode === 'solo' && S.players.length >= 2 ? S.players.slice(0, 8) : S.opt.teams.slice();
+    S.rIdx = 0; S.usedQ = [];
+    ENG_DUEL.board();
     Object.assign(S, { phase: 'board', turn: 0, scores: S.names.map(() => 0), cur: null, showA: false, wrongOnce: false });
   },
+  rounds: () => (Array.isArray(S.opt.rounds) && S.opt.rounds.length ? S.opt.rounds : [{ values: [100, 200, 300, 400, 500], cats: [] }]),
+  board() {
+    const R = ENG_DUEL.rounds()[S.rIdx];
+    const all = duelCats();
+    const chosen = (R.cats || []).map((id) => all.find((c) => c.id === id)).filter(Boolean);
+    const cats = [...chosen, ...shuffle(all.filter((c) => !chosen.includes(c)))].slice(0, 5);
+    const used = new Set(S.usedQ);
+    S.board = cats.map((c) => ({ name: c.name, color: c.color, cells: [1, 2, 3, 4, 5].map((lvl, r) => {
+      const q = shuffle(c.qs.filter((x) => x.l === lvl && !used.has(x.q)))[0] || shuffle(c.qs.filter((x) => !used.has(x.q)))[0] || c.qs[0];
+      used.add(q.q);
+      return { q: q.q, a: q.a, x: q.x, v: R.values?.[r] || lvl * 100, by: -1, done: false };
+    }) }));
+    S.usedQ = [...used];
+  },
+  penalty(v) { const p = S.opt.pen; if (!p || !p.on) return 0; return p.kind === 'half' ? Math.round(v / 2) : p.kind === 'full' ? v : Math.max(0, +p.amount || 0); },
   view() {
     const scores = `<div class="off-score">${S.names.map((n, i) => `<span class="${i === S.turn ? 'turn' : ''}" style="--c:${DUEL_COLORS[i][1]}"><b>${esc(n)}</b><i>${S.scores[i]}</i></span>`).join('')}</div>`;
     if (S.phase === 'board') {
@@ -461,6 +487,9 @@ const ENG_DUEL = {
         ${steal ? `<div class="sec-label center">Falsch! Wer klaut?</div><div class="off-votes">${S.names.map((n, i) => (i === S.turn ? '' : `<button type="button" class="vote-btn" data-act="steal" data-i="${i}" style="--c:${DUEL_COLORS[i][1]}">${esc(n)} richtig</button>`)).join('')}<button type="button" class="vote-btn" data-act="steal" data-i="-1">Niemand</button></div>`
         : `<div class="off-turn" style="--c:${DUEL_COLORS[S.turn][1]}"><b>${esc(S.names[S.turn])}</b> antwortet</div><div class="off-judge">${btn('dwrong', `${glyph('x')}Falsch`, 'danger')}${btn('dright', `${glyph('check')}Richtig`, 'ok')}</div>`}`, `q-${S.cur.c}-${S.cur.r}`);
     }
+    if (S.phase === 'roundEnd') {
+      return paint(`${head(`Runde ${S.rIdx + 1} geschafft`)}${scores}${btn('nextround', `Runde ${S.rIdx + 2} starten`, 'big')}`, `re-${S.rIdx}`);
+    }
     if (S.phase === 'end') {
       const order = S.names.map((_, i) => i).sort((a, b) => S.scores[b] - S.scores[a]);
       return paint(`${head('Endstand')}<div class="card center off-big win" style="--c:${DUEL_COLORS[order[0]][1]}"><small>Gewinner</small><b>${esc(S.names[order[0]])}</b><p class="muted">${S.scores[order[0]]} Punkte</p></div>
@@ -473,14 +502,16 @@ const ENG_DUEL = {
     if (winner >= 0) S.scores[winner] += x.v;
     S.turn = (S.turn + 1) % S.names.length;
     S.cur = null; S.wrongOnce = false; S.showA = false;
-    S.phase = S.board.every((c) => c.cells.every((y) => y.done)) ? 'end' : 'board';
+    const full = S.board.every((c) => c.cells.every((y) => y.done));
+    S.phase = !full ? 'board' : S.rIdx + 1 < ENG_DUEL.rounds().length ? 'roundEnd' : 'end';
     if (S.phase === 'end') { sfx('win', 0.4); setTimeout(() => celebrate(document.querySelector('.off-big')), 80); }
   },
   act(a, b) {
     if (a === 'cell') { S.cur = { c: +b.dataset.c, r: +b.dataset.r }; S.phase = 'q'; S.showA = false; S.wrongOnce = false; sfx('pick'); }
     if (a === 'sol') { S.showA = !S.showA; return; }
     if (a === 'dright') { sfx('right'); toast('Richtig!'); ENG_DUEL.finish(S.turn); }
-    if (a === 'dwrong') { sfx('wrong'); S.wrongOnce = true; if (S.names.length < 2) ENG_DUEL.finish(-1); }
+    if (a === 'dwrong') { sfx('wrong'); if (!S.wrongOnce) S.scores[S.turn] -= ENG_DUEL.penalty(S.board[S.cur.c].cells[S.cur.r].v); S.wrongOnce = true; if (S.names.length < 2) ENG_DUEL.finish(-1); }
+    if (a === 'nextround') { S.rIdx++; ENG_DUEL.board(); S.phase = 'board'; sfx('start'); }
     if (a === 'steal') { const i = +b.dataset.i; if (i >= 0) { sfx('steal'); toast('Geklaut!'); } else sfx('timeup'); ENG_DUEL.finish(i); }
   },
 };
@@ -503,67 +534,94 @@ function bombTask() {
 const ENG_BOMB = {
   defaults: () => ({ rounds: 5, pass: true, types: [], themes: [], plan: [] }),
   setupHTML() { return `<div class="card">${optRow('Ablauf', segHTML('pass', [['true', 'Mit Weitergeben'], ['false', 'Ohne Weitergeben']], String(S.opt.pass !== false)))}${optRow('Runden', segHTML('rounds', [[3, '3'], [5, '5'], [10, '10']], S.opt.rounds))}<p class="hint" style="margin:8px 0 0">Die Reihenfolge der Namen ist die Sitzordnung im Uhrzeigersinn.</p></div>`; },
-  start() { Object.assign(S, { round: 0, strikes: S.names.map(() => 0), start: Math.floor(Math.random() * S.names.length) }); ENG_BOMB.round(); },
+  start() { Object.assign(S, { round: 0, strikes: S.names.map(() => 0), start: Math.floor(Math.random() * S.names.length), hist: [] }); ENG_BOMB.round(); },
   round() {
     S.round++;
     const dur = rnd(20, 55) * 1000;
-    Object.assign(S, { phase: 'ready', holder: (S.start + S.round - 1) % S.names.length, task: bombTask(), dur, ends: 0, hit: null });
+    Object.assign(S, { phase: 'ready', holder: (S.start + S.round - 1) % S.names.length, task: bombTask(), dur, ends: 0, hit: null, heat: 0 });
+  },
+  // Gleiche Darstellung wie Kaboom mit dem Server: runder Tisch, Pixel-Bombe wandert, Explosion
+  fake() {
+    const pass = S.opt.pass !== false;
+    const loser = S.phase === 'boom' ? (pass ? S.holder : S.hit) : null;
+    return { options: S.names, bomb: {
+      seats: S.names.map((_, i) => ({ n: i, out: false, on: true, losses: S.strikes[i] })),
+      holder: pass ? S.holder : null, stage: S.phase === 'live' ? 'live' : S.phase === 'boom' ? 'boom' : 'ready', loser,
+      task: { kind: S.task.chain ? 'chain' : 'topic', title: S.task.t, theme: S.task.s }, chain: [], history: [], heat: S.heat || 0,
+    } };
   },
   view() {
     const pass = S.opt.pass !== false;
-    const seats = `<div class="off-seats">${S.names.map((n, i) => `<span class="${pass && i === S.holder && S.phase !== 'end' ? 'hold' : ''}${S.hit === i ? ' hit' : ''}" style="--c:${colorFor(i)}"><b>${esc(n)}</b>${S.strikes[i] ? `<i>${'✹'.repeat(S.strikes[i])}</i>` : ''}</span>`).join('')}</div>`;
-    const bar = `<div class="off-round"><span>Runde ${S.round}/${S.opt.rounds}</span><span>${pass ? 'Mit Weitergeben' : 'Ohne Weitergeben'}</span></div>`;
-    if (S.phase === 'ready') {
-      return paint(`${bar}<div class="card off-task"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
-        <div class="off-bomb idle">${typeof boBombHTML === 'function' ? boBombHTML(0, { lit: false, big: true }) : '<img src="/logos/bomb.svg" alt="" />'}</div>
-        <p class="center muted">${esc(S.names[S.holder])} beginnt.</p>${btn('light', 'Zünden', 'big')}${seats}`, `ready-${S.round}`);
-    }
-    if (S.phase === 'live') {
-      return paint(`${bar}<div class="card off-task small"><small>${esc(S.task.s)}</small><b>${esc(S.task.t)}</b></div>
-        <div class="off-bomb" id="offBomb">${typeof boBombHTML === 'function' ? boBombHTML(0, { lit: true, big: true }) : '<img src="/logos/bomb.svg" alt="" />'}</div>
-        ${pass ? `<div class="off-holder" style="--c:${colorFor(S.holder)}"><small>Bombe hat</small><b>${esc(S.names[S.holder])}</b></div>
-        <button type="button" class="big off-pass" data-act="pass">Weiter ➜ ${esc(S.names[(S.holder + 1) % S.names.length])}</button>` : '<p class="center muted">Reihum antworten – das Handy bleibt liegen.</p>'}${seats}`, `live-${S.round}`);
-    }
-    if (S.phase === 'boom') {
-      if (!pass && S.hit == null) {
-        return paint(`<div class="off-boom"><b>BOOM!</b><span>Wen hat’s erwischt?</span></div>
-          <div class="off-votes">${S.names.map((n, i) => `<button type="button" class="vote-btn" data-act="hit" data-i="${i}" style="--c:${colorFor(i)}">${esc(n)}</button>`).join('')}</div>`, `boomask-${S.round}`);
-      }
-      const who = pass ? S.holder : S.hit;
-      return paint(`<div class="off-boom"><b>BOOM!</b><span>${esc(S.names[who])}</span></div>${seats}
-        ${btn('nextr', S.round < S.opt.rounds ? 'Nächste Runde' : 'Zum Ergebnis', 'big')}`, `boom-${S.round}`);
-    }
     if (S.phase === 'end') {
       const min = Math.min(...S.strikes);
       const win = S.names.filter((_, i) => S.strikes[i] === min);
       return paint(`${head('Endstand')}<div class="card center off-big win"><small>${win.length > 1 ? 'Gewinner (gleichauf)' : 'Gewinner'}</small><b>${win.map(esc).join(' & ')}</b><p class="muted">${min}× explodiert</p></div>
-        <div class="card">${S.names.map((n, i) => [n, S.strikes[i]]).sort((a, b) => a[1] - b[1]).map(([n, k]) => `<div class="off-hist"><span>${esc(n)}</span><b>${k}× BOOM</b></div>`).join('')}</div>${endButtons()}`, 'end');
+        <div class="scoreboard"><div class="sec-label">Explosionen</div>${boRankHTML(Object.assign(ENG_BOMB.fake(), {}))}</div>${endButtons()}`, 'end');
     }
+    let root = $('offBo');
+    if (!root) {
+      paint(`<div class="bo-game off-bo" id="offBo"><div class="bo-top"><span class="bo-round" id="offBoRound"></span></div>
+        <div class="bo-grid"><div class="bo-tablewrap" id="offTable"></div><div class="bo-side" id="offSide"></div></div></div>`, 'bomb');
+      root = $('offBo');
+    }
+    document.body.classList.add('bo-local');
+    $('offBoRound').innerHTML = `Runde ${S.round}<small>/${S.opt.rounds}</small>`;
+    const f = ENG_BOMB.fake();
+    boTableMount($('offTable'), f);
+    const key = `${S.phase}|${S.round}|${S.holder}|${S.hit}`;
+    const side = $('offSide');
+    if (side.dataset.k === key) return;
+    side.dataset.k = key;
+    const task = `<div class="bo-task topic"><div class="bo-task-head"><span class="bo-theme">${esc(S.task.s || '')}</span></div><div class="bo-task-row"><div class="bo-task-title">${esc(S.task.t)}</div></div></div>`;
+    let h = '';
+    if (S.phase === 'ready') {
+      h = `<div class="bo-ready"><div class="bo-ready-n">Runde ${S.round}</div><p>${pass ? `${esc(S.names[S.holder])} beginnt. Die Aufgabe erscheint, sobald die Bombe brennt.` : 'Legt das Handy in die Mitte. Die Aufgabe erscheint, sobald die Bombe brennt.'}</p>
+        <button class="bo-go" data-act="light">Bombe zünden</button></div>`;
+    } else if (S.phase === 'live') {
+      const nx = (S.holder + 1) % S.names.length;
+      h = `${task}${pass ? `<div class="bo-holder" style="--pc:${colorFor(S.holder)}"><span class="av">${esc(boInitials(S.names[S.holder]))}</span><div><b>${esc(S.names[S.holder])}</b><span>hat die Bombe</span></div></div>
+        <button class="bo-pass" data-act="pass"><span>WEITER</span><small>an ${esc(S.names[nx])}</small></button>`
+        : `<div class="bo-holder mid"><span class="av">${BO_BOMB_SVG}</span><div><b>Handy in die Mitte</b><span>Reihum antworten – wer zögert, hat Pech.</span></div></div>`}`;
+    } else if (S.phase === 'boom') {
+      if (!pass && S.hit == null) {
+        h = `<div class="bo-result"><div class="bo-result-boom">BOOM!</div><div class="bo-result-who">Wen hat's erwischt?</div></div>
+          <div class="bo-hit">${S.names.map((n, i) => `<button type="button" class="bo-hitbtn" data-act="hit" data-i="${i}" style="--pc:${colorFor(i)}"><span class="av">${esc(boInitials(n))}</span>${esc(n)}</button>`).join('')}</div>`;
+      } else {
+        const who = pass ? S.holder : S.hit;
+        h = `<div class="bo-result"><div class="bo-result-boom">BOOM!</div><div class="bo-result-who" style="--pc:${colorFor(who)}">${esc(S.names[who])} hat die Bombe!</div>
+          <div class="bo-result-task">Aufgabe: ${esc(S.task.t)}</div></div>${boRankHTML(f)}
+          <button class="bo-go" data-act="nextr">${S.round < S.opt.rounds ? 'Nächste Runde' : 'Zum Ergebnis'}</button>`;
+      }
+    }
+    side.innerHTML = h;
+    side.className = `bo-side st-${f.bomb.stage}`;
   },
   act(a, b) {
-    if (a === 'light') { S.phase = 'live'; S.ends = Date.now() + S.dur; sfx('ignite'); buzz(30); }
-    if (a === 'pass') { S.holder = (S.holder + 1) % S.names.length; sfx('pass'); buzz(15); }
+    if (a === 'light') { S.phase = 'live'; S.ends = Date.now() + S.dur; bsnd('start'); buzz(30); }
+    if (a === 'pass') { S.holder = (S.holder + 1) % S.names.length; bsnd('pass'); buzz(15); }
     if (a === 'hit') { S.hit = +b.dataset.i; S.strikes[S.hit]++; sfx('tap'); }
     if (a === 'nextr') { if (S.round < S.opt.rounds) ENG_BOMB.round(); else { S.phase = 'end'; sfx('win'); setTimeout(() => celebrate(document.querySelector('.off-big')), 60); } }
   },
 };
+const bsnd = (k) => { try { if (typeof boSfx !== 'undefined') boSfx.play(k); else sfx(k === 'start' ? 'ignite' : k); } catch {} };
 // Geheimer Zünder: läuft im Hintergrund, Zischen wird schneller, Zeit wird nie angezeigt
 let bombTick = 0;
 function bombLoop(on) {
   clearInterval(bombTick);
-  if (!on) { try { arenaSfx.fuse(false); } catch {} return; }
+  if (!on) { try { if (typeof boSfx !== 'undefined') boSfx.fuse(false, 0); else arenaSfx.fuse(false); } catch {} return; }
   bombTick = setInterval(() => {
     if (!S || S.mode !== 'bomb' || S.phase !== 'live') { bombLoop(false); return; }
     const left = S.ends - Date.now();
-    const heat = Math.min(1, Math.max(0, 1 - left / S.dur));
-    try { arenaSfx.fuse(true, heat); } catch {}
-    const el = $('offBomb');
-    if (el) { el.style.setProperty('--heat', heat.toFixed(2)); const bb = el.querySelector('.bo-bomb'); if (bb) bb.className = `bo-bomb lit big${heat > 0.33 ? ` heat-${heat > 0.8 ? 3 : heat > 0.6 ? 2 : 1}` : ''}`; }
+    const f = Math.min(1, Math.max(0, 1 - left / S.dur));
+    const heat = f > 0.86 ? 3 : f > 0.7 ? 2 : f > 0.48 ? 1 : 0;
+    try { if (typeof boSfx !== 'undefined') boSfx.fuse(true, heat); else arenaSfx.fuse(true, f); } catch {}
+    if (heat !== S.heat) { S.heat = heat; const t = document.querySelector('#offTable .bo-table'); if (t) t.dataset.heat = heat; for (const x of document.querySelectorAll('#offBo .bo-bomb')) x.className = x.className.replace(/heat-\d/, `heat-${heat}`); }
     if (left <= 0) {
       bombLoop(false);
-      if (S.opt.pass !== false) S.strikes[S.holder]++; S.phase = 'boom'; save();
-      sfx('boom'); buzz([200, 80, 300]);
-      document.body.classList.add('off-shake'); setTimeout(() => document.body.classList.remove('off-shake'), 600);
+      if (S.opt.pass !== false) S.strikes[S.holder]++;
+      S.phase = 'boom'; save();
+      bsnd('boom'); buzz([200, 80, 300]);
+      boExplode(S.opt.pass !== false ? S.names[S.holder] : '');
       render();
     }
   }, 200);
@@ -583,6 +641,7 @@ APP.addEventListener('input', (e) => {
   const t = e.target;
   if (t.dataset.team != null && S) { S.opt.teams[+t.dataset.team] = t.value; save(); }
   if (t.id === 'offOwn' && S) { S.opt.own = t.value; save(); }
+  if (t.dataset.opt && S) { S.opt[t.dataset.opt] = Math.max(2, Math.min(60, +t.value || 8)); save(); }
 });
 APP.addEventListener('click', async (e) => {
   const seg = e.target.closest('[data-seg] [data-v]');
@@ -596,7 +655,7 @@ APP.addEventListener('click', async (e) => {
   if (!b) return;
   const a = b.dataset.act;
   if (a === 'pick') { sfx('select'); newGame(b.dataset.m); return; }
-  if (a === 'hub') { if (S && !['setup', 'end'].includes(S.phase) && !(await appConfirm('Laufendes Spiel beenden?'))) return; S = null; save(); render(); return; }
+  if (a === 'hub') { if (S && !['setup', 'end'].includes(S.phase) && !(await appConfirm('Laufendes Spiel beenden?'))) return; if (S?.handoff) return backToApp(S.back === 'party' ? 'party' : 'home'); S = null; save(); render(); return; }
   if (!S) return;
   const G = ENGINES[S.mode];
   if (a === 'variant') { const v = b.dataset.v; sfx('tap'); newGame(v === 'said' ? 'said' : 'vote', v === 'said' ? null : { src: v === 'open' ? 'own' : 'cats' }); return; }
@@ -607,13 +666,14 @@ APP.addEventListener('click', async (e) => {
   if (a === 'level') return toggle('levels', b.dataset.id);
   if (a === 'start') {
     const min = OFF_GAMES[S.mode].min;
-    if (S.mode === 'duel') { S.opt.teams = S.opt.teams.map((t, i) => t.trim() || `Team ${DUEL_COLORS[i][0]}`); }
+    if (S.mode === 'duel') { S.opt.teams = S.opt.teams.map((t, i) => t.trim() || `Team ${DUEL_COLORS[i][0]}`); S.players = S.names.slice(); }
     else if (S.names.length < min) { $('offErr').textContent = `Bitte mindestens ${min} Namen eintragen.`; sfx('error'); return; }
     const err = G.check ? G.check() : '';
     if (err) { $('offErr').textContent = err; sfx('error'); return; }
     G.start(); sfx('start'); save(); render(); return;
   }
   if (a === 'replay') { G.start(); sfx('start'); save(); render(); return; }
+  if (a === 'setup' && S.handoff) return backToApp('setup');
   if (a === 'setup') { S.phase = 'setup'; if (S.mode === 'duel') S.names = savedNames(); save(); render(); return; }
   if (a === 'card') { G.card(+b.dataset.i); return; }
   G.act(a, b);
@@ -626,16 +686,25 @@ $('offClose').onclick = async () => {
     const a = await appDialog({ title: 'Spiel wirklich beenden?', actions: [{ id: null, label: 'Weiter spielen', kind: 'ghost' }, { id: 'end', label: 'Spiel beenden', kind: 'danger' }] });
     if (a !== 'end') return;
   }
-  S.phase = 'setup'; bombLoop(false); save(); render();
+  bombLoop(false);
+  if (S.handoff) return backToApp(S.back);
+  S.phase = 'setup'; save(); render();
 };
 $('offMenu').onclick = async () => {
   const pick2 = await appDialog({ title: 'Menü', actions: [
     ...(S && S.phase !== 'setup' ? [{ id: 'end', label: 'Spiel beenden', kind: 'ghost' }] : []),
-    { id: 'hub', label: 'Offline-Spiele', kind: 'ghost' }, { id: 'online', label: 'Online spielen (mehrere Handys)', kind: 'ghost' }, { id: null, label: 'Schließen', kind: 'primary' }] });
+    { id: 'online', label: 'Zur Startseite', kind: 'ghost' }, { id: null, label: 'Schließen', kind: 'primary' }] });
   if (pick2 === 'end' && (await appConfirm('Spiel wirklich beenden?'))) { S.phase = 'setup'; save(); render(); }
   if (pick2 === 'hub') { S = null; save(); render(); }
-  if (pick2 === 'online') location.href = '/';
+  if (pick2 === 'online') { if (S && S.phase !== 'end' && S.phase !== 'setup' && !(await appConfirm('Spiel verlassen?'))) return; S = null; save(); location.href = '/'; }
 };
+
+// Aus der gemeinsamen Einrichtung gekommen? Dann führen „Einstellungen“/„Anderes Spiel“/X dorthin zurück.
+function backToApp(where) {
+  const src = S?.src || '';
+  S = null; save();
+  location.href = where === 'party' ? '/?view=party' : where === 'home' ? '/' : `/?view=setup&m=${src}`;
+}
 
 // ---------- Start ----------
 // ?m=duel öffnet direkt die Einrichtung dieses Spiels (aus der Startseite „Offline auf einem Gerät“)
@@ -646,9 +715,13 @@ $('offMenu').onclick = async () => {
   const h = q.get('handoff') ? store.get('votum-offline-handoff', null) : null;
   store.del('votum-offline-handoff');
   if (m && h) {
-    // Aus der normalen Einrichtung: Einstellungen übernehmen, Offline-Lobby zeigen
-    S = { mode: m, phase: 'setup', handoff: true, names: h.names?.length ? h.names.slice(0, 20) : savedNames(), opt: Object.assign({}, ENGINES[m].defaults(), h.opt || {}) };
+    // Aus der gemeinsamen Einrichtung: dieselben Einstellungen + Spieler, Spiel startet sofort (keine zweite Einrichtung)
+    S = { mode: m, phase: 'setup', handoff: true, back: h.back || 'setup', src: h.mode, names: h.names?.length ? h.names.slice(0, 20) : savedNames(), opt: Object.assign({}, ENGINES[m].defaults(), h.opt || {}) };
+    const G = ENGINES[m];
+    const err = S.names.length < OFF_GAMES[m].min && m !== 'duel' ? `Bitte mindestens ${OFF_GAMES[m].min} Spieler eintragen.` : G.check ? G.check() : '';
+    if (h.go && !err) { G.start(); sfx('start'); }
     save(); render();
+    if (err) setTimeout(() => { const e = $('offErr'); if (e) e.textContent = err; }, 30);
   } else if (m && !(S && S.mode === m && S.phase !== 'setup')) newGame(m, m === 'vote' ? { src: own ? 'own' : 'cats' } : null);
   else render();
   history.replaceState(null, '', '/offline.html');

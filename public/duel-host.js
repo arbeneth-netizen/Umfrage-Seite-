@@ -323,7 +323,7 @@ function duModHTML(s) {
     case 'board': {
       const turn = duTeam(s, d.turn);
       const teams = d.teams.map((t, i) => [t, i]).filter(([t]) => d.teamMode === 'solo' || t.members.length);
-      return `${head(turn, 'Wählt ein Feld')}
+      return `${head(turn, s.local ? 'Feld auf dem Brett antippen' : 'Wählt ein Feld')}
         <div class="du-turn-pick" aria-label="Zug vergeben">${teams.map(([t, i]) => `<button type="button" class="du-tp${i === d.turn ? ' on' : ''}" data-act="turn" data-team="${i}" style="--tc:${t.color}">${esc(t.name)}</button>`).join('')}</div>
         ${tools(['<button class="ghost small" data-act="skip">Nächstes Team</button>', '<button class="ghost small" data-act="endround">Runde beenden</button>'])}`;
     }
@@ -347,6 +347,11 @@ function duModHTML(s) {
     case 'stealReady':
     case 'steal': {
       const el = c.eligible || [];
+      // Auf einem Gerät: wer zuerst ruft/klopft, wird hier angetippt
+      if (s.local && d.stage === 'steal') return `<div class="du-buzzwait"><span class="small">Wer klaut? Wer zuerst ruft, wird angetippt.</span></div>
+        <div class="du-buzzas">${el.map((i) => `<button class="du-buzzbtn" data-act="buzzas" data-team="${i}" style="--tc:${duTeam(s, i).color}">${glyph('bolt')}${esc(duTeam(s, i).name)}</button>`).join('')}</div>
+        <button class="du-act stop" data-act="stealend">Keine Antwort</button>
+        ${tools([undo])}`;
       return `<div class="du-buzzwait">
           <span class="small">Warten auf Buzzer</span>
           <div class="bp-teams">${el.map((i) => `<span class="bp-team" style="--tc:${duTeam(s, i).color}"><i></i>${esc(duTeam(s, i).name)}</span>`).join('')}</div>
@@ -411,6 +416,7 @@ function duGameClick(e) {
     case 'close': send('host:duelClose', { seq }, duErr); break;
     case 'stealstart': b.disabled = true; send('host:duelSteal', { action: 'start', seq }, duErr); break;
     case 'stealend': b.disabled = true; send('host:duelSteal', { action: 'end', seq }, duErr); break;
+    case 'buzzas': for (const x of document.querySelectorAll('[data-act="buzzas"]')) x.disabled = true; send('host:duelBuzzAs', { team: +b.dataset.team }, duErr); break;
     case 'next': send('host:next', { from: 'duel' }, duErr); break;
     case 'skip': send('host:duelSkip', {}, duErr); break;
     case 'turn': send('host:duelSkip', { team: +b.dataset.team }, duErr); break;

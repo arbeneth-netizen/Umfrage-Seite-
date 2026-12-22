@@ -370,7 +370,9 @@ let wantRename = false;
 let mine = [];
 
 function join() {
-  socket.emit('player:join', { code, pid }, (res) => {
+  socket.timeout(9000).emit('player:join', { code, pid }, (to, res) => {
+    joinBusy(false);
+    if (to) res = { error: 'Keine Antwort vom Server – bitte nochmal versuchen.' };
     if (res.error) {
       if (partyCode && party) { code = ''; history.replaceState(null, '', `?p=${partyCode}`); partyRender(); return; }
       $('vGame').classList.add('hidden');
@@ -383,12 +385,18 @@ function join() {
     render(res.state);
   });
 }
+function joinBusy(on) { const b = $('joinForm').querySelector('button[type=submit]'); b.disabled = on; b.textContent = on ? 'Prüfe Code …' : 'Beitreten'; }
 $('joinForm').onsubmit = (e) => {
   e.preventDefault();
-  const c = $('codeInput').value.trim().toUpperCase();
+  $('joinErr').textContent = '';
+  const c = $('codeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length !== 4 && c.length !== 5) { $('joinErr').textContent = 'Der Code hat 4 Zeichen (Spiel) oder 5 Zeichen (Party).'; return; }
+  if (!socket.connected) { socket.connect(); $('joinErr').textContent = 'Verbinde … gleich nochmal tippen, falls nichts passiert.'; }
+  joinBusy(true);
+  setTimeout(() => joinBusy(false), 9500);
   if (c.length === 5) { code = ''; partyOpen(c); return; }
   code = c;
-  if (code) join();
+  join();
 };
 
 // Verbindung: bei Abbruch automatisch neu verbinden – Name und Spielstand hängen an der Geräte-ID
@@ -436,7 +444,9 @@ function partyOpen(c) {
 function partyConnect() {
   const sv = partySaved();
   if (sv?.name) partyJoin(sv.name, true);
-  else socket.emit('party:peek', { code: partyCode }, (res) => {
+  else socket.timeout(9000).emit('party:peek', { code: partyCode }, (to, res) => {
+    joinBusy(false);
+    if (to) res = { error: 'Keine Antwort vom Server – bitte nochmal versuchen.' };
     if (res?.error) { partyGone(res.error); return; }
     party = res.party; partyRender();
   });
@@ -458,8 +468,12 @@ $('ptAv').onclick = async () => {
 avatarFor = (n) => (party ? (party.members.find((m) => m.name === n)?.avatar || (party.host === n ? party.hostAvatar : null)) : null) || (n && me && n === me.name ? getPrefs().avatar : null);
 function partyJoin(name, silent) {
   $('ptJoinBtn').disabled = true;
-  socket.emit('party:join', { code: partyCode, pid, name, color: getPrefs().color, avatar: getPrefs().avatar || null }, (res) => {
+  $('ptJoinBtn').textContent = 'Trete bei …';
+  if (!socket.connected) socket.connect();
+  socket.timeout(9000).emit('party:join', { code: partyCode, pid, name, color: getPrefs().color, avatar: getPrefs().avatar || null }, (to, res) => {
     $('ptJoinBtn').disabled = false;
+    $('ptJoinBtn').textContent = partyRenaming ? 'Speichern' : 'Party beitreten';
+    if (to) res = { error: 'Keine Antwort vom Server – bitte nochmal tippen.' };
     if (res?.error) {
       if (!res.party && /gibt es nicht/.test(res.error)) return partyGone(res.error);
       partyMe = null; $('ptErr').textContent = res.error; partyRender(); return;
@@ -535,7 +549,7 @@ $('ptJoin').onsubmit = (e) => {
   e.preventDefault();
   $('ptErr').textContent = '';
   const n = $('ptNameIn').value.replace(/\s+/g, ' ').trim();
-  if (n.length < 2) { $('ptErr').textContent = 'Bitte gib deinen Namen ein.'; return; }
+  if (n.length < 2) { $('ptErr').textContent = n ? 'Der Name braucht mindestens 2 Zeichen.' : 'Bitte gib deinen Namen ein.'; return; }
   partyJoin(n, false);
 };
 $('ptNameIn').oninput = () => { $('ptJoinLabel').textContent = $('ptNameIn').value ? 'Beitreten als' : 'Wie heißt du?'; };

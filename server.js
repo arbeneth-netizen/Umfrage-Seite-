@@ -181,6 +181,7 @@ function publicState(room) {
     voteKey: room.voteKey,
     voted: votes ? votes.size : 0,
     party: room.party || null,
+    local: !!room.local,
   };
 
   if (room.mode === 'impostor') return impostorState(room, base);
@@ -425,7 +426,11 @@ io.on('connection', (socket) => {
     // Bei Spielen mit Selbst-Anmeldung kommen die Namen von den Spielern selbst
     const bo = mode === 'bomb' ? bomb.initBomb(payload) : null;
     // Bombenrunde mit einem Gerät: die Namen kommen vom Moderator
-    const options = bo?.variant === 'local' ? bo.names : SELF_NAMED.has(mode) ? [] : cleanList(payload?.options, 30, 40);
+    // Auf einem Gerät (Quiz-Duell): dieselbe Spiellogik, die Spieler sind fest eingetragen statt per Handy beigetreten
+    const local = mode === 'duel' && !!payload?.local;
+    const localNames = local ? [...new Set(cleanList(payload?.localNames, 30, 24))] : [];
+    if (local && localNames.length < 2) return ack?.({ error: 'Bitte mindestens 2 Spieler eintragen.' });
+    const options = bo?.variant === 'local' ? bo.names : local ? localNames : SELF_NAMED.has(mode) ? [] : cleanList(payload?.options, 30, 40);
     if (bo?.variant === 'local' && options.length < 2) return ack?.({ error: 'Bitte mindestens 2 Spieler eintragen.' });
     const questions = cleanList(payload?.questions, MAX_QUESTIONS, 200);
     const perRound = Math.min(4, Math.max(1, Number(payload?.perRound) || 2));
@@ -494,6 +499,12 @@ io.on('connection', (socket) => {
       touched: Date.now(),
     };
     room._openVote = () => openVote(room);
+    if (local) {
+      // Feste Plätze statt Handys: gelten als dauerhaft verbunden, Teams reihum verteilt
+      room.local = true;
+      localNames.forEach((_, i) => { const pid = `local:${i}`; room.claims.set(pid, i); room.conn.set(pid, 1); room.players.add(pid); });
+      if (du.teamMode === 'teams') localNames.forEach((_, i) => du.teamOf.set(i, i % du.teams.length));
+    }
     rooms.set(code, room);
     socket.join([code, code + ':host']);
     if (payload?.party) party.linkRoom(room, payload.party); // Spiel gehört zu einer Party → alle Handys springen hinein

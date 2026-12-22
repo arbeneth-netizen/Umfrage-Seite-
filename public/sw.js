@@ -1,11 +1,11 @@
 // Service Worker: macht Votum installierbar und offline spielbar.
 // Online wird immer zuerst das Netz gefragt (alles bleibt aktuell); ohne Netz kommt die abgelegte Kopie.
 // Live-Verbindungen (Socket.io), Schnittstellen und QR-Codes werden nie zwischengespeichert.
-const CACHE = 'votum-v3';
+const CACHE = 'votum-v4';
 const CORE = [
   '/', '/index.html', '/play.html', '/offline.html', '/manifest.webmanifest',
   '/style.css', '/arena.css', '/duel.css', '/bomb.css', '/offline.css',
-  '/common.js', '/arena-sound.js', '/offline.js', '/offline-data.js',
+  '/common.js', '/arena-sound.js', '/offline.js', '/offline-data.js', '/clubs.js', '/bomb-sound.js', '/bomb-ui.js',
   '/questions.js', '/questions-more.js', '/decks.js', '/decks-hints.js',
   '/quiz.js', '/quiz-more.js', '/quiz-more2.js', '/quiz-more3.js', '/quiz-more4.js', '/quiz-more5.js', '/quiz-school.js', '/quiz-sprache.js', '/quiz-final.js',
   '/careers.js', '/careers-more.js',

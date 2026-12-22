@@ -63,7 +63,7 @@ function initCareer(payload) {
     scoring: payload?.scoring === 'one' ? 'one' : 'clubs',
     // Automatischer Modus: das Gerät moderiert selbst (Vereine kommen per Timer, Antworten werden geprüft)
     auto: !!payload?.auto,
-    autoSec: [5, 8, 10].includes(Number(payload?.autoSec)) ? Number(payload.autoSec) : 8,
+    autoSec: Math.min(60, Math.max(2, Math.round(Number(payload?.autoSec)) || 8)),
     tick: null,        // { running, endsAt, remaining, total } – Zeitbasis liegt NUR auf dem Server
     autoT: null,       // Server-Timer: nächste Mannschaft
     answerT: null,     // Server-Timer: Antwortzeit des Buzzer-Gewinners

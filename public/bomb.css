@@ -19,7 +19,7 @@ body.m-bomb { --accent: var(--mc-bomb); --accent-2: #FFD23F; }
 }
 
 /* ---------- Kleinteile ---------- */
-.bo-bomb-svg { display: block; width: 100%; height: auto; }
+.bo-bomb-svg { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .bo-loss { display: inline-flex; align-items: center; gap: 2px; font-family: var(--display); font-weight: 800; font-size: 12px; color: var(--text); }
 .bo-loss .bo-bomb-svg { width: 16px; filter: drop-shadow(0 0 1px rgba(255, 255, 255, .7)); }
 .bo-snd { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: inline-grid; place-items: center; background: var(--surface-2); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); border: 0; cursor: pointer; }
@@ -378,4 +378,11 @@ body.bo-shake > :not(#boBoom):not(#boToast):not(.conn-banner) { animation: boScr
 /* Übergabe sichtbar: Mini-Bombe fliegt im Bogen zum Nächsten */
 .bo-token.fly { animation: boFly .45s cubic-bezier(.3, .8, .3, 1.1); }
 @keyframes boFly { 50% { transform: translate(-50%, -50%) scale(1.6) rotate(25deg); } }
-.bo-spark i, .bo-smoke i { border-radius: 50%; }
+/* Ohne Weitergeben: Handy liegt in der Mitte, beim Knall wird angetippt, wen es erwischt hat */
+.bo-holder.mid .av { background: var(--surface-2); padding: 6px; }
+.bo-holder.mid .av .bo-bomb-svg { width: 100%; }
+.bo-hit { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+.bo-hitbtn { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 16px; background: var(--surface-2); color: var(--text); font-weight: 800; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pc) 55%, transparent), inset 5px 0 0 var(--pc); border: 0; cursor: pointer; text-align: left; }
+.bo-hitbtn .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--pc); color: #fff; font-size: 13px; flex: none; }
+.bo-hitbtn:active { transform: scale(.97); }
+.bo-holder.mid { --pc: var(--accent); }

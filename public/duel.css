@@ -457,3 +457,8 @@ button.du-cell:focus-visible { outline: 2px solid var(--qs-gold); outline-offset
   .du-cell.cur, .du-cell.s-picked, .du-board-wrap.can .du-cell.s-open, .du-winner::before, .du-crown, .du-buzzer.live .ring, .du-line { animation: none; }
   .du-flash { transition: opacity .15s; transform: translate(-50%, 0); }
 }
+/* Auf einem Gerät: Klau-Buzzer per Antippen */
+.du-buzzas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0; }
+.du-buzzbtn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; border-radius: 14px; border: 0; cursor: pointer; font-family: var(--display); font-weight: 800; font-size: 18px; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 90%, #fff 10%), color-mix(in srgb, var(--tc) 70%, #000 30%)); box-shadow: 0 6px 0 color-mix(in srgb, var(--tc) 50%, #000 50%), 0 14px 24px -12px var(--tc); transition: transform .08s; }
+.du-buzzbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--tc) 50%, #000 50%); }
+.du-buzzbtn svg { width: 22px; height: 22px; }
