@@ -1,7 +1,9 @@
 // Service Worker: macht Votum installierbar und offline spielbar.
 // Online wird immer zuerst das Netz gefragt (alles bleibt aktuell); ohne Netz kommt die abgelegte Kopie.
 // Live-Verbindungen (Socket.io), Schnittstellen und QR-Codes werden nie zwischengespeichert.
-const CACHE = 'votum-v4';
+const CACHE = 'votum-v5';
+// Wappen (/crest/<hash>) ändern sich nie: eigener Speicher, der auch Versionswechsel überlebt
+const CRESTS = 'votum-crests';
 const CORE = [
   '/', '/index.html', '/play.html', '/offline.html', '/manifest.webmanifest',
   '/style.css', '/arena.css', '/duel.css', '/bomb.css', '/offline.css',
@@ -21,7 +23,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== CRESTS) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -30,6 +32,18 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin || NEVER.some((r) => r.test(url.pathname))) return;
+  // Wappen: erst lokal, sonst einmal vom Server holen und ablegen
+  if (/^\/crest\/[0-9a-f]+$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CRESTS);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) cache.put(req, res.clone()).catch(() => {});
+      return res;
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {

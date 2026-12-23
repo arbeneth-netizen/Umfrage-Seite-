@@ -1,157 +1,719 @@
 // Wort-Decks für den Modus "Impostor".
-// Jedes Deck hat Gruppen – der Gruppenname dient als Tipp für den Impostor.
+// Nur Begriffe, die in einer normalen Freundesgruppe jeder kennt. Die Schwierigkeit kommt aus der Wortwahl:
+//   leicht = alltäglich und konkret · mittel = bekannt, aber spezieller · schwer = bekannt, aber schwer zu
+//   beschreiben, ohne es zu verraten (ähnliche Begriffe, eher abstrakt) – nie Fachwörter oder Unbekanntes.
+// Format pro Zeile: Wort = Hinweis, Hinweis, Hinweis   (Hinweise helfen dem Impostor, verraten das Wort aber nicht)
 const DECK_SOURCE = [
   {
-    id: 'influencer', name: 'Influencer', emoji: '📱',
-    groups: {
-      'YouTuber': 'Rezo, Julien Bam, LeFloid, Gronkh, Paluten, Rewinside, Unge, Simon Desue, Dagi Bee, BibisBeautyPalace, Joey’s Jungle, Kelly MissesVlog, Inscope21, ApoRed, Tanzverbot, Freshtorge, Die Lochis, Liont, Phil Laude, Y-Titty, Marti Fischer, Coldmirror, Sallys Welt, Mr. Beast, PewDiePie, KSI, Logan Paul, Jake Paul, Markiplier, Dude Perfect, Sidemen, Felix von der Laden, Dner, LetsHugo, Taddl, Ardy, Rewi, Zarbex, Concrafter, Kliemannsland, Fynn Kliemann, Mai Thi Nguyen-Kim, Space Frogs, Bullshit TV',
-      'Streamer': 'MontanaBlack, Knossi, Trymacs, Papaplatte, HandOfBlood, Elotrix, Rumathra, Stegi, Reved, EliasN97, Mahluna, Sidney, Tolkin, Unsympathisch TV, Zeo, Kai Cenat, IShowSpeed, xQc, Ninja, Adin Ross, Ibai, Pokimane, Shroud, Asmongold, TimTheTatman, Tfue, Sascha Hellinger, NoWay4u, Gnu, Lord Kebun, Dhalucard, Maxim, Bonjwa, Pietsmiet',
-      'TikToker': 'Younes Zarou, Twenty4Tim, Lisa und Lena, Khaby Lame, Charli D’Amelio, Addison Rae, Bella Poarch, Zach King, Noah Beck, Dixie D’Amelio, Falco Punch, Spencer X, Brent Rivera, Loren Gray, Michael Le, Avani, Bayashi, CZN Burak, Salish Matter, Alan Chikin Chow, Jason Derulo, Elias Hauck, Ranz und Niek, Hugo Lagos',
-      'Insta & Lifestyle': 'Pamela Reif, Caro Daur, Kim Kardashian, Kylie Jenner, Kendall Jenner, Andrew Tate, Leon Machère, Daniela Katzenberger, Sophia Thiel, Karl Ess, Riccardo Simonetti, Stefanie Giesinger, Lena Gercke, Sami Slimani, Paola Maria, Diana zur Löwen, Nikkie Tutorials, James Charles, Huda Kattan, Chris Bumstead, David Goggins, Hamza Ahmed, Iman Gadzhi, Nusret Salt Bae, Sascha Huber, Fitness Oskar',
-    },
+    id: 'alltag', name: 'Alltag & Gegenstände', emoji: 'box',
+    leicht: `
+Zahnbürste = Bad, Morgens, Borsten
+Schlüssel = Tür, Bund, Verlieren
+Regenschirm = Nass, Aufspannen, Wetter
+Brille = Augen, Gläser, Nase
+Kissen = Bett, Weich, Kopf
+Handtuch = Abtrocknen, Bad, Strand
+Kühlschrank = Kalt, Küche, Lebensmittel
+Uhr = Zeit, Zeiger, Handgelenk
+Spiegel = Reflexion, Bad, Glas
+Lampe = Licht, Schalter, Abends
+Stuhl = Sitzen, Beine, Tisch
+Tasse = Kaffee, Henkel, Trinken
+Löffel = Suppe, Besteck, Rühren
+Schere = Schneiden, Papier, Basteln
+Kerze = Flamme, Wachs, Gemütlich
+Teppich = Boden, Weich, Wohnzimmer
+Fernbedienung = Sofa, Knöpfe, Fernseher
+Rucksack = Tragen, Schule, Rücken
+Geldbeutel = Karten, Münzen, Hosentasche
+Bett = Schlafen, Decke, Matratze
+Sofa = Wohnzimmer, Gemütlich, Fernsehen
+Waschmaschine = Wäsche, Schleudern, Keller
+`,
+    mittel: `
+Wäscheklammer = Leine, Trocknen, Klemmen
+Föhn = Haare, Warm, Laut
+Bügeleisen = Falten, Heiß, Hemd
+Staubsauger = Boden, Laut, Krümel
+Wecker = Morgens, Klingeln, Schlummern
+Mülleimer = Abfall, Deckel, Küche
+Briefkasten = Post, Haustür, Schlitz
+Klingel = Tür, Besuch, Drücken
+Feuerzeug = Flamme, Tasche, Grillen
+Taschenlampe = Dunkel, Batterie, Leuchten
+Bilderrahmen = Foto, Wand, Erinnerung
+Zahnpasta = Tube, Minze, Bad
+Duschgel = Schaum, Duft, Bad
+Hausschuhe = Warm, Zuhause, Füße
+Wärmflasche = Bett, Winter, Bauchweh
+Pflaster = Wunde, Kleben, Kind
+Kalender = Termine, Wand, Monat
+Thermoskanne = Tee, Warm halten, Ausflug
+Kleiderbügel = Schrank, Hemd, Hängen
+Steckdose = Strom, Wand, Stecker
+`,
+    schwer: `
+Fußmatte = Eingang, Schuhe, Willkommen
+Jalousie = Fenster, Licht, Lamellen
+Gießkanne = Pflanzen, Garten, Wasser
+Nagelknipser = Hände, Bad, Klein
+Wäschekorb = Schmutzig, Sammeln, Bad
+Ladekabel = Handy, Steckdose, Akku
+Schuhlöffel = Ferse, Lang, Anziehen
+Kehrblech = Besen, Krümel, Aufsammeln
+Korkenzieher = Wein, Drehen, Flasche
+Dosenöffner = Küche, Konserve, Kurbel
+Türstopper = Wind, Boden, Offen
+Zollstock = Messen, Handwerker, Klappen
+Gummiband = Dehnen, Haare, Büro
+Mausefalle = Keller, Speck, Schnappen
+Lupe = Vergrößern, Detektiv, Glas
+`,
   },
   {
-    id: 'fussballer', name: 'Fußballer', emoji: '⚽',
-    groups: {
-      'Deutsche Nationalmannschaft': 'Thomas Müller, Manuel Neuer, Joshua Kimmich, Jamal Musiala, Florian Wirtz, Leroy Sané, Serge Gnabry, Antonio Rüdiger, Kai Havertz, Niclas Füllkrug, Marc-André ter Stegen, Leon Goretzka, Jonathan Tah, Nico Schlotterbeck, Robert Andrich, Deniz Undav, Maximilian Mittelstädt, David Raum, Felix Nmecha, Karim Adeyemi, Nick Woltemade, Aleksandar Pavlović, Waldemar Anton, Pascal Groß, Chris Führich, Maximilian Beier, Oliver Baumann, Ridle Baku, Tim Kleindienst, Julian Brandt',
-      'Weltstar': 'Lionel Messi, Cristiano Ronaldo, Neymar, Kylian Mbappé, Erling Haaland, Harry Kane, Vinícius Júnior, Jude Bellingham, Robert Lewandowski, Kevin De Bruyne, Mohamed Salah, Luka Modrić, Karim Benzema, Antoine Griezmann, Lamine Yamal, Pedri, Rodri, Bukayo Saka, Phil Foden, Cole Palmer, Federico Valverde, Victor Osimhen, Son Heung-min, Khvicha Kvaratskhelia, Lautaro Martínez, Rafael Leão, Virgil van Dijk, Alisson, Thibaut Courtois, Martin Ødegaard, Declan Rice, Achraf Hakimi, Ousmane Dembélé, Raphinha, Jérémy Doku, Rodrygo, Julián Álvarez, Bruno Fernandes, Marcus Rashford, Jadon Sancho, Darwin Núñez, Alexander Isak, Viktor Gyökeres, Michael Olise, João Neves',
-      'Legende': 'Pelé, Diego Maradona, Zinédine Zidane, Ronaldinho, Ronaldo Nazário, Franz Beckenbauer, Gerd Müller, Lothar Matthäus, Oliver Kahn, Miroslav Klose, Michael Ballack, Philipp Lahm, Bastian Schweinsteiger, Toni Kroos, İlkay Gündoğan, Mesut Özil, Marco Reus, Mats Hummels, Thierry Henry, Kaká, Johan Cruyff, Paolo Maldini, Andrea Pirlo, Andrés Iniesta, Xavi, Gianluigi Buffon, Zlatan Ibrahimović, Wayne Rooney, David Beckham, Steven Gerrard, Frank Lampard, Rudi Völler, Jürgen Klinsmann, Arjen Robben, Franck Ribéry, Iker Casillas, Sergio Ramos, Carles Puyol, Didier Drogba, Samuel Eto’o, Eric Cantona, Roberto Carlos, Rivaldo, Luís Figo, Francesco Totti, Alessandro Del Piero, Gareth Bale, Sergio Agüero, Luis Suárez, Per Mertesacker, Jérôme Boateng, Mario Götze, Lukas Podolski',
-      'Trainer': 'Jürgen Klopp, Pep Guardiola, Carlo Ancelotti, José Mourinho, Julian Nagelsmann, Thomas Tuchel, Xabi Alonso, Hansi Flick, Joachim Löw, Diego Simeone, Mikel Arteta, Jupp Heynckes, Ralf Rangnick, Otto Rehhagel, Christoph Daum, Felix Magath, Vincent Kompany, Arne Slot, Luis Enrique, Arsène Wenger, Alex Ferguson, Unai Emery, Antonio Conte, Mauricio Pochettino, Erik ten Hag, Niko Kovač, Edin Terzić, Oliver Glasner, Sebastian Hoeneß',
-    },
+    id: 'essen', name: 'Essen & Trinken', emoji: 'burger',
+    leicht: `
+Pizza = Italien, Käse, Lieferung
+Spaghetti = Nudeln, Tomatensoße, Gabel
+Pommes = Frittiert, Ketchup, Imbiss
+Burger = Brötchen, Fleisch, Fast Food
+Apfel = Obst, Rot, Baum
+Banane = Gelb, Affe, Schale
+Schokolade = Süß, Tafel, Kakao
+Eis = Sommer, Kalt, Waffel
+Brot = Bäcker, Scheibe, Frühstück
+Käse = Milch, Löcher, Holland
+Ei = Huhn, Frühstück, Ostern
+Kaffee = Morgens, Bohnen, Wachmacher
+Tee = Heiß, Beutel, Kanne
+Milch = Kuh, Weiß, Müsli
+Wasser = Durst, Flasche, Sprudel
+Döner = Fladenbrot, Imbiss, Soße
+Kuchen = Geburtstag, Backen, Stück
+Erdbeere = Rot, Sommer, Sahne
+Popcorn = Kino, Mais, Knallen
+Bratwurst = Grill, Senf, Stadion
+Salat = Gesund, Grün, Dressing
+Orangensaft = Frühstück, Gepresst, Vitamin C
+`,
+    mittel: `
+Lasagne = Schichten, Ofen, Italien
+Sushi = Japan, Reis, Stäbchen
+Schnitzel = Paniert, Wien, Zitrone
+Currywurst = Berlin, Soße, Imbiss
+Brezel = Bayern, Salz, Gebacken
+Pfannkuchen = Pfanne, Süß, Wenden
+Gummibärchen = Bunt, Tüte, Kinder
+Croissant = Frankreich, Butter, Frühstück
+Avocado = Grün, Kern, Toast
+Ananas = Tropisch, Gelb, Krone
+Wassermelone = Sommer, Kerne, Rot
+Knoblauch = Zehe, Riechen, Vampir
+Cola = Braun, Sprudel, Koffein
+Sekt = Anstoßen, Prickeln, Silvester
+Glühwein = Weihnachtsmarkt, Warm, Tasse
+Müsli = Schüssel, Milch, Haferflocken
+Rührei = Pfanne, Frühstück, Gelb
+Tiramisu = Dessert, Kaffee, Italien
+Gnocchi = Kartoffel, Italien, Klein
+Kartoffelsalat = Grillen, Mayonnaise, Oma
+`,
+    schwer: `
+Brunch = Spät, Sonntag, Buffet
+Raclette = Pfännchen, Käse, Silvester
+Fondue = Spieß, Topf, Schweiz
+Smoothie = Mixer, Obst, Trinken
+Ingwer = Scharf, Knolle, Tee
+Zimt = Gewürz, Weihnachten, Stange
+Bubble Tea = Perlen, Strohhalm, Asien
+Energy Drink = Dose, Wach, Zucker
+Leitungswasser = Hahn, Kostenlos, Küche
+Kaugummi = Kauen, Blase, Minze
+Zuckerwatte = Jahrmarkt, Rosa, Stab
+Spiegelei = Pfanne, Dotter, Frühstück
+Tomatensoße = Nudeln, Rot, Kochen
+Marmelade = Glas, Süß, Frühstück
+Senf = Scharf, Gelb, Wurst
+`,
   },
   {
-    id: 'orte', name: 'Orte', emoji: '📍',
-    groups: {
-      'Im Alltag': 'Supermarkt, Bäckerei, Tankstelle, Bahnhof, Bushaltestelle, Apotheke, Postfiliale, Bank, Friseur, Waschsalon, Kiosk, Späti, Parkhaus, Arztpraxis, Zahnarzt, Rathaus, Bibliothek, Schule, Uni, Büro, Baumarkt, IKEA, Kirche, Moschee, Friedhof, Krankenhaus, Polizeiwache, Gefängnis, Gericht, Fahrschule, Kita, Altenheim, Autowerkstatt, Waschstraße, Wertstoffhof, Drogerie, Handyladen, Shoppingcenter, Wochenmarkt, Treppenhaus, Keller, Dachboden, Garage, Balkon',
-      'Freizeit': 'Kino, Freibad, Hallenbad, Fitnessstudio, Club, Bar, Shisha-Bar, Bowlingbahn, Freizeitpark, Zoo, Stadion, Kabine, Sportplatz, Spielhalle, Casino, Restaurant, McDonald’s, Dönerladen, Theater, Museum, Konzert, Festival, Escape Room, Kartbahn, Kletterhalle, Trampolinpark, Sauna, Therme, Minigolf, Paintball-Halle, Kirmes, Weihnachtsmarkt, Oktoberfest, Ballermann, Karaoke-Bar, Tattoostudio, Barbershop, Nagelstudio, Wettbüro, Billardhalle, Skatepark, Bolzplatz, Grillplatz, Hochzeit, Abschlussball',
-      'Natur & Reise': 'Strand, Berg, Wald, See, Wüste, Dschungel, Insel, Höhle, Vulkan, Wasserfall, Gletscher, Campingplatz, Flughafen, Hotel, Kreuzfahrtschiff, Jugendherberge, Raststätte, Skihütte, Bauernhof, Leuchtturm, Hafen, Autobahn, Grenzkontrolle, Safari, Regenwald, Nordsee, Ostsee, Alpen, Weinberg, Schrebergarten, Zeltlager, Nachtzug, Fähre, Wohnmobil, Hängebrücke, Steinbruch',
-      'Besonderer Ort': 'Raumstation, U-Boot, Weißes Haus, Buckingham Palace, Eiffelturm, Pyramiden, Kolosseum, Freiheitsstatue, Chinesische Mauer, Vatikan, Area 51, Titanic, Bundestag, Alcatraz, Mount Everest, Nordpol, Mond, Las Vegas Strip, Hollywood, Disneyland, Burj Khalifa, Brandenburger Tor, Neuschwanstein, Stonehenge, Machu Picchu, Taj Mahal, Akropolis, Atlantis, Bermuda-Dreieck, Tschernobyl, Wembley, Camp Nou, Signal Iduna Park, Allianz Arena, Hogwarts, Mordor, Gotham City',
-    },
+    id: 'tiere', name: 'Tiere', emoji: 'paw',
+    leicht: `
+Hund = Bellen, Gassi, Haustier
+Katze = Miauen, Schnurren, Haustier
+Pferd = Reiten, Stall, Hufe
+Kuh = Milch, Weide, Muhen
+Schwein = Matsch, Rosa, Bauernhof
+Löwe = Mähne, König, Savanne
+Elefant = Rüssel, Groß, Afrika
+Giraffe = Hals, Gefleckt, Hoch
+Affe = Banane, Klettern, Zoo
+Hase = Ostern, Ohren, Möhre
+Maus = Klein, Käse, Piepsen
+Fisch = Wasser, Schuppen, Aquarium
+Vogel = Fliegen, Nest, Federn
+Bär = Honig, Winterschlaf, Wald
+Hai = Flosse, Zähne, Meer
+Schlange = Zischen, Schuppen, Kriechen
+Biene = Honig, Stechen, Summen
+Ente = Teich, Quaken, Schnabel
+Frosch = Quaken, Grün, Springen
+Pinguin = Eis, Watscheln, Frack
+`,
+    mittel: `
+Delfin = Schlau, Meer, Springen
+Krokodil = Zähne, Fluss, Panzer
+Känguru = Australien, Beutel, Hüpfen
+Eule = Nacht, Weise, Federn
+Papagei = Bunt, Sprechen, Käfig
+Zebra = Streifen, Afrika, Herde
+Igel = Stacheln, Herbst, Einrollen
+Eichhörnchen = Nüsse, Baum, Schwanz
+Schildkröte = Panzer, Langsam, Alt
+Flamingo = Rosa, Ein Bein, Wasser
+Tiger = Streifen, Raubkatze, Dschungel
+Wolf = Rudel, Heulen, Mond
+Fuchs = Schlau, Rot, Wald
+Hamster = Backen, Rad, Käfig
+Koala = Australien, Eukalyptus, Kuscheln
+Panda = China, Bambus, Schwarz-Weiß
+Kamel = Wüste, Höcker, Durst
+Marienkäfer = Punkte, Glück, Rot
+Schmetterling = Flügel, Raupe, Bunt
+Spinne = Netz, Acht Beine, Angst
+`,
+    schwer: `
+Chamäleon = Farbe, Zunge, Tarnung
+Faultier = Langsam, Hängen, Baum
+Fledermaus = Nacht, Höhle, Kopfüber
+Krake = Arme, Tinte, Meer
+Qualle = Glibber, Brennen, Strand
+Seepferdchen = Klein, Meer, Ringelschwanz
+Specht = Klopfen, Baum, Schnabel
+Maulwurf = Hügel, Garten, Graben
+Waschbär = Maske, Mülltonne, Nacht
+Lama = Spucken, Wolle, Anden
+Nashorn = Dicke Haut, Savanne, Grau
+Esel = Sturkopf, Ohren, Lasten
+Pfau = Rad, Federn, Stolz
+Gorilla = Brust trommeln, Stark, Silberrücken
+Möwe = Strand, Pommes klauen, Kreischen
+`,
   },
   {
-    id: 'laender', name: 'Länder', emoji: '🌍',
-    groups: {
-      'Europa': 'Deutschland, Frankreich, Spanien, Italien, Portugal, England, Schottland, Irland, Niederlande, Belgien, Luxemburg, Schweiz, Österreich, Polen, Tschechien, Slowakei, Ungarn, Rumänien, Bulgarien, Griechenland, Türkei, Kroatien, Serbien, Bosnien, Albanien, Kosovo, Nordmazedonien, Montenegro, Slowenien, Dänemark, Schweden, Norwegen, Finnland, Island, Estland, Lettland, Litauen, Ukraine, Russland, Belarus, Moldau, Malta, Zypern, Monaco, Liechtenstein, Andorra, San Marino, Vatikanstadt',
-      'Asien': 'China, Japan, Südkorea, Nordkorea, Indien, Pakistan, Afghanistan, Iran, Irak, Syrien, Libanon, Israel, Jordanien, Saudi-Arabien, Katar, Vereinigte Arabische Emirate, Kuwait, Oman, Jemen, Thailand, Vietnam, Kambodscha, Laos, Myanmar, Malaysia, Singapur, Indonesien, Philippinen, Mongolei, Kasachstan, Usbekistan, Georgien, Armenien, Aserbaidschan, Nepal, Bangladesch, Sri Lanka, Malediven, Bhutan, Taiwan',
-      'Afrika': 'Ägypten, Marokko, Algerien, Tunesien, Libyen, Nigeria, Ghana, Senegal, Elfenbeinküste, Kamerun, Kenia, Tansania, Uganda, Äthiopien, Somalia, Sudan, Südafrika, Namibia, Botswana, Simbabwe, Sambia, Angola, Kongo, Madagaskar, Mali, Ruanda, Mosambik, Tschad, Niger, Gambia, Kap Verde, Mauritius, Eritrea, Burkina Faso, Guinea',
-      'Amerika': 'USA, Kanada, Mexiko, Brasilien, Argentinien, Kolumbien, Chile, Peru, Venezuela, Ecuador, Bolivien, Paraguay, Uruguay, Kuba, Jamaika, Dominikanische Republik, Haiti, Puerto Rico, Costa Rica, Panama, Guatemala, Honduras, El Salvador, Nicaragua, Bahamas, Trinidad und Tobago, Barbados, Grönland',
-      'Ozeanien': 'Australien, Neuseeland, Fidschi, Papua-Neuguinea, Samoa, Tonga, Hawaii, Tahiti',
-    },
+    id: 'sport', name: 'Sport & Fußball', emoji: 'ball',
+    leicht: `
+Fußball = Tor, Elf, Rasen
+Tennis = Schläger, Netz, Filzball
+Basketball = Korb, Dribbeln, Groß
+Schwimmen = Becken, Bahnen, Nass
+Skifahren = Berg, Schnee, Lift
+Fahrrad = Pedale, Klingel, Sattel
+Boxen = Ring, Handschuhe, Runde
+Joggen = Laufen, Schuhe, Ausdauer
+Torwart = Handschuhe, Halten, Kasten
+Elfmeter = Punkt, Schuss, Spannung
+Schiedsrichter = Pfeife, Karte, Regeln
+Trikot = Nummer, Verein, Tragen
+Stadion = Fans, Tribüne, Flutlicht
+Pokal = Gewinnen, Glänzen, Hochhalten
+Medaille = Gold, Siegertreppchen, Umhängen
+Volleyball = Netz, Baggern, Strand
+Tischtennis = Platte, Kelle, Klein
+Fitnessstudio = Gewichte, Mitgliedschaft, Schwitzen
+`,
+    mittel: `
+Weltmeisterschaft = Alle vier Jahre, Länder, Pokal
+Champions League = Hymne, Europa, Dienstag
+Bundesliga = Deutschland, Spieltag, Tabelle
+Abseits = Regel, Linie, Fahne
+Rote Karte = Platzverweis, Foul, Schiedsrichter
+Eckball = Ecke, Fahne, Kopfball
+Fallrückzieher = Akrobatik, Rückwärts, Tor
+Golf = Loch, Schläger, Rasen
+Handball = Kreis, Werfen, Halle
+Eishockey = Puck, Schlittschuhe, Bande
+Marathon = 42 Kilometer, Ausdauer, Ziel
+Yoga = Matte, Dehnen, Entspannen
+Surfen = Welle, Brett, Meer
+Klettern = Wand, Seil, Griffe
+Formel 1 = Rennen, Boxenstopp, Schnell
+Olympische Spiele = Ringe, Fackel, Weltweit
+Kapitänsbinde = Arm, Anführer, Mannschaft
+Auswechselbank = Ersatz, Trainer, Seitenlinie
+`,
+    schwer: `
+Videobeweis = Kölner Keller, Bildschirm, Diskussion
+Nachspielzeit = Minuten, Hoffen, Tafel
+Elfmeterschießen = Nervenkitzel, Unentschieden, Abwechselnd
+Aufstieg = Liga, Feiern, Tabelle
+Transfer = Wechsel, Ablöse, Sommer
+Trainingslager = Vorbereitung, Hotel, Sommer
+Fangesang = Kurve, Lied, Laut
+Freistoß = Mauer, Schuss, Foul
+Torjubel = Feiern, Rennen, Fans
+Pressekonferenz = Trainer, Mikrofon, Fragen
+Halbzeit = Pause, Kabine, Pfiff
+Doppelpass = Zusammenspiel, Schnell, Zurück
+Derby = Rivalen, Stadt, Brisant
+Hattrick = Drei, Tore, Ein Spiel
+Ballon d’Or = Goldener Ball, Bester Spieler, Paris
+`,
   },
   {
-    id: 'staedte', name: 'Städte', emoji: '🏙️',
-    groups: {
-      'Deutschland': 'Berlin, Hamburg, München, Köln, Frankfurt, Stuttgart, Düsseldorf, Dortmund, Essen, Leipzig, Bremen, Dresden, Hannover, Nürnberg, Duisburg, Bochum, Wuppertal, Bielefeld, Bonn, Münster, Mannheim, Karlsruhe, Augsburg, Wiesbaden, Mönchengladbach, Gelsenkirchen, Aachen, Kiel, Rostock, Freiburg, Heidelberg, Mainz, Regensburg, Würzburg, Kassel, Saarbrücken, Erfurt, Magdeburg, Potsdam, Lübeck, Ulm, Wolfsburg, Paderborn, Osnabrück, Oldenburg, Trier, Koblenz, Ingolstadt, Göttingen, Flensburg',
-      'Europa': 'Paris, London, Rom, Madrid, Barcelona, Amsterdam, Wien, Zürich, Prag, Budapest, Warschau, Istanbul, Athen, Lissabon, Dublin, Brüssel, Kopenhagen, Stockholm, Oslo, Helsinki, Moskau, Kiew, Mailand, Venedig, Neapel, Marseille, Manchester, Liverpool, Edinburgh, Belgrad, Zagreb, Split, Dubrovnik, Sofia, Bukarest, Krakau, Palma, Ibiza, Nizza, Monaco, Porto, Sevilla, Valencia, Florenz, Salzburg, Genf, Antalya, Pristina, Sarajevo, Tirana',
-      'Welt': 'New York, Los Angeles, Las Vegas, Miami, Chicago, San Francisco, Toronto, Mexiko-Stadt, Rio de Janeiro, São Paulo, Buenos Aires, Dubai, Abu Dhabi, Doha, Tokio, Seoul, Peking, Shanghai, Hongkong, Bangkok, Singapur, Mumbai, Neu-Delhi, Sydney, Melbourne, Kapstadt, Kairo, Marrakesch, Lagos, Nairobi, Teheran, Riad, Mekka, Jerusalem, Havanna, Bogotá, Lima, Kuala Lumpur, Jakarta, Manila, Ho-Chi-Minh-Stadt, Washington, Boston, Atlanta, Vancouver',
-    },
+    id: 'berufe', name: 'Berufe', emoji: 'hardhat',
+    leicht: `
+Arzt = Kittel, Krankheit, Praxis
+Lehrer = Schule, Tafel, Noten
+Polizist = Uniform, Streife, Blaulicht
+Feuerwehrmann = Löschen, Leiter, Sirene
+Bäcker = Früh aufstehen, Brötchen, Mehl
+Koch = Küche, Mütze, Rezept
+Friseur = Haare, Schere, Föhn
+Pilot = Flugzeug, Cockpit, Uniform
+Busfahrer = Haltestelle, Ticket, Linie
+Kellner = Bestellung, Trinkgeld, Tablett
+Bauer = Traktor, Feld, Tiere
+Verkäufer = Laden, Kasse, Beraten
+Postbote = Briefe, Pakete, Klingeln
+Zahnarzt = Bohren, Mund, Angst
+Tierarzt = Haustier, Spritze, Praxis
+Sänger = Bühne, Mikrofon, Lied
+`,
+    mittel: `
+Architekt = Pläne, Gebäude, Entwerfen
+Anwalt = Gericht, Paragraf, Verteidigen
+Tischler = Holz, Säge, Möbel
+Elektriker = Kabel, Strom, Sicherung
+Krankenpfleger = Station, Schicht, Pflegen
+Fotograf = Kamera, Bilder, Licht
+Journalist = Artikel, Interview, Zeitung
+Richter = Hammer, Urteil, Robe
+Mechaniker = Werkstatt, Auto, Schraubenschlüssel
+Gärtner = Pflanzen, Schere, Draußen
+Erzieher = Kita, Kinder, Spielen
+Programmierer = Code, Computer, Bugs
+Moderator = Fernsehen, Sendung, Reden
+Schauspieler = Rolle, Film, Bühne
+Taxifahrer = Taxameter, Stadt, Fahrgast
+Metzger = Fleisch, Wurst, Theke
+`,
+    schwer: `
+Influencer = Follower, Werbung, Handy
+Hausmeister = Schule, Reparieren, Schlüsselbund
+Zugbegleiter = Fahrkarte, Bahn, Durchsage
+Bademeister = Schwimmbad, Pfeife, Aufpassen
+DJ = Musik, Party, Plattenteller
+Makler = Wohnung, Provision, Besichtigung
+Steuerberater = Zahlen, Finanzamt, Belege
+Tätowierer = Nadel, Farbe, Haut
+Detektiv = Beschatten, Hinweise, Lupe
+Stewardess = Flugzeug, Getränkewagen, Sicherheit
+Trainer = Mannschaft, Taktik, Pfeife
+Psychologe = Couch, Gespräch, Gefühle
+Hebamme = Geburt, Baby, Begleiten
+Dolmetscher = Sprachen, Übersetzen, Konferenz
+`,
   },
   {
-    id: 'essen', name: 'Essen & Trinken', emoji: '🍔',
-    groups: {
-      'Fast Food': 'Döner, Pizza, Burger, Pommes, Currywurst, Hotdog, Chicken Nuggets, Dürüm, Lahmacun, Falafel, Big Mac, Chicken Wings, Tacos, Burrito, Nachos, Frühlingsrolle, Gyros, Pita, Hähnchen-Döner, Pide, Smash Burger, Mozzarella-Sticks, Onion Rings, Sandwich, Wrap, Toast Hawaii, Bami Goreng, Ente süß-sauer',
-      'Hausmannskost': 'Schnitzel, Spätzle, Kartoffelsalat, Bratwurst, Leberkäse, Sauerkraut, Rouladen, Gulasch, Frikadelle, Kohlrouladen, Linsensuppe, Schweinshaxe, Maultaschen, Reibekuchen, Bratkartoffeln, Kartoffelpüree, Spiegelei, Rührei, Erbsensuppe, Fischstäbchen, Königsberger Klopse, Grünkohl, Labskaus, Käsespätzle, Weißwurst, Brezel, Mettbrötchen, Leberwurst, Sauerbraten, Eintopf',
-      'International': 'Sushi, Ramen, Paella, Lasagne, Spaghetti Bolognese, Carbonara, Risotto, Curry, Pad Thai, Dim Sum, Peking-Ente, Tapas, Moussaka, Couscous, Shakshuka, Börek, Manti, Biryani, Pho, Bibimbap, Fajitas, Quesadilla, Ceviche, Croissant, Baguette, Fondue, Raclette, Köfte, Cevapcici, Pierogi, Tikka Masala, Hummus, Poke Bowl, Gnocchi, Kebab-Spieß, Dolma, Pastel de Nata',
-      'Süßes': 'Schokolade, Gummibärchen, Eis, Waffeln, Pfannkuchen, Crêpes, Donut, Muffin, Käsekuchen, Tiramisu, Baklava, Schwarzwälder Kirschtorte, Apfelstrudel, Berliner, Nutella, Kinder Bueno, Snickers, Popcorn, Zuckerwatte, Brownie, Cookie, Churros, Lebkuchen, Marzipan, Milchreis, Pudding, Macarons, Künefe, Lutscher, Kaugummi, Dubai-Schokolade',
-      'Getränk': 'Bier, Wein, Sekt, Wodka, Jägermeister, Tequila, Rum, Whisky, Gin Tonic, Aperol Spritz, Mojito, Cola, Fanta, Sprite, Red Bull, Monster, Eistee, Kaffee, Espresso, Cappuccino, Tee, Ayran, Kakao, Apfelschorle, Wasser, Milch, Smoothie, Bubble Tea, Club Mate, Radler, Cuba Libre, Sex on the Beach, Raki, Ouzo, Glühwein, Proteinshake',
-    },
+    id: 'welt', name: 'Länder & Städte', emoji: 'globe',
+    leicht: `
+Deutschland = Schwarz-Rot-Gold, Bier, Autobahn
+Italien = Pizza, Stiefel, Urlaub
+Spanien = Paella, Strand, Flamenco
+Frankreich = Eiffelturm, Baguette, Wein
+USA = Sterne, Amerika, Burger
+England = Tee, König, Regen
+Türkei = Döner, Urlaub, Istanbul
+Griechenland = Gyros, Inseln, Antike
+China = Mauer, Reis, Viele Menschen
+Japan = Sushi, Anime, Tokio
+Brasilien = Samba, Fußball, Karneval
+Österreich = Berge, Schnitzel, Wien
+Berlin = Hauptstadt, Brandenburger Tor, Mauer
+Paris = Eiffelturm, Liebe, Seine
+London = Big Ben, Doppeldecker, Themse
+New York = Freiheitsstatue, Wolkenkratzer, Taxi
+Rom = Kolosseum, Vatikan, Antike
+München = Oktoberfest, Bayern, Weißwurst
+`,
+    mittel: `
+Schweiz = Käse, Berge, Uhren
+Niederlande = Tulpen, Fahrrad, Käse
+Ägypten = Pyramiden, Nil, Wüste
+Australien = Kängurus, Weit weg, Surfen
+Kanada = Ahornblatt, Eishockey, Elche
+Mexiko = Tacos, Sombrero, Tequila
+Russland = Groß, Kalt, Moskau
+Schweden = Möbel, Elche, Skandinavien
+Thailand = Strände, Curry, Buddha
+Hamburg = Hafen, Elbe, Fischbrötchen
+Köln = Dom, Karneval, Kölsch
+Mallorca = Insel, Party, Ballermann
+Venedig = Gondel, Kanäle, Brücken
+Barcelona = Gaudí, Strand, Fußball
+Amsterdam = Grachten, Fahrräder, Niederlande
+Dubai = Wolkenkratzer, Wüste, Luxus
+Las Vegas = Casino, Wüste, Hochzeit
+Hollywood = Filme, Sterne, Schriftzug
+`,
+    schwer: `
+Norwegen = Fjorde, Polarlicht, Lachs
+Portugal = Lissabon, Fado, Atlantik
+Irland = Grün, Kleeblatt, Pub
+Kroatien = Adria, Urlaub, Karomuster
+Indien = Curry, Bollywood, Taj Mahal
+Island = Vulkane, Geysire, Insel
+Dänemark = Hygge, Lego, Fahrräder
+Polen = Nachbar, Pierogi, Warschau
+Dresden = Elbe, Frauenkirche, Sachsen
+Frankfurt = Banken, Flughafen, Hochhäuser
+Prag = Karlsbrücke, Bier, Altstadt
+Istanbul = Brücke, Bosporus, Basar
+Los Angeles = Hollywood, Strände, Stau
+Sylt = Insel, Nordsee, Reich
+Tokio = Neon, Menschenmassen, U-Bahn
+`,
   },
   {
-    id: 'tiere', name: 'Tiere', emoji: '🦁',
-    groups: {
-      'Haustier': 'Hund, Katze, Hamster, Meerschweinchen, Kaninchen, Wellensittich, Goldfisch, Schildkröte, Papagei, Pferd, Chinchilla, Frettchen, Ratte, Maus, Kanarienvogel, Axolotl, Bartagame, Rennmaus',
-      'Bauernhof': 'Kuh, Schwein, Schaf, Ziege, Huhn, Hahn, Ente, Gans, Esel, Truthahn, Alpaka, Lama, Pony, Stier, Kalb, Ferkel',
-      'Wildnis': 'Löwe, Tiger, Elefant, Giraffe, Zebra, Nashorn, Nilpferd, Gorilla, Schimpanse, Affe, Krokodil, Gepard, Leopard, Hyäne, Bär, Eisbär, Panda, Koala, Känguru, Wolf, Fuchs, Hirsch, Reh, Wildschwein, Elch, Kamel, Faultier, Waschbär, Eichhörnchen, Igel, Biber, Dachs, Stinktier, Luchs, Puma, Bison, Gnu, Erdmännchen, Lemur, Orang-Utan',
-      'Meer': 'Hai, Wal, Delfin, Orca, Oktopus, Qualle, Robbe, Seehund, Pinguin, Seestern, Krabbe, Hummer, Meeresschildkröte, Rochen, Thunfisch, Seepferdchen, Muschel, Clownfisch, Kugelfisch, Walross, Seekuh, Tintenfisch, Barrakuda, Piranha',
-      'Vogel': 'Adler, Falke, Eule, Taube, Möwe, Spatz, Rabe, Flamingo, Strauß, Pfau, Storch, Schwan, Specht, Kolibri, Geier, Tukan, Amsel, Kranich, Pelikan, Kakadu',
-      'Kleintier': 'Spinne, Ameise, Biene, Wespe, Mücke, Fliege, Schmetterling, Marienkäfer, Schnecke, Regenwurm, Kakerlake, Skorpion, Schlange, Eidechse, Frosch, Fledermaus, Zecke, Heuschrecke, Glühwürmchen, Hornisse, Libelle, Tausendfüßler, Chamäleon, Kröte',
-    },
+    id: 'filme', name: 'Filme & Serien', emoji: 'clapper',
+    leicht: `
+Harry Potter = Zauberer, Brille, Hogwarts
+Star Wars = Lichtschwert, Weltall, Macht
+Titanic = Schiff, Eisberg, Liebe
+Der König der Löwen = Simba, Savanne, Disney
+Die Simpsons = Gelb, Springfield, Familie
+SpongeBob = Schwamm, Ananas, Meer
+Mr. Bean = Teddy, Mini, Stumm
+Shrek = Oger, Grün, Esel
+Batman = Fledermaus, Gotham, Umhang
+Spider-Man = Netz, Spinne, Kostüm
+James Bond = Agent, Martini, 007
+Findet Nemo = Fisch, Clown, Ozean
+Toy Story = Spielzeug, Cowboy, Andy
+Tatort = Sonntag, Krimi, Kommissar
+`,
+    mittel: `
+Herr der Ringe = Hobbit, Reise, Mittelerde
+Fluch der Karibik = Piraten, Schiff, Jack Sparrow
+Jurassic Park = Dinosaurier, Insel, Bernstein
+Avengers = Superhelden, Team, Marvel
+Game of Thrones = Drachen, Winter, Intrigen
+Stranger Things = Achtziger, Upside Down, Kinder
+Haus des Geldes = Banküberfall, Masken, Spanien
+Squid Game = Spiele, Korea, Überleben
+Friends = Café, Freunde, New York
+Breaking Bad = Lehrer, Wüste, Chemie
+Ice Age = Eiszeit, Mammut, Eichel
+Minions = Gelb, Banane, Brille
+Die Eiskönigin = Elsa, Schnee, Disney
+Fast & Furious = Autos, Familie, Rennen
+Barbie = Rosa, Puppe, Ken
+`,
+    schwer: `
+Matrix = Rote Pille, Simulation, Ausweichen
+Inception = Traum, Kreisel, Ebenen
+Forrest Gump = Laufen, Pralinen, Bank
+Der Pate = Mafia, Familie, Angebot
+Zurück in die Zukunft = Zeitreise, Auto, Doc
+Wednesday = Schule, Schwarz, Tanz
+The Office = Büro, Kamera, Chef
+How I Met Your Mother = Erzählen, Bar, Kinder
+Dark = Zeitreise, Höhle, Deutschland
+Kevin – Allein zu Haus = Weihnachten, Einbrecher, Fallen
+Avatar = Blau, Pandora, 3D
+Top Gun = Jets, Sonnenbrille, Pilot
+Ziemlich beste Freunde = Rollstuhl, Pfleger, Frankreich
+Fack ju Göhte = Schule, Lehrer, Komödie
+`,
   },
   {
-    id: 'promis', name: 'Promis', emoji: '⭐',
-    groups: {
-      'Musik': 'Drake, Rihanna, Beyoncé, Taylor Swift, Eminem, Kanye West, Justin Bieber, Ed Sheeran, The Weeknd, Bad Bunny, Travis Scott, Billie Eilish, Ariana Grande, Snoop Dogg, 50 Cent, Lady Gaga, Bruno Mars, Dua Lipa, Michael Jackson, Elvis Presley, Shakira, Jennifer Lopez, Post Malone, Tupac, Kendrick Lamar, Doja Cat, Helene Fischer, Herbert Grönemeyer, Udo Lindenberg, Mark Forster, Lena, Nicki Minaj, Cardi B, Future, Playboi Carti, Freddie Mercury, Madonna, Adele, Harry Styles, Sabrina Carpenter',
-      'Schauspieler': 'Leonardo DiCaprio, Brad Pitt, Tom Cruise, Will Smith, Dwayne Johnson, Johnny Depp, Keanu Reeves, Jason Statham, Vin Diesel, Ryan Reynolds, Ryan Gosling, Margot Robbie, Scarlett Johansson, Zendaya, Tom Holland, Robert Downey Jr., Morgan Freeman, Denzel Washington, Jackie Chan, Arnold Schwarzenegger, Sylvester Stallone, Adam Sandler, Jim Carrey, Til Schweiger, Elyas M’Barek, Matthias Schweighöfer, Cillian Murphy, Timothée Chalamet, Pedro Pascal, Angelina Jolie, Jennifer Aniston, Kevin Hart, Samuel L. Jackson, Al Pacino, Robert De Niro, Christian Bale, Heath Ledger, Charlie Chaplin, Mr. Bean, Hugh Jackman',
-      'Deutsches TV': 'Stefan Raab, Joko Winterscheidt, Klaas Heufer-Umlauf, Dieter Bohlen, Heidi Klum, Thomas Gottschalk, Günther Jauch, Jan Böhmermann, Barbara Schöneberger, Oliver Pocher, Carmen Geiss, Robert Geiss, Mario Barth, Atze Schröder, Bülent Ceylan, Kaya Yanar, Hape Kerkeling, Bastian Pastewka, Michael Bully Herbig, Luke Mockridge, Felix Lobrecht, Tommi Schmitt, Markus Lanz, Sonja Zietlow, Daniel Hartwich, Frank Rosin, Tim Mälzer, Horst Lichter, Peter Zwegat, Detlef D! Soost',
-      'Sport': 'Michael Schumacher, Lewis Hamilton, Max Verstappen, Sebastian Vettel, LeBron James, Michael Jordan, Kobe Bryant, Dirk Nowitzki, Stephen Curry, Usain Bolt, Roger Federer, Rafael Nadal, Novak Djokovic, Serena Williams, Tiger Woods, Mike Tyson, Muhammad Ali, Conor McGregor, Khabib Nurmagomedov, Wladimir Klitschko, Boris Becker, Tom Brady, Tyson Fury, Alexander Zverev, Dennis Schröder, Franz Wagner, Michael Phelps, Simone Biles, Mick Schumacher, Anthony Joshua',
-      'Geschichte & Politik': 'Elon Musk, Mark Zuckerberg, Jeff Bezos, Bill Gates, Steve Jobs, Donald Trump, Barack Obama, Angela Merkel, Olaf Scholz, Friedrich Merz, Wladimir Putin, Emmanuel Macron, Papst Franziskus, King Charles, Queen Elizabeth, Joe Biden, Kim Jong-un, Albert Einstein, Napoleon, Julius Caesar, Kleopatra, Mozart, Beethoven, Picasso, Shakespeare, Goethe, Martin Luther King, Nelson Mandela, Gandhi, Abraham Lincoln, Christoph Kolumbus, Leonardo da Vinci, Isaac Newton, Marie Curie, Karl Marx, Otto von Bismarck',
-    },
+    id: 'promis', name: 'Prominente', emoji: 'star',
+    leicht: `
+Taylor Swift = Sängerin, Konzerttour, Fans
+Cristiano Ronaldo = Fußball, Portugal, Siu
+Lionel Messi = Fußball, Argentinien, Klein
+Michael Jackson = Moonwalk, King of Pop, Handschuh
+Albert Einstein = Physik, Zunge, Genie
+Angela Merkel = Kanzlerin, Raute, Politik
+Barack Obama = Präsident, Amerika, Yes we can
+Elon Musk = Tesla, Raketen, Milliardär
+Heidi Klum = Model, Topmodel, Halloween
+Helene Fischer = Schlager, Atemlos, Bühne
+Thomas Müller = Bayern, Raumdeuter, Lachen
+Rihanna = Sängerin, Barbados, Umbrella
+`,
+    mittel: `
+Manuel Neuer = Torwart, Bayern, Handschuhe
+Dieter Bohlen = DSDS, Jury, Sprüche
+Günther Jauch = Quiz, Millionär, Fernsehen
+Billie Eilish = Sängerin, Grüne Haare, Jung
+Leonardo DiCaprio = Schauspieler, Titanic, Oscar
+Kim Kardashian = Reality-TV, Familie, Instagram
+Beyoncé = Sängerin, Queen, Bühne
+Lewis Hamilton = Formel 1, Weltmeister, England
+Roger Federer = Tennis, Schweiz, Elegant
+Ed Sheeran = Gitarre, Rote Haare, Lieder
+Stefan Raab = Fernsehen, Wettkampf, Ketchup
+Joko und Klaas = Duo, Mutproben, Fernsehen
+`,
+    schwer: `
+Mark Zuckerberg = Facebook, Hoodie, Milliardär
+Steve Jobs = Apple, Rollkragen, Präsentation
+Jürgen Klopp = Trainer, Lachen, Liverpool
+Bill Gates = Microsoft, Stiftung, Brille
+Oprah Winfrey = Talkshow, Amerika, Moderatorin
+Karl Lagerfeld = Mode, Sonnenbrille, Zopf
+Arnold Schwarzenegger = Muskeln, Terminator, Österreich
+Queen Elizabeth = Krone, Corgis, Lange Regentschaft
+Harry Styles = One Direction, Sänger, Mode
+Shakira = Hüften, Kolumbien, Waka Waka
+Dwayne Johnson = The Rock, Muskeln, Wrestling
+Usain Bolt = Schnell, Jamaika, Blitz
+`,
   },
   {
-    id: 'deutschrap', name: 'Deutschrap', emoji: '🎤',
-    groups: {
-      'Straßenrap': 'Capital Bra, Bushido, Haftbefehl, Gzuz, Bonez MC, 187 Strassenbande, RAF Camora, Samra, Summer Cem, KC Rebell, Xatar, Fler, Farid Bang, Kollegah, Massiv, Veysel, Azet, Zuna, Nimo, Celo & Abdi, Olexesh, Kurdo, Mero, Dardan, Fard, Jalil, Sinan-G, Manuellsen, Luciano, Ufo361, Pashanim, Majoe, Sido, Eko Fresh, Kontra K, Hanybal, Maxwell, Bozza',
-      'Pop & Melodie': 'Apache 207, Cro, Marteria, Casper, Peter Fox, Ski Aggu, Bausa, Trettmann, Yung Hurn, makko, Zartmann, Reezy, Shindy, Kay One, Clueso, Kayef, Fourty, Kalim, Miksu, Macloud, Badchieff, Sierra Kidd, Dante YN, Paula Hartmann, Nina Chuba, Provinz',
-      'Rapperin': 'Shirin David, Loredana, Badmómzjay, Juju, Katja Krasavice, Nura, Eunique, Haiyti, Ikkimel, Liz, Schwesta Ewa, Kitty Kat, Lisaholic, Hava, Layla',
-      'Old School & Kult': 'Kool Savas, Samy Deluxe, Die Fantastischen Vier, Fettes Brot, Deichkind, Absolute Beginner, Jan Delay, Azad, Curse, Torch, Moses Pelham, Money Boy, K.I.Z, Prinz Pi, Bass Sultan Hengzt, Alligatoah, Orsons, Materia, Chakuza, Raf 3.0, Tua',
-    },
+    id: 'marken', name: 'Marken', emoji: 'tag',
+    leicht: `
+Apple = Handy, Apfel, Teuer
+Coca-Cola = Rot, Getränk, Weihnachtstruck
+McDonald's = Burger, Gelbes M, Pommes
+Nike = Schuhe, Haken, Sport
+Adidas = Drei Streifen, Sport, Deutschland
+IKEA = Möbel, Schweden, Köttbullar
+LEGO = Steine, Bauen, Kinder
+Netflix = Serien, Streaming, Rot
+Amazon = Pakete, Online, Prime
+Haribo = Gummibärchen, Kinder, Bonn
+YouTube = Videos, Rot, Abonnieren
+Google = Suchen, Bunt, Internet
+`,
+    mittel: `
+Mercedes = Stern, Auto, Luxus
+BMW = Bayern, Auto, Blau-Weiß
+Volkswagen = Golf, Wolfsburg, Auto
+Samsung = Handy, Korea, Fernseher
+Instagram = Fotos, Stories, Filter
+TikTok = Kurze Videos, Tanzen, Scrollen
+Red Bull = Dose, Flügel, Energie
+Nutella = Glas, Brotaufstrich, Haselnuss
+Starbucks = Kaffee, Becher, Name
+PlayStation = Konsole, Controller, Sony
+Ferrari = Rot, Pferd, Italien
+Spotify = Musik, Playlist, Grün
+`,
+    schwer: `
+Tesla = Elektroauto, Musk, Akku
+Rolex = Uhr, Luxus, Krone
+Gucci = Mode, Italien, Teuer
+Lidl = Discounter, Supermarkt, Angebote
+Aldi = Discounter, Nord und Süd, Günstig
+dm = Drogerie, Duschgel, Kosmetik
+Duden = Rechtschreibung, Gelb, Wörterbuch
+Tempo = Taschentuch, Schnupfen, Packung
+Nivea = Creme, Blaue Dose, Haut
+Ritter Sport = Quadratisch, Schokolade, Bunt
+Deutsche Bahn = Züge, Verspätung, ICE
+WhatsApp = Nachrichten, Grün, Haken
+`,
   },
   {
-    id: 'marken', name: 'Marken', emoji: '🏷️',
-    groups: {
-      'Autos': 'BMW, Mercedes, Audi, VW, Porsche, Ferrari, Lamborghini, Tesla, Opel, Ford, Toyota, Bugatti, Rolls-Royce, Bentley, Maserati, Fiat, Skoda, Seat, Cupra, Renault, Peugeot, Kia, Hyundai, Volvo, Mini, Smart, Dacia, Jeep, Land Rover, McLaren, Aston Martin, Alfa Romeo, Nissan, Honda, Mazda, Citroën, BYD, Harley-Davidson, Ducati, Vespa',
-      'Mode': 'Nike, Adidas, Puma, Gucci, Louis Vuitton, Prada, Balenciaga, Supreme, The North Face, Moncler, Stone Island, Lacoste, Ralph Lauren, Tommy Hilfiger, Calvin Klein, Hugo Boss, Zara, H&M, Primark, Levi’s, Jordan, New Balance, Vans, Converse, Off-White, Versace, Dior, Chanel, Hermès, Trapstar, Corteiz, Carhartt, Under Armour, Champion, Fila, Rolex, Ray-Ban, Crocs, Birkenstock, Timberland',
-      'Tech & Apps': 'Apple, Samsung, Google, Microsoft, Sony, PlayStation, Xbox, Nintendo, Netflix, Spotify, Amazon, Instagram, TikTok, Snapchat, WhatsApp, YouTube, Twitch, Discord, Meta, Huawei, Xiaomi, JBL, Beats, Bose, Dyson, ChatGPT, Uber, Airbnb, PayPal, Tinder, Telegram, X (Twitter), Disney+, Temu, Shein',
-      'Essen & Shops': 'McDonald’s, Burger King, KFC, Subway, Starbucks, Coca-Cola, Pepsi, Red Bull, Haribo, Nutella, Milka, Kinder, Lidl, Aldi, Rewe, Edeka, Kaufland, dm, Rossmann, IKEA, MediaMarkt, Saturn, Zalando, eBay, Lieferando, Dominos, Pizza Hut, Five Guys, Vapiano, Nordsee, Dunkin’ Donuts, Kinder Pingui, Pringles, Lay’s, Doritos, Oreo, Capri-Sun, Ferrero Rocher',
-    },
+    id: 'schule', name: 'Schule & Uni', emoji: 'pencil',
+    leicht: `
+Tafel = Kreide, Wischen, Klasse
+Hausaufgaben = Nachmittag, Heft, Vergessen
+Pause = Hof, Klingeln, Brot
+Zeugnis = Noten, Halbjahr, Unterschrift
+Klassenarbeit = Test, Nervös, Note
+Mathe = Zahlen, Rechnen, Formeln
+Turnhalle = Umziehen, Bewegen, Geräte
+Schulbus = Gelb, Morgens, Haltestelle
+Lineal = Gerade, Messen, Mäppchen
+Radiergummi = Wegmachen, Bleistift, Krümel
+Federmäppchen = Stifte, Reißverschluss, Schulranzen
+Ferien = Frei, Sommer, Urlaub
+`,
+    mittel: `
+Klassenfahrt = Jugendherberge, Ausflug, Mitschüler
+Abitur = Prüfung, Abschluss, Feier
+Spickzettel = Schummeln, Klein, Erwischt
+Elternabend = Klassenzimmer, Lehrer, Abends
+Mensa = Essen, Tablett, Mittag
+Vorlesung = Hörsaal, Professor, Mitschreiben
+Klausur = Prüfung, Uni, Lernen
+Referat = Vortrag, Präsentation, Nervös
+Stundenplan = Fächer, Woche, Tabelle
+Sitzenbleiben = Wiederholen, Schlechte Noten, Klasse
+Nachsitzen = Strafe, Länger bleiben, Lehrer
+Bibliothek = Bücher, Leise, Ausleihen
+`,
+    schwer: `
+Wandertag = Ausflug, Laufen, Klasse
+Hitzefrei = Sommer, Früher nach Hause, Warm
+Lehrerzimmer = Kaffee, Verboten, Kollegium
+Klassenbuch = Einträge, Lehrer, Fehlzeiten
+Erstsemester = Neu, Uni, Orientierung
+WG-Party = Studenten, Küche, Laut
+Bachelorarbeit = Abgabe, Seiten, Stress
+Schülerausweis = Rabatt, Foto, Karte
+Mündliche Note = Melden, Mitarbeit, Unterricht
+Austauschschüler = Ausland, Gastfamilie, Sprache
+Abschlussball = Kleid, Tanz, Feier
+Projektwoche = Thema, Anders, Präsentieren
+`,
   },
   {
-    id: 'berufe', name: 'Berufe', emoji: '👷',
-    groups: {
-      'Handwerk & Alltag': 'Polizist, Feuerwehrmann, Arzt, Krankenpfleger, Lehrer, Bäcker, Metzger, Friseur, Koch, Kellner, Elektriker, Klempner, Maurer, Dachdecker, Schreiner, Maler, Mechaniker, Busfahrer, LKW-Fahrer, Taxifahrer, Postbote, Paketbote, Verkäufer, Kassierer, Müllmann, Hausmeister, Gärtner, Bauer, Tierarzt, Zahnarzt, Apotheker, Erzieher, Fliesenleger, Schornsteinfeger, Optiker, Sanitäter, Lokführer, Gabelstaplerfahrer',
-      'Büro & Studium': 'Anwalt, Richter, Steuerberater, Banker, Versicherungsvertreter, Programmierer, Ingenieur, Architekt, Manager, Sekretär, Journalist, Immobilienmakler, Personaler, Unternehmensberater, Buchhalter, Professor, Wissenschaftler, Psychologe, Chirurg, Notar, Callcenter-Agent, Grafikdesigner, Social-Media-Manager, Data Scientist, Politiker, Diplomat',
-      'Besonderer Job': 'Astronaut, Pilot, Flugbegleiter, Kapitän, Soldat, Spion, Detektiv, Bestatter, Zauberer, Clown, Schauspieler, Model, DJ, Türsteher, Bodyguard, Stuntman, Influencer, Profifußballer, Schiedsrichter, Fitnesstrainer, Tätowierer, Barkeeper, Tierpfleger, Zirkusdirektor, Priester, Imam, Hebamme, Förster, Jäger, Fischer, Bergmann, Rettungsschwimmer, Croupier, Sommelier, Kammerjäger, Hufschmied, Taucher, Bombenentschärfer, Gefängniswärter, Wahrsager',
-    },
+    id: 'freizeit', name: 'Freizeit & Hobbys', emoji: 'gamepad',
+    leicht: `
+Kino = Leinwand, Popcorn, Dunkel
+Party = Musik, Tanzen, Freunde
+Grillen = Würstchen, Kohle, Sommer
+Zelten = Heringe, Schlafsack, Natur
+Malen = Pinsel, Farben, Bild
+Lesen = Buch, Seiten, Gemütlich
+Kochen = Küche, Rezept, Topf
+Tanzen = Musik, Bewegung, Takt
+Angeln = Rute, Fisch, Geduld
+Shoppen = Einkaufen, Tüten, Stadt
+Fotografieren = Kamera, Bilder, Klick
+Wandern = Berge, Rucksack, Natur
+`,
+    mittel: `
+Karaoke = Singen, Mikrofon, Schief
+Escape Room = Rätsel, Zeit, Ausbrechen
+Freizeitpark = Achterbahn, Warteschlange, Zuckerwatte
+Brettspiel = Würfel, Figuren, Spieleabend
+Gaming = Konsole, Zocken, Controller
+Gitarre spielen = Saiten, Akkorde, Lagerfeuer
+Picknick = Decke, Korb, Wiese
+Konzert = Band, Bühne, Menge
+Festival = Zelt, Musik, Matsch
+Bowling = Kugel, Pins, Schuhe
+Minigolf = Bahn, Schläger, Hindernis
+Schwimmbad = Rutsche, Pommes, Sommer
+`,
+    schwer: `
+Puzzle = Teile, Geduld, Bild
+Sauna = Schwitzen, Aufguss, Holz
+Flohmarkt = Gebraucht, Handeln, Stände
+Spieleabend = Freunde, Brettspiele, Snacks
+Roadtrip = Auto, Route, Freunde
+Gartenarbeit = Unkraut, Gießen, Draußen
+Fitness-Challenge = Wettkampf, Tage, Durchhalten
+Lagerfeuer = Stockbrot, Flammen, Gitarre
+Stricken = Wolle, Nadeln, Schal
+Kartenspiel = Mischen, Stich, Runde
+Serienmarathon = Couch, Folgen, Nacht
+Kneipenquiz = Fragen, Team, Bar
+`,
   },
   {
-    id: 'filme', name: 'Filme & Serien', emoji: '🎬',
-    groups: {
-      'Serie': 'Breaking Bad, Game of Thrones, Stranger Things, The Walking Dead, Prison Break, Peaky Blinders, Haus des Geldes, Squid Game, Dark, Narcos, Vikings, The Office, Friends, How I Met Your Mother, Die Simpsons, South Park, Family Guy, Rick and Morty, The Boys, Better Call Saul, Suits, The Witcher, Wednesday, Dexter, Sons of Anarchy, 4 Blocks, Bridgerton, The Crown, Die Sopranos, Top Boy, House of the Dragon, The Last of Us, Two and a Half Men, The Big Bang Theory, Brooklyn Nine-Nine, Modern Family, Lost, Sherlock, Black Mirror, Euphoria, You, Tatort, GZSZ, Berlin – Tag & Nacht, Dschungelcamp, Love Island, Germany’s Next Topmodel, Der Bachelor',
-      'Anime & Cartoon': 'One Piece, Naruto, Dragon Ball, Attack on Titan, Death Note, Demon Slayer, Jujutsu Kaisen, Pokémon, Yu-Gi-Oh!, Digimon, SpongeBob, Tom und Jerry, Avatar – Der Herr der Elemente, Sailor Moon, Hunter x Hunter, My Hero Academia, Detektiv Conan, Captain Tsubasa, Die Schlümpfe, Scooby-Doo, Phineas und Ferb, Futurama, Biene Maja, Heidi',
-      'Film': 'Titanic, Avatar, Der Pate, Scarface, Fast & Furious, Harry Potter, Herr der Ringe, Star Wars, Matrix, Inception, Interstellar, Joker, The Dark Knight, Avengers, Spider-Man, Iron Man, Batman, Fluch der Karibik, Jurassic Park, Der König der Löwen, Shrek, Findet Nemo, Toy Story, Die Eiskönigin, Rocky, Creed, Gladiator, The Wolf of Wall Street, Hangover, Kevin – Allein zu Haus, John Wick, James Bond, Mission: Impossible, Top Gun, Transformers, Barbie, Oppenheimer, Fack ju Göhte, Der Schuh des Manitu, Keinohrhasen, Ziemlich beste Freunde, Saw, Es, Scream, Terminator, Rambo, Alien, Der weiße Hai, Forrest Gump, Pulp Fiction, Fight Club, Django Unchained, Inglourious Basterds, Minions, Cars, Madagascar',
-    },
+    id: 'technik', name: 'Technik', emoji: 'chip',
+    leicht: `
+Handy = Anrufen, Display, Akku
+Laptop = Tastatur, Aufklappen, Arbeiten
+Fernseher = Bildschirm, Fernbedienung, Wohnzimmer
+Kopfhörer = Musik, Ohren, Kabel
+Kamera = Fotos, Objektiv, Klick
+Drucker = Papier, Tinte, Papierstau
+Computer = Bildschirm, Maus, Tastatur
+Tablet = Wischen, Flach, Display
+Spielkonsole = Controller, Zocken, Fernseher
+Radio = Sender, Musik, Auto
+Taschenrechner = Rechnen, Tasten, Mathe
+Mikrofon = Sprechen, Lauter, Bühne
+`,
+    mittel: `
+WLAN = Internet, Passwort, Router
+Smartwatch = Handgelenk, Schritte, Benachrichtigung
+Powerbank = Laden, Unterwegs, Akku
+Bluetooth = Kabellos, Verbinden, Box
+USB-Stick = Speichern, Klein, Daten
+Drohne = Fliegen, Kamera, Propeller
+Navi = Route, Auto, Stimme
+Selfie-Stick = Handy, Arm verlängern, Urlaub
+Ladegerät = Kabel, Steckdose, Akku
+Passwort = Geheim, Vergessen, Sicher
+Emoji = Gesicht, Nachricht, Gelb
+Akku = Prozent, Laden, Leer
+`,
+    schwer: `
+Update = Neu, Installieren, Warten
+Screenshot = Bildschirm, Foto, Teilen
+Cloud = Speicher, Online, Synchronisieren
+Virus = Computer, Gefahr, Schutz
+Spam = Werbung, Mails, Nervig
+Algorithmus = Feed, Vorschläge, Berechnen
+Künstliche Intelligenz = Lernen, Computer, Chatbot
+Sprachnachricht = Aufnehmen, Hören, WhatsApp
+Flugmodus = Offline, Handy, Flugzeug
+Homeoffice = Zuhause, Laptop, Videocall
+Videocall = Kamera, Stummschalten, Meeting
+Streaming = Online, Schauen, Abo
+`,
   },
   {
-    id: 'sport', name: 'Sportarten', emoji: '🏆',
-    groups: {
-      'Ballsport': 'Fußball, Basketball, Handball, Volleyball, Tennis, Tischtennis, Badminton, Golf, American Football, Rugby, Baseball, Eishockey, Hockey, Wasserball, Beachvolleyball, Squash, Padel, Cricket, Billard, Bowling, Minigolf, Völkerball, Futsal, Fußballgolf, Lacrosse, Polo, Footvolley, Kegeln',
-      'Kampfsport': 'Boxen, MMA, Ringen, Judo, Karate, Taekwondo, Kickboxen, Muay Thai, Fechten, Sumo, Wrestling, Jiu-Jitsu, Krav Maga, Kung Fu, Capoeira, Aikido, Bogenschießen',
-      'Ausdauer & Extrem': 'Schwimmen, Leichtathletik, Marathon, Radfahren, Mountainbike, Formel 1, Motocross, Skifahren, Snowboarden, Skispringen, Eiskunstlauf, Surfen, Skateboarden, Klettern, Bouldern, Turnen, Gewichtheben, Bodybuilding, CrossFit, Yoga, Rudern, Kanu, Segeln, Reiten, Triathlon, Bobfahren, Biathlon, Parkour, Fallschirmspringen, Bungee-Jumping, Kitesurfen, Wakeboarden, Langlauf, Calisthenics',
-      'Spiel & Denksport': 'Darts, Schach, E-Sport, Angeln, Poker, Tischkicker, Beer Pong, Flunkyball, Cornhole, Boule, Curling, Air Hockey, Sackhüpfen, Tauziehen, Armdrücken, Speedcubing',
-    },
-  },
-  {
-    id: 'gegenstaende', name: 'Gegenstände', emoji: '🧰',
-    groups: {
-      'Küche': 'Kühlschrank, Mikrowelle, Toaster, Wasserkocher, Kaffeemaschine, Pfanne, Kochtopf, Messer, Gabel, Löffel, Teller, Schneidebrett, Spülmaschine, Backofen, Mixer, Airfryer, Dosenöffner, Korkenzieher, Nudelholz, Thermomix, Sandwichmaker, Waffeleisen, Eiswürfelform, Schneebesen, Reibe, Tupperdose',
-      'Bad': 'Zahnbürste, Zahnpasta, Handtuch, Dusche, Badewanne, Toilette, Klopapier, Föhn, Rasierer, Deo, Parfüm, Spiegel, Shampoo, Seife, Kamm, Waage, Wattestäbchen, Glätteisen, Pinzette, Nagelknipser, Bademantel, Duschvorhang, Pömpel',
-      'Wohnung': 'Sofa, Fernseher, Fernbedienung, Teppich, Lampe, Bett, Kissen, Bettdecke, Kleiderschrank, Stuhl, Esstisch, Bücherregal, Vorhang, Wecker, Ventilator, Heizung, Staubsauger, Bügeleisen, Kerze, Bilderrahmen, Sitzsack, Hängematte, Rauchmelder, Türklingel, Schuhregal, Waschmaschine, Wäscheständer, Mülleimer, Klimaanlage, Gaming-Stuhl',
-      'Technik': 'Handy, Laptop, Kopfhörer, Ladekabel, Powerbank, Spielkonsole, Controller, Tablet, Smartwatch, Kamera, Drohne, Bluetooth-Box, Computermaus, Tastatur, Bildschirm, Drucker, Router, USB-Stick, VR-Brille, E-Scooter, Taschenrechner, Mikrofon, Beamer, Taschenlampe, Batterie, AirPods, Ringlicht',
-      'Unterwegs': 'Rucksack, Portemonnaie, Schlüssel, Sonnenbrille, Regenschirm, Armbanduhr, Cap, Koffer, Trinkflasche, Feuerzeug, Kaugummi, Personalausweis, Führerschein, Fahrrad, Skateboard, Helm, Sporttasche, Fußball, Trikot, Schienbeinschoner, Fußballschuhe, Trillerpfeife, Zelt, Schlafsack, Kompass, Fernglas, Bauchtasche, Thermoskanne, Vape, Kondom',
-    },
-  },
-  {
-    id: 'games', name: 'Videospiele', emoji: '🎮',
-    groups: {
-      'Shooter': 'Call of Duty, Fortnite, Valorant, Counter-Strike, Apex Legends, Overwatch, Rainbow Six Siege, Battlefield, PUBG, Halo, Doom, Far Cry, Destiny, Escape from Tarkov, Warzone, Borderlands, Team Fortress 2',
-      'Sport & Racing': 'EA FC, FIFA, PES, Rocket League, NBA 2K, Madden, Gran Turismo, Need for Speed, Forza, Mario Kart, F1, Tony Hawk’s Pro Skater, Wii Sports, Trackmania, Golf mit Freunden',
-      'Open World & Story': 'GTA V, GTA VI, Red Dead Redemption, The Witcher 3, Elden Ring, Dark Souls, God of War, The Last of Us, Uncharted, Assassin’s Creed, Cyberpunk 2077, Skyrim, Hogwarts Legacy, Zelda, Spider-Man (Spiel), Batman Arkham, Ghost of Tsushima, Horizon, Fallout, Minecraft, Terraria, Rust, ARK, DayZ, Palworld',
-      'Handy-Spiel': 'Clash Royale, Clash of Clans, Brawl Stars, Subway Surfers, Candy Crush, Angry Birds, Pokémon Go, Hay Day, Geometry Dash, Among Us, Fruit Ninja, Temple Run, Flappy Bird, Doodle Jump, Stumble Guys, Coin Master, Plants vs. Zombies, Cut the Rope, 8 Ball Pool, Roblox',
-      'Klassiker': 'Tetris, Pac-Man, Super Mario, Sonic, Crash Bandicoot, Spyro, Rayman, Pokémon, Street Fighter, Tekken, Mortal Kombat, Smash Bros, Die Sims, World of Warcraft, League of Legends, Age of Empires, Command & Conquer, Resident Evil, Silent Hill, Metal Gear Solid, Donkey Kong, Space Invaders, Animal Crossing, Fall Guys, Guitar Hero, SingStar, Just Dance',
-    },
+    id: 'orte', name: 'Orte & Situationen', emoji: 'pin',
+    leicht: `
+Strand = Sand, Meer, Sonne
+Supermarkt = Einkaufen, Kasse, Wagen
+Krankenhaus = Ärzte, Betten, Notaufnahme
+Flughafen = Koffer, Abflug, Sicherheit
+Bahnhof = Gleis, Zug, Durchsage
+Restaurant = Speisekarte, Kellner, Essen
+Zoo = Tiere, Gehege, Füttern
+Spielplatz = Rutsche, Kinder, Sandkasten
+Kirche = Glocken, Orgel, Sonntag
+Bäckerei = Brötchen, Duft, Morgens
+Hochzeit = Braut, Ringe, Feier
+Geburtstag = Kuchen, Kerzen, Geschenke
+`,
+    mittel: `
+Arztpraxis = Empfang, Versichertenkarte, Termin
+Wartezimmer = Arzt, Zeitschriften, Geduld
+Weihnachtsmarkt = Glühwein, Buden, Lichter
+Tankstelle = Benzin, Snacks, Nachts
+Friedhof = Gräber, Ruhig, Blumen
+Museum = Ausstellung, Kunst, Nicht anfassen
+Campingplatz = Zelte, Wohnwagen, Sanitär
+Club = Tanzen, Türsteher, Nachts
+Stau = Autobahn, Stillstand, Genervt
+Umzug = Kartons, Helfer, Neue Wohnung
+Vorstellungsgespräch = Bewerbung, Nervös, Anzug
+Silvester = Feuerwerk, Countdown, Neujahr
+`,
+    schwer: `
+Fahrstuhl = Knöpfe, Schweigen, Etagen
+Waschstraße = Auto, Bürsten, Schaum
+Kreuzfahrt = Schiff, Buffet, Meer
+Zahnarztpraxis = Bohrer, Liegen, Angst
+Polterabend = Geschirr, Junggesellen, Feiern
+Elternsprechtag = Lehrer, Termin, Noten
+Grillparty = Garten, Würstchen, Nachbarn
+Wohnungsbesichtigung = Makler, Schlange, Miete
+Erste Date = Nervös, Restaurant, Kennenlernen
+Fundbüro = Verloren, Abholen, Schalter
+Autowerkstatt = Reparatur, Hebebühne, Rechnung
+Sonnenfinsternis = Mond, Dunkel, Brille
+`,
   },
 ];
 
-// In flache Listen umwandeln: [{ w: Wort, h: Gruppe }]
+const DECK_LEVELS = [['leicht', 'Leicht'], ['mittel', 'Mittel'], ['schwer', 'Schwer']];
+
+// In flache Listen umwandeln: [{ w: Wort, h: Oberbegriff (Deckname), lv: Stufe, hs: [Hinweise] }]
 const DECKS = DECK_SOURCE.map((d) => {
   const seen = new Set();
   const words = [];
-  for (const [h, list] of Object.entries(d.groups)) {
-    for (const raw of list.split(',')) {
-      const w = raw.trim();
+  for (const [lv] of DECK_LEVELS) {
+    for (const line of String(d[lv] || '').split('\n')) {
+      const i = line.indexOf(' = ');
+      if (i < 1) continue;
+      const w = line.slice(0, i).trim();
+      const hs = line.slice(i + 3).split(',').map((t) => t.trim()).filter(Boolean).slice(0, 3);
       if (!w || seen.has(w.toLowerCase())) continue;
       seen.add(w.toLowerCase());
-      words.push({ w, h });
+      words.push({ w, h: d.name, lv, hs });
     }
   }
   return { id: d.id, name: d.name, emoji: d.emoji, words };

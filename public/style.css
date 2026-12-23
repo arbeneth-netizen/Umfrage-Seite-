@@ -1325,3 +1325,8 @@ body.buzz-answering .buzz-bar { display: none !important; }
 .q-cat .gl { width: 13px; height: 13px; vertical-align: -2px; }
 #dkTitle .gl { width: 22px; height: 22px; vertical-align: -3px; color: var(--accent); }
 .deck .gi-sm { margin-right: 2px; }
+/* Bild-Wappen mit Ersatzschild, falls das Bild nicht lädt */
+.crest.has-img { position: relative; }
+.crest.has-img .crest-fb { display: none; }
+.crest.has-img.img-fail img { display: none; }
+.crest.has-img.img-fail .crest-fb { display: block; }

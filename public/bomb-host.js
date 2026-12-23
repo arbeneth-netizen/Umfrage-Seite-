@@ -38,12 +38,6 @@ function boSetupRender() {
   const themes = boCatalog?.themes || [];
   const typeOn = (t) => c.types.includes(t);
   $('bombSetup').innerHTML = `
-    <div class="panel">
-      <div class="sec-row"><div class="sec-label">Auf einem Gerät</div>
-        <div class="segmented"><button type="button" class="${c.pass !== false ? 'on' : ''}" data-bset="pass" data-v="1">Mit Weitergeben</button><button type="button" class="${c.pass === false ? 'on' : ''}" data-bset="pass" data-v="0">Ohne Weitergeben</button></div></div>
-      <p class="hint" style="margin:8px 0 0">${c.pass !== false ? 'Wer geantwortet hat, gibt das Handy weiter.' : 'Das Handy liegt in der Mitte – reihum antworten, beim Knall wird getippt, wen es erwischt hat.'}</p>
-    </div>
-
     ${true ? `<div class="panel">
       <div class="sec-row"><div class="sec-label">Spieler <span class="muted">(${cfg.names.length})</span></div>
         ${cfg.names.length > 1 ? '<button type="button" class="ghost small" data-bset="shuffle">Mischen</button>' : ''}</div>
@@ -62,6 +56,8 @@ function boSetupRender() {
         <input type="text" data-plan="${i}" maxlength="60" value="${esc(c.plan[i] || '')}" placeholder="Zufällig" autocomplete="off" enterkeyhint="next" />
         ${c.plan[i] ? `<button type="button" class="ghost small" data-bset="planclear" data-i="${i}" aria-label="Runde ${i + 1} zufällig">✕</button>` : ''}</li>`).join('')}</ol>
       <div class="bo-plan-foot"><span class="muted">${boPlanInfo(c)}</span>${c.plan.some(Boolean) ? '<button type="button" class="ghost small" data-bset="planreset">Alle zufällig</button>' : ''}</div>
+      <div class="setting" style="margin-top:12px"><span class="txt"><b>Handy weitergeben</b><span>${c.pass !== false ? 'Wer geantwortet hat, gibt das Handy weiter.' : 'Das Handy liegt in der Mitte – beim Knall tippt ihr an, wen es erwischt hat.'} Gilt nur auf einem Gerät.</span></span>
+        <div class="segmented"><button type="button" class="${c.pass !== false ? 'on' : ''}" data-bset="pass" data-v="1">Ja</button><button type="button" class="${c.pass === false ? 'on' : ''}" data-bset="pass" data-v="0">Nein</button></div></div>
     </div>
 
     <details class="panel bo-random"${c.preset !== 'alles' ? ' open' : ''}>

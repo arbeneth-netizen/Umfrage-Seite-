@@ -64,6 +64,8 @@ function initCareer(payload) {
     // Automatischer Modus: das Gerät moderiert selbst (Vereine kommen per Timer, Antworten werden geprüft)
     auto: !!payload?.auto,
     autoSec: Math.min(60, Math.max(2, Math.round(Number(payload?.autoSec)) || 8)),
+    // Anzahl gesuchter Spieler (Runden); danach endet das Spiel regulär. 0 = ohne Ende
+    rounds: Math.min(100, Math.max(0, Math.round(Number(payload?.rounds)) || 0)),
     tick: null,        // { running, endsAt, remaining, total } – Zeitbasis liegt NUR auf dem Server
     autoT: null,       // Server-Timer: nächste Mannschaft
     answerT: null,     // Server-Timer: Antwortzeit des Buzzer-Gewinners
@@ -209,6 +211,8 @@ function startRound(room) {
   const c = room.cr;
   clearTimers(c);
   stopAuto(c);
+  // Letzte Runde gespielt → Spiel endet regulär, Punkte bleiben erhalten
+  if (c.rounds && c.round >= c.rounds) { clearTimeout(c.advanceT); c.advanceAt = 0; c.tick = null; room.phase = 'end'; return; }
   c.lastWrong = null;
   c.tick = null;
   c.round++;
@@ -240,7 +244,8 @@ function careerState(room, base) {
   const c = room.cr;
   const cur = c.current;
   // Bei "Nur Wappen": kein Vereinsname, kein Kürzel – nur Farben/Bild und Jahre
-  const badge = (s) => (s.badge ? { ...s.badge, img: crestStore.urlFor(s.club, c.crestKeys) || s.badge.img } : null);
+  // Reihenfolge: Raum-Upload > gemeinsamer Bestand > vom Server geholter fremder Link > fremder Link direkt (Ersatzschild bei Fehler)
+  const badge = (s) => (s.badge ? { ...s.badge, img: crestStore.urlFor(s.club, c.crestKeys) || crestStore.remoteUrl(s.badge.img) || s.badge.img } : null);
   const pub = (s) => (c.crestOnly
     ? { years: s.years, loan: s.loan, badge: s.badge ? { ...badge(s), short: '' } : null }
     : { club: s.club, years: s.years, loan: s.loan, badge: badge(s) });
@@ -249,6 +254,7 @@ function careerState(room, base) {
     ...base,
     claimed: [...room.claims.values()],
     round: c.round,
+    rounds: c.rounds,
     unlocked,
     revealed: c.revealed,
     answer: c.revealed && cur ? { name: cur.name, pos: cur.pos, nation: cur.nation, stints: cur.stints.map((s) => ({ ...s, badge: badge(s) })) } : null,

@@ -506,6 +506,8 @@ io.on('connection', (socket) => {
       if (du.teamMode === 'teams') localNames.forEach((_, i) => du.teamOf.set(i, i % du.teams.length));
     }
     rooms.set(code, room);
+    // Fremde Wappen-Links einmal auf den Server holen – danach laden alle Handys sie von hier
+    if (cr) crests.prefetch(cr.pool.flatMap((x) => x.stints.map((st) => st.badge?.img)), () => { if (rooms.get(code) === room) broadcast(room); });
     socket.join([code, code + ':host']);
     if (payload?.party) party.linkRoom(room, payload.party); // Spiel gehört zu einer Party → alle Handys springen hinein
     ack?.({ code, token: room.hostToken, state: stateNow(room), info: hostInfo(room) });

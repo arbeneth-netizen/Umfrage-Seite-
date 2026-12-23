@@ -156,6 +156,47 @@ async function fillMissing() {
   if (added) { console.log(`Wappen: ${added} neu geladen (${byClub.size}/${CLUB_DATA.clubs.length})`); save(); }
 }
 
+// ---------- Fremde Bild-Links (vom Moderator eingetragen) ----------
+// Der Server lädt sie einmal selbst und liefert sie als /crest/<key> aus. So sehen alle Handys dasselbe
+// Bild, auch wenn die fremde Seite Handys blockiert oder nur auf dem Moderator-Gerät erreichbar wäre.
+const remote = new Map(); // url -> key | 'wait' | 'fail'
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|\d+\.\d+\.\d+\.\d+|\[.*\])$/i;
+async function fetchRemote(url) {
+  remote.set(url, 'wait');
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol) || PRIVATE_HOST.test(u.hostname)) throw new Error('Host');
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: ctl.signal, redirect: 'follow' });
+    clearTimeout(t);
+    const type = (r.headers.get('content-type') || '').split(';')[0].trim();
+    if (!r.ok || !/^image\/(png|jpeg|webp|gif)$/.test(type)) throw new Error('Typ');
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (!buf.length || buf.length > 400000) throw new Error('Größe');
+    remote.set(url, addBlob(buf, type));
+    return true;
+  } catch {
+    remote.set(url, 'fail');
+    return false;
+  }
+}
+// Alle Links eines Raums vorab holen; onDone (z. B. neu senden), sobald neue Bilder da sind
+function prefetch(urls, onDone) {
+  const todo = [...new Set(urls)].filter((x) => typeof x === 'string' && /^https?:\/\//i.test(x) && !remote.has(x)).slice(0, 300);
+  if (!todo.length) return;
+  (async () => {
+    let any = false;
+    for (let i = 0; i < todo.length; i += 6) any = (await Promise.all(todo.slice(i, i + 6).map(fetchRemote))).some(Boolean) || any;
+    if (any) onDone?.();
+  })();
+}
+// /crest/<key> für einen fremden Link, sobald der Server ihn hat – sonst ''
+function remoteUrl(url) {
+  const k = remote.get(url);
+  return k && k !== 'wait' && k !== 'fail' ? `/crest/${k}` : '';
+}
+
 function mount(app) {
   app.get('/api/crests', (req, res) => {
     res.set('Cache-Control', 'no-cache').json({ total: CLUB_DATA.clubs.length, crests: index() });
@@ -168,4 +209,4 @@ function mount(app) {
   });
 }
 
-module.exports = { mount, registerUploads, urlFor, fillMissing, index, KNOWN };
+module.exports = { mount, registerUploads, urlFor, fillMissing, index, KNOWN, prefetch, remoteUrl };

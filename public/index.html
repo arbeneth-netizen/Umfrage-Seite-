@@ -351,8 +351,11 @@
     <div class="panel" id="optPanel">
       <div class="sec-label">Optionen</div>
       <div id="optCareer" class="hidden">
-        <div class="setting"><span class="txt"><b>Ablauf</b><span id="crModeInfo"></span></span>
-          <div class="segmented" id="crModeSel"><button type="button" data-v="host">Mit Moderator</button><button type="button" data-v="auto">Automatisch</button></div></div>
+        <div class="setting"><span class="txt"><b>Moderator</b><span id="crModeInfo"></span></span>
+          <div class="segmented" id="crModeSel"><button type="button" data-v="host">Mit Moderator</button><button type="button" data-v="auto">Ohne Moderator</button></div></div>
+        <div class="setting col"><span class="txt"><b>Runden</b><span>So viele Fußballer werden gesucht – danach endet das Spiel mit dem Endstand.</span></span>
+          <div class="sec-pick"><div class="segmented" id="crRoundSel"><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="15">15</button><button type="button" data-n="20">20</button></div>
+          <label class="sec-own">Eigene <input type="number" id="crRoundIn" min="1" max="100" inputmode="numeric" /></label></div></div>
         <div class="setting col" id="crSecRow"><span class="txt"><b>Sekunden pro Station</b><span>Gilt auf einem Gerät und online. Buzzern pausiert den Timer, „Nächste Station“ überspringt.</span></span>
           <div class="sec-pick"><div class="segmented" id="crSecSel"><button type="button" data-n="5">5 s</button><button type="button" data-n="8">8 s</button><button type="button" data-n="12">12 s</button><button type="button" data-n="20">20 s</button></div>
           <label class="sec-own">Eigene <input type="number" id="crSecIn" min="2" max="60" inputmode="numeric" /> s</label></div></div>
@@ -388,7 +391,9 @@
         <div class="setting"><span class="txt"><b>Impostor</b></span>
           <div class="segmented" id="impCount"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>
         <div class="setting"><span class="txt"><b>Hinweise für Impostor</b><span id="hintInfo"></span></span>
-          <div class="segmented" id="hintSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="1">Leicht</button><button type="button" data-n="2">Mittel</button><button type="button" data-n="3">Schwer</button></div></div>
+          <div class="segmented" id="hintSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>
+        <div class="setting"><span class="txt"><b>Schwierigkeit der Wörter</b><span id="impLevelInfo"></span></span>
+          <div class="segmented" id="impLevelSel"><button type="button" data-v="mix">Gemischt</button><button type="button" data-v="leicht">Leicht</button><button type="button" data-v="mittel">Mittel</button><button type="button" data-v="schwer">Schwer</button></div></div>
       </div>
       <label class="setting" id="autoRevealRow"><span class="txt"><b>Ergebnis automatisch zeigen</b><span>Sobald alle abgestimmt haben.</span></span>
         <span class="switch"><input type="checkbox" data-set="autoReveal" /><span></span></span></label>
@@ -901,9 +906,11 @@ let cfg = Object.assign(
   { title: '', mode: 'host', names: [], custom: [], selected: [], saidCustom: [], saidSelected: [], perRound: 2, impCount: 1, hints: true, hintLevel: null },
   store.get('umfrage-setup', {})
 );
+// Modi ohne „Ich spiele auf diesem Gerät mit“ (Abstimmung nur als Gruppe – kein Einzelspieler am Moderatorgerät)
+const NO_HOSTPLAY = ['host', 'open', 'said', 'quiz', 'career', 'duel', 'bomb'];
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
 cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
-cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8 }, cfg.career || {});
+cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8, rounds: 10 }, cfg.career || {});
 if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
 // Eine Spielerliste für alle Spiele (früher eigene Liste bei Kaboom)
 if (!cfg.names.length && cfg.bomb?.names?.length) cfg.names = cfg.bomb.names.slice();
@@ -916,7 +923,10 @@ function loadServerCrests() {
   fetch('/api/crests').then((r) => r.json()).then((d) => { serverCrests = d.crests || {}; if (current === 'setup') renderSetup(); }).catch(() => {});
 }
 loadServerCrests();
-cfg.decks = Object.assign({ sel: ['fussballer', 'laender', 'essen'], extra: {}, removed: {}, custom: [] }, cfg.decks || {});
+cfg.decks = Object.assign({ sel: ['alltag', 'essen', 'tiere', 'sport'], extra: {}, removed: {}, custom: [] }, cfg.decks || {});
+// Alte Deck-Auswahl (vor der neuen Wortdatenbank) auf die neuen Decks übertragen
+{ const known = new Set([...DECKS.map((d) => d.id), ...cfg.decks.custom.map((d) => d.id)]); const kept = cfg.decks.sel.filter((id) => known.has(id)); cfg.decks.sel = kept.length ? kept : ['alltag', 'essen', 'tiere', 'sport']; }
+if (!['mix', 'leicht', 'mittel', 'schwer'].includes(cfg.impLevel)) cfg.impLevel = 'mix';
 const save = () => store.set('umfrage-setup', cfg);
 
 // Icons & Logo
@@ -1205,7 +1215,7 @@ function renderSetup() {
   $('optImp').classList.toggle('hidden', m !== 'impostor');
   $('optQuiz').classList.toggle('hidden', m !== 'quiz');
   $('quizSummary').classList.toggle('hidden', m !== 'quiz');
-  $('hostPlaysRow').classList.toggle('hidden', m === 'quiz' || m === 'career');
+  $('hostPlaysRow').classList.toggle('hidden', NO_HOSTPLAY.includes(m));
   $('autoRevealRow').classList.toggle('hidden', !['host', 'open', 'impostor'].includes(m));
   for (const i of document.querySelectorAll('#setup [data-set]')) i.checked = !!cfg.settings[i.dataset.set];
   $('careerSummary').classList.toggle('hidden', m !== 'career');
@@ -1229,12 +1239,16 @@ function renderSetup() {
   for (const b of $('crModeSel').children) b.classList.toggle('on', b.dataset.v === (crAuto ? 'auto' : 'host'));
   for (const b of $('crSecSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoSec);
   if (document.activeElement !== $('crSecIn')) $('crSecIn').value = cfg.career.autoSec;
-  $('crModeInfo').textContent = crAuto ? 'Stationen kommen per Timer. Online werden die Antworten automatisch geprüft, auf einem Gerät tippst du an, wer es erraten hat.' : 'Du deckst die Stationen auf und bewertest die Antworten.';
+  $('crModeInfo').textContent = crAuto ? 'Alle spielen gemeinsam, die Lösung bleibt verborgen, bis ihr auflöst. Stationen kommen per Timer (online werden Antworten automatisch geprüft).' : 'Der Moderator sieht den gesuchten Spieler die ganze Zeit, deckt Stationen auf und vergibt jederzeit Punkte.';
+  for (const b of $('crRoundSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.rounds);
+  if (document.activeElement !== $('crRoundIn')) $('crRoundIn').value = cfg.career.rounds;
   $('crSecRow').classList.toggle('hidden', !crAuto);
   $('crAutoFreeRow').classList.toggle('hidden', crAuto);
   $('crScoreInfo').textContent = cfg.career.scoring === 'one' ? 'Jeder richtig erratene Spieler = 1 Punkt.' : 'Versteckte Vereine + 1 – früh raten lohnt sich.';
   for (const b of $('hintSel').children) b.classList.toggle('on', +b.dataset.n === cfg.hintLevel);
-  $('hintInfo').textContent = ['Impostor bekommt keinen Hinweis.', '1 Hinweiswort', '2 Hinweiswörter', '3 Hinweiswörter'][cfg.hintLevel];
+  $('hintInfo').textContent = ['Impostor bekommt keinen Hinweis.', '1 Hinweiswort zum Begriff', '2 Hinweiswörter zum Begriff', '3 Hinweiswörter zum Begriff'][cfg.hintLevel];
+  for (const b of $('impLevelSel').children) b.classList.toggle('on', b.dataset.v === cfg.impLevel);
+  $('impLevelInfo').textContent = { mix: 'Leichte, mittlere und schwere Begriffe gemischt.', leicht: 'Alltägliche, konkrete Begriffe.', mittel: 'Bekannt, aber spezieller.', schwer: 'Bekannt, aber schwer zu beschreiben, ohne es zu verraten.' }[cfg.impLevel];
   for (const b of $('crAutoSel').children) b.classList.toggle('on', +b.dataset.n === cfg.career.autoFree);
   for (const b of $('crCrestSel').children) b.classList.toggle('on', (b.dataset.v === '1') === !!cfg.career.crestOnly);
   const ownCrests = new Set([...Object.keys(cfg.career.crests), ...Object.keys(crestImgs), ...Object.keys(serverCrests)].filter((c) => ALL_CLUBS.includes(c))).size;
@@ -1261,6 +1275,7 @@ function renderQSummary() {
 $('perRound').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.perRound = +b.dataset.n; save(); renderSetup(); };
 $('impCount').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.impCount = +b.dataset.n; save(); renderSetup(); };
 $('setupAllowSubmit').onchange = () => { cfg.settings.allowSubmit = $('setupAllowSubmit').checked; save(); };
+$('impLevelSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.impLevel = b.dataset.v; save(); renderSetup(); renderDeckGrid(); };
 $('hintSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.hintLevel = +b.dataset.n; cfg.hints = cfg.hintLevel > 0; save(); renderSetup(); };
 // Kategorien (nur im Game-Arena-Design sichtbar)
 $('gameCats').onclick = (e) => {
@@ -1269,6 +1284,9 @@ $('gameCats').onclick = (e) => {
   for (const t of document.querySelectorAll('.tiles .tile')) t.classList.toggle('cat-off', b.dataset.cat !== 'all' && !t.dataset.cats.split(' ').includes(b.dataset.cat));
 };
 $('crModeSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.flow = b.dataset.v; save(); renderSetup(); };
+$('crRoundSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.career.rounds = +b.dataset.n; save(); renderSetup(); };
+$('crRoundIn').oninput = () => { const v = Math.round(+$('crRoundIn').value); if (v >= 1 && v <= 100) { cfg.career.rounds = v; save(); for (const b of $('crRoundSel').children) b.classList.toggle('on', +b.dataset.n === v); } };
+$('crRoundIn').onchange = () => { cfg.career.rounds = Math.min(100, Math.max(1, Math.round(+$('crRoundIn').value) || 10)); save(); renderSetup(); };
 $('crSecSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; cfg.career.autoSec = +b.dataset.n; save(); renderSetup(); };
 $('crSecIn').oninput = () => { const v = Math.round(+$('crSecIn').value); if (v >= 2 && v <= 60) { cfg.career.autoSec = v; save(); for (const b of $('crSecSel').children) b.classList.toggle('on', +b.dataset.n === v); } };
 $('crSecIn').onchange = () => { cfg.career.autoSec = Math.min(60, Math.max(2, Math.round(+$('crSecIn').value) || 8)); save(); renderSetup(); };
@@ -1787,21 +1805,26 @@ function deckWords(d) {
   return [...d.words.filter((x) => !removed.has(lc(x.w))), ...extra];
 }
 // Hinweiswörter für den Impostor (passend, aber nicht zu offensichtlich); Fallback: Gruppe + Deck
-function hintWords(w, group, deck) {
-  const own = typeof DECK_HINTS === 'object' ? DECK_HINTS[w] : null;
+function hintWords(w, group, deck, given) {
+  const own = Array.isArray(given) && given.length ? given.join(',') : typeof DECK_HINTS === 'object' ? DECK_HINTS[w] : null;
   const list = own ? own.split(',').map((t) => t.trim()).filter(Boolean) : [];
   for (const x of [group, deck]) if (x && list.length < 3 && !list.includes(x)) list.push(x);
   return list.slice(0, 3);
 }
 function wordPool() {
   const out = [];
-  for (const d of allDecks()) if (cfg.decks.sel.includes(d.id)) for (const x of deckWords(d)) out.push({ w: x.w, d: d.name, h: x.h, hs: hintWords(x.w, x.h, d.name) });
+  const lv = cfg.impLevel || 'mix';
+  for (const d of allDecks()) if (cfg.decks.sel.includes(d.id)) for (const x of deckWords(d)) {
+    // Eigene Wörter haben keine Stufe und sind immer dabei
+    if (lv !== 'mix' && x.lv && x.lv !== lv) continue;
+    out.push({ w: x.w, d: d.name, h: x.h, hs: hintWords(x.w, x.h, d.name, x.hs) });
+  }
   return out;
 }
 function renderDeckGrid() {
   const decks = allDecks();
   $('deckGrid').innerHTML = decks
-    .map((d) => `<button type="button" class="deck${cfg.decks.sel.includes(d.id) ? ' on' : ''}" data-deck="${d.id}">${gicon(d.emoji, 'gi-sm deck-emoji')}<span class="deck-name">${esc(d.name)}</span><span class="deck-n">${deckWords(d).length} Wörter</span></button>`)
+    .map((d) => `<button type="button" class="deck${cfg.decks.sel.includes(d.id) ? ' on' : ''}" data-deck="${d.id}">${gicon(d.emoji, 'gi-sm deck-emoji')}<span class="deck-name">${esc(d.name)}</span><span class="deck-n">${deckWords(d).filter((x) => !cfg.impLevel || cfg.impLevel === 'mix' || !x.lv || x.lv === cfg.impLevel).length} Wörter</span></button>`)
     .join('');
   $('wordCount').textContent = `${wordPool().length} Wörter`;
 }
@@ -1952,7 +1975,7 @@ async function createGame(local) {
   const payload = {
     title: cfg.title, mode: m, options: selfNamed ? [] : cfg.names, questions: qs, perRound: cfg.perRound,
     allowSubmit: cfg.settings.allowSubmit, words: m === 'impostor' ? wordPool() : [], impostorCount: cfg.impCount, hintLevel: cfg.hintLevel,
-    scoring: cfg.career.scoring, auto: m === 'career' && cfg.career.flow === 'auto', autoSec: cfg.career.autoSec,
+    scoring: cfg.career.scoring, auto: m === 'career' && cfg.career.flow === 'auto', autoSec: cfg.career.autoSec, rounds: m === 'career' ? cfg.career.rounds : 0,
     quiz: m === 'quiz' ? quizPool() : [], final: m === 'quiz' ? finalPool() : [],
     fallbackPrompts: m === 'said' ? PROMPTS : [],
     duel: m === 'duel' ? duPayload() : null,
@@ -1974,7 +1997,7 @@ async function createGame(local) {
       archiveSession(session.archiveId, res.state.title, m);
       for (const q of qs) if (customs().includes(q)) archiveAdd(session.archiveId, q, 'host');
     }
-    playing = !!cfg.settings.hostPlays && !['quiz', 'career', 'duel', 'bomb'].includes(m);
+    playing = !!cfg.settings.hostPlays && !NO_HOSTPLAY.includes(m);
     handleInfo(res.info);
     showGame(res.state);
     show('game');
@@ -1990,9 +2013,9 @@ function startLocalEngine(m) {
   const opt = {};
   if (m === 'host' || m === 'open') { opt.src = 'list'; opt.list = gameQuestions(m); }
   if (m === 'said') opt.prompts = gameQuestions(m);
-  if (m === 'impostor') { opt.words = wordPool().map((x) => ({ w: x.w, d: x.d })); opt.imps = cfg.impCount || 1; opt.hint = (cfg.hintLevel || 0) > 0; }
+  if (m === 'impostor') { opt.words = wordPool().map((x) => ({ w: x.w, d: x.d, h: x.h, hs: x.hs })); opt.imps = cfg.impCount || 1; opt.hint = Math.min(3, Math.max(0, cfg.hintLevel || 0)); }
   if (m === 'quiz') { opt.lives = cfg.quiz.lives || 3; opt.levels = cfg.quiz.levels.slice(); }
-  if (m === 'career') { opt.auto = cfg.career.flow === 'auto'; opt.autoSec = cfg.career.autoSec || 8; opt.scoring = cfg.career.scoring; opt.crestOnly = !!cfg.career.crestOnly; opt.crests = Object.fromEntries(Object.entries(serverCrests).map(([k, v]) => [k, `/crest/${v}`])); }
+  if (m === 'career') { opt.rounds = cfg.career.rounds || 10; opt.mod = cfg.career.flow !== 'auto'; opt.auto = cfg.career.flow === 'auto'; opt.autoSec = cfg.career.autoSec || 8; opt.scoring = cfg.career.scoring; opt.crestOnly = !!cfg.career.crestOnly; opt.crests = Object.fromEntries(Object.entries(serverCrests).map(([k, v]) => [k, `/crest/${v}`])); }
   if (m === 'bomb') { const c = boDefaults(); opt.rounds = c.elim ? 10 : c.rounds; opt.pass = c.pass !== false; opt.types = c.types.slice(); opt.themes = c.themes.slice(); opt.plan = c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()); }
   if (m === 'duel') { const D = cfg.duel; opt.teamMode = D.teamMode; opt.teams = Array.from({ length: D.teamCount }, (_, i) => (D.teamNames[i] || '').trim() || `Team ${DU_TEAM_PRESET[i][0]}`); opt.rounds = duPayload().rounds; opt.pen = duPayload().penWrong; }
   store.set('votum-offline-handoff', { mode: m, names, opt, go: true, back: partyCtx && hparty ? 'party' : 'setup' });
@@ -2126,10 +2149,13 @@ $('gsRight').onclick = () => sendGuess(true);
 $('gsWrong').onclick = () => sendGuess(false);
 
 // ---------- Host spielt mit ----------
+// Nicht bei der Abstimmung (Spotlight, Fragen-Mix, Wer hat’s gesagt?): dort gibt es nur die Gruppe –
+// auf einem Gerät reihum oder mit mehreren Handys. Kein Einzelspieler-Mitspielen am Moderatorgerät.
 let playing = false;
 let paneTab = 'host';
 function updatePlayUI() {
-  const inGame = current === 'game' && session && state && !['quiz', 'career', 'bomb'].includes(state.mode);
+  const inGame = current === 'game' && session && state && !NO_HOSTPLAY.includes(state.mode);
+  if (!inGame) playing = false;
   $('playToggle').classList.toggle('hidden', !inGame);
   $('playToggle').classList.toggle('on', playing);
   $('playToggleTxt').textContent = playing ? 'Spielt mit' : 'Mitspielen';
@@ -2264,7 +2290,7 @@ socket.on('connect', () => {
     const first = !state && current === 'home';
     handleInfo(res.info);
     showGame(res.state);
-    if (first) { playing = !!cfg.settings.hostPlays; show('game'); }
+    if (first) { playing = !!cfg.settings.hostPlays && !NO_HOSTPLAY.includes(res.state?.mode); show('game'); }
   });
 });
 socket.on('state', (s) => { if (session && s.code === session.code && !(state && state.code === s.code && s.rev < state.rev)) showGame(s); });
@@ -2564,7 +2590,7 @@ function renderCrAuto() {
   const s = state;
   if (!s || s.mode !== 'career' || s.phase !== 'career' || !s.auto) return;
   caOffset = s.now - Date.now();
-  $('caHead').textContent = `Runde ${s.round}`;
+  $("caHead").textContent = s.rounds ? `Runde ${s.round} von ${s.rounds}` : `Runde ${s.round}`;
   $('caPts').textContent = s.scoring === 'one' ? 'Richtig = 1 Punkt' : 'Früh raten = mehr Punkte';
   const list = s.revealed && s.answer ? s.answer.stints : s.unlocked;
   const latest = s.revealed ? null : s.unlocked[s.unlocked.length - 1];
@@ -2599,7 +2625,8 @@ function caTick() {
   if (s.revealed) {
     const left = Math.max(0, Math.ceil((s.advanceAt - now) / 1000));
     $('caClock').innerHTML = clockHTML(left, 10, true, 'weiter');
-    $('caNext').textContent = left ? `Nächster Spieler (${left})` : 'Nächster Spieler';
+    const lastR = s.rounds && s.round >= s.rounds;
+    $('caNext').textContent = lastR ? (left ? `Zum Ergebnis (${left})` : 'Zum Ergebnis') : left ? `Nächster Spieler (${left})` : 'Nächster Spieler';
     return;
   }
   const t = s.tick;
@@ -2615,7 +2642,8 @@ function renderCareer() {
   const s = state;
   if (!s || s.mode !== 'career' || s.phase !== 'career') return;
   const cur = crinfo?.current;
-  $('crHead').textContent = `Runde ${s.round}`;
+  $('crNextBtn').textContent = s.rounds && s.round >= s.rounds ? 'Zum Ergebnis' : 'Nächster Spieler';
+  $("crHead").textContent = s.rounds ? `Runde ${s.round} von ${s.rounds}` : `Runde ${s.round}`;
   if (!cur) return;
   const unl = new Set(crinfo.unlockedIdx);
   const allOpen = s.revealed || unl.size === cur.stints.length;

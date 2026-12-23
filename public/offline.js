@@ -147,6 +147,7 @@ function privateSheet({ name, body, doneLabel = 'Karte schließen', onMount, onD
 const cardsHTML = (doneSet, label) => `<div class="hs-cards">${S.names.map((n, i) => {
   const done = doneSet.includes(i);
   return `<button type="button" class="hs-card${done ? ' done' : ''}" data-act="card" data-i="${i}" style="--c:${colorFor(i)}" aria-label="${esc(n)}${done ? ` – ${label}` : ''}">
+    <span class="hs-c-idx tl">${esc(n.slice(0, 1).toUpperCase())}</span><span class="hs-c-idx br">${esc(n.slice(0, 1).toUpperCase())}</span>
     <span class="hs-c-back"><span class="hs-c-av">${done ? glyph('check') : esc(n.slice(0, 1).toUpperCase())}</span></span>
     <b>${esc(n)}</b><small>${done ? label : 'Antippen'}</small></button>`;
 }).join('')}</div>`;
@@ -268,22 +269,35 @@ const ENG_SAID = {
 };
 
 // ======================= IMPOSTOR =======================
+// Hinweise zu einem Wort: eigene Hinweiswörter (decks-hints.js) > Oberbegriff > Deckname – nie leer, nie „undefined“
+function impHints(w, group, deck) {
+  const own = typeof DECK_HINTS === 'object' && DECK_HINTS[w] ? DECK_HINTS[w].split(',').map((t) => t.trim()).filter(Boolean) : [];
+  for (const x of [group, deck]) if (x && own.length < 3 && !own.includes(x)) own.push(x);
+  return own.slice(0, 3);
+}
+// Zuletzt gespielte Wörter (geräteübergreifend über mehrere Spiele) – damit nicht ständig dieselben kommen
+const IMP_RECENT = 'votum-imp-recent';
 const ENG_IMP = {
-  defaults: () => ({ decks: (typeof DECKS !== 'undefined' ? DECKS : []).slice(0, 4).map((d) => d.id), imps: 1, hint: false }),
+  // hint: 0 = kein Hinweis, 1–3 = so viele Hinweiswörter
+  defaults: () => ({ decks: (typeof DECKS !== 'undefined' ? DECKS : []).slice(0, 4).map((d) => d.id), imps: 1, hint: 0 }),
   setupHTML() {
     const o = S.opt;
     return `<div class="card"><h2 style="margin:0 0 10px">Wörter</h2><div class="chips off-catchips">${DECKS.map((d) => `<button type="button" class="off-cat${o.decks.includes(d.id) ? ' on' : ''}" data-act="deck" data-id="${d.id}">${esc(d.name)}</button>`).join('')}</div>
       ${optRow('Impostor', segHTML('imps', [[1, '1'], [2, '2']], o.imps))}
-      ${optRow('Tipp für Impostor', segHTML('hint', [['false', 'Nein'], ['true', 'Oberbegriff']], String(o.hint)))}</div>`;
+      ${optRow('Hinweise für Impostor', segHTML('hint', [[0, 'Keine'], [1, '1'], [2, '2'], [3, '3']], +o.hint || 0))}</div>`;
   },
   check() { if (!S.opt.decks.length && !S.opt.words?.length) return 'Bitte mindestens ein Deck wählen.'; if (S.opt.imps >= S.names.length - 1) return 'Zu wenige Spieler für 2 Impostor.'; return ''; },
   start() { S.used = S.used || []; S.score = S.score || {}; ENG_IMP.round(); },
   round() {
-    const words = S.opt.words?.length ? S.opt.words.map((x) => ({ w: x.w, deck: x.d })) : DECKS.filter((d) => S.opt.decks.includes(d.id)).flatMap((d) => d.words.map((w) => ({ ...w, deck: d.name })));
-    let pool = words.filter((w) => !S.used.includes(w.w));
+    const norm = (w, h, deck, hs) => ({ w, h: h || '', deck: deck || '', hs: (Array.isArray(hs) && hs.filter(Boolean).length ? hs.filter(Boolean) : impHints(w, h, deck)).slice(0, 3) });
+    const words = (S.opt.words?.length ? S.opt.words.map((x) => norm(x.w, x.h, x.d, x.hs)) : DECKS.filter((d) => S.opt.decks.includes(d.id)).flatMap((d) => d.words.map((x) => norm(x.w, x.h, d.name, x.hs)))).filter((x) => x.w);
+    const recent = store.get(IMP_RECENT, []);
+    let pool = words.filter((w) => !S.used.includes(w.w) && !recent.includes(w.w));
+    if (!pool.length) pool = words.filter((w) => !S.used.includes(w.w));
     if (!pool.length) { S.used = []; pool = words; }
     const w = pick(pool);
     S.used.push(w.w);
+    store.set(IMP_RECENT, [w.w, ...recent.filter((x) => x !== w.w)].slice(0, Math.min(150, Math.floor(words.length / 2))));
     Object.assign(S, { phase: 'cards', word: w, imps: shuffle(S.names.map((_, i) => i)).slice(0, S.opt.imps), seen: [], starter: Math.floor(Math.random() * S.names.length), suspect: null });
   },
   view() {
@@ -310,8 +324,8 @@ const ENG_IMP = {
       privateSheet({
         name: S.names[i],
         body: () => imp
-          ? `<div class="hs-role imp">${ICONS.impostor}<b>Du bist der Impostor</b>${S.opt.hint ? `<small>Tipp: ${esc(S.word.h)}</small>` : '<small>Lass dir nichts anmerken.</small>'}</div>`
-          : `<div class="hs-role"><small>Dein Wort</small><b>${esc(S.word.w)}</b><small>${esc(S.word.deck)}</small></div>`,
+          ? `<div class="hs-role imp">${ICONS.impostor}<b>Du bist der Impostor</b>${impHintHTML()}</div>`
+          : `<div class="hs-role"><small>Dein Wort</small><b>${esc(S.word.w)}</b>${S.word.deck ? `<small>${esc(S.word.deck)}</small>` : ''}</div>`,
         onDone: () => { if (!S.seen.includes(i)) S.seen.push(i); },
       });
     });
@@ -323,6 +337,13 @@ const ENG_IMP = {
     if (a === 'again') ENG_IMP.round();
   },
 };
+
+function impHintHTML() {
+  const n = S.opt.hint === true ? 1 : Math.min(3, Math.max(0, +S.opt.hint || 0));
+  const list = (S.word.hs || []).filter((x) => x && x !== 'undefined').slice(0, n);
+  if (!n || !list.length) return '<small>Lass dir nichts anmerken.</small>';
+  return `<div class="hs-hints"><small>${list.length === 1 ? 'Dein Hinweis' : 'Deine Hinweise'}</small><div>${list.map((h) => `<span>${esc(h)}</span>`).join('')}</div></div>`;
+}
 
 // ======================= WER FLIEGT? =======================
 const quizLevels = () => (typeof QUIZ_LEVELS !== 'undefined' ? QUIZ_LEVELS : []);
@@ -377,52 +398,78 @@ const ENG_QUIZ = {
 
 // ======================= WER IST DER SPIELER? =======================
 const ENG_CAREER = {
-  defaults: () => ({ rounds: 10, auto: false, autoSec: 8, scoring: 'clubs', crestOnly: false, crests: {} }),
+  // mod: true = Moderator bedient das Handy und sieht die Lösung die ganze Zeit · false = alle gemeinsam, Lösung erst beim Auflösen
+  defaults: () => ({ rounds: 10, mod: true, auto: false, autoSec: 8, scoring: 'clubs', crestOnly: false, crests: {} }),
   setupHTML() {
     const o = S.opt;
-    return `<div class="card">${optRow('Runden', segHTML('rounds', [[5, '5'], [10, '10'], [20, '20']], o.rounds))}${optRow('Nächste Station', segHTML('auto', [['false', 'Antippen'], ['true', 'Automatisch']], String(o.auto)))}
+    return `<div class="card">${optRow('Moderator', segHTML('mod', [['true', 'Mit Moderator'], ['false', 'Ohne Moderator']], String(o.mod)))}
+      ${optRow('Runden', `<input type="number" class="sec-in" data-opt="rounds" min="1" max="100" value="${o.rounds || 10}" inputmode="numeric" />`)}
+      ${optRow('Nächste Station', segHTML('auto', [['false', 'Antippen'], ['true', 'Automatisch']], String(o.auto)))}
       ${o.auto ? optRow('Sekunden pro Station', `<input type="number" class="sec-in" data-opt="autoSec" min="2" max="60" value="${o.autoSec || 8}" inputmode="numeric" />`) : ''}</div>`;
   },
   start() {
-    Object.assign(S, { phase: 'clue', pool: shuffle(CAREERS.map((_, i) => i)).slice(0, S.opt.rounds), k: 0, step: 1, score: S.names.map(() => 0), solved: null });
+    const n = Math.min(CAREERS.length, Math.max(1, Math.round(+S.opt.rounds) || 10));
+    Object.assign(S, { phase: 'clue', pool: shuffle(CAREERS.map((_, i) => i)).slice(0, n), k: 0, step: 1, score: S.names.map(() => 0), solved: null, gain: 0, hideSol: false, log: [] });
     // Wappen dieser Spieler jetzt (mit Netz) laden – der Service Worker legt sie ab, damit sie auch ohne Internet da sind
     if (navigator.onLine) for (const club of new Set(S.pool.flatMap((i) => CAREERS[i].stints.map((st) => st.club)))) { const u = crestUrl(club); if (u && u.startsWith('/')) fetch(u).catch(() => {}); }
   },
   view() {
     const c = CAREERS[S.pool[S.k]];
     const total = c.stints.length;
+    const mod = S.opt.mod !== false;
     const shown = S.phase === 'clue' ? S.step : total;
-    const list = c.stints.map((st, i) => (i < shown
-      ? `<li class="cr-st${st.loan ? ' loan' : ''}${i === shown - 1 && S.phase === 'clue' ? ' new' : ''}">${careerCrest(st.club)}<span class="cr-club">${S.opt.crestOnly && S.phase === 'clue' ? '' : `<b>${esc(st.club)}</b>`}<span>${esc(st.years || '')}${st.loan ? ' · Leihe' : ''}</span></span></li>`
-      : S.phase === 'clue' ? `<li class="cr-st hidden-st"><span class="cr-q">?</span><span class="cr-club"><b>Station ${i + 1}</b></span></li>` : '')).join('');
-    const board = `<div class="off-score">${S.names.map((n, i) => `<span style="--c:${colorFor(i)}"><b>${esc(n)}</b><i>${S.score[i]}</i></span>`).join('')}</div>`;
+    const station = (st, i, isNew) => `<li class="cr-st${st.loan ? ' loan' : ''}${isNew ? ' new' : ''}">${careerCrest(st.club)}<span class="cr-club">${S.opt.crestOnly && S.phase === 'clue' && !mod ? '' : `<b>${esc(st.club)}</b>`}<span>${esc(st.years || '')}${st.loan ? ' · Leihe' : ''}</span></span></li>`;
+    // Moderator sieht alle Stationen (verdeckte gedimmt), die Gruppe nur die aufgedeckten
+    const list = c.stints.map((st, i) => (i < shown ? station(st, i, i === shown - 1 && S.phase === 'clue')
+      : S.phase !== 'clue' ? '' : mod ? `<li class="cr-st mod-next">${careerCrest(st.club)}<span class="cr-club"><b>${esc(st.club)}</b><span>${esc(st.years || '')} · noch verdeckt</span></span></li>`
+      : `<li class="cr-st hidden-st"><span class="cr-q">?</span><span class="cr-club"><b>Station ${i + 1}</b></span></li>`)).join('');
+    const pts = careerPts(c);
+    const roundTxt = `Spieler ${S.k + 1} von ${S.pool.length}`;
+    // Punkte: jederzeit vergeben – Name antippen = richtig erraten (+ aktuelle Punkte), ± korrigiert ohne aufzulösen
+    const board = `<div class="cr-board">${S.names.map((n, i) => `<div class="cr-pl" style="--c:${colorFor(i)}">
+        <button type="button" class="cr-pl-main" data-act="award" data-i="${i}" ${S.phase !== 'clue' ? 'disabled' : ''}><b>${esc(n)}</b><i>${S.score[i]}</i></button>
+        <span class="cr-pl-adj"><button type="button" data-act="adj" data-i="${i}" data-d="-1" aria-label="${esc(n)} minus 1">−</button><button type="button" data-act="adj" data-i="${i}" data-d="1" aria-label="${esc(n)} plus 1">+</button></span></div>`).join('')}</div>`;
     if (S.phase === 'clue') {
-      return paint(`${head(`Spieler ${S.k + 1} von ${S.pool.length}`, `${esc(c.pos)} · Station ${S.step} von ${total} · ${careerPts(c)} ${careerPts(c) === 1 ? 'Punkt' : 'Punkte'}`)}${board}
-        ${S.opt.auto && S.step < total ? `<div class="cr-tick" style="--sec:${S.opt.autoSec || 8}s"><i></i></div>` : ''}<ol class="off-career cr-pitch">${list}</ol>
-        <div class="off-judge">${S.step < total ? btn('more', 'Nächste Station', 'ghost') : ''}${btn('guess', `${glyph('check')}Erraten!`, 'ok')}</div>
-        <div class="toolbar" style="justify-content:center">${btn('reveal', 'Auflösen (niemand weiß es)', 'ghost small')}</div>`, `clue-${S.k}`);
+      const sol = mod ? `<div class="cr-sol${S.hideSol ? ' veiled' : ''}"><div><small>Gesucht · nur für den Moderator</small><b>${S.hideSol ? '••••••' : esc(c.name)}</b>${S.hideSol ? '' : `<span>${esc(c.pos)} · ${esc(c.nation)}</span>`}</div>${btn('veil', S.hideSol ? 'Zeigen' : 'Verdecken', 'ghost small')}</div>` : '';
+      return paint(`${head(roundTxt, `${esc(c.pos)} · Station ${S.step} von ${total} · jetzt ${pts} ${pts === 1 ? 'Punkt' : 'Punkte'}`)}${sol}
+        <div class="sec-label cr-board-label">${mod ? 'Richtig geraten? Namen antippen = +' + pts : 'Punkte'}</div>${board}
+        ${S.opt.auto && S.step < total ? `<div class="cr-tick" style="--sec:${S.opt.autoSec || 8}s"><i></i></div>` : ''}<ol class="off-career cr-pitch${mod ? ' mod' : ''}">${list}</ol>
+        <div class="off-judge">${S.step < total ? btn('more', 'Nächste Station', mod ? '' : 'ghost') : ''}${mod ? '' : btn('guess', `${glyph('check')}Erraten!`, 'ok')}</div>
+        <div class="toolbar" style="justify-content:center">${btn('reveal', mod ? 'Niemand weiß es – auflösen' : 'Auflösen', 'ghost small')}</div>`, `clue-${S.k}`);
     }
     if (S.phase === 'solved') {
-      return paint(`${head(esc(c.name), `${esc(c.pos)} · ${esc(c.nation)}`)}${board}${S.solved != null ? `<div class="card center off-big win"><small>Erraten von</small><b>${esc(S.names[S.solved])}</b><p class="muted">+${S.gain} Punkte</p></div>` : ''}<ol class="off-career cr-pitch">${list}</ol>
-        ${btn('nextc', S.k + 1 < S.pool.length ? 'Nächster Spieler' : 'Zum Ergebnis', 'big')}`, `solved-${S.k}`);
+      const last = S.k + 1 >= S.pool.length;
+      return paint(`${head(esc(c.name), `${roundTxt} · ${esc(c.pos)} · ${esc(c.nation)}`)}
+        ${S.solved != null ? `<div class="card center off-big win"><small>Erraten von</small><b>${esc(S.names[S.solved])}</b><p class="muted">+${S.gain} ${S.gain === 1 ? 'Punkt' : 'Punkte'}</p></div>` : `<div class="card center off-big"><small>Niemand hat ihn erraten</small><b>${esc(c.name)}</b>${btn('lateaward', 'Doch erraten – Punkte geben', 'ghost small')}</div>`}
+        <div class="sec-label cr-board-label">Punkte korrigieren</div>${board}<ol class="off-career cr-pitch">${list}</ol>
+        ${btn('nextc', last ? 'Zum Endstand' : 'Nächster Spieler', 'big')}`, `solved-${S.k}`);
     }
     if (S.phase === 'end') {
-      return paint(`${head('Endstand')}<div class="card">${scoreboardHTML(S.names, S.names.map((_, i) => ({ name: i, pts: S.score[i] })).sort((a, b) => b.pts - a.pts))}</div>${endButtons()}`, 'end');
+      return paint(`${head('Endstand', `${S.pool.length} ${S.pool.length === 1 ? 'Runde' : 'Runden'} gespielt`)}<div class="card">${scoreboardHTML(S.names, S.names.map((_, i) => ({ name: i, pts: S.score[i] })).sort((a, b) => b.pts - a.pts))}</div>${endButtons()}`, 'end');
     }
   },
-  act(a) {
+  act(a, el) {
     const c = CAREERS[S.pool[S.k]];
-    if (a === 'more' && S.step < c.stints.length) { S.step++; sfx('flip'); }
-    if (a === 'reveal') { S.solved = null; S.phase = 'solved'; sfx('reveal'); }
-    if (a === 'guess') {
-      appDialog({ title: 'Wer hat ihn erraten?', actions: [...S.names.map((n, i) => ({ id: i, label: n, kind: 'ghost' })), { id: null, label: 'Abbrechen', kind: 'ghost' }] }).then((i) => {
+    const solve = (i) => {
+      S.solved = i; S.gain = careerPts(c); S.score[i] += S.gain; S.phase = 'solved';
+      S.log.push({ k: S.k, by: i, pts: S.gain });
+      sfx('right'); save(); render(); setTimeout(() => celebrate(document.querySelector('.off-big')), 60);
+    };
+    if (a === 'more' && S.step < c.stints.length) { S.step++; careerTimer = 0; sfx('flip'); }
+    if (a === 'veil') S.hideSol = !S.hideSol;
+    if (a === 'reveal') { S.solved = null; S.gain = 0; S.phase = 'solved'; sfx('reveal'); }
+    if (a === 'award' && S.phase === 'clue') return solve(+el.dataset.i);
+    if (a === 'adj') { const i = +el.dataset.i; S.score[i] = Math.max(-999, S.score[i] + (+el.dataset.d)); sfx('tap'); }
+    if (a === 'guess' || a === 'lateaward') {
+      const pts = a === 'lateaward' ? 1 : careerPts(c);
+      appDialog({ title: 'Wer hat ihn erraten?', text: `+${pts} ${pts === 1 ? 'Punkt' : 'Punkte'}`, actions: [...S.names.map((n, i) => ({ id: i, label: n, kind: 'ghost' })), { id: null, label: 'Abbrechen', kind: 'ghost' }] }).then((i) => {
         if (i == null) return;
-        S.solved = i; S.gain = careerPts(c); S.score[i] += S.gain; S.phase = 'solved';
-        sfx('right'); save(); render(); setTimeout(() => celebrate(document.querySelector('.off-big')), 60);
+        if (a === 'guess') return solve(i);
+        S.solved = i; S.gain = pts; S.score[i] += pts; S.log.push({ k: S.k, by: i, pts }); sfx('right'); save(); render();
       });
       return;
     }
-    if (a === 'nextc') { if (S.k + 1 < S.pool.length) { S.k++; S.step = 1; S.solved = null; S.phase = 'clue'; sfx('turn'); } else { S.phase = 'end'; sfx('win'); } }
+    if (a === 'nextc') { if (S.k + 1 < S.pool.length) { S.k++; S.step = 1; S.solved = null; S.gain = 0; S.phase = 'clue'; careerTimer = 0; sfx('turn'); } else { S.phase = 'end'; sfx('win'); } }
   },
 };
 let careerTimer = 0;
@@ -641,7 +688,7 @@ APP.addEventListener('input', (e) => {
   const t = e.target;
   if (t.dataset.team != null && S) { S.opt.teams[+t.dataset.team] = t.value; save(); }
   if (t.id === 'offOwn' && S) { S.opt.own = t.value; save(); }
-  if (t.dataset.opt && S) { S.opt[t.dataset.opt] = Math.max(2, Math.min(60, +t.value || 8)); save(); }
+  if (t.dataset.opt && S) { const [lo, hi, d] = t.dataset.opt === 'rounds' ? [1, 100, 10] : [2, 60, 8]; S.opt[t.dataset.opt] = Math.max(lo, Math.min(hi, Math.round(+t.value) || d)); save(); }
 });
 APP.addEventListener('click', async (e) => {
   const seg = e.target.closest('[data-seg] [data-v]');
