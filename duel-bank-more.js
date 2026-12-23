@@ -25,7 +25,7 @@ module.exports = [
 4 | Welche Stadt ist die Hauptstadt von Vietnam? | Hanoi | Nicht Ho-Chi-Minh-Stadt (Saigon).
 5 | Welche Stadt ist die Hauptstadt von Kasachstan? | Astana
 5 | Welche Stadt ist die Hauptstadt der Mongolei? | Ulaanbaatar (Ulan Bator)
-5 | Thimphu ist die Hauptstadt welches Landes? | Bhutan
+5 | Welche Stadt ist die Hauptstadt von Pakistan? | Islamabad
 5 | Welche Stadt ist die Hauptstadt von Nigeria? | Abuja | Seit 1991 – vorher Lagos.
 ` },
   { id: 'politik', name: 'Politik & Gesellschaft', color: '#2563EB', icon: 'crown', src: `
@@ -35,7 +35,7 @@ module.exports = [
 1 | Wie heißt die gemeinsame Währung der meisten EU-Länder? | Euro
 2 | Die wievielte Strophe des Deutschlandlieds ist heute Nationalhymne? | Die dritte | „Einigkeit und Recht und Freiheit …“
 2 | In welcher Stadt hat die UNO ihren europäischen Hauptsitz? | Genf
-2 | Wer war die erste Frau im Amt des deutschen Bundeskanzlers? | Angela Merkel | 2005 bis 2021.
+2 | Wie heißt der Regierungschef eines Bundeslands? | Ministerpräsident(in)
 2 | In welcher Stadt steht das Weiße Haus? | Washington, D.C.
 3 | Wer war Bundeskanzler, als Deutschland 1990 wiedervereinigt wurde? | Helmut Kohl
 3 | Wie viele Jahre dauert eine reguläre Wahlperiode des Bundestags? | 4 Jahre
@@ -60,7 +60,7 @@ module.exports = [
 2 | Wofür steht „DM“ in sozialen Netzwerken? | Direct Message (Direktnachricht)
 2 | Welche Livestream-Plattform für Gamer gehört zu Amazon? | Twitch
 3 | Welche Foto-App kaufte Facebook 2012 für rund eine Milliarde Dollar? | Instagram
-3 | Wofür steht die Abkürzung „LOL“? | Laughing out loud
+3 | Wofür steht die Abkürzung „FYI“? | For your information (zu deiner Information)
 3 | Wofür steht die Abkürzung „URL“? | Uniform Resource Locator
 3 | Welches Tier war das Logo von Twitter? | Ein blauer Vogel | Intern „Larry“ genannt.
 4 | In welchem Jahr ging Wikipedia online? | 2001
@@ -95,7 +95,7 @@ module.exports = [
 5 | Drei Kisten sind alle falsch beschriftet: „Äpfel“, „Birnen“, „Gemischt“. Aus welcher ziehst du eine Frucht, um alle richtig zu beschriften? | Aus „Gemischt“ | Sie enthält nur eine Sorte – daraus ergeben sich die anderen beiden.
 ` },
   { id: 'kurios', name: 'Kuriose Fakten', color: '#EAB308', icon: 'star', src: `
-1 | Welche Farbe hat die Haut unter dem Fell eines Eisbären? | Schwarz | Das Fell selbst ist eigentlich farblos.
+1 | Welches Tier kann im Stehen schlafen? | Das Pferd | Dank eines „Sperrmechanismus“ in den Beinen.
 1 | Welches Tier ist zusammen mit dem Emu auf dem Wappen Australiens? | Känguru
 1 | Welches Obst schwimmt im Wasser, weil es zu etwa einem Viertel aus Luft besteht? | Der Apfel
 1 | Wie viele Beine hat ein Schmetterling? | 6 | Wie alle Insekten.
@@ -114,13 +114,13 @@ module.exports = [
 5 | Wie heißt die Angst vor der Zahl 13? | Triskaidekaphobie
 5 | Welcher walisische Ort hat mit 58 Buchstaben den längsten Ortsnamen Europas? | Llanfairpwllgwyngyll… (kurz: Llanfair PG)
 5 | Wie viele Jahre dauerte der Hundertjährige Krieg tatsächlich? | 116 Jahre | 1337 bis 1453.
-5 | Welches Getränk wurde 1886 von einem Apotheker in Atlanta als Arznei erfunden? | Coca-Cola | Von John Stith Pemberton.
+5 | Welches Tier hat den längsten Winterschlaf (bis zu 7 Monate)? | Siebenschläfer
 ` },
   { id: 'weltraum', name: 'Weltraum', color: '#6366F1', icon: 'star', src: `
 1 | Wie heißt der Stern im Zentrum unseres Sonnensystems? | Die Sonne
 1 | Welcher ist der größte Planet unseres Sonnensystems? | Jupiter
 1 | Welcher Planet wird „Roter Planet“ genannt? | Mars
-1 | Wer betrat 1969 als erster Mensch den Mond? | Neil Armstrong
+1 | Wie heißt der natürliche Begleiter der Erde am Nachthimmel? | Der Mond
 2 | Welcher Planet hat die auffälligsten Ringe? | Saturn
 2 | Wie heißt unsere Galaxie? | Milchstraße
 2 | Welcher Planet ist am weitesten von der Sonne entfernt? | Neptun
@@ -202,7 +202,7 @@ module.exports = [
 5 | Welche Sprache spricht man auf den Färöer-Inseln? | Färöisch
 5 | Wie heißt die Plansprache, die Ludwik Zamenhof 1887 veröffentlichte? | Esperanto
 5 | Aus welcher Sprache stammt das Wort „Roboter“? | Tschechisch | Von „robota“ (Fronarbeit), geprägt 1920 von Karel Čapek.
-5 | Was bedeutet das finnische Wort „Sisu“ ungefähr? | Zähe Ausdauer, Durchhaltewillen
+5 | Was bedeutet das lateinische „veni, vidi, vici“? | Ich kam, ich sah, ich siegte | Julius Caesar zugeschrieben.
 ` },
   { id: 'verbindet', name: 'Was verbindet sie?', color: '#0D9488', icon: 'scale', src: `
 1 | Was verbindet Rot, Gelb und Grün? | Ampelfarben
@@ -231,8 +231,8 @@ module.exports = [
 1 | Welches Fahrzeug erfand Karl Drais 1817? | Die Laufmaschine (Draisine) | Vorläufer des Fahrrads.
 1 | Welche Brüder flogen 1903 das erste Motorflugzeug? | Die Gebrüder Wright
 1 | Wer baute 1886 das erste Automobil mit Benzinmotor? | Carl Benz
-2 | Wer entwickelte um 1450 den Buchdruck mit beweglichen Lettern in Europa? | Johannes Gutenberg
-2 | Welche Erfindung stellte Philipp Reis 1861 in Frankfurt vor? | Das Telefon | Alexander Graham Bell ließ es 1876 patentieren.
+2 | Welches Gerät erfand Alexander Graham Bell? | Das Telefon (Patent 1876)
+2 | Welcher Schotte erfand das Fernsehen (mechanisch, 1926)? | John Logie Baird
 2 | Wer erfand das Dynamit? | Alfred Nobel | Sein Vermögen finanziert die Nobelpreise.
 2 | Welches Spielzeug erfand der Ungar Ernő Rubik 1974? | Den Zauberwürfel
 3 | Wer baute 1941 mit dem Z3 den ersten funktionsfähigen programmierbaren Computer? | Konrad Zuse
@@ -243,7 +243,7 @@ module.exports = [
 4 | Wer verbesserte ab 1769 die Dampfmaschine entscheidend? | James Watt
 4 | Wer entwickelte den Wechselstrom-Induktionsmotor? | Nikola Tesla
 4 | Wer erfand die Kältemaschine, auf der moderne Kühlschränke beruhen? | Carl von Linde
-5 | Wer meldete 1968 mit Helmut Gröttrup die Chipkarte zum Patent an? | Jürgen Dethloff
+5 | Wer baute 1885 mit Wilhelm Maybach das erste Motorrad? | Gottlieb Daimler | Der „Reitwagen“.
 5 | Wer gilt am Fraunhofer-Institut als „Vater“ des MP3-Formats? | Karlheinz Brandenburg
 5 | Wer erfand 1938 den Kugelschreiber in seiner modernen Form? | László Bíró
 5 | Wer erfand den Blitzableiter? | Benjamin Franklin
@@ -260,9 +260,9 @@ module.exports = [
 3 | Ich wurde 1879 in Ulm geboren und entwickelte die Relativitätstheorie. Wer bin ich? | Albert Einstein
 3 | Ich bin die „Queen of Pop“ und sang „Like a Virgin“. Wer bin ich? | Madonna
 3 | Ich habe Städte ohne Häuser, Wälder ohne Bäume und Meere ohne Wasser. Was bin ich? | Eine Landkarte
-3 | Ich segelte 1492 los, um einen Seeweg nach Indien zu finden. Wer bin ich? | Christoph Kolumbus
+3 | Ich bin ein Holzjunge, und meine Nase wächst, wenn ich lüge. Wer bin ich? | Pinocchio
 4 | Ich war die letzte Pharaonin Ägyptens. Wer bin ich? | Kleopatra
-4 | Ich verlor mein Gehör und komponierte trotzdem die 9. Sinfonie. Wer bin ich? | Ludwig van Beethoven
+4 | Ich hörte als Bauernmädchen Stimmen und führte Frankreichs Heer gegen die Engländer. Wer bin ich? | Jeanne d’Arc (Johanna von Orléans)
 4 | Ich saß 27 Jahre im Gefängnis und wurde danach Präsident Südafrikas. Wer bin ich? | Nelson Mandela
 4 | Ich spreche ohne Mund und höre ohne Ohren; ich erwache mit dem Wind. Was bin ich? | Ein Echo
 5 | Ich erhielt als erster Mensch zwei Nobelpreise in verschiedenen Naturwissenschaften. Wer bin ich? | Marie Curie | Physik 1903, Chemie 1911.

@@ -22,13 +22,14 @@ const BO_TYPES = [
 ];
 const BO_PRESETS = [
   ['alles', 'Alles gemischt'], ['buchstaben', 'Buchstaben'], ['endungen', 'Endungen'], ['kette', 'Buchstaben-Kette'],
-  ['kategorien', 'Kategorien'], ['fussball', 'Fußball'], ['unterhaltung', 'Unterhaltung'],
+  ['kategorien', 'Kategorien'], ['fussball', 'Fußball'], ['unterhaltung', 'Unterhaltung'], ['freunde', 'Freunde & Spaß'],
 ];
 const BO_PRESET_DEF = {
   alles: { types: ['letter', 'ending', 'chain', 'topic'], themes: [] },
   buchstaben: { types: ['letter'], themes: [] }, endungen: { types: ['ending'], themes: [] }, kette: { types: ['chain'], themes: [] },
   kategorien: { types: ['topic'], themes: [] }, fussball: { types: ['topic'], themes: ['fussball'] },
   unterhaltung: { types: ['topic'], themes: ['film', 'helden', 'musik', 'gaming', 'promis'] },
+  freunde: { types: ['topic'], themes: ['freunde', 'alltag', 'kreativ'] },
 };
 
 function boSetupRender() {

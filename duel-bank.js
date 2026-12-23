@@ -100,16 +100,16 @@ const CATS = [
 2 | Wie heißt das Gegenteil von „konvex“? | konkav
 2 | Wie viele Bundesländer hat Deutschland? | 16
 3 | Wie viele Felder hat ein Schachbrett? | 64
-3 | Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird? | Palindrom | Zum Beispiel „Rentner“ oder „Anna“.
+3 | Wie viele Ecken hat ein Würfel? | 8
 3 | Welches Edelgas leuchtet in klassischen Leuchtreklamen rot? | Neon
 3 | Wie heißt der längste Knochen im menschlichen Körper? | Oberschenkelknochen | Auch Femur genannt.
-4 | Wie viele Herzen hat ein Oktopus? | 3
+4 | Wie heißt die Hauptstadt der Schweiz? | Bern | Offiziell „Bundesstadt“.
 4 | Was misst die Richterskala? | Die Stärke von Erdbeben
 4 | Wie heißt das kleinste „Teilchen“ des Lichts? | Photon
 4 | Wofür steht die Abkürzung „z. Hd.“? | zu Händen
 5 | Welches Land hat inklusive Überseegebieten die meisten Zeitzonen? | Frankreich | 12 Zeitzonen.
 5 | Was bedeutet „Kakophonie“? | Missklang | Unangenehm klingende Mischung von Tönen.
-5 | Wie heißt die (scherzhafte) Angst vor langen Wörtern? | Hippopotomonstrosesquippedaliophobie
+5 | Wie viele Minuten hat eine Woche? | 10.080 | 7 × 24 × 60.
 5 | Wie viele Sekunden hat ein Tag? | 86.400
 ` },
   { id: 'geo', name: 'Geografie', color: '#0EA5E9', icon: 'pin', src: `
@@ -117,20 +117,20 @@ const CATS = [
 1 | Wie heißt die Hauptstadt von Italien? | Rom
 1 | Auf welchem Kontinent liegt Ägypten? | Afrika
 1 | Wie heißt der höchste Berg der Welt? | Mount Everest | 8.849 m.
-2 | Wie heißt die Hauptstadt von Australien? | Canberra | Nicht Sydney!
+2 | Welcher Fluss fließt durch Wien? | Donau
 2 | Welches Meer liegt zwischen Europa und Afrika? | Mittelmeer
 2 | Welcher ist der größte Ozean der Erde? | Pazifik
 2 | In welchem Land liegt Machu Picchu? | Peru
-3 | Wie heißt die Hauptstadt von Kanada? | Ottawa
+3 | Auf welchem Kontinent liegt die Wüste Gobi? | Asien
 3 | Wie heißt der höchste Berg Deutschlands? | Zugspitze | 2.962 m.
 3 | Welches ist das flächenmäßig größte Land Afrikas? | Algerien
 3 | Wie heißt der höchste Berg Afrikas? | Kilimandscharo | 5.895 m.
-4 | Wie heißt die Hauptstadt von Kasachstan? | Astana
+4 | Welches Land hat die meisten Einwohner der Welt? | Indien | Seit 2023 vor China.
 4 | Wie heißt der tiefste See der Welt? | Baikalsee | Bis zu 1.642 m tief.
 4 | Welches Land hat die meisten Einwohner Afrikas? | Nigeria
 4 | Wie heißt die trockenste Wüste der Welt (außerhalb der Polargebiete)? | Atacama | In Chile.
-5 | Wie heißt die Hauptstadt von Myanmar? | Naypyidaw | Seit 2005, vorher Rangun.
-5 | Wie heißt die Hauptstadt von Bhutan? | Thimphu
+5 | Welcher Fluss führt das meiste Wasser der Welt? | Amazonas
+5 | Welches Land hat die längste Küstenlinie der Welt? | Kanada
 5 | Welches Land grenzt an die meisten Nachbarstaaten? | China (gleichauf mit Russland) | Je 14 Nachbarländer.
 5 | Durch wie viele Länder fließt die Donau? | 10 | Mehr als jeder andere Fluss der Welt.
 ` },
@@ -174,8 +174,8 @@ const CATS = [
 4 | In welchem Jahr kam der erste „Star Wars“-Film ins Kino? | 1977
 4 | Wer komponierte die Filmmusik zu „Der König der Löwen“ (1994)? | Hans Zimmer
 5 | Welcher Film gewann 11 Oscars, gleichauf mit „Titanic“ und „Ben Hur“? | Der Herr der Ringe: Die Rückkehr des Königs
-5 | Wie heißt das Raumschiff im Film „Alien“ (1979)? | Nostromo
-5 | Wie heißt der Barkeeper im Film „Shining“? | Lloyd
+5 | In welcher Stadt spielt die Serie „Breaking Bad“? | Albuquerque | In New Mexico, USA.
+5 | Wer hatte in fast allen Marvel-Filmen bis 2019 einen Kurzauftritt? | Stan Lee | Der Erfinder vieler Marvel-Helden.
 5 | Welche Serie spielt in der fiktiven Papierfirma Dunder Mifflin? | The Office
 ` },
   { id: 'musik', name: 'Musik', color: '#EC4899', icon: 'music', src: `
@@ -196,9 +196,9 @@ const CATS = [
 4 | Wer war der Schlagzeuger der Beatles? | Ringo Starr
 4 | Welche Band veröffentlichte 1973 „The Dark Side of the Moon“? | Pink Floyd
 5 | In welchem Jahr gewann Nicole mit „Ein bisschen Frieden“ den ESC? | 1982
-5 | Wie lauten Mozarts Taufnamen? | Johannes Chrysostomus Wolfgangus Theophilus
+5 | Welcher Sänger heißt bürgerlich Reginald Dwight? | Elton John
 5 | Wie heißt die Oper mit dem „Gefangenenchor“ von Giuseppe Verdi? | Nabucco
-5 | Wie viele Sinfonien komponierte Gustav Mahler (vollendet)? | 9
+5 | In welcher Stadt wurde Wolfgang Amadeus Mozart geboren? | Salzburg
 ` },
   { id: 'gaming', name: 'Gaming', color: '#8B5CF6', icon: 'gamepad', src: `
 1 | Wie heißt Nintendos Klempner mit roter Mütze? | Mario
@@ -262,16 +262,16 @@ const CATS = [
 4 | Welches Element hat das Symbol „W“? | Wolfram
 4 | Welches Metall ist bei Raumtemperatur flüssig? | Quecksilber
 5 | Welches Teilchen wurde 2012 am CERN nachgewiesen? | Higgs-Boson
-5 | Wie heißt die Massengrenze (ca. 1,4 Sonnenmassen) für Weiße Zwerge? | Chandrasekhar-Grenze
+5 | Welches Organ produziert Insulin? | Bauchspeicheldrüse
 5 | Wie heißt der Superkontinent, der vor rund 300 Mio. Jahren existierte? | Pangaea
 5 | Wer entdeckte das Penicillin? | Alexander Fleming | 1928.
 ` },
   { id: 'sport', name: 'Sport', color: '#F97316', icon: 'trophy', src: `
 1 | Wie viele Ringe hat das olympische Symbol? | 5
 1 | In welcher Sportart gibt es den „Slam Dunk“? | Basketball
-1 | Wie oft finden Olympische Sommerspiele statt? | Alle 4 Jahre
-1 | Mit welchem Sportgerät spielt man Tennis? | Schläger und Ball
-2 | Wo fanden die Olympischen Sommerspiele 2024 statt? | Paris
+1 | Wie viele Spieler stehen beim Basketball pro Team auf dem Feld? | 5
+1 | In welcher Sportart gibt es Strikes und Spares? | Bowling
+2 | Wie viele Sätze braucht man im Herren-Tennis bei Grand Slams zum Sieg? | 3
 2 | Wie viele Grand-Slam-Turniere gibt es im Tennis pro Jahr? | 4 | Australian Open, French Open, Wimbledon, US Open.
 2 | Wie viele Punkte zählt ein Touchdown im American Football? | 6
 2 | In welcher Sportart wird der Stanley Cup vergeben? | Eishockey
@@ -282,10 +282,10 @@ const CATS = [
 4 | Wer hat bei den Herren die meisten Grand-Slam-Einzeltitel gewonnen? | Novak Djokovic | 24 Titel.
 4 | Wie hoch hängt ein Basketballkorb? | 3,05 m
 4 | Wer hält den 100-m-Weltrekord der Männer? | Usain Bolt | 9,58 s, 2009 in Berlin.
-4 | Welches Land gewann die meisten Goldmedaillen bei Olympischen Winterspielen? | Norwegen
+4 | Wie viele Löcher hat ein regulärer Golfplatz? | 18
 5 | In welchem Jahr fanden die ersten modernen Olympischen Spiele statt? | 1896 | In Athen.
 5 | Wie nennt man im Golf drei Schläge unter Par auf einem Loch? | Albatros
-5 | Wie schwer ist die Kugel beim Kugelstoßen der Männer? | 7,26 kg
+5 | Wie viele Spieler hat eine Rugby-Mannschaft (Union) auf dem Feld? | 15
 5 | Wie heißt die längste Etappenrundfahrt im Radsport neben der Tour de France und dem Giro? | Vuelta a España
 ` },
   { id: 'marken', name: 'Marken & Logos', color: '#F59E0B', icon: 'tag', src: `
@@ -302,7 +302,7 @@ const CATS = [
 3 | Welchem Konzern gehört YouTube? | Google (Alphabet)
 3 | Aus welchem Land stammt Samsung? | Südkorea
 4 | Welches Tier zeigt das Logo von Peugeot? | Löwe
-4 | Wie hieß Google in seinen Anfängen? | BackRub
+4 | Aus welchem Land kommt die Automarke Škoda? | Tschechien
 4 | Wofür steht der Name „Haribo“? | Hans Riegel Bonn
 4 | Welche Farbe hat das Starbucks-Logo? | Grün
 5 | Woher kommt der Name „Adidas“? | Adi Dassler | Gründer Adolf „Adi“ Dassler.
@@ -345,14 +345,14 @@ const CATS = [
 3 | Wofür steht „CPU“? | Central Processing Unit
 3 | Wofür steht „USB“? | Universal Serial Bus
 3 | Wer meldete 1876 das Telefon zum Patent an? | Alexander Graham Bell
-4 | Wie hieß der Deutsche, der mit der Z3 den ersten programmierbaren Computer baute? | Konrad Zuse | 1941.
+4 | Welche Firma brachte 1981 den „IBM PC“ heraus? | IBM
 4 | Wie viele Megabyte hat ein Gigabyte (binär gerechnet)? | 1024
 4 | Wofür steht „HTML“? | Hypertext Markup Language
-4 | Wer machte die Glühbirne kommerziell erfolgreich? | Thomas Edison
+4 | Wofür steht „HDMI“? | High-Definition Multimedia Interface
 5 | In welchem Jahr wurde die erste E-Mail verschickt? | 1971 | Von Ray Tomlinson.
-5 | Wie hieß der allererste Webbrowser? | WorldWideWeb (später Nexus)
+5 | Wofür steht „PDF“? | Portable Document Format
 5 | Welche Programmiersprache erschien 1995 bei Netscape? | JavaScript
-5 | Wofür steht „RAM“? | Random Access Memory
+3 | Wofür steht „RAM“? | Random Access Memory | Arbeitsspeicher.
 ` },
   { id: 'popkultur', name: 'Popkultur', color: '#F43F5E', icon: 'star', src: `
 1 | Wie heißt die App für Kurzvideos, die aus China stammt? | TikTok

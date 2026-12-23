@@ -212,3 +212,24 @@ geheimer Zünder, Knall während einer Übergabe, Ausscheiden, eigene Aufgaben, 
 - **Beitreten:** Code wird bereinigt (4 = Spiel, 5 = Party), Lade-Zustand „Prüfe Code …“, 9-s-Timeout mit Meldung, klare Fehler für
   unbekannte Codes, zu kurze und doppelte Namen. Die Tab-Leiste „Beitreten“ öffnet direkt die Code-Eingabe.
 - **Startseite:** dunkle Arena-Bühne (`.arena-stage`: Scheinwerfer, Ring, Logo-Orbit), auch auf dem Handy.
+
+## 14. Korrektur-Runde (Karriere, Wappen, Impostor, Quiz-Duell, Kaboom)
+
+- **Icons:** alle Spiel-Icons in `public/logos/*.svg` als Pixel-Art im Stil der Kaboom-Bombe; Quelle/Generator `tools/pixicons.py`.
+- **Wer ist der Spieler? auf einem Gerät** (`ENG_CAREER` in `offline.js`): `opt.mod` = mit Moderator (Lösung sichtbar, verdeckbar;
+  nicht freigeschaltete Stationen gedimmt; Punkte jederzeit per Antippen eines Namens oder ±, ohne vorher aufzulösen) bzw. ohne
+  Moderator (Lösung verborgen bis „Auflösen“, „Erraten!“-Dialog). `opt.rounds` = Spieleranzahl der Partie (1–100); nach der
+  letzten Runde Endstand. Online: `careerState.rounds`, `startRound` beendet nach `c.rounds` Runden (`phase: 'end'`).
+- **Wappen auf allen Geräten:** `crests.prefetch()` lädt externe Wappen beim Erstellen eines Raums serverseitig (nur http(s),
+  keine privaten Hosts, 8 s, Bildtypen, ≤ 400 KB) und liefert sie unter `/crest/<hash>` aus. Der Service Worker legt sie dauerhaft
+  im Cache `votum-crests` ab. `crestHTML` rendert immer einen Ersatz-Schild, der bei einem Ladefehler (`img-fail`) erscheint.
+- **Einmal konfigurieren:** Kaboom hat nur noch „Auf einem Gerät“ / „Auf mehreren Geräten“ (Weitergeben = Einstellung „Handy
+  weitergeben“). Abstimmungsspiele: der Moderator spielt nicht mehr selbst mit (`NO_HOSTPLAY`), Gruppen bleiben.
+- **Impostor:** `decks.js` neu – 13 Decks × leicht/mittel/schwer, jedes Wort mit 3 eigenen Hinweisen (`hs`); `decks-hints.js`
+  liefert nur noch Ersatz-Hinweise. Schwierigkeit über `cfg.impLevel`, Hinweis-Anzahl 0–3, `votum-imp-recent` vermeidet Wiederholungen.
+- **Große Karten:** `.hs-card` im Spielkarten-Format (5:7, Eck-Indizes), 2 Spalten auf dem Handy.
+- **Quiz-Duell:** Brett auf dem Handy mit Kategorien als Zeilen (`--mgc/--mgr`), breit als Spalten (`--gc/--gr`); großes
+  Richtig/Falsch-Feedback `duBigFx`. Fragen überarbeitet (unklare/zu schwere ersetzt, Stufen angepasst, Doppelungen entfernt,
+  13 kaum lösbare Umrisse gestrichen).
+- **Kaboom-Aufgaben:** über 500 Themenaufgaben in 22 Themen (neu: „Freundeskreis & Lustiges“, viele Fußball-Aufgaben),
+  23 Buchstaben-Themen, Schnellauswahl „Freunde & Spaß“.

@@ -10,6 +10,6 @@ module.exports = [
   ['is', 'Island', 4], ['ee', 'Estland', 4], ['ro', 'Rumänien', 4, 'Fast identisch mit der Flagge des Tschad.'], ['bg', 'Bulgarien', 4], ['ng', 'Nigeria', 4], ['ke', 'Kenia', 4], ['vn', 'Vietnam', 4],
   ['th', 'Thailand', 4], ['pe', 'Peru', 4], ['sa', 'Saudi-Arabien', 4], ['pk', 'Pakistan', 4], ['ma', 'Marokko', 4], ['lb', 'Libanon', 4], ['cu', 'Kuba', 4],
   ['np', 'Nepal', 5, 'Die einzige nicht rechteckige Nationalflagge.'], ['bt', 'Bhutan', 5], ['kz', 'Kasachstan', 5], ['mn', 'Mongolei', 5], ['lk', 'Sri Lanka', 5], ['kg', 'Kirgisistan', 5],
-  ['mz', 'Mosambik', 5, 'Die einzige Nationalflagge mit einem Sturmgewehr.'], ['sz', 'Eswatini', 5], ['pg', 'Papua-Neuguinea', 5], ['bn', 'Brunei', 5], ['uy', 'Uruguay', 5], ['ba', 'Bosnien und Herzegowina', 5],
+  ['mz', 'Mosambik', 5, 'Die einzige Nationalflagge mit einem Sturmgewehr.'], ['sz', 'Eswatini', 5], ['pg', 'Papua-Neuguinea', 5], ['bn', 'Brunei', 5], ['uy', 'Uruguay', 4, 'Die „Sonne des Mai“ in der Ecke – ähnlich wie Argentinien.'], ['ba', 'Bosnien und Herzegowina', 5],
   ['mk', 'Nordmazedonien', 5], ['sc', 'Seychellen', 5],
 ];

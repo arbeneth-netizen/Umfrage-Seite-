@@ -86,11 +86,28 @@ function duFx(s, { myTeam = null } = {}) {
   let el = document.getElementById('duFlash');
   if (!el) { el = document.createElement('div'); el.id = 'duFlash'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
   el.className = `du-flash ${MSG.cls}`;
+  // Großer Moment in der Bildmitte für Richtig/Falsch (eindeutiges Feedback), danach die kleine Zeile oben
+  const big = (f.kind === 'right' || f.kind === 'wrong') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (big) duBigFx(f.kind === 'right', f.kind === 'right' ? (MSG.sub || '') : name, r && r.team === f.team ? r.delta : null);
   el.style.setProperty('--tc', tm?.color || 'var(--qs-gold)');
   el.innerHTML = `${glyph(MSG.icon)}<div><b>${MSG.title}</b>${MSG.sub ? `<span>${MSG.sub}</span>` : ''}</div>`;
+  if (big) { el.classList.add('sr-only-flash'); return; } // Text bleibt für Screenreader, sichtbar ist das große Feedback
   void el.offsetWidth; el.classList.add('show');
   clearTimeout(duFxTimer);
   duFxTimer = setTimeout(() => el.classList.remove('show'), 1700);
+}
+
+function duBigFx(ok, who, delta) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.getElementById('duBig')?.remove();
+  const el = document.createElement('div');
+  el.id = 'duBig';
+  el.className = `du-big ${ok ? 'ok' : 'no'}`;
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="du-big-in">${glyph(ok ? 'check' : 'x')}<b>${ok ? 'Richtig!' : 'Falsch!'}</b>${delta != null && delta !== 0 ? `<span class="pts">${duSigned(delta)}</span>` : ''}${who && !ok ? `<span class="who">${who}</span>` : ''}</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 1050);
+  setTimeout(() => el.remove(), 1500);
 }
 
 function duScoresHTML(s, { compact = false, myTeam = null } = {}) {
@@ -134,12 +151,15 @@ function duBoardHTML(s, { clickable = false } = {}) {
   const d = s.duel;
   if (!d.board) return '';
   const cols = d.board.length;
-  const head = d.board.map((c) => `<div class="du-cat" style="--cc:${c.color}"><span>${esc(c.name)}</span></div>`).join('');
+  // Platz im Raster für beide Ansichten: breit = Kategorien als Spalten, Handy = Kategorien als Zeilen (voller Name lesbar)
+  const pos = (col, row) => `--gc:${col + 1};--gr:${row + 2};--mgc:${row + 2};--mgr:${col + 1}`;
+  const done = (c) => c.cells.every((x) => !x || x.state === 'done');
+  const head = d.board.map((c, col) => `<div class="du-cat${done(c) ? ' all-done' : ''}" style="--cc:${c.color};--gc:${col + 1};--gr:1;--mgc:1;--mgr:${col + 1}"><span>${esc(c.name)}</span></div>`).join('');
   let cells = '';
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < cols; col++) {
       const c = d.board[col], x = c.cells[row];
-      if (!x) { cells += '<div></div>'; continue; }
+      if (!x) { cells += `<div style="${pos(col, row)}"></div>`; continue; }
       const cur = d.cur && d.cur.col === col && d.cur.row === row && ['picked', 'question', 'stealReady', 'steal'].includes(d.stage);
       const st = x.state;
       const by = x.by != null ? duTeam(s, x.by) : null;
@@ -147,10 +167,10 @@ function duBoardHTML(s, { clickable = false } = {}) {
       const inner = st === 'done'
         ? (by ? `<span class="du-won" style="--tc:${by.color}"><i></i><small>${esc(by.name)}</small></span>` : '<span class="du-miss"></span>')
         : `<b>${duPts(x.v)}</b>`;
-      cells += `<${can ? 'button type="button"' : 'div'} class="du-cell s-${st}${cur ? ' cur' : ''}" style="--cc:${c.color}" data-col="${col}" data-row="${row}" aria-label="${esc(c.name)} ${x.v}${st === 'done' ? ' – gespielt' : ''}">${inner}</${can ? 'button' : 'div'}>`;
+      cells += `<${can ? 'button type="button"' : 'div'} class="du-cell s-${st}${cur ? ' cur' : ''}" style="--cc:${c.color};${pos(col, row)}" data-col="${col}" data-row="${row}" aria-label="${esc(c.name)} ${x.v}${st === 'done' ? ' – gespielt' : ''}">${inner}</${can ? 'button' : 'div'}>`;
     }
   }
-  return `<div class="du-stage"><div class="du-board" style="--cols:${cols}">${head}${cells}</div></div>`;
+  return `<div class="du-stage"><div class="du-board" style="--cols:${cols};--rows:5">${head}${cells}</div></div>`;
 }
 
 // ---------- Fragen ----------
