@@ -263,3 +263,22 @@ Geräten wird durch lokale Logik bzw. Moderator-Eingaben ersetzt.
 - Party: „Party“ öffnet erst das Party-Menü (erstellen mit Namen / beitreten per Code, Link oder QR).
 - Impostor-Hinweise: `test/hints.js` prüft alle Einträge (gleich, enthalten, Wortstamm, Abkürzung) und läuft in `npm test`.
 - Einstellungen: selten genutzte Optionen liegen eingeklappt unter „Weitere Einstellungen“ – keine fällt weg.
+
+## 16. Nachbesserung: Karriere-Ereignisse, Auto-Wiedergabe, Wer fliegt?, Karte
+
+- **Karriere-Timeline (`careers.js → splitLoans`)**: drei Ereignistypen pro Station (`kind`):
+  `club` (Vertrag + spielt dort), `signed` (verpflichtet/gekauft und sofort verliehen) und `loan` (Leihe).
+  Beginnt eine Leihe im Jahr der Verpflichtung, steht davor „Verein · Verpflichtet“. Leihen, die in den Rohdaten
+  vor ihrem Stammverein stehen, werden dahinter einsortiert. Datenkennung `V:` für Vereine, die einen Spieler nur
+  verpflichtet und sofort verliehen haben (z. B. Aubameyang/AC Mailand). `test/careers.js` prüft alle Timelines.
+- **Automatische Wiedergabe mit Moderator** (`career-mode.js`): `autoPlay` + `autoSec` (2–60 s, freie Eingabe).
+  Genau ein Server-Timer (`runTick` löscht immer den alten). Buzzern pausiert, „Falsch“ setzt mit Restzeit fort,
+  manuelles Aufdecken/„Nächste Station“ startet die Zeit neu, `seen`-Prüfung verhindert Doppel-Überspringen,
+  nach der letzten Station löst nur der Moderator auf. `host:crPlay {on}` = Pause/Weiter/Einschalten.
+  Ein Gerät (`offline.js`): eine Uhr pro „Spieler k, Station step“, Pause-Knopf, Dialoge halten an. Test: `test/autoplay.js`.
+- **Wer fliegt?**: falsch beantwortete Fragen erscheinen nicht mehr während der Runde, sondern gesammelt
+  (`#qzWrongSum` / `ENG_QUIZ.wrongSum`) sobald die Runde vorbei ist und im Voting. Frage und Lösung haben feste
+  Mindesthöhen, damit die Knöpfe nicht springen.
+- **Geheime Karte v2** (`privateSheet`): nur `transform` (translate + scale + rotateX). Der angefasste Punkt bleibt
+  unter dem Finger, die Karte schrumpft stufenlos in die Parkposition, Gummiband an den Enden, Entscheidung nach
+  Weg und Schwung (letzte 120 ms), Inhalt im kartengroßen Fach (clip-path), oben verankertes Fenster.

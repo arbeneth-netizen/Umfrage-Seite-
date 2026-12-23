@@ -102,85 +102,154 @@ const segHTML = (key, opts, val) => `<div class="segmented" data-seg="${key}">${
 const optRow = (label, inner) => `<div class="off-opt"><span>${label}</span>${inner}</div>`;
 
 // ---------- Geheime Karte (Hotseat) ----------
-// Schritt 1: „Gib das Handy an …“ – Schritt 2: Inhalt nur für diese Person – Schließen markiert die Karte als erledigt.
-// Geheime Karte: hochziehen (oder antippen) deckt auf. Die Karte bleibt dabei immer ganz sichtbar, der Inhalt liegt
-// darunter. Aufgedeckt bleibt sie als Streifen oben stehen – runterziehen/antippen verdeckt wieder, „Fertig“ schließt.
+// Wie eine echte Spielkarte, die auf dem geheimen Inhalt liegt:
+//  1. Karte liegt ganz sichtbar auf dem Inhalt („Fach“ in Kartengröße).
+//  2. Finger zieht sie nach oben – sie folgt 1:1 (der angefasste Punkt bleibt unter dem Finger) und wird dabei
+//     stufenlos kleiner, damit sie immer ganz auf dem Bildschirm bleibt. Leichte 3D-Neigung je nach Tempo.
+//  3. Loslassen: Je nach Weg und Schwung federt sie oben in die Parkposition oder zurück auf den Inhalt.
+//  4. Geparkt: Inhalt ganz sichtbar und bedienbar. Karte runterziehen/antippen verdeckt wieder, „Fertig“ schließt.
+// Es gibt keine Größen-/Layoutsprünge der Karte: nur transform (translate + scale + rotateX) – flüssig auf dem Handy.
+const HS_PARK = 0.4; // Größe der Karte in der Parkposition
 function privateSheet({ name, body, doneLabel = 'Karte schließen', onMount, onDone, canDone }) {
   const el = document.createElement('div');
-  el.className = 'hs-sheet';
+  el.className = 'hs-sheet hs-top';
   const ci = S.names.indexOf(name);
   const ini = esc(name.slice(0, 1).toUpperCase());
-  el.innerHTML = `<div class="hs-box peek" style="--c:${colorFor(ci >= 0 ? ci : 0)}"><h2 class="hs-title">Nur ${esc(name)} schaut hin</h2>
-    <div class="hs-peek">
-      <div class="hs-under hs-step2" aria-hidden="true"><div class="hs-body"></div></div>
-      <button type="button" class="hs-bigcard" data-hs="show" aria-label="Karte aufdecken"><span class="hs-c-av">${ini}</span><b>${esc(name)}</b><small class="hs-cue">Hochziehen oder antippen</small><span class="hs-strip"><span class="hs-c-av">${ini}</span><span>${esc(name)} · <em>zum Verdecken runterziehen</em></span></span></button>
+  el.innerHTML = `<div class="hs-box hs2" style="--c:${colorFor(ci >= 0 ? ci : 0)}"><h2 class="hs-title">Nur ${esc(name)} schaut hin</h2>
+    <div class="hs-stage">
+      <div class="hs-cue-up" aria-hidden="true"><span></span><span></span></div>
+      <div class="hs-slot"><div class="hs-under hs-step2" aria-hidden="true" inert><div class="hs-body"></div></div></div>
+      <button type="button" class="hs-bigcard hs-card3" data-hs="show" aria-label="Karte aufdecken">
+        <span class="hs-c-av">${ini}</span><b>${esc(name)}</b><small class="hs-cue">Nach oben ziehen</small><small class="hs-cue-park">Runterziehen zum Verdecken</small>
+      </button>
     </div>
     <div class="hs-foot"><button type="button" class="big hidden" data-hs="done">${doneLabel}</button><button type="button" class="ghost small" data-hs="cancel">Abbrechen</button></div></div>`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
   const box = el.querySelector('.hs-box');
-  const peek = el.querySelector('.hs-peek');
+  const stage = el.querySelector('.hs-stage');
+  const slot = el.querySelector('.hs-slot');
   const under = el.querySelector('.hs-under');
-  const bc = el.querySelector('.hs-bigcard');
-  let filled = false;
-  const fill = () => { // Inhalt erst beim ersten Aufdecken erzeugen
-    if (filled) return; filled = true;
-    under.querySelector('.hs-body').innerHTML = body();
-    fillGlyphs(under);
-    onMount?.(under);
+  const card = el.querySelector('.hs-card3');
+  const K = 1 - HS_PARK;
+  let W = 0, H = 0, Z = 0;       // Kartenbreite, -höhe, Weg bis zur Parkposition
+  let ty = 0, tilt = 0;          // aktuelle Lage
+  let open = false, seen = false, filled = false;
+  const fill = () => { if (filled) return; filled = true; under.querySelector('.hs-body').innerHTML = body(); fillGlyphs(under); onMount?.(under); };
+  // Maße aus dem Platz ableiten: Karte so groß wie möglich, aber Parkzone + Karte passen auf den Bildschirm
+  const measure = () => {
+    const bw = stage.clientWidth || 320;
+    const vh = (window.visualViewport?.height || innerHeight);
+    W = Math.round(Math.min(250, bw * 0.66, vh * 0.34));
+    H = Math.round(W * 1.4);
+    Z = Math.round(H * HS_PARK + 16);
+    stage.style.setProperty('--wc', `${W}px`); stage.style.setProperty('--hc', `${H}px`); stage.style.setProperty('--z', `${Z}px`);
+    clipSlot(open);
+    if (open) slot.style.height = `${Math.max(H, under.scrollHeight)}px`;
+    apply(open ? -Z : 0, 0);
   };
-  const setOpen = (on) => {
-    fill();
-    peek.classList.toggle('open', on);
-    box.classList.toggle('peek', !on);
-    under.setAttribute('aria-hidden', on ? 'false' : 'true');
-    bc.setAttribute('aria-label', on ? 'Karte wieder verdecken' : 'Karte aufdecken');
-    bc.style.transform = '';
-    if (on) { el.querySelector('[data-hs="done"]').classList.remove('hidden'); el.querySelector('[data-hs="cancel"]').classList.add('hidden'); sfx('flip'); }
-  };
-  // Ziehen: Abstand vom Startpunkt, die Karte folgt dem Finger 1:1 und wird nie abgeschnitten
-  let y0 = null, d = 0, moved = false, h = 0;
-  bc.addEventListener('pointerdown', (e) => {
-    y0 = e.clientY; d = 0; moved = false; h = bc.offsetHeight;
-    fill(); under.classList.add('live');
-    bc.setPointerCapture?.(e.pointerId);
-    bc.classList.add('drag');
-  });
-  bc.addEventListener('pointermove', (e) => {
-    if (y0 == null) return;
-    const open = peek.classList.contains('open');
-    const raw = e.clientY - y0;
-    if (Math.abs(raw) > 6) moved = true;
-    if (!open) {
-      // nach oben bis die Unterkante als Griff übrig bleibt – und nie über den oberen Bildschirmrand
-      const top = bc.getBoundingClientRect().top - (bc._t || 0);
-      const min = -Math.min(h - 58, Math.max(0, top - 8));
-      d = Math.max(min, Math.min(0, raw));
-    } else d = Math.max(0, Math.min(h, raw));
-    bc._t = d;
-    bc.style.transform = `translate3d(0, ${d}px, 0)`;
-  });
-  const end = () => {
-    if (y0 == null) return;
-    y0 = null; bc.classList.remove('drag'); bc._t = 0;
-    const open = peek.classList.contains('open');
-    if (moved) {
-      bc._skipClick = true;
-      if (!open && d < -Math.min(70, h * 0.25)) setOpen(true);
-      else if (open && d > 40) setOpen(false);
-      else bc.style.transform = '';
+  const scaleAt = (t) => Math.max(HS_PARK - 0.04, Math.min(1, 1 + (K * t) / Z));
+  const prog = () => Math.max(0, Math.min(1, -ty / Z));
+  function apply(t, rot) {
+    ty = t; tilt = rot;
+    card.style.transform = `translate3d(0, ${t.toFixed(1)}px, 0) scale(${scaleAt(t).toFixed(4)}) rotateX(${rot.toFixed(2)}deg)`;
+    const p = prog();
+    stage.style.setProperty('--p', p.toFixed(3));
+    // Inhalt wird mit dem Weg sichtbar (liegt unter der Karte, nie daneben: das Fach ist kartengroß)
+    // erst ab gut einem Drittel des Weges einblenden – am Anfang schimmert neben der Karte nichts durch
+    if (!open) under.style.opacity = Math.max(0, Math.min(1, (p - 0.38) / 0.42)).toFixed(3);
+  }
+  // Fach: geschlossen nur so groß wie die Karte (kein Rand schaut vor) – offen der ganze Inhalt
+  function clipSlot(full) {
+    const x = Math.max(0, (slot.clientWidth - W) / 2);
+    under.style.clipPath = full ? 'inset(0 0 0 0 round 18px)' : `inset(0 ${x}px 0 ${x}px round 22px)`;
+    under.style.webkitClipPath = under.style.clipPath;
+  }
+  function settle(toOpen, v = 0) {
+    card.classList.add('anim');
+    // Schwung beim Loslassen: schneller Zug → etwas kürzere, federndere Bewegung
+    card.style.transitionDuration = `${Math.round(Math.max(260, 460 - Math.min(1.5, Math.abs(v)) * 120))}ms`;
+    open = toOpen;
+    if (toOpen) {
+      fill(); seen = true;
+      under.style.opacity = '1'; under.removeAttribute('inert'); under.setAttribute('aria-hidden', 'false');
+      clipSlot(true);
+      slot.style.height = `${Math.max(H, under.scrollHeight)}px`;
+      el.querySelector('[data-hs="done"]').classList.remove('hidden'); el.querySelector('[data-hs="cancel"]').classList.add('hidden');
+      card.setAttribute('aria-label', 'Karte wieder verdecken');
+      sfx('flip');
+    } else {
+      under.setAttribute('inert', ''); under.setAttribute('aria-hidden', 'true');
+      clipSlot(false);
+      slot.style.height = `${H}px`;
+      under.style.opacity = '0';
+      card.setAttribute('aria-label', 'Karte aufdecken');
     }
-    if (!peek.classList.contains('open')) under.classList.remove('live');
+    stage.classList.toggle('open', toOpen);
+    apply(toOpen ? -Z : 0, 0);
+  }
+  card.addEventListener('transitionend', () => card.classList.remove('anim'));
+  // ---- Ziehen (Pointer Events: Finger, Stift, Maus) ----
+  let drag = null;
+  card.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    fill();
+    const r = card.getBoundingClientRect();
+    const sc = scaleAt(ty);
+    // angefasster Punkt (in ungeskalierten Kartenpixeln ab Oberkante) – bleibt während des Ziehens unter dem Finger
+    const g = Math.max(0, Math.min(H, (e.clientY - r.top) / sc));
+    drag = { y0: e.clientY, t0: ty, g, moved: false, hist: [{ y: e.clientY, t: e.timeStamp }], id: e.pointerId };
+    card.classList.remove('anim'); card.classList.add('drag');
+    if (open) { clipSlot(false); slot.style.height = `${H}px`; under.setAttribute('inert', ''); }
+    card.setPointerCapture?.(e.pointerId);
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y0;
+    if (Math.abs(dy) > 6) drag.moved = true;
+    // Lage so wählen, dass der angefasste Punkt genau dem Finger folgt (Skalierung mitgerechnet)
+    let t = drag.t0 + dy / (1 + (drag.g * K) / Z);
+    // Gummiband an beiden Enden statt harter Anschläge
+    if (t < -Z) t = -Z - Math.min(14, (-Z - t) * 0.22);
+    if (t > 0) t = Math.min(18, t * 0.25);
+    drag.hist.push({ y: e.clientY, t: e.timeStamp }); if (drag.hist.length > 12) drag.hist.shift();
+    const h0 = drag.hist[Math.max(0, drag.hist.length - 4)], h1 = drag.hist[drag.hist.length - 1];
+    const v = (h1.y - h0.y) / Math.max(1, h1.t - h0.t); // px/ms, negativ = nach oben
+    const rot = tilt + (Math.max(-9, Math.min(9, -v * 9)) - tilt) * 0.35; // Neigung folgt dem Tempo, weich geglättet
+    apply(t, rot);
+    if (!open) under.style.visibility = 'visible';
+  });
+  const end = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null;
+    card.classList.remove('drag');
+    // Schwung aus den letzten ~120 ms (nicht ab Zugbeginn) – so zählt ein kurzer Schnipp wie bei echten Karten
+    const h1 = d.hist[d.hist.length - 1];
+    const h0 = d.hist.find((h) => h1.t - h.t <= 120) || d.hist[0];
+    const v = h1.t > h0.t ? (h1.y - h0.y) / (h1.t - h0.t) : 0;
+    window.__hsLastV = v;
+    // Antippen (ohne Ziehen): sofort umschalten – nicht auf das spätere click warten (kommt bei Touch verzögert)
+    if (!d.moved) { card._skipClick = true; setTimeout(() => { card._skipClick = false; }, 450); settle(!open, 0); return; }
+    card._skipClick = true;
+    const p = prog();
+    // Entscheidung nach Weg UND Schwung – wie beim Wegschnippen einer Karte
+    const toOpen = open ? !(p < 0.72 || v > 0.35) : (p > 0.32 || v < -0.35);
+    settle(toOpen, v);
   };
-  bc.addEventListener('pointerup', end); bc.addEventListener('pointercancel', end);
-  const close = () => { el.classList.remove('in'); el.classList.add('out'); setTimeout(() => el.remove(), 200); };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end); card.addEventListener('lostpointercapture', end);
+  const onResize = () => measure();
+  window.visualViewport?.addEventListener('resize', onResize); window.addEventListener('resize', onResize);
+  const close = () => {
+    window.visualViewport?.removeEventListener('resize', onResize); window.removeEventListener('resize', onResize);
+    el.classList.remove('in'); el.classList.add('out'); setTimeout(() => el.remove(), 200);
+  };
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-hs]');
     if (!b) return;
     if (b.dataset.hs === 'cancel') close();
     if (b.dataset.hs === 'show') {
-      if (bc._skipClick) { bc._skipClick = false; return; } // war ein Ziehen, kein Tippen
-      setOpen(!peek.classList.contains('open'));
+      if (card._skipClick) { card._skipClick = false; return; } // war ein Ziehen, kein Tippen
+      settle(!open, 0);
     }
     if (b.dataset.hs === 'done') {
       if (canDone && !canDone(el)) return;
@@ -190,6 +259,10 @@ function privateSheet({ name, body, doneLabel = 'Karte schließen', onMount, onD
       save(); render();
     }
   });
+  measure();
+  under.style.opacity = '0';
+  slot.style.height = `${H}px`;
+  void seen; void box;
   return el;
 }
 // Spielkarten: Rückseite mit Muster + Name, erledigt = umgedreht mit Haken
@@ -516,6 +589,14 @@ const ENG_QUIZ = {
     S.done = true; S.q = null;
   },
   left() { return S.timer.run ? Math.max(0, (S.timer.ends - Date.now()) / 1000) : S.timer.left; },
+  // Erst nach der Runde: alle falsch beantworteten Fragen gesammelt (Frage → richtige Antwort), pro Spieler
+  wrongSum() {
+    const rows = S.stats.map((x, i) => ({ i, w: x.wrong })).filter((r) => r.w.length);
+    const n = rows.reduce((a, r) => a + r.w.length, 0);
+    return `<div class="card off-wrongsum"><div class="sec-label">Falsch beantwortet · Runde ${S.round}</div>${n
+      ? rows.map((r) => `<div class="wr"><div class="wr-head"><span class="dot" style="background:${colorFor(r.i)}"></span><b>${esc(S.names[r.i])}</b><span class="no">✗ ${r.w.length}</span></div><ul class="wrong-list">${r.w.map((w) => `<li>${esc(w.q)} <b>→ ${esc(w.a)}</b></li>`).join('')}</ul></div>`).join('')
+      : '<p class="muted">Keine Frage falsch beantwortet.</p>'}</div>`;
+  },
   candidates() { return ENG_QUIZ.alive().filter((i) => (i in S.avail ? S.avail[i] : S.stats[i].wrong.length > 0)); },
   startFinal() {
     const f = ENG_QUIZ.alive().slice(0, 2);
@@ -534,7 +615,7 @@ const ENG_QUIZ = {
       const head2 = head(`Runde ${S.round}`, timed ? '' : `${S.stats.reduce((a, x) => a + x.asked, 0)}/${ENG_QUIZ.alive().length * (+S.opt.per || 2)} Fragen`);
       const timer = timed ? `<div class="off-timer"><b id="qzT">${fmtT(ENG_QUIZ.left())}</b>${S.timeUp ? '<span class="muted">Zeit abgelaufen</span>' : btn('timer', S.timer.run ? 'Pause' : 'Start', 'small')}${btn('add30', '+30 s', 'ghost small')}</div>` : '';
       if (S.done || !S.q) {
-        return paint(`${head2}${timer}${ENG_QUIZ.hearts()}<div class="card center off-big"><b>${S.timeUp ? 'Zeit abgelaufen' : 'Runde vorbei'}</b><p class="muted">${S.stats.map((x, i) => (S.lives[i] > 0 ? `${esc(S.names[i])}: ✓ ${x.right} · ✗ ${x.wrong.length}` : '')).filter(Boolean).join('<br>')}</p></div>${btn('tovote', 'Zum Voting', 'big')}`, `done-${S.round}`);
+        return paint(`${head2}${timer}${ENG_QUIZ.hearts()}<div class="card center off-big"><b>${S.timeUp ? 'Zeit abgelaufen' : 'Runde vorbei'}</b><p class="muted">${S.stats.map((x, i) => (S.lives[i] > 0 ? `${esc(S.names[i])}: ✓ ${x.right} · ✗ ${x.wrong.length}` : '')).filter(Boolean).join('<br>')}</p></div>${ENG_QUIZ.wrongSum()}${btn('tovote', 'Zum Voting', 'big')}`, `done-${S.round}`);
       }
       const html = `${head2}${timer}${ENG_QUIZ.hearts()}<div class="to-chip off-to"><span style="background:${colorFor(S.turn)}">${esc(S.names[S.turn])}</span></div><div class="card off-q">${esc(S.q.q)}</div>
         <div class="off-sol on"><small>Lösung</small><b>${esc(S.q.a)}</b></div>
@@ -552,7 +633,7 @@ const ENG_QUIZ = {
       return paint(`${head(`Runde ${S.round} · Wer verliert ein Leben?`, 'Stimmt gemeinsam ab – dann die Person mit den meisten Stimmen antippen')}${ENG_QUIZ.hearts()}
         <div class="off-votes">${c.map((i) => `<button type="button" class="vote-btn" data-act="loser" data-i="${i}" style="--c:${colorFor(i)}">${esc(S.names[i])}<small> ✗ ${S.stats[i].wrong.length}</small></button>`).join('')}</div>
         <div class="card"><div class="sec-label">Zur Wahl (antippen zum Ändern)</div><div class="chips">${ENG_QUIZ.alive().map((i) => `<button type="button" class="chip-btn${c.includes(i) ? ' on' : ''}" data-act="avail" data-i="${i}">${esc(S.names[i])}</button>`).join('')}</div>
-        ${S.stats.some((x) => x.wrong.length) ? `<ul class="wrong-list">${S.stats.flatMap((x, i) => x.wrong.map((w) => `<li><b>${esc(S.names[i])}:</b> ${esc(w.q)} → ${esc(w.a)}</li>`)).join('')}</ul>` : ''}</div>`, `vote-${S.round}`);
+</div>${ENG_QUIZ.wrongSum()}`, `vote-${S.round}`);
     }
     if (S.phase === 'loss') {
       const l = S.loss;
@@ -647,7 +728,7 @@ const ENG_CAREER = {
     const total = c.stints.length;
     const mod = S.opt.mod !== false;
     const shown = S.phase === 'clue' ? S.step : total;
-    const station = (st, i, isNew) => `<li class="cr-st${st.loan ? ' loan' : ''}${isNew ? ' new' : ''}">${careerCrest(st.club)}<span class="cr-club">${S.opt.crestOnly && S.phase === 'clue' && !mod ? '' : `<b>${esc(st.club)}</b>`}<span>${esc(st.years || '')}${st.loan ? ' · Leihe' : ''}</span></span></li>`;
+    const station = (st, i, isNew) => `<li class="cr-st${st.loan ? ' loan' : ''}${st.signed ? ' signed' : ''}${isNew ? ' new' : ''}">${careerCrest(st.club)}<span class="cr-club">${S.opt.crestOnly && S.phase === 'clue' && !mod ? '' : `<b>${esc(st.club)}</b>`}<span>${esc(st.years || '')}${st.loan ? ' · Leihe' : st.signed ? ' · Verpflichtet' : ''}</span></span></li>`;
     // Moderator sieht alle Stationen (verdeckte gedimmt), die Gruppe nur die aufgedeckten
     const list = c.stints.map((st, i) => (i < shown ? station(st, i, i === shown - 1 && S.phase === 'clue')
       : S.phase !== 'clue' ? '' : mod ? `<li class="cr-st mod-next">${careerCrest(st.club)}<span class="cr-club"><b>${esc(st.club)}</b><span>${esc(st.years || '')} · noch verdeckt</span></span></li>`
@@ -662,7 +743,7 @@ const ENG_CAREER = {
       const sol = mod ? `<div class="cr-sol${S.hideSol ? ' veiled' : ''}"><div><small>Gesucht · nur für den Moderator</small><b>${S.hideSol ? '••••••' : esc(c.name)}</b>${S.hideSol ? '' : `<span>${esc(c.pos)} · ${esc(c.nation)}</span>`}</div>${btn('veil', S.hideSol ? 'Zeigen' : 'Verdecken', 'ghost small')}</div>` : '';
       return paint(`${head(roundTxt, `${esc(c.pos)} · Station ${S.step} von ${total} · jetzt ${pts} ${pts === 1 ? 'Punkt' : 'Punkte'}`)}${sol}
         <div class="sec-label cr-board-label">${mod ? 'Richtig geraten? Namen antippen = +' + pts : 'Punkte'}</div>${board}
-        ${S.opt.auto && S.step < total ? `<div class="cr-tick" style="--sec:${S.opt.autoSec || 8}s"><i></i></div>` : ''}<ol class="off-career cr-pitch${mod ? ' mod' : ''}">${list}</ol>
+        ${S.opt.auto && S.step < total ? `<div class="cr-autobar${S.cPaused ? ' paused' : ''}"><div class="cr-tick"><i id="crTickBar" style="width:${Math.round(crClockFrac() * 100)}%"></i></div><span class="cr-tick-txt" id="crTickTxt">${crClockText()}</span>${btn('cpause', S.cPaused ? '▶ Weiter' : '❚❚ Pause', 'ghost small')}</div>` : ''}<ol class="off-career cr-pitch${mod ? ' mod' : ''}">${list}</ol>
         <div class="off-judge">${S.step < total ? btn('more', 'Nächste Station', mod ? '' : 'ghost') : ''}${mod ? '' : btn('guess', `${glyph('check')}Erraten!`, 'ok')}</div>
         <div class="toolbar" style="justify-content:center">${btn('reveal', mod ? 'Niemand weiß es – auflösen' : 'Auflösen', 'ghost small')}</div>`, `clue-${S.k}`);
     }
@@ -684,7 +765,8 @@ const ENG_CAREER = {
       S.log.push({ k: S.k, by: i, pts: S.gain });
       sfx('right'); save(); render(); setTimeout(() => celebrate(document.querySelector('.off-big')), 60);
     };
-    if (a === 'more' && S.step < c.stints.length) { S.step++; careerTimer = 0; sfx('flip'); }
+    if (a === 'more' && S.step < c.stints.length) { S.step++; sfx('flip'); } // neue Station → Uhr startet automatisch neu
+    if (a === 'cpause') { S.cPaused = !S.cPaused; if (!S.cPaused && crClock) crClock.endsAt = Date.now() + crClock.left; }
     if (a === 'veil') S.hideSol = !S.hideSol;
     if (a === 'reveal') { S.solved = null; S.gain = 0; S.phase = 'solved'; sfx('reveal'); }
     if (a === 'award' && S.phase === 'clue') return solve(+el.dataset.i);
@@ -698,15 +780,32 @@ const ENG_CAREER = {
       });
       return;
     }
-    if (a === 'nextc') { if (S.k + 1 < S.pool.length) { S.k++; S.step = 1; S.solved = null; S.gain = 0; S.phase = 'clue'; careerTimer = 0; sfx('turn'); } else { S.phase = 'end'; sfx('win'); } }
+    if (a === 'nextc') { if (S.k + 1 < S.pool.length) { S.k++; S.step = 1; S.solved = null; S.gain = 0; S.phase = 'clue'; S.cPaused = false; sfx('turn'); } else { S.phase = 'end'; sfx('win'); } }
   },
 };
-let careerTimer = 0;
+// Automatische Wiedergabe: genau EINE Uhr pro Station. Sie gehört zu „Spieler k, Station step“ – ändert sich das
+// (manuell weiter, nächster Spieler, Neustart), startet sie frisch. Pause und offene Dialoge halten sie an.
+let crClock = null; // { key, endsAt, left }
+const crSec = () => Math.min(60, Math.max(2, Math.round(+S.opt.autoSec) || 8)) * 1000;
+function crClockSync() {
+  const key = `${S.k}:${S.step}:${S.pool?.[S.k]}`;
+  if (!crClock || crClock.key !== key) crClock = { key, endsAt: Date.now() + crSec(), left: crSec() };
+  return crClock;
+}
+const crClockFrac = () => { const c = crClockSync(); return Math.max(0, Math.min(1, c.left / crSec())); };
+const crClockText = () => (S.cPaused ? 'Pausiert' : `Nächste Station in ${Math.max(0, Math.ceil(crClockSync().left / 1000))} s`);
 setInterval(() => {
-  if (!S || S.mode !== 'career' || S.phase !== 'clue' || !S.opt.auto || document.querySelector('.app-dialog-bg')) { careerTimer = 0; return; }
-  careerTimer += 1;
-  if (careerTimer >= (S.opt.autoSec || 8)) { careerTimer = 0; const c = CAREERS[S.pool[S.k]]; if (S.step < c.stints.length) { S.step++; sfx('flip'); save(); render(); } }
-}, 1000);
+  if (!S || S.mode !== 'career' || S.phase !== 'clue' || !S.opt.auto) { crClock = null; return; }
+  const c = CAREERS[S.pool[S.k]];
+  if (!c || S.step >= c.stints.length) return;
+  const clk = crClockSync();
+  const hold = S.cPaused || document.querySelector('.app-dialog-bg') || document.hidden;
+  if (hold) clk.endsAt = Date.now() + clk.left; // eingefroren
+  else clk.left = Math.max(0, clk.endsAt - Date.now());
+  const bar = document.getElementById('crTickBar'); if (bar) bar.style.width = `${(clk.left / crSec()) * 100}%`;
+  const txt = document.getElementById('crTickTxt'); if (txt) txt.textContent = crClockText();
+  if (!hold && clk.left <= 0) { S.step++; sfx('flip'); save(); render(); } // neue Station → neue Uhr (anderer key)
+}, 200);
 
 // Wappen: dieselben wie online (zentral auf dem Server, eigene Uploads aus diesem Gerät)
 const crestImgs = store.get('career-crest-img', {});

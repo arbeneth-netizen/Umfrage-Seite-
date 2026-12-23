@@ -43,6 +43,7 @@ function cleanCareers(list) {
       years: String(s?.years ?? '').trim().slice(0, 20),
       fee: String(s?.fee ?? '').trim().slice(0, 40),
       loan: !!s?.loan,
+      signed: !s?.loan && !!(s?.signed || s?.kind === 'signed'),
       badge: cleanBadge(s?.badge),
     })).filter((s) => s.club) : [];
     if (!name || !stints.length) continue;
@@ -63,6 +64,9 @@ function initCareer(payload) {
     scoring: payload?.scoring === 'one' ? 'one' : 'clubs',
     // Automatischer Modus: das Gerät moderiert selbst (Vereine kommen per Timer, Antworten werden geprüft)
     auto: !!payload?.auto,
+    // Mit Moderator: Stationen trotzdem automatisch nacheinander aufdecken (Moderator kann pausieren/weiterschalten)
+    autoPlay: !payload?.auto && !!payload?.autoPlay,
+    paused: false,     // Moderator hat die automatische Wiedergabe angehalten
     autoSec: Math.min(60, Math.max(2, Math.round(Number(payload?.autoSec)) || 8)),
     // Anzahl gesuchter Spieler (Runden); danach endet das Spiel regulär. 0 = ohne Ende
     rounds: Math.min(100, Math.max(0, Math.round(Number(payload?.rounds)) || 0)),
@@ -130,13 +134,27 @@ function pauseTick(c) {
   if (c.tick?.running) c.tick = { ...c.tick, running: false, remaining: Math.max(0, c.tick.endsAt - Date.now()) };
 }
 // Nächste Mannschaft zeigen – nach der letzten: auflösen (niemand hat's gewusst)
+const nextHidden = (c) => c.current.stints.findIndex((_, i) => !c.unlocked.has(i));
+const ticking = (c) => c.auto || (c.autoPlay && !c.paused);
 function nextClub(room) {
   const c = room.cr;
-  const n = c.unlocked.size;
-  if (n >= c.current.stints.length) { reveal(room, null); return; }
+  const n = nextHidden(c);
+  if (n < 0) {
+    if (c.auto) reveal(room, null);           // ohne Moderator: nach der letzten Station auflösen
+    else { pauseTick(c); c.tick = null; }      // mit Moderator: er löst selbst auf
+    return;
+  }
   c.unlocked.add(n); // chronologisch
   c.locked.clear();  // mit mehr Infos darf jeder wieder buzzern
   c.lastWrong = null;
+  if (c.auto || nextHidden(c) >= 0) { if (ticking(c)) runTick(room); else c.tick = null; }
+  else { pauseTick(c); c.tick = null; }
+}
+// Timer neu starten (frische Zeit) – nur wenn automatisch abgespielt wird und noch etwas verdeckt ist
+function restartTick(room) {
+  const c = room.cr;
+  if (!ticking(c) || c.revealed || !c.current || c.queueBuzz.length) { pauseTick(c); if (!ticking(c) && c.tick) c.tick = { ...c.tick, running: false }; return; }
+  if (!c.auto && nextHidden(c) < 0) { pauseTick(c); c.tick = null; return; }
   runTick(room);
 }
 function scheduleAdvance(room) {
@@ -222,8 +240,9 @@ function startRound(room) {
   c.queueBuzz = [];
   c.solved = null;
   c.revealed = false;
+  c.paused = false;
   room.phase = 'career';
-  if (c.auto) { c.unlocked.add(0); runTick(room); }
+  if (c.auto || c.autoPlay) { c.unlocked.add(0); runTick(room); }
 }
 
 function reveal(room, solved) {
@@ -247,8 +266,8 @@ function careerState(room, base) {
   // Reihenfolge: Raum-Upload > gemeinsamer Bestand > vom Server geholter fremder Link > fremder Link direkt (Ersatzschild bei Fehler)
   const badge = (s) => (s.badge ? { ...s.badge, img: crestStore.urlFor(s.club, c.crestKeys) || crestStore.remoteUrl(s.badge.img) || s.badge.img } : null);
   const pub = (s) => (c.crestOnly
-    ? { years: s.years, loan: s.loan, badge: s.badge ? { ...badge(s), short: '' } : null }
-    : { club: s.club, years: s.years, loan: s.loan, badge: badge(s) });
+    ? { years: s.years, loan: s.loan, signed: s.signed, badge: s.badge ? { ...badge(s), short: '' } : null }
+    : { club: s.club, years: s.years, loan: s.loan, signed: s.signed, badge: badge(s) });
   const unlocked = cur ? cur.stints.filter((_, i) => c.unlocked.has(i)).map(pub) : [];
   return {
     ...base,
@@ -269,7 +288,9 @@ function careerState(room, base) {
     auto: c.auto,
     autoSec: c.autoSec,
     now: Date.now(),
-    tick: c.auto ? c.tick : null,
+    tick: c.auto || c.autoPlay ? c.tick : null,
+    autoPlay: c.autoPlay,
+    paused: c.paused,
     answerEndsAt: c.answerEndsAt || 0,
     advanceAt: c.advanceAt || 0,
     lastWrong: c.lastWrong,
@@ -320,7 +341,8 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
     const c = room.cr;
     const i = Number(p?.idx);
     if (room.phase !== 'career' || !c.current || c.revealed || !(i >= 0 && i < c.current.stints.length)) return false;
-    if (p?.hide) c.unlocked.delete(i); else c.unlocked.add(i);
+    if (p?.hide) c.unlocked.delete(i); else { c.unlocked.add(i); c.locked.clear(); }
+    if (c.autoPlay) restartTick(room); // manuelles Aufdecken setzt den Timer zurück – nie zwei Timer
     ack?.({ ok: true });
   });
   // Antwort des ersten Buzzers bewerten
@@ -339,6 +361,8 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
     } else {
       stat(c, nameOf(room, first.pid)).wrong++;
       c.queueBuzz.shift();
+      // Automatische Wiedergabe läuft mit der Restzeit weiter, sobald niemand mehr antwortet
+      if (c.autoPlay && !c.paused && !c.queueBuzz.length && nextHidden(c) >= 0) runTick(room, c.tick && !c.tick.running ? Math.max(1500, c.tick.remaining) : undefined);
     }
     ack?.({ ok: true });
   });
@@ -369,6 +393,18 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
     room.cr.autoFree = Math.min(120, Math.max(0, Number(p?.seconds) || 0));
     ack?.({ ok: true });
   });
+  // Automatische Wiedergabe (mit Moderator): anhalten / fortsetzen; schaltet sie bei Bedarf auch erst ein
+  host('host:crPlay', (room, p, ack) => {
+    const c = room.cr;
+    if (c.auto || room.phase !== 'career' || c.revealed || !c.current) return ack?.({ error: 'Gerade nicht möglich.' }), false;
+    if (p?.on) {
+      const fresh = !c.autoPlay || !c.tick;
+      c.autoPlay = true; c.paused = false;
+      if (c.queueBuzz.length || nextHidden(c) < 0) { if (fresh) c.tick = null; }
+      else runTick(room, !fresh && c.tick && !c.tick.running ? Math.max(1000, c.tick.remaining) : undefined);
+    } else { c.paused = true; pauseTick(c); }
+    ack?.({ ok: true });
+  });
   // Punkte anpassen (Bonusfragen, Korrekturen)
   host('host:crScore', (room, p, ack) => {
     const c = room.cr;
@@ -382,8 +418,9 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
   // „Nächste Mannschaft“ – darf das Anzeigegerät und jeder Mitspieler drücken
   const skip = (room, ack) => {
     const c = room.cr;
-    if (!c.auto || room.phase !== 'career' || c.revealed || !c.current) return ack?.({ error: 'Gerade nicht möglich.' }), false;
+    if (!(c.auto || c.autoPlay) || room.phase !== 'career' || c.revealed || !c.current) return ack?.({ error: 'Gerade nicht möglich.' }), false;
     if (c.queueBuzz.length) return ack?.({ error: 'Erst die Antwort abwarten.' }), false;
+    if (!c.auto && nextHidden(c) < 0) return ack?.({ error: 'Alle Stationen sind schon aufgedeckt.' }), false;
     nextClub(room);
     ack?.({ ok: true });
     return true;
@@ -453,6 +490,7 @@ function registerCareer(socket, { hostRoom, playerRoom, broadcast }) {
     }
     c.locked.add(pid);
     c.queueBuzz.push({ pid, name });
+    if (c.autoPlay) pauseTick(c); // Buzzern hält die automatische Wiedergabe an, bis der Moderator bewertet
     // Haben alle einmal gebuzzert, sind alle wieder frei (der aktuelle Buzzer bleibt in der Warteschlange)
     const online = playerPids(room);
     if (online.length && online.every((x) => c.locked.has(x))) { c.locked.clear(); clearTimers(c); }

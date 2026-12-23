@@ -199,7 +199,11 @@ body.off-shake #app { animation: offShake .5s; }
 @keyframes crNew { 0% { opacity: 0; transform: translateX(-30px) scale(.9) rotate(-2deg); } 60% { transform: translateX(4px) scale(1.03); } 100% { opacity: 1; transform: none; } }
 /* Timer bis zur nächsten Station (automatischer Ablauf) */
 .cr-tick { height: 8px; border-radius: 99px; overflow: hidden; margin: 0 2px 10px; background: color-mix(in srgb, #15803D 18%, var(--surface)); box-shadow: inset 0 0 0 1px var(--line); }
-.cr-tick i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22C55E, #FACC15, #FF8A1F); transform-origin: left; animation: crTick var(--sec, 8s) linear both; }
+.cr-tick i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22C55E, #FACC15, #FF8A1F); transition: width .2s linear; }
+.cr-autobar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; margin: 0 2px 10px; }
+.cr-autobar .cr-tick { grid-column: 1 / -1; margin: 0; }
+.cr-tick-txt { font-size: 13px; font-weight: 700; color: var(--muted); }
+.cr-autobar.paused .cr-tick i { background: #F5A524; }
 @keyframes crTick { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 :root[data-motion="calm"] .cr-pitch li, :root[data-motion="calm"] .cr-tick i { animation: none !important; }
 .off-career.cr-pitch li.hidden-st { min-height: 40px; padding: 4px 12px 4px 8px; }
@@ -334,3 +338,38 @@ body[data-mode="said"] .hs-card .hs-c-idx.tl { display: none; } /* dort sitzt da
 .hs-peek.open .hs-under { order: 2; position: relative; inset: auto; height: auto; overflow: visible; visibility: visible; margin-top: 12px; width: 100%; align-content: start; animation: hsFlip .35s ease both; }
 .hs-foot { display: grid; gap: 10px; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .hs-peek .hs-bigcard { transition: none; } .hs-peek.open .hs-under { animation: none; } }
+
+/* ---------- Geheime Karte v2: physische Karte über dem Inhalt ---------- */
+.hs-box.hs2 { overflow-x: hidden; overflow-y: auto; }
+.hs-stage { position: relative; perspective: 1000px; padding-top: var(--z, 150px); margin: 4px 0 6px; --p: 0; }
+.hs-slot { position: relative; height: var(--hc, 320px); transition: height .38s cubic-bezier(.2, .8, .2, 1); }
+.hs-under { position: absolute; inset: 0 0 auto 0; min-height: 100%; display: grid; align-content: start; text-align: center; padding: 4px 2px 2px; visibility: hidden;
+  transition: clip-path .42s cubic-bezier(.2, .8, .2, 1), -webkit-clip-path .42s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
+.hs-stage.open .hs-under { visibility: visible; }
+.hs-card3.hs-bigcard { position: absolute; z-index: 3; top: var(--z, 150px); left: 50%; width: var(--wc, 220px); height: var(--hc, 308px); aspect-ratio: auto; margin: 0 0 0 calc(var(--wc, 220px) / -2);
+  transform-origin: 50% 0; will-change: transform; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; backface-visibility: hidden;
+  box-shadow: 0 calc(10px + var(--p) * 16px) calc(22px + var(--p) * 26px) calc(-12px - var(--p) * 4px) rgba(10, 5, 30, calc(.45 + var(--p) * .15)), 0 0 0 1px rgba(255, 255, 255, .12) inset; }
+.hs-card3.anim { transition-property: transform; transition-timing-function: cubic-bezier(.2, 1.18, .32, 1); }
+.hs-card3.drag { cursor: grabbing; }
+/* Glanz, der beim Ziehen über die Karte wandert – wirkt wie Licht auf echtem Karton */
+.hs-card3::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .22) 46%, transparent 62%); background-size: 260% 100%; background-position: calc(100% - var(--p) * 100%) 0; }
+.hs-card3 .hs-cue, .hs-card3 .hs-cue-park { transition: opacity .2s ease; }
+.hs-card3 .hs-cue-park { position: absolute; bottom: 18px; left: 8px; right: 8px; opacity: 0; font-size: 30px; line-height: 1.1; font-weight: 800; }
+.hs-stage.open .hs-card3 .hs-cue { opacity: 0; }
+.hs-stage.open .hs-card3 .hs-cue-park { opacity: 1; }
+/* Hinweis-Pfeile über der Karte (verschwinden beim Hochziehen) */
+.hs-cue-up { position: absolute; top: calc(var(--z, 150px) - 44px); left: 50%; width: 26px; height: 34px; margin-left: -13px; opacity: calc(1 - var(--p) * 3); pointer-events: none; }
+.hs-cue-up span { position: absolute; left: 4px; width: 18px; height: 18px; border-left: 3px solid var(--c, #7C3AED); border-top: 3px solid var(--c, #7C3AED); transform: rotate(45deg); border-radius: 3px; animation: hsUp 1.4s ease-in-out infinite; }
+.hs-cue-up span:nth-child(2) { top: 12px; animation-delay: .18s; opacity: .55; }
+@keyframes hsUp { 0%, 100% { transform: translateY(6px) rotate(45deg); opacity: .2; } 50% { transform: translateY(-2px) rotate(45deg); opacity: 1; } }
+.hs-stage.open .hs-cue-up { display: none; }
+@media (prefers-reduced-motion: reduce) { .hs-card3.anim { transition-duration: .12s !important; } .hs-cue-up span { animation: none; } }
+:root[data-motion="calm"] .hs-card3.anim { transition-duration: .15s !important; }
+body[data-mode="quiz"] .off-q { min-height: calc(4 * 1.3em + 28px); display: flex; align-items: center; justify-content: center; }
+body[data-mode="quiz"] .off-sol { min-height: 64px; }
+/* Oben verankert: wenn „Fertig“ erscheint oder der Inhalt wächst, rutscht nichts (kein Neu-Zentrieren) */
+.hs-sheet.hs-top { place-items: start center; padding-top: max(14px, env(safe-area-inset-top)); }
+.hs-card3 > b { transition: opacity .2s ease; }
+.hs-stage.open .hs-card3 > b { opacity: 0; }
+.hs-card3 .hs-cue-park { bottom: 20px; left: 2px; right: 2px; font-size: 27px; }

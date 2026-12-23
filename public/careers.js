@@ -1,7 +1,7 @@
 // Fußballer-Werdegänge für "Wer ist der Spieler?" (Stand 2025, nur Profi-/Herrenteams,
 // zweite Mannschaften weggelassen). Format:
 //   Name | Position | Nation | Station; Station; …
-// Station: [L:]Jahre Verein [(Ablöse)]  – "L:" = Leihe. Gleicher Verein mehrmals = eigene Station.
+// Station: [L:|V:]Jahre Verein [(Ablöse)]  – "L:" = Leihe, "V:" = verpflichtet und sofort verliehen. Gleicher Verein mehrmals = eigene Station.
 const CAREER_SOURCE = `
 Cristiano Ronaldo | Stürmer | Portugal | 2002–2003 Sporting Lissabon; 2003–2009 Manchester United (19 Mio. €); 2009–2018 Real Madrid (94 Mio. €); 2018–2021 Juventus Turin (100 Mio. €); 2021–2022 Manchester United; 2023– Al-Nassr (ablösefrei)
 Lionel Messi | Stürmer | Argentinien | 2004–2021 FC Barcelona; 2021–2023 Paris Saint-Germain (ablösefrei); 2023– Inter Miami (ablösefrei)
@@ -43,7 +43,7 @@ Kylian Mbappé | Stürmer | Frankreich | 2015–2017 AS Monaco; L:2017–2018 Pa
 Harry Kane | Stürmer | England | 2009–2011 Tottenham Hotspur; L:2011 Leyton Orient; L:2012 FC Millwall; L:2012–2013 Norwich City; L:2013 Leicester City; 2013–2023 Tottenham Hotspur; 2023– FC Bayern München (ca. 100 Mio. €)
 Mohamed Salah | Stürmer | Ägypten | 2010–2012 El Mokawloon; 2012–2014 FC Basel; 2014–2015 FC Chelsea; L:2015 AC Florenz; L:2015–2016 AS Rom; 2016–2017 AS Rom; 2017– FC Liverpool (42 Mio. €)
 Kevin De Bruyne | Mittelfeld | Belgien | 2008–2012 KRC Genk; L:2012–2013 Werder Bremen; 2013–2014 FC Chelsea; 2014–2015 VfL Wolfsburg; 2015–2025 Manchester City (76 Mio. €); 2025– SSC Neapel (ablösefrei)
-Luka Modrić | Mittelfeld | Kroatien | L:2003–2004 Zrinjski Mostar; L:2004–2005 Inter Zaprešić; 2005–2008 Dinamo Zagreb; 2008–2012 Tottenham Hotspur; 2012–2025 Real Madrid; 2025– AC Mailand (ablösefrei)
+Luka Modrić | Mittelfeld | Kroatien | 2003–2008 Dinamo Zagreb; L:2003–2004 Zrinjski Mostar; L:2004–2005 Inter Zaprešić; 2008–2012 Tottenham Hotspur; 2012–2025 Real Madrid; 2025– AC Mailand (ablösefrei)
 Karim Benzema | Stürmer | Frankreich | 2004–2009 Olympique Lyon; 2009–2023 Real Madrid (35 Mio. €); 2023– Al-Ittihad (ablösefrei)
 Luis Suárez | Stürmer | Uruguay | 2005–2006 Nacional Montevideo; 2006–2007 FC Groningen; 2007–2011 Ajax Amsterdam; 2011–2014 FC Liverpool; 2014–2020 FC Barcelona (81,7 Mio. €); 2020–2022 Atlético Madrid; 2022 Nacional Montevideo; 2023 Grêmio Porto Alegre; 2024– Inter Miami
 Antoine Griezmann | Stürmer | Frankreich | 2009–2014 Real Sociedad; 2014–2019 Atlético Madrid; 2019–2021 FC Barcelona (120 Mio. €); L:2021–2022 Atlético Madrid; 2022– Atlético Madrid
@@ -70,7 +70,7 @@ Paul Pogba | Mittelfeld | Frankreich | 2011–2012 Manchester United; 2012–201
 Ousmane Dembélé | Flügel | Frankreich | 2015–2016 Stade Rennes; 2016–2017 Borussia Dortmund; 2017–2023 FC Barcelona (105 Mio. € + Boni); 2023– Paris Saint-Germain (50 Mio. €)
 Jude Bellingham | Mittelfeld | England | 2019–2020 Birmingham City; 2020–2023 Borussia Dortmund; 2023– Real Madrid (103 Mio. €)
 Edin Džeko | Stürmer | Bosnien und Herzegowina | 2003–2005 FK Željezničar; 2005–2007 FK Teplice; 2007–2011 VfL Wolfsburg; 2011–2015 Manchester City; L:2015–2016 AS Rom; 2016–2021 AS Rom; 2021–2023 Inter Mailand; 2023–2025 Fenerbahçe; 2025– AC Florenz
-Pierre-Emerick Aubameyang | Stürmer | Gabun | L:2008–2009 FCO Dijon; L:2009–2010 OSC Lille; L:2010–2011 AS Monaco; L:2011 AS Saint-Étienne; 2011–2013 AS Saint-Étienne; 2013–2018 Borussia Dortmund; 2018–2022 FC Arsenal (63,75 Mio. €); 2022 FC Barcelona; 2022–2023 FC Chelsea; 2023–2024 Olympique Marseille; 2024–2025 Al-Qadsiah; 2025– Olympique Marseille
+Pierre-Emerick Aubameyang | Stürmer | Gabun | V:2008 AC Mailand; L:2008–2009 FCO Dijon; L:2009–2010 OSC Lille; L:2010–2011 AS Monaco; L:2011 AS Saint-Étienne; 2011–2013 AS Saint-Étienne; 2013–2018 Borussia Dortmund; 2018–2022 FC Arsenal (63,75 Mio. €); 2022 FC Barcelona; 2022–2023 FC Chelsea; 2023–2024 Olympique Marseille; 2024–2025 Al-Qadsiah; 2025– Olympique Marseille
 Romelu Lukaku | Stürmer | Belgien | 2009–2011 RSC Anderlecht; 2011–2012 FC Chelsea; L:2012–2013 West Bromwich Albion; L:2013–2014 FC Everton; 2014–2017 FC Everton; 2017–2019 Manchester United; 2019–2021 Inter Mailand; 2021–2022 FC Chelsea (113 Mio. €); L:2022–2023 Inter Mailand; L:2023–2024 AS Rom; 2024– SSC Neapel
 Sadio Mané | Stürmer | Senegal | 2011–2012 FC Metz; 2012–2014 RB Salzburg; 2014–2016 FC Southampton; 2016–2022 FC Liverpool; 2022–2023 FC Bayern München; 2023– Al-Nassr
 Virgil van Dijk | Verteidiger | Niederlande | 2011–2013 FC Groningen; 2013–2015 Celtic Glasgow; 2015–2018 FC Southampton; 2018– FC Liverpool (84,7 Mio. €)
@@ -105,17 +105,36 @@ function careerYears(y) {
 }
 const careerYearText = (from, to) => (to === Infinity ? `${from}–` : from === to ? String(from) : `${from}–${to}`);
 
-// Leihen chronologisch einsortieren: Liegt eine Leihe zeitlich innerhalb einer Station beim
-// Stammverein (z. B. A 2011–2017, Leihe B 2013–2014), wird der Stammverein davor und danach
-// geteilt: A 2011–2013, B (Leihe) 2013–2014, A 2014–2017. Mehrere Leihen hintereinander
-// funktionieren genauso. Doppelte Stationen werden entfernt.
-function splitLoans(stints) {
+// Karriere-Timeline aus den Rohdaten bauen. Drei Ereignistypen:
+//   kind 'club'   – Spieler steht beim Verein unter Vertrag und spielt dort
+//   kind 'signed' – Verein verpflichtet/kauft den Spieler, verleiht ihn aber sofort weiter (eigenes Ereignis!)
+//   kind 'loan'   – Leihe an einen anderen Verein (loan: true)
+// Regeln: Eine Leihe ersetzt nie den Verein, dem der Spieler gehört. Fällt eine Leihe in den Zeitraum eines
+// Stammvereins (z. B. A 2011–2017, Leihe B 2013–2014), wird A geteilt: A 2011–2013, B (Leihe) 2013–2014,
+// A 2014–2017 (Rückkehr). Beginnt die Leihe im Jahr der Verpflichtung, steht davor „A – verpflichtet“.
+// Mehrere Leihen hintereinander werden einzeln und zeitlich sortiert eingereiht.
+function splitLoans(raw) {
+  // 1) Leihen, die in den Rohdaten VOR ihrem Stammverein stehen ("L:2022 River; 2022–2024 City"), hinter ihn schieben
+  const stints = raw.slice();
+  for (let i = 0; i < stints.length; i++) {
+    if (!stints[i].loan) continue;
+    let j = i;
+    while (j < stints.length && stints[j].loan) j++;
+    const owner = stints[j];
+    const oy = owner && !owner.signed && careerYears(owner.years);
+    if (!oy) continue;
+    const block = stints.slice(i, j);
+    const inside = block.every((l) => { const ly = careerYears(l.years); return ly && ly.from >= oy.from && ly.to <= oy.to && l.club !== owner.club; });
+    if (!inside) continue;
+    stints.splice(i, j - i + 1, owner, ...block);
+    i = i + block.length;
+  }
+  // 2) Stammverein um die Leihen herum aufteilen
   const out = [];
   for (let i = 0; i < stints.length; i++) {
     const p = stints[i];
-    const py = !p.loan && careerYears(p.years);
+    const py = !p.loan && !p.signed && careerYears(p.years);
     if (!py) { out.push(p); continue; }
-    // Leihen direkt nach dem Stammverein, die in seinen Zeitraum fallen
     const loans = [];
     let j = i + 1;
     for (; j < stints.length && stints[j].loan; j++) {
@@ -129,23 +148,29 @@ function splitLoans(stints) {
     loans.sort((a, b) => a.y.from - b.y.from);
     let cursor = py.from;
     let fee = p.fee;
+    let first = true;
     for (const l of loans) {
-      if (l.y.from > cursor) { out.push({ ...p, years: careerYearText(cursor, l.y.from), fee }); fee = ''; }
+      if (l.y.from > cursor) out.push({ ...p, years: careerYearText(cursor, l.y.from), fee });
+      else if (first) out.push({ ...p, years: String(py.from), fee, signed: true }); // gekauft und sofort verliehen
+      fee = ''; first = false;
       out.push(l.s);
       cursor = Math.max(cursor, l.y.to);
     }
+    // Rückkehr zum Stammverein (gleiches Endjahr wie die Leihe ist eine echte Rückkehr, wenn danach noch Zeit bleibt)
     if (cursor < py.to) out.push({ ...p, years: careerYearText(cursor, py.to), fee });
     i = j - 1;
   }
   // Duplikate (gleicher Verein, gleiche Jahre, gleiche Art) entfernen
   const seen = new Set();
   return out.filter((x) => {
-    const k = `${x.club}|${x.years}|${x.loan}`;
+    const k = `${x.club}|${x.years}|${x.loan}|${!!x.signed}`;
     if (seen.has(k)) return false;
     seen.add(k);
     return true;
-  });
+  }).map((x) => ({ ...x, kind: x.loan ? 'loan' : x.signed ? 'signed' : 'club' }));
 }
+// Kurzer Text zur Art der Station (für alle Ansichten gleich)
+const stintKindLabel = (st) => (st?.loan ? 'Leihe' : st?.signed || st?.kind === 'signed' ? 'Verpflichtet' : '');
 
 // In Objekte umwandeln: { name, pos, nation, stints: [{ club, years, loan, fee }] }
 const CAREERS = (CAREER_SOURCE + (typeof CAREER_MORE === 'string' ? CAREER_MORE : '')).split('\n')
@@ -158,8 +183,11 @@ const CAREERS = (CAREER_SOURCE + (typeof CAREER_MORE === 'string' ? CAREER_MORE 
     stints: splitLoans(list.split(';').map((raw) => {
       let s = raw.trim();
       const loan = s.startsWith('L:');
-      if (loan) s = s.slice(2).trim();
+      const signed = s.startsWith('V:'); // verpflichtet und sofort verliehen (Verein spielte nie selbst mit ihm)
+      if (loan || signed) s = s.slice(2).trim();
       const m = s.match(/^(\d{4}(?:–\d{4}|–)?)\s+(.+?)(?:\s*\(([^)]+)\))?$/);
-      return m ? { years: m[1], club: m[2].trim(), fee: m[3] || '', loan } : { years: '', club: s, fee: '', loan };
+      const st = m ? { years: m[1], club: m[2].trim(), fee: m[3] || '', loan } : { years: '', club: s, fee: '', loan };
+      if (signed) st.signed = true;
+      return st;
     })),
   }));

@@ -563,7 +563,7 @@ function careerListHTML(stints, withFee, crestOnly) {
   return `<div class="cp-list">${stints
     .map((st) => {
       const nameless = crestOnly && !st.club;
-      return `<div class="cp-card${st.loan ? ' loan' : ''}${nameless ? ' crest-only' : ''}">${st.badge ? crestHTML(st.badge, { size: nameless ? 52 : 34, hideText: !st.club }) : ''}<span class="cp-txt"><span class="tl-years">${esc(st.years)}</span>${st.club ? `<b>${esc(st.club)}</b>` : ''}</span>${st.loan ? '<span class="tl-loan">Leihe</span>' : ''}${withFee && st.fee ? `<span class="tl-fee">${esc(st.fee)}</span>` : ''}</div>`;
+      return `<div class="cp-card${st.loan ? ' loan' : ''}${st.signed ? ' signed' : ''}${nameless ? ' crest-only' : ''}">${st.badge ? crestHTML(st.badge, { size: nameless ? 52 : 34, hideText: !st.club }) : ''}<span class="cp-txt"><span class="tl-years">${esc(st.years)}</span>${st.club ? `<b>${esc(st.club)}</b>` : ''}</span>${st.loan ? '<span class="tl-loan">Leihe</span>' : st.signed ? '<span class="tl-loan tl-signed">Verpflichtet</span>' : ''}${withFee && st.fee ? `<span class="tl-fee">${esc(st.fee)}</span>` : ''}</div>`;
     })
     .join('')}</div>`;
 }

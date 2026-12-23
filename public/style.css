@@ -1376,3 +1376,18 @@ html.js-open, html.js-open body { overflow: hidden; overscroll-behavior: none; }
 .adv-set[open] > *:not(summary) { animation: advIn .22s ease both; }
 .adv-set .setting:first-of-type { border-top: 0; }
 @keyframes advIn { from { opacity: 0; transform: translateY(-4px); } }
+/* Karriere: Kauf mit sofortiger Leihe – eigenes Ereignis, klar von der Leihe getrennt */
+.tl-loan.tl-signed { background: #0F9D6B; }
+/* Wer ist der Spieler? – Wiedergabe-Leiste für den Moderator */
+.cr-play { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; padding: 8px 10px; border-radius: 16px; background: var(--surface-2, rgba(124, 58, 237, .06)); box-shadow: inset 0 0 0 1px var(--line); flex-wrap: wrap; }
+.cr-play-clock .clock { width: 46px; height: 46px; }
+.cr-play-txt { flex: 1; min-width: 120px; display: flex; flex-direction: column; line-height: 1.25; }
+.cr-play-txt span { color: var(--muted); font-size: 12.5px; }
+.cr-play button { min-height: 40px; }
+.cr-play-clock .clock b { font-size: 16px; } .cr-play-clock .clock small { display: none; }
+/* Wer fliegt?: ruhiges Layout während der Runde – Frage und Lösung haben feste Mindesthöhen,
+   damit „Richtig/Falsch“ nicht je nach Fragenlänge springt */
+#qzQ { min-height: calc(4 * 1.25em); display: flex; align-items: center; justify-content: center; }
+#qzAsk .solution { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-items: center; gap: 4px 10px; min-height: 104px; }
+#qzAsk .solution b { grid-column: 1 / -1; grid-row: 2; font-size: 20px; line-height: 1.25; align-self: center; }
+#qzAsk .solution .lvl { grid-column: 2; grid-row: 1; }

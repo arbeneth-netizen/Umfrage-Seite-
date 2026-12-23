@@ -192,7 +192,7 @@ function duMediaHTML(q, cur) {
     case 'outline':
       return `<div class="du-media du-shape"><svg viewBox="0 0 240 240" role="img" aria-label="Länderumriss"><path d="${esc(q.shape)}"/></svg></div>`;
     case 'career':
-      return `<div class="du-media du-career">${q.pos ? `<div class="du-pos">${esc(q.pos)}</div>` : ''}<ol>${(q.stints || []).map((st) => `<li class="${st.loan ? 'loan' : ''}"><span class="yr">${esc(st.years)}</span><b>${esc(st.club)}</b>${st.loan ? '<span class="tl-loan">Leihe</span>' : ''}</li>`).join('')}</ol></div>`;
+      return `<div class="du-media du-career">${q.pos ? `<div class="du-pos">${esc(q.pos)}</div>` : ''}<ol>${(q.stints || []).map((st) => `<li class="${st.loan ? 'loan' : st.signed ? 'signed' : ''}"><span class="yr">${esc(st.years)}</span><b>${esc(st.club)}</b>${st.loan ? '<span class="tl-loan">Leihe</span>' : st.signed ? '<span class="tl-loan tl-signed">Verpflichtet</span>' : ''}</li>`).join('')}</ol></div>`;
     case 'estimate':
       return `<div class="du-media du-est">${glyph('scale')}<span>Schätzfrage${q.unit ? ` · Antwort in <b>${esc(q.unit)}</b>` : ''}</span></div>`;
     case 'video': {
