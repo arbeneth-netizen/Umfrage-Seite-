@@ -57,7 +57,7 @@ function boSetupRender() {
         <input type="text" data-plan="${i}" maxlength="60" value="${esc(c.plan[i] || '')}" placeholder="Zufällig" autocomplete="off" enterkeyhint="next" />
         ${c.plan[i] ? `<button type="button" class="ghost small" data-bset="planclear" data-i="${i}" aria-label="Runde ${i + 1} zufällig">✕</button>` : ''}</li>`).join('')}</ol>
       <div class="bo-plan-foot"><span class="muted">${boPlanInfo(c)}</span>${c.plan.some(Boolean) ? '<button type="button" class="ghost small" data-bset="planreset">Alle zufällig</button>' : ''}</div>
-      <div class="setting" style="margin-top:12px"><span class="txt"><b>Handy weitergeben</b><span>${c.pass !== false ? 'Wer geantwortet hat, gibt das Handy weiter.' : 'Das Handy liegt in der Mitte – beim Knall tippt ihr an, wen es erwischt hat.'} Gilt nur auf einem Gerät.</span></span>
+      <div class="setting" style="margin-top:12px"><span class="txt"><b>Handy weitergeben</b><span>${c.pass !== false ? 'Das Handy wandert von Hand zu Hand – kein Tippen nötig. Beim Knall tippt ihr an, wen es erwischt hat.' : 'Das Handy bleibt bei einer Person – nach jeder Antwort „Weiter“ tippen.'} Gilt nur auf einem Gerät.</span></span>
         <div class="segmented"><button type="button" class="${c.pass !== false ? 'on' : ''}" data-bset="pass" data-v="1">Ja</button><button type="button" class="${c.pass === false ? 'on' : ''}" data-bset="pass" data-v="0">Nein</button></div></div>
     </div>
 
@@ -133,7 +133,7 @@ function boSetupError() {
 }
 function boPayload() {
   const c = boDefaults();
-  return { variant: c.variant, pass: c.pass !== false, names: cfg.names, types: c.types, themes: c.themes, custom: '', useCustom: false, rounds: c.elim ? 0 : c.rounds, elim: c.elim, plan: c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()) };
+  return { variant: c.variant, pass: c.pass === false, names: cfg.names, types: c.types, themes: c.themes, custom: '', useCustom: false, rounds: c.elim ? 0 : c.rounds, elim: c.elim, plan: c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()) };
 }
 
 // ---------- Lobby (mehrere Geräte): Sitzordnung ----------
@@ -187,13 +187,14 @@ function boRenderGame() {
   $('boSide').dataset.k = sideKey;
   if (b.stage === 'ready') {
     side = `<div class="bo-ready"><div class="bo-ready-n">${b.round ? `Runde ${b.round + 1}` : 'Runde 1'}</div>
-      <p>${local ? 'Legt das Handy in die Mitte. Die Aufgabe erscheint, sobald die Bombe brennt.' : 'Alle bereit? Die Aufgabe erscheint auf allen Handys, sobald die Bombe brennt.'}</p>
+      ${b.starter != null ? boStarterHTML(s.options[b.starter], b.starter, !b.round) : ''}
+      <p>${!local ? 'Alle bereit? Die Aufgabe erscheint auf allen Handys, sobald die Bombe brennt.' : b.pass === false ? `${esc(s.options[b.starter] ?? '')} nimmt das Handy. Wer geantwortet hat, gibt es einfach weiter – ohne Tippen.` : 'Das Handy bleibt in der Hand – nach jeder Antwort „Weiter“ tippen.'}</p>
       <button class="bo-go" data-bact="next" data-stage="ready">Bombe zünden</button></div>`;
   } else if (b.stage === 'live') {
     const chain = b.task?.kind === 'chain';
     const np = b.pass === false;
     side = `${boTaskHTML(s)}
-      ${np ? `<div class="bo-holder mid"><span class="av">${BO_BOMB_SVG}</span><div><b>Handy in die Mitte</b><span>Reihum antworten – wer zögert, hat Pech.</span></div></div>`
+      ${np ? `<div class="bo-holder mid" style="--pc:${colorFor(b.starter ?? 0)}"><span class="av">${BO_BOMB_SVG}</span><div><b>Handy weitergeben!</b><span>${b.starter != null ? `${esc(s.options[b.starter])} fängt an · ` : ''}Antwort sagen, Handy weiterreichen.</span></div></div>`
         : `<div class="bo-holder" style="--pc:${hc}"><span class="av">${esc(boInitials(holder))}</span><div><b>${esc(holder)}</b><span>hat die Bombe</span></div></div>`}
       ${local && !np ? `${chain ? `<input id="boWord" class="bo-word" maxlength="40" placeholder="Dein Wort (optional, für die Kette)" autocomplete="off" />` : ''}
         <button class="bo-pass" data-bact="pass" data-turn="${b.turn}"><span>WEITER</span><small>an ${esc(boNextName(s))}</small></button>` : ''}

@@ -152,9 +152,9 @@ function duBoardHTML(s, { clickable = false } = {}) {
   if (!d.board) return '';
   const cols = d.board.length;
   // Platz im Raster für beide Ansichten: breit = Kategorien als Spalten, Handy = Kategorien als Zeilen (voller Name lesbar)
-  const pos = (col, row) => `--gc:${col + 1};--gr:${row + 2};--mgc:${row + 2};--mgr:${col + 1}`;
+  const pos = (col, row) => `--gc:${col + 1};--gr:${row + 2}`;
   const done = (c) => c.cells.every((x) => !x || x.state === 'done');
-  const head = d.board.map((c, col) => `<div class="du-cat${done(c) ? ' all-done' : ''}" style="--cc:${c.color};--gc:${col + 1};--gr:1;--mgc:1;--mgr:${col + 1}"><span>${esc(c.name)}</span></div>`).join('');
+  const head = d.board.map((c, col) => `<div class="du-cat${done(c) ? ' all-done' : ''}" style="--cc:${c.color};--gc:${col + 1};--gr:1"><span>${esc(c.name)}</span></div>`).join('');
   let cells = '';
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < cols; col++) {

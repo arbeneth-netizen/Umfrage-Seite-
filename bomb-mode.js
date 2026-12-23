@@ -188,11 +188,10 @@ function startRound(room) {
   bo.task = (bo.plan[bo.round - 1] && plannedTask(bo, bo.plan[bo.round - 1])) || pickTask(bo);
   bo.chain = [];
   bo.passes = [];
-  // Startspieler: wer nach dem letzten Verlierer sitzt (erste Runde: zufällig)
-  const last = bo.history[bo.history.length - 1]?.loser;
-  bo.holder = last != null && seats(room).includes(last) ? nextSeat(room, last) : pick(live.filter((n) => connected(room, n)).length ? live.filter((n) => connected(room, n)) : live);
-  if (bo.out.has(bo.holder)) bo.holder = nextSeat(room, bo.holder);
-  if (!bo.pass) bo.holder = null;
+  // Startspieler: wer nach dem letzten Verlierer sitzt (erste Runde: zufällig) – steht schon vor dem Zünden fest
+  bo.starter = upcomingStarter(room);
+  bo.firstStarter = null;
+  bo.holder = bo.pass ? bo.starter : null; // ohne Mitzählen (Handy geht von Hand zu Hand) kennt nur der Tisch den Halter
   bo.turn++;
   bo.stage = 'live';
   bo.loser = null;
@@ -209,6 +208,25 @@ function startRound(room) {
   bo.ticker.unref?.();
   fx(bo, 'start', { to: bo.holder });
   return null;
+}
+
+// Wer die nächste Runde beginnt – bleibt stabil, bis gezündet wird (wird vorher schon angezeigt)
+function upcomingStarter(room) {
+  const bo = room.bo;
+  const live = alive(room);
+  if (!live.length) return null;
+  const last = bo.history[bo.history.length - 1]?.loser;
+  let n;
+  if (last != null && seats(room).includes(last)) n = nextSeat(room, last);
+  else {
+    if (bo.firstStarter == null || !live.includes(bo.firstStarter)) {
+      const on = live.filter((x) => connected(room, x));
+      bo.firstStarter = pick(on.length ? on : live);
+    }
+    n = bo.firstStarter;
+  }
+  if (bo.out.has(n)) n = nextSeat(room, n);
+  return n;
 }
 
 function explode(room) {
@@ -300,6 +318,7 @@ function bombState(room, base) {
       sfx: bo.sfx,
       seats: s.map((n) => ({ n, out: bo.out.has(n), on: connected(room, n), losses: bo.losses.get(n) || 0 })),
       holder: bo.holder,
+      starter: room.phase === 'bomb' && bo.stage === 'ready' && !bo.final ? upcomingStarter(room) : (bo.starter ?? null),
       turn: bo.turn,
       task: bo.task && room.phase === 'bomb' && bo.stage !== 'ready' ? { title: bo.task.title, big: bo.task.big || null, kind: bo.task.kind, theme: bo.task.theme, ex: bo.task.ex || null } : null,
       chain: bo.chain.slice(-5),
@@ -340,7 +359,7 @@ function bombNext(room, ack) {
 function restart(room) {
   const bo = room.bo;
   clearTimers(bo);
-  Object.assign(bo, { out: new Set(), losses: new Map(), history: [], round: 0, stage: 'ready', holder: null, task: null, winner: null, final: false, loser: null, chain: [], passes: [] });
+  Object.assign(bo, { out: new Set(), losses: new Map(), history: [], round: 0, stage: 'ready', holder: null, starter: null, firstStarter: null, task: null, winner: null, final: false, loser: null, chain: [], passes: [] });
   bo.turn++;
   room.phase = 'bomb';
 }

@@ -305,6 +305,11 @@
       </form>
       <div id="chips" class="chips"></div>
       <p class="hint" id="namesHint" style="margin:8px 0 0"></p>
+      <div class="host-plays" id="hostPlaysRow">
+        <label class="setting"><span class="txt"><b id="hostPlaysLabel">Ich spiele mit</b><span id="hostPlaysInfo"></span></span>
+          <span class="switch"><input type="checkbox" id="setupHostPlays" /><span></span></span></label>
+        <div class="hp-who hidden" id="hostPlaysWho"><span class="muted">Ich bin</span><div class="chips" id="hostPlaysNames"></div></div>
+      </div>
     </div>
 
     <!-- Fragen (Klassisch, Fragen-Mix, Wer hat's gesagt?) -->
@@ -353,20 +358,14 @@
       <div id="optCareer" class="hidden">
         <div class="setting"><span class="txt"><b>Moderator</b><span id="crModeInfo"></span></span>
           <div class="segmented" id="crModeSel"><button type="button" data-v="host">Mit Moderator</button><button type="button" data-v="auto">Ohne Moderator</button></div></div>
-        <div class="setting col"><span class="txt"><b>Runden</b><span>So viele Fußballer werden gesucht – danach endet das Spiel mit dem Endstand.</span></span>
+        <div class="setting col"><span class="txt"><b>Runden</b><span>Danach steht der Endstand fest.</span></span>
           <div class="sec-pick"><div class="segmented" id="crRoundSel"><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="15">15</button><button type="button" data-n="20">20</button></div>
           <label class="sec-own">Eigene <input type="number" id="crRoundIn" min="1" max="100" inputmode="numeric" /></label></div></div>
-        <div class="setting col" id="crSecRow"><span class="txt"><b>Sekunden pro Station</b><span>Gilt auf einem Gerät und online. Buzzern pausiert den Timer, „Nächste Station“ überspringt.</span></span>
+        <div class="setting col" id="crSecRow"><span class="txt"><b>Sekunden pro Station</b><span>Buzzern pausiert den Timer.</span></span>
           <div class="sec-pick"><div class="segmented" id="crSecSel"><button type="button" data-n="5">5 s</button><button type="button" data-n="8">8 s</button><button type="button" data-n="12">12 s</button><button type="button" data-n="20">20 s</button></div>
           <label class="sec-own">Eigene <input type="number" id="crSecIn" min="2" max="60" inputmode="numeric" /> s</label></div></div>
-        <div class="setting" id="crAutoFreeRow"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst erst, wenn alle einmal gebuzzert haben.</span></span>
-          <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
         <div class="setting"><span class="txt"><b>Punkte</b><span id="crScoreInfo"></span></span>
           <div class="segmented" id="crScoreSel"><button type="button" data-v="one">1 Punkt</button><button type="button" data-v="clubs">Nach Vereinen</button></div></div>
-        <div class="setting"><span class="txt"><b>Spieler sehen</b><span>Du siehst immer Name + Wappen.</span></span>
-          <div class="segmented" id="crCrestSel"><button type="button" data-v="0">Name + Wappen</button><button type="button" data-v="1">Nur Wappen</button></div></div>
-        <div class="setting"><span class="txt"><b>Wappen-Bilder</b><span id="crCrestInfo">Original-Wappen laden oder Farbschilde nutzen.</span></span>
-          <button type="button" class="ghost small" id="crCrestEdit">Bearbeiten</button></div>
       </div>
       <div id="optQuiz" class="hidden">
         <div class="setting"><span class="txt"><b>Leben</b></span>
@@ -382,23 +381,36 @@
       <div id="optSaid" class="hidden">
         <div class="setting"><span class="txt"><b>Aussagen pro Runde</b></span>
           <div class="segmented" id="perRound"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
-        <label class="setting"><span class="txt"><b>Spieler reichen Fragen ein</b></span>
-          <span class="switch"><input type="checkbox" id="setupAllowSubmit" /><span></span></span></label>
-        <label class="setting"><span class="txt"><b>Aussagen automatisch ziehen</b><span>Sobald alle geschrieben haben.</span></span>
-          <span class="switch"><input type="checkbox" data-set="autoDraw" /><span></span></span></label>
       </div>
       <div id="optImp" class="hidden">
         <div class="setting"><span class="txt"><b>Impostor</b></span>
           <div class="segmented" id="impCount"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>
         <div class="setting"><span class="txt"><b>Hinweise für Impostor</b><span id="hintInfo"></span></span>
           <div class="segmented" id="hintSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>
+      </div>
+      <details class="adv-set" id="optAdv">
+        <summary><span>Weitere Einstellungen</span><small id="optAdvHint"></small></summary>
+        <div id="optCareerAdv" class="hidden">
+        <div class="setting" id="crAutoFreeRow"><span class="txt"><b>Buzzer automatisch wieder frei</b><span>Sonst, wenn alle gebuzzert haben.</span></span>
+          <div class="segmented" id="crAutoSel"><button type="button" data-n="0">Aus</button><button type="button" data-n="5">5 s</button><button type="button" data-n="10">10 s</button><button type="button" data-n="15">15 s</button><button type="button" data-n="20">20 s</button></div></div>
+        <div class="setting"><span class="txt"><b>Spieler sehen</b><span>Du siehst immer Name + Wappen.</span></span>
+          <div class="segmented" id="crCrestSel"><button type="button" data-v="0">Name + Wappen</button><button type="button" data-v="1">Nur Wappen</button></div></div>
+        <div class="setting"><span class="txt"><b>Wappen-Bilder</b><span id="crCrestInfo">Original-Wappen oder Farbschilde.</span></span>
+          <button type="button" class="ghost small" id="crCrestEdit">Bearbeiten</button></div>
+        </div>
+        <div id="optSaidAdv" class="hidden">
+        <label class="setting"><span class="txt"><b>Spieler reichen Fragen ein</b></span>
+          <span class="switch"><input type="checkbox" id="setupAllowSubmit" /><span></span></span></label>
+        <label class="setting"><span class="txt"><b>Aussagen automatisch ziehen</b><span>Sobald alle geschrieben haben.</span></span>
+          <span class="switch"><input type="checkbox" data-set="autoDraw" /><span></span></span></label>
+        </div>
+        <div id="optImpAdv" class="hidden">
         <div class="setting"><span class="txt"><b>Schwierigkeit der Wörter</b><span id="impLevelInfo"></span></span>
           <div class="segmented" id="impLevelSel"><button type="button" data-v="mix">Gemischt</button><button type="button" data-v="leicht">Leicht</button><button type="button" data-v="mittel">Mittel</button><button type="button" data-v="schwer">Schwer</button></div></div>
-      </div>
+        </div>
       <label class="setting" id="autoRevealRow"><span class="txt"><b>Ergebnis automatisch zeigen</b><span>Sobald alle abgestimmt haben.</span></span>
         <span class="switch"><input type="checkbox" data-set="autoReveal" /><span></span></span></label>
-      <label class="setting" id="hostPlaysRow"><span class="txt"><b>Ich spiele auf diesem Gerät mit</b></span>
-        <span class="switch"><input type="checkbox" id="setupHostPlays" /><span></span></span></label>
+      </details>
     </div>
 
     <div class="actionbar">
@@ -608,6 +620,7 @@
         <div id="vQVote" class="card stage hidden">
           <div class="q-head" id="qvHead"></div>
           <div class="q-big">Wer verliert ein Leben?</div>
+          <p class="hint qv-local-hint hidden" id="qvLocalHint">Stimmt gemeinsam ab (Hand heben, zeigen …) – dann die Person mit den meisten Stimmen antippen.</p>
           <div class="count-line"><strong id="qvVoted"></strong></div>
           <div class="progress"><div id="qvBar" style="width:0"></div></div>
           <div class="vote-grid" id="qvOptions"></div>
@@ -907,9 +920,11 @@ let cfg = Object.assign(
   store.get('umfrage-setup', {})
 );
 // Modi ohne „Ich spiele auf diesem Gerät mit“ (Abstimmung nur als Gruppe – kein Einzelspieler am Moderatorgerät)
-const NO_HOSTPLAY = ['host', 'open', 'said', 'quiz', 'career', 'duel', 'bomb'];
+// Moderator spielt selbst mit: Abstimmungsspiele + Impostor (online über die eingebettete Spieleransicht), Wer fliegt? (fester Platz, Lösung verdeckt)
+const NO_HOSTPLAY = ['career', 'duel', 'bomb'];
+const NO_PLAYPANE = ['quiz', 'career', 'duel', 'bomb'];
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
-cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2 }, cfg.quiz || {});
+cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2, modPlays: false, modName: '' }, cfg.quiz || {});
 cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8, rounds: 10 }, cfg.career || {});
 if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
 // Eine Spielerliste für alle Spiele (früher eigene Liste bei Kaboom)
@@ -920,6 +935,7 @@ let crestImgs = store.get('career-crest-img', {}); // hochgeladene Wappen { Vere
 // Zentral auf dem Server gespeicherte Wappen { Verein: key } – stehen jedem Gerät sofort zur Verfügung
 let serverCrests = {};
 function loadServerCrests() {
+  serverCrests = typeof crestIndexLocal === 'function' ? crestIndexLocal() : {}; // sofort aus dem Gerätespeicher
   fetch('/api/crests').then((r) => r.json()).then((d) => { serverCrests = d.crests || {}; if (current === 'setup') renderSetup(); }).catch(() => {});
 }
 loadServerCrests();
@@ -992,7 +1008,7 @@ function updateGameX() {
   b.classList.toggle('hidden', !(current === 'game' && state));
   b.title = b.ariaLabel = state && state.phase === 'end' ? 'Schließen' : 'Spiel beenden';
 }
-$('meChip').onclick = () => show('settings');
+$('meChip').onclick = () => { renderSettings(); show('settings'); };
 $('gameClose').onclick = async () => {
   if (!state) return show('home');
   const back = hparty && state.party === hparty.code ? 'party' : 'home';
@@ -1073,23 +1089,27 @@ $('tabbar').onclick = (e) => {
 // Beitreten per Code: 4 Zeichen = Spiel, 5 Zeichen = Party. Das Handy-Fenster (play.html) prüft den Code und zeigt Fehler.
 const cleanCode = (v) => String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 function goJoin(c) { location.href = c.length === 5 ? `/play.html?p=${c}` : `/play.html?r=${c}`; }
-async function joinByCode() {
-  const v = await appPrompt('Beitreten', '', { text: 'Code vom anderen Bildschirm eingeben – 4 Zeichen fürs Spiel, 5 für eine Party.', placeholder: 'CODE', max: 5, ok: 'Beitreten' });
-  if (v == null) return;
-  const c = cleanCode(v);
-  if (c.length !== 4 && c.length !== 5) { toast('Der Code hat 4 oder 5 Zeichen.'); return joinByCode(); }
-  goJoin(c);
+// Code beim Server prüfen (Spiel: 4 Zeichen, Party: 5) – ohne beizutreten
+function checkCode(c) {
+  return new Promise((resolve) => {
+    if (!socket.connected) socket.connect();
+    socket.timeout(7000).emit(c.length === 5 ? 'party:peek' : 'room:peek', { code: c }, (e, res) => resolve(e ? { error: 'Keine Antwort vom Server – bitte nochmal versuchen.' } : res || { error: 'Unbekannter Fehler.' }));
+  });
 }
-$('homeJoin').onsubmit = (e) => {
+function joinByCode(value = '') {
+  joinSheet({ title: 'Beitreten', text: 'Code vom anderen Bildschirm eingeben – 4 Zeichen fürs Spiel, 5 für eine Party.', value, check: checkCode, onOk: (c) => goJoin(c) });
+}
+$('homeJoin').onsubmit = async (e) => {
   e.preventDefault();
   const c = cleanCode($('homeJoinCode').value);
-  if (c.length !== 4 && c.length !== 5) { $('homeJoinCode').focus(); return toast('Bitte den Code eingeben (4 Zeichen fürs Spiel, 5 für eine Party).'); }
-  goJoin(c);
+  // gleiche Prüfung wie im Dialog: Fehler bleiben sichtbar, Tastatur verdeckt nichts
+  joinByCode(c);
+  if (c.length === 4 || c.length === 5) document.querySelector('.join-sheet .js-form')?.requestSubmit();
 };
 
 function renderHome() {
-  $('homePartyTxt').textContent = hparty ? `Zur Party${partyState ? ` „${partyState.name}“` : ''}` : 'Party erstellen';
-  $('navPartyTxt').textContent = hparty ? 'Zur Party' : 'Party erstellen';
+  $('homePartyTxt').textContent = hparty ? `Zur Party${partyState ? ` „${partyState.name}“` : ''}` : 'Party erstellen oder beitreten';
+  $('navPartyTxt').textContent = hparty ? 'Zur Party' : 'Party';
   const running = isRunning();
   $('resumeWrap').classList.toggle('hidden', !running);
   // Aktive Party: Name, Mitglieder (mit Bild), Code + QR – ein Tipp öffnet die Party-Lobby
@@ -1216,10 +1236,18 @@ function renderSetup() {
   $('optQuiz').classList.toggle('hidden', m !== 'quiz');
   $('quizSummary').classList.toggle('hidden', m !== 'quiz');
   $('hostPlaysRow').classList.toggle('hidden', NO_HOSTPLAY.includes(m));
+  renderHostPlays();
   $('autoRevealRow').classList.toggle('hidden', !['host', 'open', 'impostor'].includes(m));
   for (const i of document.querySelectorAll('#setup [data-set]')) i.checked = !!cfg.settings[i.dataset.set];
   $('careerSummary').classList.toggle('hidden', m !== 'career');
   $('optCareer').classList.toggle('hidden', m !== 'career');
+  // Weitere Einstellungen: dieselben Optionen, nur eingeklappt – nichts fällt weg
+  $('optCareerAdv').classList.toggle('hidden', m !== 'career');
+  $('optSaidAdv').classList.toggle('hidden', m !== 'said');
+  $('optImpAdv').classList.toggle('hidden', m !== 'impostor');
+  queueMicrotask(() => { const rows = [...$('optAdv').querySelectorAll('.setting')].filter((r) => !r.classList.contains('hidden') && !r.parentElement.closest('#optAdv .hidden'));
+    $('optAdv').classList.toggle('hidden', !rows.length);
+    $('optAdvHint').textContent = rows.length ? `${rows.length} ${rows.length === 1 ? 'Option' : 'Optionen'}` : ''; });
   $('optPanel').classList.toggle('hidden', m === 'duel' || m === 'bomb');
   $('duelSetup').classList.toggle('hidden', m !== 'duel');
   if (m === 'duel') duSetupRender();
@@ -1258,7 +1286,6 @@ function renderSetup() {
   for (const b of $('perRound').children) b.classList.toggle('on', +b.dataset.n === cfg.perRound);
   for (const b of $('impCount').children) b.classList.toggle('on', +b.dataset.n === cfg.impCount);
   $('setupAllowSubmit').checked = !!cfg.settings.allowSubmit;
-  $('setupHostPlays').checked = !!cfg.settings.hostPlays;
   pickTarget = 'setup';
   renderQSummary();
   renderDeckGrid();
@@ -1291,7 +1318,22 @@ $('crSecSel').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b)
 $('crSecIn').oninput = () => { const v = Math.round(+$('crSecIn').value); if (v >= 2 && v <= 60) { cfg.career.autoSec = v; save(); for (const b of $('crSecSel').children) b.classList.toggle('on', +b.dataset.n === v); } };
 $('crSecIn').onchange = () => { cfg.career.autoSec = Math.min(60, Math.max(2, Math.round(+$('crSecIn').value) || 8)); save(); renderSetup(); };
 $('crScoreSel').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; cfg.career.scoring = b.dataset.v; save(); renderSetup(); };
-$('setupHostPlays').onchange = () => { cfg.settings.hostPlays = $('setupHostPlays').checked; save(); };
+// „Ich spiele mit“ – früh im Ablauf bei den Spielern. Wer fliegt?: der Moderator nimmt einen der Plätze ein, seine Lösungen bleiben verdeckt.
+function modName() { const z = cfg.quiz; return cfg.names.includes(z.modName) ? z.modName : cfg.names.includes(getPrefs().name) ? getPrefs().name : ''; }
+function renderHostPlays() {
+  const m = cfg.mode, quiz = m === 'quiz';
+  const on = quiz ? !!cfg.quiz.modPlays : !!cfg.settings.hostPlays;
+  $('setupHostPlays').checked = on;
+  $('hostPlaysLabel').textContent = quiz ? 'Ich (Moderator) spiele mit' : 'Ich spiele auf diesem Gerät mit';
+  $('hostPlaysInfo').textContent = quiz ? 'Deine eigenen Lösungen bleiben verdeckt, bis du geantwortet hast.' : 'Online stimmst du hier mit ab. Auf einem Gerät spielt ohnehin jeder mit.';
+  $('hostPlaysWho').classList.toggle('hidden', !quiz || !on);
+  if (quiz && on) {
+    const me = modName();
+    $('hostPlaysNames').innerHTML = cfg.names.map((n) => `<button type="button" class="chip-btn${n === me ? ' on' : ''}" data-mod="${esc(n)}">${esc(n)}</button>`).join('') || '<span class="muted">Erst Spieler eintragen.</span>';
+  }
+}
+$('setupHostPlays').onchange = () => { if (cfg.mode === 'quiz') cfg.quiz.modPlays = $('setupHostPlays').checked; else cfg.settings.hostPlays = $('setupHostPlays').checked; save(); renderHostPlays(); };
+$('hostPlaysNames').onclick = (e) => { const b = e.target.closest('[data-mod]'); if (!b) return; cfg.quiz.modName = b.dataset.mod; save(); renderHostPlays(); };
 $('title').value = cfg.title;
 $('title').oninput = () => { cfg.title = $('title').value; save(); };
 
@@ -1548,6 +1590,7 @@ function renderNames() {
     .map((n, i) => `<span class="chip" style="--c:${colorFor(i)}"><span class="chip-av" aria-hidden="true">${esc([...n.trim()][0] || '?').toUpperCase()}</span><span class="chip-name">${esc(n)}</span><button type="button" data-i="${i}" title="${esc(n)} entfernen" aria-label="${esc(n)} entfernen">${glyph('x')}</button></span>`)
     .join('');
   $('nameCount').textContent = cfg.names.length ? `(${cfg.names.length})` : '';
+  renderHostPlays();
 }
 function addNames(list) {
   for (const raw of list) {
@@ -1959,6 +2002,7 @@ function gameQuestions(m) {
 function checkCommon(m) {
   if (m === 'impostor' && !wordPool().length) return 'Bitte mindestens ein Wort-Deck auswählen.';
   if (m === 'quiz' && !quizPool().length) return 'Bitte mindestens eine Fragen-Stufe auswählen.';
+  if (m === 'quiz' && cfg.quiz.modPlays && !modName()) return 'Bitte oben bei „Ich spiele mit“ antippen, welcher Spieler du bist.';
   return '';
 }
 async function createGame(local) {
@@ -1980,7 +2024,8 @@ async function createGame(local) {
     fallbackPrompts: m === 'said' ? PROMPTS : [],
     duel: m === 'duel' ? duPayload() : null,
     bomb: m === 'bomb' ? boPayload() : null,
-    local: local && m === 'duel', localNames: local ? cfg.names.slice() : [],
+    local: local && (m === 'duel' || m === 'quiz'), localNames: local ? cfg.names.slice() : [],
+    modPlayer: m === 'quiz' && cfg.quiz.modPlays && modName() ? cfg.names.indexOf(modName()) : null,
     party: !local && partyCtx && hparty ? partyCreds() : null,
     careers: m === 'career' ? careerPool() : [], crests: m === 'career' ? crestsToSend() : {}, autoFree: cfg.career.autoFree, crestOnly: cfg.career.crestOnly, lives: cfg.quiz.lives, roundType: cfg.quiz.type, roundTime: cfg.quiz.time, perPlayer: cfg.quiz.per,
   };
@@ -1997,7 +2042,7 @@ async function createGame(local) {
       archiveSession(session.archiveId, res.state.title, m);
       for (const q of qs) if (customs().includes(q)) archiveAdd(session.archiveId, q, 'host');
     }
-    playing = !!cfg.settings.hostPlays && !NO_HOSTPLAY.includes(m);
+    playing = !!cfg.settings.hostPlays && !NO_PLAYPANE.includes(m);
     handleInfo(res.info);
     showGame(res.state);
     show('game');
@@ -2011,10 +2056,10 @@ function lockStart(on) { for (const id of ['startLobby', 'startOffline']) { $(id
 function startLocalEngine(m) {
   const names = cfg.names.slice(0, 20);
   const opt = {};
-  if (m === 'host' || m === 'open') { opt.src = 'list'; opt.list = gameQuestions(m); }
-  if (m === 'said') opt.prompts = gameQuestions(m);
+  if (m === 'host' || m === 'open') { opt.src = 'list'; opt.list = gameQuestions(m); opt.autoReveal = cfg.settings.autoReveal !== false; }
+  if (m === 'said') { opt.prompts = gameQuestions(m); opt.perRound = cfg.perRound || 2; opt.autoDraw = cfg.settings.autoDraw !== false; }
   if (m === 'impostor') { opt.words = wordPool().map((x) => ({ w: x.w, d: x.d, h: x.h, hs: x.hs })); opt.imps = cfg.impCount || 1; opt.hint = Math.min(3, Math.max(0, cfg.hintLevel || 0)); }
-  if (m === 'quiz') { opt.lives = cfg.quiz.lives || 3; opt.levels = cfg.quiz.levels.slice(); }
+  if (m === 'quiz') { opt.lives = cfg.quiz.lives || 3; opt.levels = cfg.quiz.levels.slice(); opt.type = cfg.quiz.type; opt.time = cfg.quiz.time; opt.per = cfg.quiz.per; opt.own = quizOwn(); }
   if (m === 'career') { opt.rounds = cfg.career.rounds || 10; opt.mod = cfg.career.flow !== 'auto'; opt.auto = cfg.career.flow === 'auto'; opt.autoSec = cfg.career.autoSec || 8; opt.scoring = cfg.career.scoring; opt.crestOnly = !!cfg.career.crestOnly; opt.crests = Object.fromEntries(Object.entries(serverCrests).map(([k, v]) => [k, `/crest/${v}`])); }
   if (m === 'bomb') { const c = boDefaults(); opt.rounds = c.elim ? 10 : c.rounds; opt.pass = c.pass !== false; opt.types = c.types.slice(); opt.themes = c.themes.slice(); opt.plan = c.plan.slice(0, boPlanRows(c)).map((x) => (x || '').trim()); }
   if (m === 'duel') { const D = cfg.duel; opt.teamMode = D.teamMode; opt.teams = Array.from({ length: D.teamCount }, (_, i) => (D.teamNames[i] || '').trim() || `Team ${DU_TEAM_PRESET[i][0]}`); opt.rounds = duPayload().rounds; opt.pen = duPayload().penWrong; }
@@ -2030,7 +2075,7 @@ async function startLocal() {
   if (err) return setupErr(err);
   cfg.lastStart = 'local'; save();
   // Kaboom + Quiz-Duell: echte Spiellogik (Server), ohne Internet die Ein-Gerät-Engine
-  if ((m === 'bomb' || m === 'duel') && navigator.onLine && socket.connected) return createGame(true);
+  if ((m === 'bomb' || m === 'duel' || m === 'quiz') && navigator.onLine && socket.connected) return createGame(true);
   startLocalEngine(m);
 }
 $('startLobby').onclick = () => { if (starting) return; cfg.lastStart = 'online'; save(); createGame(false); };
@@ -2154,7 +2199,7 @@ $('gsWrong').onclick = () => sendGuess(false);
 let playing = false;
 let paneTab = 'host';
 function updatePlayUI() {
-  const inGame = current === 'game' && session && state && !NO_HOSTPLAY.includes(state.mode);
+  const inGame = current === 'game' && session && state && !NO_PLAYPANE.includes(state.mode);
   if (!inGame) playing = false;
   $('playToggle').classList.toggle('hidden', !inGame);
   $('playToggle').classList.toggle('on', playing);
@@ -2188,13 +2233,17 @@ var partyCtx = false; // Einrichtung wurde aus der Party geöffnet
 const partyUrl = (c) => `${location.origin}/play.html?p=${c}`;
 avatarFor = (n) => (partyState ? (partyState.members.find((m) => m.name === n)?.avatar || (partyState.host === n ? partyState.hostAvatar : null)) : null) || (n && n === getPrefs().name ? getPrefs().avatar : null);
 function partyCreds() { return hparty ? { code: hparty.code, token: hparty.token } : null; }
-async function openParty() {
+// „Party“ öffnet zuerst das Party-Menü (erstellen oder beitreten) – läuft schon eine eigene Party, direkt in deren Lobby
+function openParty() {
   closeMenu();
   if (hparty) { show('party'); return; }
+  openPartyMenu();
+}
+function createParty(name, done) {
   const me0 = getPrefs().name;
-  const name = await appPrompt('Wie heißt eure Party?', me0 ? `Party von ${me0}` : 'Unsere Party', { title: 'Party erstellen', ok: 'Erstellen' });
-  if (name == null) return;
-  socket.emit('party:create', { name: name.trim() || 'Party', hostName: me0, avatar: getPrefs().avatar || null }, (res) => {
+  socket.timeout(8000).emit('party:create', { name: (name || '').trim() || (me0 ? `Party von ${me0}` : 'Party'), hostName: me0, avatar: getPrefs().avatar || null }, (to, res) => {
+    if (to) res = { error: 'Keine Antwort vom Server – bitte nochmal versuchen.' };
+    done?.(res);
     if (res?.error) return toast(res.error);
     hparty = { code: res.code, token: res.token };
     store.set('votum-party', hparty);
@@ -2202,6 +2251,100 @@ async function openParty() {
     arenaSfx.play('start');
     show('party');
   });
+}
+// Code aus Eingabe oder Einladungslink holen (…/play.html?p=ABCDE oder nur ABCDE)
+function partyCodeFrom(v) {
+  const t = String(v || '').trim();
+  const m = t.match(/[?&]p=([A-Za-z0-9]{5})/);
+  return (m ? m[1] : t).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+}
+function openPartyMenu() {
+  document.querySelector('.party-menu')?.remove();
+  const me0 = getPrefs().name;
+  const el = document.createElement('div');
+  el.className = 'party-menu';
+  const canScan = 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia;
+  el.innerHTML = `<div class="pm-stage" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pm-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <button type="button" class="pm-x" aria-label="Schließen">×</button>
+    <div class="pm-head"><span class="pm-badge">${glyph('popper')}</span><h2 id="pmTitle">Party</h2>
+      <p>Eine Runde für den ganzen Abend: alle bleiben über mehrere Spiele zusammen.</p></div>
+    <div class="pm-cards">
+      <section class="pm-card pm-create" data-pm="create">
+        <button type="button" class="pm-card-head" data-pm-open="create"><span class="pm-ico">${glyph('crown')}</span><span><b>Party erstellen</b><small>Du moderierst – Code, QR &amp; Link für alle</small></span><span class="pm-chev">›</span></button>
+        <form class="pm-body" data-pm-form="create" autocomplete="off">
+          <label class="pm-label" for="pmName">Name der Party</label>
+          <input id="pmName" maxlength="40" enterkeyhint="go" value="${esc(me0 ? `Party von ${me0}` : 'Unsere Party')}" />
+          <button type="submit" class="big pm-go">${glyph('popper')}Party starten</button>
+        </form>
+      </section>
+      <section class="pm-card pm-join" data-pm="join">
+        <button type="button" class="pm-card-head" data-pm-open="join"><span class="pm-ico">${glyph('people')}</span><span><b>Party beitreten</b><small>Mit Code, QR-Code oder Einladungslink</small></span><span class="pm-chev">›</span></button>
+        <form class="pm-body" data-pm-form="join" autocomplete="off" novalidate>
+          <label class="pm-label" for="pmCode">Party-Code oder Link</label>
+          <input id="pmCode" class="pm-code" maxlength="200" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="z. B. K7Q2M" />
+          <p class="pm-err" role="alert"></p>
+          <button type="submit" class="big pm-go">Beitreten</button>
+          <div class="pm-alt">${canScan ? `<button type="button" class="ghost small" data-pm-scan>${glyph('camera')}QR-Code scannen</button>` : `<span class="muted">${glyph('camera')} QR-Code? Einfach mit der Kamera-App scannen.</span>`}
+            <button type="button" class="ghost small" data-pm-paste>Link einfügen</button></div>
+          <video class="pm-video hidden" playsinline muted></video>
+        </form>
+      </section>
+    </div></div>`;
+  document.body.appendChild(el);
+  document.documentElement.classList.add('js-open');
+  requestAnimationFrame(() => el.classList.add('in'));
+  const vv = window.visualViewport;
+  const fit = () => { el.style.top = `${vv ? vv.offsetTop : 0}px`; el.style.height = `${vv ? vv.height : innerHeight}px`; el.classList.toggle('kb', !!vv && vv.height < innerHeight * 0.8); };
+  fit(); vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+  let stream = null;
+  const stopScan = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; el.querySelector('.pm-video').classList.add('hidden'); };
+  const close = () => { stopScan(); vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit); document.documentElement.classList.remove('js-open'); el.classList.remove('in'); el.classList.add('out'); setTimeout(() => el.remove(), 220); };
+  const openCard = (k) => {
+    for (const c of el.querySelectorAll('.pm-card')) c.classList.toggle('open', c.dataset.pm === k);
+    el.classList.add('has-open');
+    setTimeout(() => { const i = el.querySelector(k === 'create' ? '#pmName' : '#pmCode'); i.focus(); if (k === 'create') i.select(); }, 220);
+    arenaSfx.play?.('tap');
+  };
+  const err = el.querySelector('.pm-err');
+  let busy = false;
+  const joinCode = (raw) => {
+    if (busy) return;
+    const c = partyCodeFrom(raw);
+    if (c.length !== 5) { err.textContent = 'Ein Party-Code hat 5 Zeichen – oder füge den Einladungslink ein.'; el.querySelector('#pmCode').focus(); return; }
+    busy = true; err.textContent = '';
+    const go = el.querySelector('[data-pm-form="join"] .pm-go'); go.disabled = true; go.textContent = 'Prüfe Code …';
+    checkCode(c).then((res) => {
+      if (res?.error) { busy = false; go.disabled = false; go.textContent = 'Beitreten'; err.textContent = res.error; return; }
+      go.textContent = 'Verbinde …';
+      goJoin(c);
+    });
+  };
+  el.addEventListener('click', async (e) => {
+    if (e.target.closest('.pm-x') || e.target === el) return close();
+    const o = e.target.closest('[data-pm-open]'); if (o) return openCard(o.dataset.pmOpen);
+    if (e.target.closest('[data-pm-paste]')) {
+      try { const t = await navigator.clipboard.readText(); el.querySelector('#pmCode').value = t; joinCode(t); } catch { el.querySelector('#pmCode').focus(); toast('Link bitte ins Feld einfügen (lange tippen → Einfügen).'); }
+    }
+    if (e.target.closest('[data-pm-scan]')) {
+      try {
+        const v = el.querySelector('.pm-video');
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        v.srcObject = stream; v.classList.remove('hidden'); await v.play();
+        const det = new BarcodeDetector({ formats: ['qr_code'] });
+        const loop = async () => { if (!stream) return; try { const r = await det.detect(v); const raw = r[0]?.rawValue; if (raw && partyCodeFrom(raw).length === 5) { stopScan(); el.querySelector('#pmCode').value = raw; return joinCode(raw); } } catch { /* weiter */ } requestAnimationFrame(loop); };
+        loop();
+      } catch { stopScan(); toast('Kamera nicht verfügbar – scanne den QR-Code mit der Kamera-App.'); }
+    }
+  });
+  el.querySelector('#pmCode').addEventListener('input', () => { err.textContent = ''; });
+  el.querySelector('[data-pm-form="create"]').addEventListener('submit', (e) => {
+    e.preventDefault(); if (busy) return; busy = true;
+    const go = e.target.querySelector('.pm-go'); go.disabled = true; go.textContent = 'Erstelle Party …';
+    createParty(el.querySelector('#pmName').value, (res) => { if (res?.error) { busy = false; go.disabled = false; go.innerHTML = `${glyph('popper')}Party starten`; } else close(); });
+  });
+  el.querySelector('[data-pm-form="join"]').addEventListener('submit', (e) => { e.preventDefault(); joinCode(el.querySelector('#pmCode').value); });
+  return el;
 }
 function partyResume() {
   if (!hparty) return;
@@ -2290,7 +2433,7 @@ socket.on('connect', () => {
     const first = !state && current === 'home';
     handleInfo(res.info);
     showGame(res.state);
-    if (first) { playing = !!cfg.settings.hostPlays && !NO_HOSTPLAY.includes(res.state?.mode); show('game'); }
+    if (first) { playing = !!cfg.settings.hostPlays && !NO_PLAYPANE.includes(res.state?.mode); show('game'); }
   });
 });
 socket.on('state', (s) => { if (session && s.code === session.code && !(state && state.code === s.code && s.rev < state.rev)) showGame(s); });
@@ -2418,10 +2561,10 @@ function showGame(s) {
     $('qrFullCode').textContent = s.code;
     $('qrFullUrl').textContent = `${location.host}/play.html`;
   }
-  $('showQr').classList.toggle('hidden', s.phase === 'end' || (s.mode === 'bomb' && s.bomb?.variant === 'local'));
+  $('showQr').classList.toggle('hidden', s.phase === 'end' || s.local || (s.mode === 'bomb' && s.bomb?.variant === 'local'));
   $('tvBtn').classList.toggle('hidden', s.mode !== 'duel' || s.phase === 'end');
   $('lobbyTv').classList.toggle('hidden', s.mode !== 'duel');
-  const showRoster = s.selfNamed && s.mode !== 'duel' && s.mode !== 'bomb' && !['lobby', 'end'].includes(s.phase);
+  const showRoster = s.selfNamed && !s.local && s.mode !== 'duel' && s.mode !== 'bomb' && !['lobby', 'end'].includes(s.phase);
   $('rosterCard').classList.toggle('hidden', !showRoster);
   if (showRoster) {
     const on = s.presence.filter((x) => x === 1).length;
@@ -2469,7 +2612,7 @@ function showGame(s) {
         $('ivVoted').textContent = `${s.voted}/${s.voters}`;
         $('ivBar').style.width = pct(s.voted, s.voters);
         $('ivOptions').innerHTML = staticOptions(s, s.alive);
-        if (s.voters > 0 && s.voted >= s.voters && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
+        if (!s.local && s.voters > 0 && s.voted >= s.voters && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
         break;
       }
       $('vqHead').textContent = `${s.index + 1}/${s.totalQuestions}`;
@@ -2550,9 +2693,14 @@ function showGame(s) {
     case 'bomb': boRenderGame(); break;
     case 'vote':
       $('qvHead').textContent = `Runde ${s.round}`;
+      // Auf einem Gerät: die Gruppe stimmt laut ab, der Moderator tippt an, wer ein Leben verliert
+      $('vQVote').classList.toggle('qv-local', !!s.local);
+      $('qvLocalHint').classList.toggle('hidden', !s.local);
       $('qvVoted').textContent = `${s.voted}/${s.voters}`;
       $('qvBar').style.width = pct(s.voted, s.voters);
-      $('qvOptions').innerHTML = staticOptions(s, s.candidates);
+      $('qvOptions').innerHTML = s.local
+        ? s.candidates.map((i) => `<button type="button" class="vote-btn" data-loser="${i}" style="--c:${colorFor(i)}">${esc(s.options[i])}</button>`).join('')
+        : staticOptions(s, s.candidates);
       if (changed) $('qvExplain').innerHTML = explainHTML(s);
       if (s.voters > 0 && s.voted >= s.voters && cfg.settings.autoReveal) setTimeout(() => state === s && send('host:reveal'), 1200);
       break;
@@ -2563,7 +2711,7 @@ function showGame(s) {
     case 'loss': {
       const l = s.loss;
       if (changed) {
-        $('qlBanner').innerHTML = `<div class="verdict" style="--c:${colorFor(l.name)}"><div class="small">${l.byVote ? 'Abstimmung' : 'Einziger Kandidat'}</div><div class="name">${esc(s.options[l.name])}</div><div class="sub2">${l.out ? 'ist raus' : `−1 ♥ · noch ${l.lives}`}</div></div>`;
+        $('qlBanner').innerHTML = `<div class="verdict" style="--c:${colorFor(l.name)}"><div class="small">${l.manual ? 'Abstimmung der Gruppe' : l.byVote ? 'Abstimmung' : 'Einziger Kandidat'}</div><div class="name">${esc(s.options[l.name])}</div><div class="sub2">${l.out ? 'ist raus' : `−1 ♥ · noch ${l.lives}`}</div></div>`;
         $('qlChart').innerHTML = s.counts ? resultsHTML(s.options, s.counts) : '';
       }
       $('qlHearts').innerHTML = heartsRow(s);
@@ -2733,6 +2881,7 @@ function heartsRow(s) {
     .map((n, i) => `<span class="hp${s.lives[i] ? '' : ' out'}"><span class="dot" style="background:${colorFor(n)}"></span>${esc(s.options[n])} <b>${'♥'.repeat(s.lives[i])}<i>${'♥'.repeat(Math.max(0, s.maxLives - s.lives[i]))}</i></b></span>`)
     .join('');
 }
+let qzShown = null; // Frage-Nummer, deren Lösung der mitspielende Moderator aufgedeckt hat
 function renderQuizRound() {
   const s = state;
   clockOffset = s.now - Date.now();
@@ -2752,6 +2901,9 @@ function renderQuizRound() {
     $('qzTo').innerHTML = `<span style="background:${colorFor(cur.to)}">${esc(s.options[cur.to])}</span>`;
     $('qzQ').textContent = cur.q;
     $('qzA').textContent = cur.a;
+    const mine = s.modPlayer != null && cur.to === s.modPlayer;
+    $('qzAsk').querySelector('.solution').classList.toggle('veiled', mine && qzShown !== cur.seq);
+    $('qzAsk').querySelector('.solution').dataset.seq = cur.seq;
     const lvl = QUIZ_LEVELS.find((l) => l.id === cur.d);
     $('qzLvl').textContent = lvl ? lvl.name : 'Eigene';
     $('qzLvl').style.background = lvl ? lvl.color : '#535C68';
@@ -2788,6 +2940,7 @@ $('qzPlayers').onchange = (e) => {
   send('host:avail', { name: +c.dataset.avail, on: c.checked });
 };
 // seq: Schutz vor Doppelklick – die Bewertung gilt nur für die Frage, die gerade angezeigt wird
+$('qzAsk').querySelector('.solution').onclick = (e) => { const el = e.currentTarget; if (!el.classList.contains('veiled')) return; qzShown = +el.dataset.seq; el.classList.remove('veiled'); };
 $('qzRight').onclick = () => send('host:mark', { correct: true, seq: qinfo?.current?.seq });
 $('qzWrong').onclick = () => send('host:mark', { correct: false, seq: qinfo?.current?.seq });
 $('qzSkip').onclick = () => send('host:skipq', { seq: qinfo?.current?.seq });
@@ -2796,6 +2949,11 @@ $('qzTimerBtn').onclick = () => send('host:timer', { action: state.timer.running
 $('qzTimerAdd').onclick = () => send('host:timer', { action: 'add', seconds: 30 });
 $('qzToVote').onclick = () => { $('qzErr').textContent = ''; next('qzErr'); };
 $('qvSolve').onclick = () => send('host:reveal');
+$('qvOptions').onclick = async (e) => {
+  const b = e.target.closest('[data-loser]'); if (!b || !state?.local) return;
+  const n = +b.dataset.loser;
+  if (await appConfirm(`${state.options[n]} verliert ein Leben?`, { ok: 'Ja, Leben abziehen' })) send('host:quizLoser', { name: n });
+};
 $('qtOptions').onclick = async (e) => { const b = e.target.closest('[data-i]'); if (b && (await appConfirm(`${state.options[+b.dataset.i]} verliert ein Leben?`))) send('host:pickLoser', { name: +b.dataset.i }); };
 $('qlNext').onclick = () => next();
 $('qfEval').onclick = async () => {
@@ -2822,6 +2980,7 @@ $('orderList').onclick = (e) => {
 };
 
 // Finale auswerten
+let qrvShown = null;
 function renderReview() {
   const s = state, r = s.review, [a, b] = s.finalists;
   $('qrvHead').textContent = `${r.idx + 1}/10`;
@@ -2829,8 +2988,10 @@ function renderReview() {
   $('qrvQ').textContent = r.q;
   $('qrvSol').textContent = r.a;
   const got = (i) => r.point === i || r.point === 'both';
-  $('qrvA').innerHTML = `<span class="who" style="background:${colorFor(a)}">${esc(s.options[a])}</span><span class="ans">${esc(r.answers[0])}</span>`;
-  $('qrvB').innerHTML = `<span class="who" style="background:${colorFor(b)}">${esc(s.options[b])}</span><span class="ans">${esc(r.answers[1])}</span>`;
+  const ans = (t) => (s.local || !t ? '<span class="ans muted">mündlich · antippen, wenn richtig</span>' : `<span class="ans">${esc(t)}</span>`);
+  $('qrvA').innerHTML = `<span class="who" style="background:${colorFor(a)}">${esc(s.options[a])}</span>${ans(r.answers[0])}`;
+  $('qrvB').innerHTML = `<span class="who" style="background:${colorFor(b)}">${esc(s.options[b])}</span>${ans(r.answers[1])}`;
+  $('vQReview').querySelector('.sol-box').classList.toggle('veiled', s.modPlayer != null && s.finalists.includes(s.modPlayer) && qrvShown !== r.idx);
   $('qrvA').classList.toggle('won', got(0));
   $('qrvB').classList.toggle('won', got(1));
   $('qrvPrev').disabled = r.idx === 0;
@@ -2842,6 +3003,7 @@ function toggleAward(i) {
   has[i] = !has[i];
   send('host:award', { who: has[0] && has[1] ? 'both' : has[0] ? 0 : has[1] ? 1 : 'none' });
 }
+$('vQReview').querySelector('.sol-box').onclick = (e) => { if (!e.currentTarget.classList.contains('veiled')) return; qrvShown = state.review.idx; e.currentTarget.classList.remove('veiled'); };
 $('qrvA').onclick = () => toggleAward(0);
 $('qrvB').onclick = () => toggleAward(1);
 $('qrvBoth').onclick = () => send('host:award', { who: 'both' });

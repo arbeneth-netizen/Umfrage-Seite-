@@ -992,3 +992,77 @@ body.has-tabbar #setup.view { padding-bottom: 0; }
 }
 /* Einrichtung: Start-Knöpfe stehen im Fluss – darunter kein großes Loch mehr */
 .wrap:has(> #setup:not(.hidden)) { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
+/* Profilbilder: immer exakt rund, nie verzerrt. Ursache des alten Fehlers: die allgemeine Button-Regel
+   (min-height: 44px) machte den 40-px-Chip zum Oval, und die Bildhöhe 100 % griff im Grid nicht –
+   Hochformat-Bilder ragten heraus und saßen verschoben. Jetzt: feste Größe, Bild absolut eingepasst. */
+.me-chip, .pt-avbtn { min-height: 0; min-width: 0; aspect-ratio: 1 / 1; position: relative; overflow: hidden; flex: none; line-height: 1; }
+.me-chip { width: 40px; height: 40px; }
+.me-chip img, .pt-avbtn img, .profile-av img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center; border-radius: 50%; display: block; }
+.profile-av, .chip-av.has-img { position: relative; overflow: hidden; aspect-ratio: 1 / 1; }
+.chip-av.has-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Party-Menü (erstellen / beitreten) ---------- */
+.party-menu { position: fixed; left: 0; right: 0; top: 0; height: 100vh; z-index: 1150; display: grid; place-items: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background: rgba(8, 5, 26, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; transition: opacity .22s ease; overflow: hidden; }
+.party-menu.in { opacity: 1; }
+.party-menu.out { opacity: 0; }
+.pm-stage { position: relative; isolation: isolate; width: min(460px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; border-radius: 28px; padding: 26px 18px 18px; color: #fff;
+  background: radial-gradient(120% 80% at 10% 0%, #6D28D9 0%, transparent 60%), radial-gradient(100% 70% at 100% 100%, #DB2777 0%, transparent 55%), linear-gradient(165deg, #1E1250, #0E0A2A);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset, 0 40px 90px -30px rgba(109, 40, 217, .8); transform: translateY(24px) scale(.97); transition: transform .32s cubic-bezier(.2, .9, .3, 1.2); }
+.party-menu.in .pm-stage { transform: none; }
+.pm-orbs { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.pm-orbs i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #FDE68A; opacity: .7; animation: pmFloat 7s ease-in-out infinite; }
+.pm-orbs i:nth-child(1) { left: 12%; top: 18%; background: #A78BFA; }
+.pm-orbs i:nth-child(2) { left: 82%; top: 12%; width: 7px; height: 7px; animation-delay: -2s; background: #F472B6; }
+.pm-orbs i:nth-child(3) { left: 70%; top: 70%; width: 14px; height: 14px; animation-delay: -4s; background: #67E8F9; opacity: .45; }
+.pm-orbs i:nth-child(4) { left: 20%; top: 82%; width: 6px; height: 6px; animation-delay: -1s; }
+.pm-orbs i:nth-child(5) { left: 48%; top: 6%; width: 5px; height: 5px; animation-delay: -5s; background: #fff; }
+@keyframes pmFloat { 50% { transform: translateY(-14px) scale(1.15); } }
+.pm-x { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; box-shadow: none; font-size: 22px; }
+.pm-head { text-align: center; margin-bottom: 16px; }
+.pm-badge { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 22px; background: linear-gradient(145deg, #F472B6, #8B5CF6); box-shadow: 0 12px 30px -10px #F472B6; animation: pmPop .5s .1s cubic-bezier(.2, 1.5, .4, 1) both; }
+.pm-badge .gl { width: 34px; height: 34px; color: #fff; }
+.pm-head h2 { margin: 10px 0 4px; font-family: var(--display); font-size: 30px; color: #fff; }
+.pm-head p { margin: 0 auto; max-width: 30ch; color: rgba(236, 232, 255, .78); font-size: 15px; }
+.party-menu.kb .pm-head p, .party-menu.has-open .pm-head p { display: none; }
+.party-menu.kb .pm-badge { width: 44px; height: 44px; border-radius: 15px; }
+.party-menu.kb .pm-badge .gl { width: 24px; height: 24px; }
+@keyframes pmPop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
+.pm-cards { display: grid; gap: 12px; }
+.pm-card { border-radius: 20px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); overflow: hidden; animation: pmUp .4s cubic-bezier(.2, .9, .3, 1.15) both; transition: background .2s, box-shadow .2s; }
+.pm-card:nth-child(2) { animation-delay: .07s; }
+@keyframes pmUp { from { transform: translateY(16px); opacity: 0; } }
+.pm-card.open { background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 2px rgba(244, 114, 182, .7), 0 18px 40px -22px #F472B6; }
+.party-menu.has-open .pm-card:not(.open) { opacity: .7; }
+.pm-card-head { width: 100%; min-height: 76px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: none; color: #fff; box-shadow: none; text-align: left; border-radius: 0; }
+.pm-card-head:active { transform: scale(.98); }
+.pm-card-head b { display: block; font-family: var(--display); font-size: 19px; }
+.pm-card-head small { display: block; color: rgba(236, 232, 255, .72); font-weight: 600; font-size: 13px; margin-top: 2px; }
+.pm-ico { flex: none; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(145deg, #8B5CF6, #6D28D9); }
+.pm-join .pm-ico { background: linear-gradient(145deg, #22D3EE, #2563EB); }
+.pm-ico .gl { width: 26px; height: 26px; color: #fff; }
+.pm-chev { margin-left: auto; font-size: 26px; opacity: .6; transition: transform .25s; }
+.pm-card.open .pm-chev { transform: rotate(90deg); }
+.pm-body { display: grid; gap: 10px; padding: 0 16px; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .3s ease, opacity .2s ease, padding .3s ease; }
+.pm-card.open .pm-body { max-height: 560px; opacity: 1; padding: 2px 16px 16px; }
+.pm-label { font-weight: 700; font-size: 13px; color: rgba(236, 232, 255, .8); text-align: left; }
+.pm-body input { width: 100%; box-sizing: border-box; font-size: 18px !important; padding: 14px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .18); background: rgba(10, 6, 30, .45); color: #fff; }
+.pm-body input:focus { outline: none; border-color: #F472B6; box-shadow: 0 0 0 4px rgba(244, 114, 182, .25); }
+.pm-body input.pm-code { text-align: center; font-family: var(--display); font-weight: 800; font-size: 26px !important; letter-spacing: .22em; text-transform: uppercase; }
+.pm-body input.pm-code::placeholder { letter-spacing: .04em; font-size: 17px; font-weight: 600; text-transform: none; color: rgba(236, 232, 255, .45); }
+.pm-go { display: flex; gap: 8px; background: linear-gradient(135deg, #F472B6, #8B5CF6); box-shadow: 0 14px 30px -14px #F472B6; }
+.pm-go .gl { width: 22px; height: 22px; }
+.pm-err { min-height: 1.1em; margin: 0; color: #FCA5A5; font-weight: 700; font-size: 14px; }
+.pm-alt { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; font-size: 13px; }
+.pm-alt .ghost { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.pm-alt .gl { width: 18px; height: 18px; }
+.pm-alt .muted { color: rgba(236, 232, 255, .7); display: inline-flex; align-items: center; gap: 6px; }
+.pm-video { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 1; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .pm-orbs i, .pm-badge, .pm-card { animation: none; } .pm-stage { transition: none; } }
+.party-menu.has-open .pm-badge { display: none; }
+.party-menu.has-open .pm-head { margin-bottom: 10px; }
+.party-menu.has-open .pm-head h2 { margin: 0; font-size: 24px; }
+.party-menu.has-open .pm-card:not(.open) .pm-card-head { min-height: 54px; padding: 8px 14px; }
+.party-menu.has-open .pm-card:not(.open) .pm-card-head small { display: none; }
+.party-menu.has-open .pm-card:not(.open) .pm-ico { width: 36px; height: 36px; border-radius: 12px; }
+.party-menu .pm-alt button.ghost { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }

@@ -58,6 +58,10 @@ Bedienung (Erfahrener Modus: kurze Beschriftungen, Erklärungen hinter ⓘ statt
 Kurze Übergänge; Schulmodus: ruhig, gut lesbar, nur altersgerechte Kategorien). Spielspezifische
 Schalter (Host spielt mit, Fragen einreichen, automatisch aufdecken/ziehen) stehen in der jeweiligen Spiel-Einrichtung.
 
+**Ein Gerät = volles Spiel:** Auch auf einem geteilten Handy gibt es alle Einstellungen und Regeln (Timer, Leben,
+Überspringen, Finale, mehrere Impostor …). Nur was sonst die Handys der Mitspieler übernehmen (Abstimmen, Antworten),
+tippt der Moderator ein. Übersicht: `docs/ARCHITEKTUR.md`, Abschnitt 15.
+
 ## So läuft ein Spiel
 
 1. Startseite öffnen (`/`), Modus wählen.

@@ -427,7 +427,7 @@ io.on('connection', (socket) => {
     const bo = mode === 'bomb' ? bomb.initBomb(payload) : null;
     // Bombenrunde mit einem Gerät: die Namen kommen vom Moderator
     // Auf einem Gerät (Quiz-Duell): dieselbe Spiellogik, die Spieler sind fest eingetragen statt per Handy beigetreten
-    const local = mode === 'duel' && !!payload?.local;
+    const local = (mode === 'duel' || mode === 'quiz') && !!payload?.local;
     const localNames = local ? [...new Set(cleanList(payload?.localNames, 30, 24))] : [];
     if (local && localNames.length < 2) return ack?.({ error: 'Bitte mindestens 2 Spieler eintragen.' });
     const options = bo?.variant === 'local' ? bo.names : local ? localNames : SELF_NAMED.has(mode) ? [] : cleanList(payload?.options, 30, 40);
@@ -503,8 +503,13 @@ io.on('connection', (socket) => {
       // Feste Plätze statt Handys: gelten als dauerhaft verbunden, Teams reihum verteilt
       room.local = true;
       localNames.forEach((_, i) => { const pid = `local:${i}`; room.claims.set(pid, i); room.conn.set(pid, 1); room.players.add(pid); });
-      if (du.teamMode === 'teams') localNames.forEach((_, i) => du.teamOf.set(i, i % du.teams.length));
+      if (du?.teamMode === 'teams') localNames.forEach((_, i) => du.teamOf.set(i, i % du.teams.length));
     }
+    // Wer fliegt?: der Moderator spielt selbst mit (fester Platz, auch online ohne zweites Handy)
+    if (qz && !local && Number.isInteger(payload?.modPlayer) && payload.modPlayer >= 0 && payload.modPlayer < options.length) {
+      room.claims.set('host:me', payload.modPlayer); room.conn.set('host:me', 1); room.players.add('host:me');
+    }
+    if (qz) qz.modPlayer = Number.isInteger(payload?.modPlayer) && payload.modPlayer >= 0 && payload.modPlayer < options.length ? payload.modPlayer : null;
     rooms.set(code, room);
     // Fremde Wappen-Links einmal auf den Server holen – danach laden alle Handys sie von hier
     if (cr) crests.prefetch(cr.pool.flatMap((x) => x.stints.map((st) => st.badge?.img)), () => { if (rooms.get(code) === room) broadcast(room); });
@@ -843,6 +848,13 @@ io.on('connection', (socket) => {
     if (a.role === 'host' && room && room.hostToken === a.token) socket.join([room.code, room.code + ':host']);
   }
 
+  // Code vorab prüfen (Beitreten-Dialog), ohne dem Raum beizutreten
+  socket.on('room:peek', (payload, ack) => {
+    const room = rooms.get(String(payload?.code || '').trim().toUpperCase());
+    if (!room) return ack?.({ error: 'Diesen Spielcode gibt es nicht.' });
+    if (room.phase === 'end') return ack?.({ error: 'Dieses Spiel ist schon vorbei.' });
+    ack?.({ ok: true, mode: room.mode });
+  });
   socket.on('player:join', (payload, ack) => {
     const room = rooms.get(String(payload?.code || '').trim().toUpperCase());
     if (!room) return ack?.({ error: 'Diesen Spielcode gibt es nicht.' });

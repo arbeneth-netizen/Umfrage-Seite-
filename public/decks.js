@@ -28,7 +28,7 @@ Rucksack = Tragen, Schule, Rücken
 Geldbeutel = Karten, Münzen, Hosentasche
 Bett = Schlafen, Decke, Matratze
 Sofa = Wohnzimmer, Gemütlich, Fernsehen
-Waschmaschine = Wäsche, Schleudern, Keller
+Waschmaschine = Schleudern, Keller, Trommel
 `,
     mittel: `
 Wäscheklammer = Leine, Trocknen, Klemmen
@@ -50,7 +50,7 @@ Pflaster = Wunde, Kleben, Kind
 Kalender = Termine, Wand, Monat
 Thermoskanne = Tee, Warm halten, Ausflug
 Kleiderbügel = Schrank, Hemd, Hängen
-Steckdose = Strom, Wand, Stecker
+Steckdose = Strom, Wand, Kindersicherung
 `,
     schwer: `
 Fußmatte = Eingang, Schuhe, Willkommen
@@ -102,7 +102,7 @@ Sushi = Japan, Reis, Stäbchen
 Schnitzel = Paniert, Wien, Zitrone
 Currywurst = Berlin, Soße, Imbiss
 Brezel = Bayern, Salz, Gebacken
-Pfannkuchen = Pfanne, Süß, Wenden
+Pfannkuchen = Süß, Wenden, Teig
 Gummibärchen = Bunt, Tüte, Kinder
 Croissant = Frankreich, Butter, Frühstück
 Avocado = Grün, Kern, Toast
@@ -228,22 +228,22 @@ Champions League = Hymne, Europa, Dienstag
 Bundesliga = Deutschland, Spieltag, Tabelle
 Abseits = Regel, Linie, Fahne
 Rote Karte = Platzverweis, Foul, Schiedsrichter
-Eckball = Ecke, Fahne, Kopfball
+Eckball = Fahne, Kopfball, Flanke
 Fallrückzieher = Akrobatik, Rückwärts, Tor
 Golf = Loch, Schläger, Rasen
 Handball = Kreis, Werfen, Halle
 Eishockey = Puck, Schlittschuhe, Bande
-Marathon = 42 Kilometer, Ausdauer, Ziel
+Marathon = Lange Strecke, Ausdauer, Ziel
 Yoga = Matte, Dehnen, Entspannen
 Surfen = Welle, Brett, Meer
 Klettern = Wand, Seil, Griffe
 Formel 1 = Rennen, Boxenstopp, Schnell
-Olympische Spiele = Ringe, Fackel, Weltweit
+Olympische Spiele = Fackel, Medaillen, Weltweit
 Kapitänsbinde = Arm, Anführer, Mannschaft
 Auswechselbank = Ersatz, Trainer, Seitenlinie
 `,
     schwer: `
-Videobeweis = Kölner Keller, Bildschirm, Diskussion
+Videobeweis = Kamera, Bildschirm, Diskussion
 Nachspielzeit = Minuten, Hoffen, Tafel
 Elfmeterschießen = Nervenkitzel, Unentschieden, Abwechselnd
 Aufstieg = Liga, Feiern, Tabelle
@@ -256,8 +256,8 @@ Pressekonferenz = Trainer, Mikrofon, Fragen
 Halbzeit = Pause, Kabine, Pfiff
 Doppelpass = Zusammenspiel, Schnell, Zurück
 Derby = Rivalen, Stadt, Brisant
-Hattrick = Drei, Tore, Ein Spiel
-Ballon d’Or = Goldener Ball, Bester Spieler, Paris
+Hattrick = Stürmer, Ein Spiel, Spielball mitnehmen
+Ballon d’Or = Auszeichnung, Bester Spieler, Gala
 `,
   },
   {
@@ -285,7 +285,7 @@ Architekt = Pläne, Gebäude, Entwerfen
 Anwalt = Gericht, Paragraf, Verteidigen
 Tischler = Holz, Säge, Möbel
 Elektriker = Kabel, Strom, Sicherung
-Krankenpfleger = Station, Schicht, Pflegen
+Krankenpfleger = Station, Schicht, Patienten
 Fotograf = Kamera, Bilder, Licht
 Journalist = Artikel, Interview, Zeitung
 Richter = Hammer, Urteil, Robe
@@ -318,59 +318,59 @@ Dolmetscher = Sprachen, Übersetzen, Konferenz
   {
     id: 'welt', name: 'Länder & Städte', emoji: 'globe',
     leicht: `
-Deutschland = Schwarz-Rot-Gold, Bier, Autobahn
-Italien = Pizza, Stiefel, Urlaub
+Deutschland = Bier, Autobahn, Pünktlich
+Italien = Pizza, Urlaub, Espresso
 Spanien = Paella, Strand, Flamenco
-Frankreich = Eiffelturm, Baguette, Wein
-USA = Sterne, Amerika, Burger
+Frankreich = Baguette, Wein, Croissant
+USA = Sterne, Präsident, Burger
 England = Tee, König, Regen
-Türkei = Döner, Urlaub, Istanbul
+Türkei = Döner, Urlaub, Basar
 Griechenland = Gyros, Inseln, Antike
-China = Mauer, Reis, Viele Menschen
-Japan = Sushi, Anime, Tokio
+China = Reis, Viele Menschen, Stäbchen
+Japan = Sushi, Anime, Kirschblüten
 Brasilien = Samba, Fußball, Karneval
-Österreich = Berge, Schnitzel, Wien
-Berlin = Hauptstadt, Brandenburger Tor, Mauer
-Paris = Eiffelturm, Liebe, Seine
-London = Big Ben, Doppeldecker, Themse
-New York = Freiheitsstatue, Wolkenkratzer, Taxi
-Rom = Kolosseum, Vatikan, Antike
-München = Oktoberfest, Bayern, Weißwurst
+Österreich = Berge, Schnitzel, Skiurlaub
+Berlin = Hauptstadt, Currywurst, Mauer
+Paris = Liebe, Mode, Croissant
+London = Doppeldecker, Regen, Königsfamilie
+New York = Wolkenkratzer, Gelbe Taxis, Nie schlafen
+Rom = Antike, Gladiatoren, Papst
+München = Bayern, Weißwurst, Dirndl
 `,
     mittel: `
 Schweiz = Käse, Berge, Uhren
 Niederlande = Tulpen, Fahrrad, Käse
-Ägypten = Pyramiden, Nil, Wüste
-Australien = Kängurus, Weit weg, Surfen
-Kanada = Ahornblatt, Eishockey, Elche
+Ägypten = Pharaonen, Wüste, Kamele
+Australien = Weit weg, Surfen, Gefährliche Tiere
+Kanada = Eishockey, Elche, Kalt
 Mexiko = Tacos, Sombrero, Tequila
-Russland = Groß, Kalt, Moskau
+Russland = Groß, Kalt, Wodka
 Schweden = Möbel, Elche, Skandinavien
 Thailand = Strände, Curry, Buddha
 Hamburg = Hafen, Elbe, Fischbrötchen
-Köln = Dom, Karneval, Kölsch
-Mallorca = Insel, Party, Ballermann
+Köln = Karneval, Rhein, Kathedrale
+Mallorca = Insel, Party, Sangria
 Venedig = Gondel, Kanäle, Brücken
-Barcelona = Gaudí, Strand, Fußball
-Amsterdam = Grachten, Fahrräder, Niederlande
+Barcelona = Architektur, Strand, Fußball
+Amsterdam = Grachten, Fahrräder, Hausboote
 Dubai = Wolkenkratzer, Wüste, Luxus
 Las Vegas = Casino, Wüste, Hochzeit
 Hollywood = Filme, Sterne, Schriftzug
 `,
     schwer: `
 Norwegen = Fjorde, Polarlicht, Lachs
-Portugal = Lissabon, Fado, Atlantik
+Portugal = Fado, Atlantik, Pastéis
 Irland = Grün, Kleeblatt, Pub
 Kroatien = Adria, Urlaub, Karomuster
-Indien = Curry, Bollywood, Taj Mahal
+Indien = Curry, Bollywood, Gewürze
 Island = Vulkane, Geysire, Insel
 Dänemark = Hygge, Lego, Fahrräder
-Polen = Nachbar, Pierogi, Warschau
-Dresden = Elbe, Frauenkirche, Sachsen
+Polen = Nachbar, Pierogi, Ostsee
+Dresden = Elbe, Barock, Osten
 Frankfurt = Banken, Flughafen, Hochhäuser
-Prag = Karlsbrücke, Bier, Altstadt
-Istanbul = Brücke, Bosporus, Basar
-Los Angeles = Hollywood, Strände, Stau
+Prag = Brücke, Bier, Altstadt
+Istanbul = Brücke, Zwei Kontinente, Basar
+Los Angeles = Filmstars, Strände, Stau
 Sylt = Insel, Nordsee, Reich
 Tokio = Neon, Menschenmassen, U-Bahn
 `,
@@ -378,50 +378,50 @@ Tokio = Neon, Menschenmassen, U-Bahn
   {
     id: 'filme', name: 'Filme & Serien', emoji: 'clapper',
     leicht: `
-Harry Potter = Zauberer, Brille, Hogwarts
+Harry Potter = Zauberer, Internat, Eule
 Star Wars = Lichtschwert, Weltall, Macht
 Titanic = Schiff, Eisberg, Liebe
-Der König der Löwen = Simba, Savanne, Disney
-Die Simpsons = Gelb, Springfield, Familie
-SpongeBob = Schwamm, Ananas, Meer
+Der König der Löwen = Savanne, Disney, Thronfolger
+Die Simpsons = Gelb, Zeichentrick, Familie
+SpongeBob = Meeresgrund, Zeichentrick, Imbiss
 Mr. Bean = Teddy, Mini, Stumm
 Shrek = Oger, Grün, Esel
 Batman = Fledermaus, Gotham, Umhang
 Spider-Man = Netz, Spinne, Kostüm
-James Bond = Agent, Martini, 007
+James Bond = Agent, Martini, Smoking
 Findet Nemo = Fisch, Clown, Ozean
-Toy Story = Spielzeug, Cowboy, Andy
+Toy Story = Kinderzimmer, Cowboy, Animation
 Tatort = Sonntag, Krimi, Kommissar
 `,
     mittel: `
 Herr der Ringe = Hobbit, Reise, Mittelerde
-Fluch der Karibik = Piraten, Schiff, Jack Sparrow
+Fluch der Karibik = Piraten, Schiff, Kompass
 Jurassic Park = Dinosaurier, Insel, Bernstein
 Avengers = Superhelden, Team, Marvel
 Game of Thrones = Drachen, Winter, Intrigen
-Stranger Things = Achtziger, Upside Down, Kinder
+Stranger Things = Achtziger, Fahrräder, Monster
 Haus des Geldes = Banküberfall, Masken, Spanien
 Squid Game = Spiele, Korea, Überleben
 Friends = Café, Freunde, New York
 Breaking Bad = Lehrer, Wüste, Chemie
 Ice Age = Eiszeit, Mammut, Eichel
 Minions = Gelb, Banane, Brille
-Die Eiskönigin = Elsa, Schnee, Disney
+Die Eiskönigin = Schnee, Disney, Schwestern
 Fast & Furious = Autos, Familie, Rennen
-Barbie = Rosa, Puppe, Ken
+Barbie = Rosa, Spielzeug, Traumhaus
 `,
     schwer: `
-Matrix = Rote Pille, Simulation, Ausweichen
+Matrix = Simulation, Ausweichen, Sonnenbrille
 Inception = Traum, Kreisel, Ebenen
 Forrest Gump = Laufen, Pralinen, Bank
 Der Pate = Mafia, Familie, Angebot
-Zurück in die Zukunft = Zeitreise, Auto, Doc
+Zurück in die Zukunft = Zeitreise, Auto, Erfinder
 Wednesday = Schule, Schwarz, Tanz
 The Office = Büro, Kamera, Chef
 How I Met Your Mother = Erzählen, Bar, Kinder
 Dark = Zeitreise, Höhle, Deutschland
 Kevin – Allein zu Haus = Weihnachten, Einbrecher, Fallen
-Avatar = Blau, Pandora, 3D
+Avatar = Blau, 3D, Fremder Planet
 Top Gun = Jets, Sonnenbrille, Pilot
 Ziemlich beste Freunde = Rollstuhl, Pfleger, Frankreich
 Fack ju Göhte = Schule, Lehrer, Komödie
@@ -431,24 +431,24 @@ Fack ju Göhte = Schule, Lehrer, Komödie
     id: 'promis', name: 'Prominente', emoji: 'star',
     leicht: `
 Taylor Swift = Sängerin, Konzerttour, Fans
-Cristiano Ronaldo = Fußball, Portugal, Siu
+Cristiano Ronaldo = Fußball, Portugal, Jubel
 Lionel Messi = Fußball, Argentinien, Klein
-Michael Jackson = Moonwalk, King of Pop, Handschuh
+Michael Jackson = Tanzen, Popstar, Handschuh
 Albert Einstein = Physik, Zunge, Genie
-Angela Merkel = Kanzlerin, Raute, Politik
-Barack Obama = Präsident, Amerika, Yes we can
-Elon Musk = Tesla, Raketen, Milliardär
-Heidi Klum = Model, Topmodel, Halloween
-Helene Fischer = Schlager, Atemlos, Bühne
-Thomas Müller = Bayern, Raumdeuter, Lachen
-Rihanna = Sängerin, Barbados, Umbrella
+Angela Merkel = Kanzlerin, Politik, Hosenanzug
+Barack Obama = Präsident, Amerika, Reden
+Elon Musk = Raketen, Milliardär, Mars
+Heidi Klum = Laufsteg, Castingshow, Halloween
+Helene Fischer = Schlager, Bühne, Akrobatik
+Thomas Müller = Bayern, Interviews, Lachen
+Rihanna = Sängerin, Karibik, Kosmetik
 `,
     mittel: `
 Manuel Neuer = Torwart, Bayern, Handschuhe
-Dieter Bohlen = DSDS, Jury, Sprüche
-Günther Jauch = Quiz, Millionär, Fernsehen
+Dieter Bohlen = Casting, Jury, Sprüche
+Günther Jauch = Quiz, Moderator, Fernsehen
 Billie Eilish = Sängerin, Grüne Haare, Jung
-Leonardo DiCaprio = Schauspieler, Titanic, Oscar
+Leonardo DiCaprio = Schauspieler, Oscar, Hollywood
 Kim Kardashian = Reality-TV, Familie, Instagram
 Beyoncé = Sängerin, Queen, Bühne
 Lewis Hamilton = Formel 1, Weltmeister, England
@@ -458,18 +458,18 @@ Stefan Raab = Fernsehen, Wettkampf, Ketchup
 Joko und Klaas = Duo, Mutproben, Fernsehen
 `,
     schwer: `
-Mark Zuckerberg = Facebook, Hoodie, Milliardär
-Steve Jobs = Apple, Rollkragen, Präsentation
+Mark Zuckerberg = Soziales Netzwerk, Hoodie, Milliardär
+Steve Jobs = Rollkragen, Präsentation, Garage
 Jürgen Klopp = Trainer, Lachen, Liverpool
-Bill Gates = Microsoft, Stiftung, Brille
+Bill Gates = Computer, Stiftung, Brille
 Oprah Winfrey = Talkshow, Amerika, Moderatorin
 Karl Lagerfeld = Mode, Sonnenbrille, Zopf
-Arnold Schwarzenegger = Muskeln, Terminator, Österreich
+Arnold Schwarzenegger = Muskeln, Actionfilme, Österreich
 Queen Elizabeth = Krone, Corgis, Lange Regentschaft
-Harry Styles = One Direction, Sänger, Mode
-Shakira = Hüften, Kolumbien, Waka Waka
-Dwayne Johnson = The Rock, Muskeln, Wrestling
-Usain Bolt = Schnell, Jamaika, Blitz
+Harry Styles = Boyband, Sänger, Mode
+Shakira = Hüften, Kolumbien, WM-Song
+Dwayne Johnson = Glatze, Muskeln, Wrestling
+Usain Bolt = Schnell, Jamaika, Sprint
 `,
   },
   {
@@ -477,25 +477,25 @@ Usain Bolt = Schnell, Jamaika, Blitz
     leicht: `
 Apple = Handy, Apfel, Teuer
 Coca-Cola = Rot, Getränk, Weihnachtstruck
-McDonald's = Burger, Gelbes M, Pommes
+McDonald's = Burger, Clown, Pommes
 Nike = Schuhe, Haken, Sport
-Adidas = Drei Streifen, Sport, Deutschland
-IKEA = Möbel, Schweden, Köttbullar
+Adidas = Turnschuhe, Sport, Deutschland
+IKEA = Möbel, Schweden, Aufbauen
 LEGO = Steine, Bauen, Kinder
 Netflix = Serien, Streaming, Rot
 Amazon = Pakete, Online, Prime
-Haribo = Gummibärchen, Kinder, Bonn
+Haribo = Süßigkeiten, Kinder, Bonn
 YouTube = Videos, Rot, Abonnieren
 Google = Suchen, Bunt, Internet
 `,
     mittel: `
 Mercedes = Stern, Auto, Luxus
 BMW = Bayern, Auto, Blau-Weiß
-Volkswagen = Golf, Wolfsburg, Auto
+Volkswagen = Konzern, Niedersachsen, Auto
 Samsung = Handy, Korea, Fernseher
 Instagram = Fotos, Stories, Filter
 TikTok = Kurze Videos, Tanzen, Scrollen
-Red Bull = Dose, Flügel, Energie
+Red Bull = Dose, Formel 1, Energie
 Nutella = Glas, Brotaufstrich, Haselnuss
 Starbucks = Kaffee, Becher, Name
 PlayStation = Konsole, Controller, Sony
@@ -503,17 +503,17 @@ Ferrari = Rot, Pferd, Italien
 Spotify = Musik, Playlist, Grün
 `,
     schwer: `
-Tesla = Elektroauto, Musk, Akku
+Tesla = Elektroauto, Amerika, Akku
 Rolex = Uhr, Luxus, Krone
 Gucci = Mode, Italien, Teuer
 Lidl = Discounter, Supermarkt, Angebote
-Aldi = Discounter, Nord und Süd, Günstig
+Aldi = Discounter, Kasse, Günstig
 dm = Drogerie, Duschgel, Kosmetik
 Duden = Rechtschreibung, Gelb, Wörterbuch
 Tempo = Taschentuch, Schnupfen, Packung
-Nivea = Creme, Blaue Dose, Haut
-Ritter Sport = Quadratisch, Schokolade, Bunt
-Deutsche Bahn = Züge, Verspätung, ICE
+Nivea = Creme, Pflege, Haut
+Ritter Sport = Tafel, Schokolade, Bunt
+Deutsche Bahn = Züge, Verspätung, Durchsage
 WhatsApp = Nachrichten, Grün, Haken
 `,
   },
@@ -537,7 +537,7 @@ Ferien = Frei, Sommer, Urlaub
 Klassenfahrt = Jugendherberge, Ausflug, Mitschüler
 Abitur = Prüfung, Abschluss, Feier
 Spickzettel = Schummeln, Klein, Erwischt
-Elternabend = Klassenzimmer, Lehrer, Abends
+Elternabend = Klassenzimmer, Lehrer, Kleine Stühle
 Mensa = Essen, Tablett, Mittag
 Vorlesung = Hörsaal, Professor, Mitschreiben
 Klausur = Prüfung, Uni, Lernen
@@ -582,7 +582,7 @@ Wandern = Berge, Rucksack, Natur
 Karaoke = Singen, Mikrofon, Schief
 Escape Room = Rätsel, Zeit, Ausbrechen
 Freizeitpark = Achterbahn, Warteschlange, Zuckerwatte
-Brettspiel = Würfel, Figuren, Spieleabend
+Brettspiel = Würfel, Figuren, Karton
 Gaming = Konsole, Zocken, Controller
 Gitarre spielen = Saiten, Akkorde, Lagerfeuer
 Picknick = Decke, Korb, Wiese
@@ -596,7 +596,7 @@ Schwimmbad = Rutsche, Pommes, Sommer
 Puzzle = Teile, Geduld, Bild
 Sauna = Schwitzen, Aufguss, Holz
 Flohmarkt = Gebraucht, Handeln, Stände
-Spieleabend = Freunde, Brettspiele, Snacks
+Spieleabend = Freunde, Würfel, Snacks
 Roadtrip = Auto, Route, Freunde
 Gartenarbeit = Unkraut, Gießen, Draußen
 Fitness-Challenge = Wettkampf, Tage, Durchhalten
@@ -612,7 +612,7 @@ Kneipenquiz = Fragen, Team, Bar
     leicht: `
 Handy = Anrufen, Display, Akku
 Laptop = Tastatur, Aufklappen, Arbeiten
-Fernseher = Bildschirm, Fernbedienung, Wohnzimmer
+Fernseher = Bildschirm, Sofa, Wohnzimmer
 Kopfhörer = Musik, Ohren, Kabel
 Kamera = Fotos, Objektiv, Klick
 Drucker = Papier, Tinte, Papierstau
@@ -620,7 +620,7 @@ Computer = Bildschirm, Maus, Tastatur
 Tablet = Wischen, Flach, Display
 Spielkonsole = Controller, Zocken, Fernseher
 Radio = Sender, Musik, Auto
-Taschenrechner = Rechnen, Tasten, Mathe
+Taschenrechner = Tasten, Mathe, Display
 Mikrofon = Sprechen, Lauter, Bühne
 `,
     mittel: `
@@ -646,7 +646,7 @@ Spam = Werbung, Mails, Nervig
 Algorithmus = Feed, Vorschläge, Berechnen
 Künstliche Intelligenz = Lernen, Computer, Chatbot
 Sprachnachricht = Aufnehmen, Hören, WhatsApp
-Flugmodus = Offline, Handy, Flugzeug
+Flugmodus = Offline, Handy, Einstellungen
 Homeoffice = Zuhause, Laptop, Videocall
 Videocall = Kamera, Stummschalten, Meeting
 Streaming = Online, Schauen, Abo
@@ -670,7 +670,7 @@ Geburtstag = Kuchen, Kerzen, Geschenke
 `,
     mittel: `
 Arztpraxis = Empfang, Versichertenkarte, Termin
-Wartezimmer = Arzt, Zeitschriften, Geduld
+Wartezimmer = Praxis, Zeitschriften, Geduld
 Weihnachtsmarkt = Glühwein, Buden, Lichter
 Tankstelle = Benzin, Snacks, Nachts
 Friedhof = Gräber, Ruhig, Blumen

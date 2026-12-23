@@ -233,3 +233,33 @@ geheimer Zünder, Knall während einer Übergabe, Ausscheiden, eigene Aufgaben, 
   13 kaum lösbare Umrisse gestrichen).
 - **Kaboom-Aufgaben:** über 500 Themenaufgaben in 22 Themen (neu: „Freundeskreis & Lustiges“, viele Fußball-Aufgaben),
   23 Buchstaben-Themen, Schnellauswahl „Freunde & Spaß“.
+
+## 15. Ein-Gerät-Modus = gleiches Spiel (Funktionsgleichheit)
+
+Grundsatz: Auf einem Gerät läuft dasselbe Spiel wie mit mehreren Geräten. Nur die Kommunikation zwischen
+Geräten wird durch lokale Logik bzw. Moderator-Eingaben ersetzt.
+
+| Spiel | Ein Gerät (online) | Ohne Internet (`offline.js`) | Ersetzt wird |
+|---|---|---|---|
+| Wer fliegt? | Server-Logik lokal (`local:true`, virtuelle Spieler): Timer, Leben 1–5, Runde auf Zeit/Anzahl, Überspringen, Runde beenden, Leben ±, Zur-Wahl, Finale, Neustart | gleiche Regeln nachgebaut (Timer, ±, Abstimmung, Finale 10 Fragen) | Abstimmung → Moderator tippt Verlierer an (`host:quizLoser`); Finale → mündlich, Moderator vergibt Punkte |
+| Quiz-Duell, Kaboom | Server-Logik lokal (wie bisher) | eigene Engine | Buzzer/Weitergabe per Antippen |
+| Impostor | – | 1–3 Impostor, mehrere Abstimmungen, Wort raten, Punkte (Crew +1, Impostor +2) | Stimmen → Gruppe stimmt laut ab |
+| Spotlight | – | Auto-Auflösen, Frage überspringen | – |
+| Wer hat's gesagt? | – | Aussagen pro Runde (nie alle), automatisch ziehen | Einreichen von Fragen (nur mehrere Geräte) |
+
+- „Moderator spielt mit“ (Wer fliegt?) steht gut sichtbar in der Spielerliste; der Moderator wählt seinen Namen.
+  Ist er selbst dran, ist die Lösung verdeckt (antippen zum Aufdecken), sonst steht sie immer offen da.
+- Kaboom „Handy weitergeben“: AN = das Handy wandert von Hand zu Hand, kein Weiter-Knopf (Server `pass:false`,
+  beim Knall „Wen hat's erwischt?“). AUS = Weiter-Knopf. Der Startspieler (`bomb.starter`) steht schon vor dem Zünden fest.
+- Geheime Karte (`privateSheet`): Karte folgt dem Finger, wird nie abgeschnitten (Box `overflow: visible`, Begrenzung am
+  oberen Rand), Inhalt liegt darunter, aufgedeckt bleibt sie als Streifen oben; runterziehen verdeckt, „Fertig“ schließt.
+- Wappen: `common.js → prefetchCrests()` holt beim App-Start die Liste (`/api/crests`), merkt sie in localStorage
+  (`votum-crest-index`) und legt fehlende Bilder im Cache `votum-crests` ab (gedrosselt, Leerlauf). Offline nutzt
+  „Wer ist der Spieler?“ diese Liste.
+- Profilbild: Ursache des Fehlers war `button { min-height: 44px }` (Chip wurde 40×44) plus nicht greifende
+  Bildhöhe im Grid. Jetzt feste quadratische Größe, Bild absolut mit `object-fit: cover`.
+- Beitreten: `joinSheet()` folgt `visualViewport` (Code + Knopf über der Tastatur, Schrift ≥ 16 px gegen iOS-Zoom),
+  prüft den Code vorab (`room:peek` / `party:peek`), sperrt Doppelversuche, Zeitlimit mit klarer Meldung.
+- Party: „Party“ öffnet erst das Party-Menü (erstellen mit Namen / beitreten per Code, Link oder QR).
+- Impostor-Hinweise: `test/hints.js` prüft alle Einträge (gleich, enthalten, Wortstamm, Abkürzung) und läuft in `npm test`.
+- Einstellungen: selten genutzte Optionen liegen eingeklappt unter „Weitere Einstellungen“ – keine fällt weg.

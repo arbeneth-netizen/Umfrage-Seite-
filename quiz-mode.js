@@ -146,7 +146,8 @@ function startFinal(room) {
   z.finalAns = [[], []];
   z.points = Array(10).fill(null);
   z.reviewIdx = 0;
-  room.phase = 'final';
+  // Auf einem Gerät: die Finalisten antworten mündlich, der Moderator wertet direkt Frage für Frage
+  room.phase = room.local ? 'review' : 'final';
 }
 function applyLoss(room, name, byVote) {
   const z = room.qz;
@@ -185,6 +186,7 @@ function quizState(room, base, tally) {
     perPlayer: z.perPlayer,
     maxLives: z.lives,
     order: z.order,
+    modPlayer: z.modPlayer ?? null,
     qPlayers: z.players,
     lives: z.players.map((n) => z.livesMap.get(n) || 0),
     alive: aliveList(z),
@@ -215,7 +217,7 @@ function quizState(room, base, tally) {
     st.review = { idx: i, q: z.finalQs[i].q, a: z.finalQs[i].a, answers: [z.finalAns[0][i] ?? '', z.finalAns[1][i] ?? ''], point: z.points[i] };
     st.finalScore = finalScore(z);
   }
-  if (room.phase === 'end' && z.finalists.length === 2 && z.finalAns[0].length) {
+  if (room.phase === 'end' && z.finalists.length === 2 && (z.finalAns[0].length || (room.local && z.finalQs.length))) {
     st.finalRows = z.finalQs.map((x, i) => ({ q: x.q, a: x.a, ans: [z.finalAns[0][i] ?? '', z.finalAns[1][i] ?? ''], pt: z.points[i] }));
     st.finalScore = finalScore(z);
   }
@@ -422,6 +424,15 @@ function registerQuiz(socket, { hostRoom, playerRoom, broadcast }) {
     if (!ok) return false;
     z.order = order;
     if (z.players.length) z.players = order.filter((n) => z.players.includes(n));
+    ack?.({ ok: true });
+  });
+  // Auf einem Gerät: die Gruppe stimmt gemeinsam ab, der Moderator trägt ein, wer ein Leben verliert
+  host('host:quizLoser', (room, p, ack) => {
+    const z = room.qz;
+    const name = Number(p?.name);
+    if (!room.local || !['vote', 'tie'].includes(room.phase) || !z.candidates.includes(name)) return false;
+    applyLoss(room, name, false);
+    z.loss.manual = true;
     ack?.({ ok: true });
   });
   // Gleichstand: Moderator entscheidet

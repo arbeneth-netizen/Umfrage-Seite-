@@ -858,3 +858,100 @@ function cropAvatar(img) {
     document.body.appendChild(ov);
   });
 }
+
+// ---------- Wappen im Hintergrund vorladen ----------
+// Beim Öffnen der App: Wappen-Liste vom Server holen, lokal merken (für den Offline-Modus) und jedes Bild,
+// das noch nicht im Gerätespeicher liegt, einmal laden. Läuft gedrosselt in Leerlaufzeiten, blockiert nie die Oberfläche.
+const CREST_INDEX_KEY = 'votum-crest-index';
+function crestIndexLocal() { try { return JSON.parse(localStorage.getItem(CREST_INDEX_KEY) || '{}') || {}; } catch { return {}; } }
+async function prefetchCrests() {
+  if (!navigator.onLine || window.__crestsPrefetched) return;
+  window.__crestsPrefetched = true;
+  try {
+    const d = await (await fetch('/api/crests', { cache: 'no-store' })).json();
+    const idx = d?.crests || {};
+    try { localStorage.setItem(CREST_INDEX_KEY, JSON.stringify(idx)); } catch { /* voll – egal */ }
+    window.dispatchEvent(new CustomEvent('crests:index', { detail: idx }));
+    const urls = [...new Set(Object.values(idx))].map((k) => `/crest/${k}`);
+    if (!urls.length || !('caches' in window)) return;
+    const cache = await caches.open('votum-crests');
+    const missing = [];
+    for (const u of urls) if (!(await cache.match(u))) missing.push(u);
+    const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 200));
+    let i = 0;
+    const step = () => idle(async () => {
+      const part = missing.slice(i, i + 6); i += 6;
+      if (!part.length) return;
+      await Promise.all(part.map(async (u) => {
+        try { const r = await fetch(u); if (r.ok && /^image\//.test(r.headers.get('content-type') || '')) await cache.put(u, r.clone()); } catch { /* nächstes Mal */ }
+      }));
+      if (navigator.onLine) step();
+    });
+    step();
+    window.__crestsMissing = missing.length;
+  } catch { window.__crestsPrefetched = false; }
+}
+if (typeof window !== 'undefined') {
+  const go = () => setTimeout(prefetchCrests, 1500);
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  window.addEventListener('online', () => setTimeout(prefetchCrests, 1000));
+}
+
+// ---------- Beitreten-Dialog (Code) ----------
+// Steht immer mittig im sichtbaren Bereich – auch wenn die Handy-Tastatur offen ist (visualViewport):
+// Code und Knopf bleiben über der Tastatur, nichts verschiebt sich seitlich (iOS zoomt nicht, da Schrift ≥ 16 px).
+// check(code) → Promise<{ ok } | { error }> prüft vorab beim Server; doppeltes Absenden ist gesperrt.
+function joinSheet({ title = 'Beitreten', text = 'Code vom anderen Bildschirm eingeben.', lengths = [4, 5], value = '', check, onOk, extra = '' } = {}) {
+  document.querySelector('.join-sheet')?.remove();
+  const el = document.createElement('div');
+  el.className = 'join-sheet';
+  const max = Math.max(...lengths);
+  el.innerHTML = `<div class="js-card" role="dialog" aria-modal="true" aria-labelledby="jsTitle">
+    <button type="button" class="js-x" aria-label="Schließen">×</button>
+    <h2 id="jsTitle">${esc(title)}</h2><p class="js-text">${esc(text)}</p>
+    <form class="js-form" autocomplete="off" novalidate>
+      <input class="js-code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="${max}" placeholder="${'•'.repeat(max)}" aria-label="Code" value="${esc(value)}" />
+      <p class="js-err" role="alert" aria-live="assertive"></p>
+      <button type="submit" class="big js-go">Beitreten</button>
+    </form>${extra}</div>`;
+  document.body.appendChild(el);
+  document.documentElement.classList.add('js-open');
+  const inp = el.querySelector('.js-code'), err = el.querySelector('.js-err'), go = el.querySelector('.js-go');
+  const vv = window.visualViewport;
+  const fit = () => {
+    el.style.top = `${vv ? vv.offsetTop : 0}px`;
+    el.style.height = `${vv ? vv.height : window.innerHeight}px`;
+    el.classList.toggle('kb', !!vv && vv.height < window.innerHeight * 0.8);
+  };
+  fit();
+  vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+  let busy = false;
+  const close = () => {
+    vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit);
+    document.documentElement.classList.remove('js-open');
+    el.classList.add('out'); setTimeout(() => el.remove(), 180);
+  };
+  const setBusy = (on) => { busy = on; go.disabled = on; inp.readOnly = on; go.textContent = on ? 'Prüfe Code …' : 'Beitreten'; };
+  inp.addEventListener('input', () => { const c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, max); if (c !== inp.value) inp.value = c; err.textContent = ''; el.classList.remove('bad'); });
+  el.querySelector('.js-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!lengths.includes(c.length)) {
+      err.textContent = lengths.length > 1 ? `Der Code hat ${lengths.join(' oder ')} Zeichen (4 = Spiel, 5 = Party).` : `Der Code hat ${lengths[0]} Zeichen.`;
+      el.classList.add('bad'); inp.focus(); return;
+    }
+    setBusy(true);
+    let res;
+    try {
+      res = check ? await Promise.race([check(c), new Promise((r) => setTimeout(() => r({ error: 'Keine Antwort vom Server – bitte prüfe die Verbindung und tippe nochmal.' }), 8000))]) : { ok: true };
+    } catch { res = { error: 'Das hat nicht geklappt – bitte nochmal versuchen.' }; }
+    if (res?.error) { setBusy(false); err.textContent = res.error; el.classList.add('bad'); inp.focus(); inp.select(); return; }
+    go.textContent = 'Verbinde …';
+    onOk?.(c, res, close);
+  });
+  el.querySelector('.js-x').onclick = close;
+  el.addEventListener('click', (e) => { if (e.target === el) close(); });
+  setTimeout(() => inp.focus(), 60);
+  return { el, close, input: inp };
+}

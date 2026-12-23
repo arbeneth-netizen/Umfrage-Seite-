@@ -385,15 +385,29 @@ function join() {
     render(res.state);
   });
 }
-function joinBusy(on) { const b = $('joinForm').querySelector('button[type=submit]'); b.disabled = on; b.textContent = on ? 'Prüfe Code …' : 'Beitreten'; }
+function joinBusy(on) { const b = $('joinForm').querySelector('button[type=submit]'); b.disabled = on; b.textContent = on ? 'Verbinde …' : 'Beitreten'; if (!on) delete $('joinForm').dataset.busy; }
+// Tippen ins Code-Feld öffnet den Beitreten-Dialog: bleibt mittig über der Tastatur, prüft den Code vorab
+function playJoinSheet(value = '') {
+  joinSheet({
+    title: 'Mitspielen', text: 'Code vom Host-Bildschirm – 4 Zeichen fürs Spiel, 5 für eine Party.', value,
+    check: (c) => new Promise((resolve) => { if (!socket.connected) socket.connect(); socket.timeout(7000).emit(c.length === 5 ? 'party:peek' : 'room:peek', { code: c }, (e, res) => resolve(e ? { error: 'Keine Antwort vom Server – bitte nochmal versuchen.' } : res)); }),
+    onOk: (c, _res, close) => { close(); $('codeInput').value = c; $('joinForm').requestSubmit(); },
+  });
+}
+$('codeInput').readOnly = true;
+$('codeInput').addEventListener('click', () => playJoinSheet($('codeInput').value));
+$('codeInput').addEventListener('focus', (e) => { e.target.blur(); playJoinSheet($('codeInput').value); });
 $('joinForm').onsubmit = (e) => {
   e.preventDefault();
+  if (!$('codeInput').value) { playJoinSheet(); return; }
   $('joinErr').textContent = '';
   const c = $('codeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (c.length !== 4 && c.length !== 5) { $('joinErr').textContent = 'Der Code hat 4 Zeichen (Spiel) oder 5 Zeichen (Party).'; return; }
   if (!socket.connected) { socket.connect(); $('joinErr').textContent = 'Verbinde … gleich nochmal tippen, falls nichts passiert.'; }
+  if ($('joinForm').dataset.busy) return; // kein doppelter Versuch
+  $('joinForm').dataset.busy = '1';
   joinBusy(true);
-  setTimeout(() => joinBusy(false), 9500);
+  setTimeout(() => { if (!$('joinForm').dataset.busy) return; joinBusy(false); $('joinErr').textContent = 'Keine Antwort – bitte prüfe die Verbindung und tippe nochmal.'; }, 9500);
   if (c.length === 5) { code = ''; partyOpen(c); return; }
   code = c;
   join();

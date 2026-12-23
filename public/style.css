@@ -1330,3 +1330,49 @@ body.buzz-answering .buzz-bar { display: none !important; }
 .crest.has-img .crest-fb { display: none; }
 .crest.has-img.img-fail img { display: none; }
 .crest.has-img.img-fail .crest-fb { display: block; }
+
+/* Wer fliegt? – auf einem Gerät / Moderator spielt mit */
+.qv-local #qvVoted, .qv-local .count-line, .qv-local .progress, .qv-local #qvSolve { display: none; }
+.qv-local .vote-btn { cursor: pointer; }
+.solution.veiled, .sol-box.veiled { cursor: pointer; position: relative; }
+.solution.veiled > *, .sol-box.veiled > * { filter: blur(10px); user-select: none; }
+.solution.veiled::after, .sol-box.veiled::after { content: "Deine Frage – Lösung verdeckt · antippen zum Aufdecken"; position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 6px 10px; font-weight: 800; font-size: 14px; color: var(--text); }
+.host-plays { margin-top: 12px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); padding-top: 8px; }
+.host-plays .setting { padding-left: 0; padding-right: 0; border: 0; }
+.hp-who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+
+/* Beitreten-Dialog: folgt dem sichtbaren Bereich (Tastatur), Code + Knopf immer sichtbar, kein seitliches Verrutschen */
+html.js-open, html.js-open body { overflow: hidden; overscroll-behavior: none; }
+.join-sheet { position: fixed; left: 0; right: 0; top: 0; height: 100vh; z-index: 1200; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) 16px 12px; background: rgba(10, 8, 30, .62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: jsIn .18s ease both; overflow: hidden; touch-action: manipulation; }
+.join-sheet.out { opacity: 0; transition: opacity .16s; }
+.js-card { position: relative; width: min(420px, 100%); max-height: 100%; overflow: auto; background: var(--surface); color: var(--text); border-radius: 24px; padding: 22px 18px 18px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); text-align: center; animation: jsUp .25s cubic-bezier(.2, .9, .3, 1.15) both; }
+.join-sheet.kb .js-card { padding-top: 14px; }
+.join-sheet.kb .js-text { display: none; }
+.js-card h2 { margin: 0 0 4px; }
+.js-text { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.js-x { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; background: var(--surface-2); color: var(--text); box-shadow: none; font-size: 22px; }
+.js-form { display: grid; gap: 10px; }
+.js-code { width: 100%; box-sizing: border-box; text-align: center; font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; padding: 12px 8px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface-2); color: var(--text); }
+.js-code::placeholder { color: var(--muted); opacity: .5; }
+.js-code:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.join-sheet.bad .js-code { border-color: var(--red, #E5484D); animation: jsShake .3s ease; }
+.js-err { min-height: 1.2em; margin: 0; color: var(--red, #E5484D); font-weight: 700; font-size: 14px; }
+.js-extra { margin-top: 14px; display: grid; gap: 8px; }
+@keyframes jsIn { from { opacity: 0; } }
+@keyframes jsUp { from { transform: translateY(18px) scale(.98); opacity: 0; } }
+@keyframes jsShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .join-sheet, .js-card, .join-sheet.bad .js-code { animation: none; } }
+.join-sheet .js-code { font-size: 30px !important; }
+
+/* Einstellungen kompakter: engere Zeilen, kurze Hilfetexte, seltene Optionen eingeklappt */
+#optPanel .setting, #namesPanel .setting { padding: 10px 0; gap: 12px; }
+#optPanel .setting > .txt > span, #namesPanel .setting > .txt > span { font-size: 12.5px; line-height: 1.35; }
+.adv-set { margin-top: 6px; border-top: 1px solid var(--line); }
+.adv-set > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 0 10px; cursor: pointer; font-weight: 700; color: var(--accent); -webkit-tap-highlight-color: transparent; }
+.adv-set > summary::-webkit-details-marker { display: none; }
+.adv-set > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .2s; margin: 0 4px 0 2px; }
+.adv-set[open] > summary::before { transform: rotate(45deg); }
+.adv-set > summary small { margin-left: auto; color: var(--muted); font-weight: 600; font-size: 12px; }
+.adv-set[open] > *:not(summary) { animation: advIn .22s ease both; }
+.adv-set .setting:first-of-type { border-top: 0; }
+@keyframes advIn { from { opacity: 0; transform: translateY(-4px); } }

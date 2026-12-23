@@ -30,6 +30,8 @@ function boBombHTML(heat = 0, { lit = true, big = false } = {}) {
   </div>`;
 }
 const boInitials = (name) => String(name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+// Startspieler groß anzeigen – vor dem Zünden und beim Start (auch wenn er ausgelost wurde)
+const boStarterHTML = (name, n, random) => (name == null || name === '' ? '' : `<div class="bo-starter" style="--pc:${colorFor(n)}"><small>${random ? 'Ausgelost · es beginnt' : 'Es beginnt'}</small><span class="av">${esc(boInitials(name))}</span><b>${esc(name)}</b></div>`);
 
 // ---------- Runder Tisch ----------
 // Wird nur neu gebaut, wenn sich die Sitzordnung ändert – sonst wandern Markierung und Mini-Bombe weich weiter.
