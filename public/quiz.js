@@ -3,6 +3,7 @@ const QUIZ_LEVELS = [
   { id: 'leicht', name: 'Leicht', color: '#2A9D5C' },
   { id: 'mittel', name: 'Mittel', color: '#1D7FE0' },
   { id: 'schwer', name: 'Schwer', color: '#F26B1D' },
+  { id: 'sehrschwer', name: 'Sehr schwer', color: '#C0392B' },
   { id: 'unmoeglich', name: 'Unmöglich', color: '#8E44AD' },
   { id: 'fang', name: 'Fangfrage', color: '#E63946' },
   { id: 'schule', name: 'Schule', color: '#0FA3B1' },
@@ -35,7 +36,6 @@ Wie viele Stunden hat ein Tag? | 24
 Welches ist das schnellste Landtier? | Gepard
 Wie heißt die Hauptstadt von Spanien? | Madrid
 Aus welchem Land kommt die Pizza ursprünglich? | Italien
-Wie viele Zähne hat ein erwachsener Mensch normalerweise? | 32
 Welcher Planet ist der Sonne am nächsten? | Merkur
 Wie heißt die Hauptstadt von Deutschland? | Berlin
 Was ist die Hauptzutat von Guacamole? | Avocado
@@ -46,8 +46,6 @@ Wie viele Ringe hat das olympische Symbol? | 5
 Welches Organ pumpt das Blut durch den Körper? | Herz
 Bei wie viel Grad Celsius gefriert Wasser? | 0 °C
 Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe? | 100 °C
-Welche Sprache spricht man in Brasilien? | Portugiesisch
-Wie heißt die Währung in Japan? | Yen
 Wer malte die Mona Lisa? | Leonardo da Vinci
 Wie viele Saiten hat eine normale Gitarre? | 6
 Welches Tier ist das Wappentier Deutschlands? | Adler
@@ -106,7 +104,6 @@ Welcher Planet ist als „roter Planet“ bekannt? | Mars
 Welche Sportart spielt LeBron James? | Basketball
 In welcher Sportart gibt es einen Touchdown? | American Football
 Welches Land wurde 2014 Fußball-Weltmeister? | Deutschland
-In welchem Land fand die WM 2014 statt? | Brasilien
 Wer wurde 2022 Fußball-Weltmeister? | Argentinien
 Welcher Verein spielt in der Allianz Arena? | FC Bayern München
 Welcher Verein spielt im Signal Iduna Park? | Borussia Dortmund
@@ -124,7 +121,6 @@ Wer ist Batman im echten Leben? | Bruce Wayne
 In welchem Land liegt Venedig? | Italien
 Was frisst ein Panda hauptsächlich? | Bambus
 Wie viele Ecken hat ein Quadrat? | 4
-In welchem Jahr fiel die Berliner Mauer? | 1989
 Wie nennt man jemanden, der kein Fleisch isst? | Vegetarier
 Wie heißt das Rentier mit der roten Nase? | Rudolph
 Welches Fest feiert man am 31. Oktober? | Halloween
@@ -147,7 +143,6 @@ In welchem Battle-Royale-Spiel springt man aus einem Bus? | Fortnite
 Wie heißt die Prinzessin in Super Mario? | Peach
 Welche Spielkonsole stellt Sony her? | PlayStation
 Aus welchem Land kommt die Paella? | Spanien
-In welcher Stadt wurde die Currywurst erfunden? | Berlin
 Wie viele Pins stehen beim Bowling? | 10
 Wie viele Punkte zählt ein Freiwurf im Basketball? | 1
 Wer schrieb die Harry-Potter-Bücher? | J. K. Rowling
@@ -168,7 +163,6 @@ Was ist 3 hoch 2? | 9
 Was ist das Gegenteil von „hoch“? | Tief
 Wie heißt der Hund von Micky Maus? | Pluto
 Welcher Planet ist unser Heimatplanet? | Erde
-Wie heißt der beste Freund von Bart Simpson? | Milhouse
 Welche Farbe hat ein Polarbär-Fell (so wie man es sieht)? | Weiß
 Welches Land ist für Kängurus bekannt? | Australien
 Welche Stadt nennt man „Big Apple“? | New York
@@ -176,75 +170,133 @@ Wie heißt der Fluss in Paris? | Seine
 Was trinkt man in Bayern traditionell aus einer Maß? | Bier
 Wie heißt das große Volksfest in München? | Oktoberfest
 Wie viele Räder hat ein Dreirad? | 3
+Wie heißt die Hauptstadt von Ägypten? | Kairo
+Wie heißt die Hauptstadt von Polen? | Warschau
+Wie heißt die Hauptstadt von Portugal? | Lissabon
+Wie heißt die Hauptstadt von Dänemark? | Kopenhagen
+Wie heißt die Hauptstadt von Ungarn? | Budapest
+Wie heißt die Hauptstadt von Tschechien? | Prag
+Wie heißt die Hauptstadt von China? | Peking
+Wie heißt die Hauptstadt von Mexiko? | Mexiko-Stadt
+In welchem Jahr endete der Zweite Weltkrieg? | 1945
+Wer betrat als erster Mensch den Mond? | Neil Armstrong
+In welchem Jahr wurde Deutschland wiedervereinigt? | 1990
+Wer war der erste Bundeskanzler der Bundesrepublik? | Konrad Adenauer
+Wer schrieb „Faust“? | Johann Wolfgang von Goethe
+Welches Land hat die meisten Einwohner? | Indien
+Welche ist die zweitgrößte Stadt Deutschlands? | Hamburg
+Welches ist das flächenmäßig größte Bundesland? | Bayern
+Wie heißt die Hauptstadt von Bayern? | München
+Wie heißt die Hauptstadt von Baden-Württemberg? | Stuttgart
+Wie viele Grad hat ein rechter Winkel? | 90
+Wie groß ist die Winkelsumme in einem Dreieck? | 180 Grad
+Wer entwickelte die Relativitätstheorie? | Albert Einstein
+Wie heißt das härteste natürliche Material? | Diamant
+Welches Säugetier kann aktiv fliegen? | Fledermaus
+Was ist das Nationaltier Australiens? | Känguru
+Wie heißt der Schulleiter von Hogwarts? | Albus Dumbledore
+Welches Hogwarts-Haus hat eine Schlange im Wappen? | Slytherin
+In welcher Stadt leben die Simpsons? | Springfield
+Wie hieß der Sänger von Queen? | Freddie Mercury
+Wer wird „King of Pop“ genannt? | Michael Jackson
+Wer wird „King of Rock ’n’ Roll“ genannt? | Elvis Presley
+Aus welchem Land kommt die Band ABBA? | Schweden
+Wie heißt Googles Betriebssystem für Smartphones? | Android
+Welche Nuss steckt in Nutella? | Haselnuss
+Welches ist das kleinste Land der Welt? | Vatikanstadt
+Wer war von 2005 bis 2021 Bundeskanzlerin? | Angela Merkel
+Wer war der erste Präsident der USA? | George Washington
+Welche Sprache sprachen die alten Römer? | Latein
+Wie heißt die größte Insel der Welt? | Grönland
+Welcher Kontinent ist der größte? | Asien
+Welcher Planet hat die auffälligsten Ringe? | Saturn
+Wie heißt die Galaxie, in der wir leben? | Milchstraße
+Wer erfand den Buchdruck mit beweglichen Lettern in Europa? | Johannes Gutenberg
+Wer meldete 1886 das erste Automobil zum Patent an? | Carl Benz
+Zu welchem Konzern gehören Instagram und WhatsApp? | Meta
+Ab welchem Alter darf man in Deutschland Bier kaufen? | 16
+Ab welchem Alter darf man in Deutschland Schnaps kaufen? | 18
+Welcher Marvel-Held kämpft mit einem Hammer? | Thor
+Welcher Avenger trägt einen Schild? | Captain America
+Wie heißt Iron Man mit bürgerlichem Namen? | Tony Stark
+Welcher Bösewicht sammelt die Infinity-Steine? | Thanos
+In welcher Serie gibt es das „Upside Down“? | Stranger Things
+In welcher Serie kämpft man um den Eisernen Thron? | Game of Thrones
+Welcher Schauspieler spielt Mr. Bean? | Rowan Atkinson
+Wer gewann die Fußball-EM 2024? | Spanien
+Wie lang ist ein Marathon? | 42,195 km
+Wer hält den Weltrekord über 100 Meter? | Usain Bolt
+Wie viele Sterne hat die Flagge der USA? | 50
+Welche Stadt war Hauptstadt der Bundesrepublik vor Berlin? | Bonn
+Welcher Tag ist der deutsche Nationalfeiertag? | 3. Oktober
+Wer moderierte jahrzehntelang „Wetten, dass..?“? | Thomas Gottschalk
+Wer singt „Roller“? | Apache 207
+Wer singt „Bad Guy“? | Billie Eilish
+Aus welcher Stadt kommen die Beatles? | Liverpool
+Wer hat Amazon gegründet? | Jeff Bezos
+Wie viele Bits hat ein Byte? | 8
+Welcher Boxer nannte sich „The Greatest“? | Muhammad Ali
+In welcher Sportart ist „Love“ ein Spielstand? | Tennis
+Welches Land nennt man das „Land der aufgehenden Sonne“? | Japan
+Welche Stadt wird „Die Ewige Stadt“ genannt? | Rom
+Wie heißt der größte Regenwald der Welt? | Amazonas-Regenwald
+Wie heißt die bekannteste Uhr Londons? | Big Ben
+Welche Stadt ist für ihre Grachten bekannt? | Amsterdam
+Wie viele Disziplinen hat ein Siebenkampf? | 7
+Wie viele Weltkriege hat Deutschland gewonnen? | Keinen
+Wie heißt der Bösewicht in „Harry Potter“? | Lord Voldemort
+In welchem Land wurde Lionel Messi geboren? | Argentinien
 `,
   mittel: `
+Wie viele Zähne hat ein erwachsener Mensch normalerweise? | 32
+Welche Sprache spricht man in Brasilien? | Portugiesisch
+Wie heißt die Währung in Japan? | Yen
+In welchem Land fand die WM 2014 statt? | Brasilien
+In welchem Jahr fiel die Berliner Mauer? | 1989
+In welcher Stadt wurde die Currywurst erfunden? | Berlin
+Wie heißt der beste Freund von Bart Simpson? | Milhouse
 Wie heißt die Hauptstadt von Australien? | Canberra
 Wie heißt die Hauptstadt von Kanada? | Ottawa
 Wie heißt die Hauptstadt von Brasilien? | Brasília
 Wie heißt die Hauptstadt der Türkei? | Ankara
-Wie heißt die Hauptstadt von Marokko? | Rabat
 Wie heißt die Hauptstadt von Neuseeland? | Wellington
 Wie heißt die Hauptstadt von Norwegen? | Oslo
-Wie heißt die Hauptstadt von Ägypten? | Kairo
 Wie heißt die Hauptstadt von Argentinien? | Buenos Aires
 Wie heißt die Hauptstadt von Südkorea? | Seoul
-Wie heißt die Hauptstadt von Polen? | Warschau
 Wie heißt die Hauptstadt der Ukraine? | Kiew
 Wie heißt die Hauptstadt von Island? | Reykjavík
-Wie heißt die Hauptstadt von Portugal? | Lissabon
 Wie heißt die Hauptstadt von Irland? | Dublin
 Wie heißt die Hauptstadt von Schweden? | Stockholm
-Wie heißt die Hauptstadt von Dänemark? | Kopenhagen
 Wie heißt die Hauptstadt von Finnland? | Helsinki
-Wie heißt die Hauptstadt von Ungarn? | Budapest
-Wie heißt die Hauptstadt von Tschechien? | Prag
 Wie heißt die Hauptstadt von Kroatien? | Zagreb
 Wie heißt die Hauptstadt von Serbien? | Belgrad
 Wie heißt die Hauptstadt von Rumänien? | Bukarest
 Wie heißt die Hauptstadt von Thailand? | Bangkok
 Wie heißt die Hauptstadt von Indien? | Neu-Delhi
-Wie heißt die Hauptstadt von China? | Peking
-Wie heißt die Hauptstadt von Mexiko? | Mexiko-Stadt
 Welches chemische Element hat das Symbol „Fe“? | Eisen
 Welches chemische Element hat das Symbol „Au“? | Gold
 Welches chemische Element hat das Symbol „Ag“? | Silber
-Welches chemische Element hat das Symbol „Na“? | Natrium
 Welches chemische Element hat das Symbol „C“? | Kohlenstoff
 Wie viele Knochen hat ein erwachsener Mensch ungefähr? | 206
 Was ist das größte Organ des Menschen? | Die Haut
 Wie heißt der längste Fluss der Welt? | Nil (je nach Messung auch Amazonas)
 In welchem Jahr begann der Zweite Weltkrieg? | 1939
-In welchem Jahr endete der Zweite Weltkrieg? | 1945
 In welchem Jahr landete der erste Mensch auf dem Mond? | 1969
-Wer betrat als erster Mensch den Mond? | Neil Armstrong
-In welchem Jahr wurde Deutschland wiedervereinigt? | 1990
-Wer war der erste Bundeskanzler der Bundesrepublik? | Konrad Adenauer
 In welchem Jahr sank die Titanic? | 1912
-Wer schrieb „Faust“? | Johann Wolfgang von Goethe
 Wer komponierte die „Mondscheinsonate“? | Ludwig van Beethoven
-Wie viele Sinfonien hat Beethoven vollendet? | 9
 Welcher Maler schnitt sich einen Teil seines Ohrs ab? | Vincent van Gogh
 Welches ist das flächenmäßig größte Land der Erde? | Russland
-Welches Land hat die meisten Einwohner? | Indien
 Wie viele Einwohner hat Deutschland ungefähr? | Rund 83–84 Millionen
-Welche ist die zweitgrößte Stadt Deutschlands? | Hamburg
-Welches ist das flächenmäßig größte Bundesland? | Bayern
 Welches ist das kleinste Bundesland? | Bremen
-Wie heißt die Hauptstadt von Bayern? | München
 Wie heißt die Hauptstadt von Nordrhein-Westfalen? | Düsseldorf
 Wie heißt die Hauptstadt von Niedersachsen? | Hannover
 Wie heißt die Hauptstadt von Sachsen? | Dresden
-Wie heißt die Hauptstadt von Hessen? | Wiesbaden
-Wie heißt die Hauptstadt von Baden-Württemberg? | Stuttgart
 Wie heißt die Hauptstadt von Rheinland-Pfalz? | Mainz
 Wie heißt die Hauptstadt von Schleswig-Holstein? | Kiel
 Wie heißt die Hauptstadt von Thüringen? | Erfurt
 Wie heißt die Hauptstadt von Brandenburg? | Potsdam
-Wie heißt die Hauptstadt von Sachsen-Anhalt? | Magdeburg
-Wie heißt die Hauptstadt von Mecklenburg-Vorpommern? | Schwerin
 Wie heißt die Hauptstadt des Saarlandes? | Saarbrücken
 Wie viele Spieler hat eine Handballmannschaft auf dem Feld (inklusive Torwart)? | 7
-Wie lange dauert ein NBA-Spiel (reine Spielzeit)? | 48 Minuten
 Wie viele Punkte zählt ein Touchdown? | 6
 Wer hat die meisten Ballon-d’Or-Trophäen gewonnen? | Lionel Messi
 Wer ist Rekordtorschütze der Bundesliga? | Gerd Müller
@@ -255,145 +307,83 @@ Welches Land hat die meisten Fußball-WM-Titel? | Brasilien (5)
 Wie oft wurden die deutschen Männer Fußball-Weltmeister? | 4-mal
 Wer schoss Deutschland im WM-Finale 2014 zum Titel? | Mario Götze
 Wer war Bundestrainer beim WM-Titel 2014? | Joachim Löw
-Welche Blutgruppe gilt als Universalspender? | 0 negativ
 Wie nennt man das „Kraftwerk der Zelle“? | Mitochondrium
 Wie lautet die chemische Formel von Kochsalz? | NaCl
 Wie schnell ist das Licht ungefähr? | Rund 300.000 km pro Sekunde
 Wie viele Nullen hat eine Million? | 6
 Wie viele Nullen hat eine Milliarde? | 9
 Was sind 15 Prozent von 200? | 30
-Was ist 13 × 13? | 169
 Was ist die Quadratwurzel aus 144? | 12
-Wie viele Grad hat ein rechter Winkel? | 90
-Wie groß ist die Winkelsumme in einem Dreieck? | 180 Grad
 Wie lautet die Zahl Pi auf zwei Nachkommastellen? | 3,14
-Wer entwickelte die Relativitätstheorie? | Albert Einstein
 Wer formulierte das Gravitationsgesetz (Apfel-Legende)? | Isaac Newton
-Wie heißt das härteste natürliche Material? | Diamant
 Wie viele Herzen hat ein Oktopus? | 3
-Welches Säugetier kann aktiv fliegen? | Fledermaus
-Was ist das Nationaltier Australiens? | Känguru
-Wie lange ist ein Elefant ungefähr trächtig? | Rund 22 Monate
 Wer führte Regie bei „Titanic“ und „Avatar“? | James Cameron
 Wie viele Bände hat die Harry-Potter-Hauptreihe? | 7
-Wie heißt der Schulleiter von Hogwarts? | Albus Dumbledore
-Welches Hogwarts-Haus hat eine Schlange im Wappen? | Slytherin
 Wie heißt der Hobbit, der den Einen Ring trägt? | Frodo Beutlin
 Welchen Decknamen nutzt Walter White in „Breaking Bad“? | Heisenberg
-In welcher Stadt leben die Simpsons? | Springfield
-Wie hieß der Sänger von Queen? | Freddie Mercury
-Wer wird „King of Pop“ genannt? | Michael Jackson
-Wer wird „King of Rock ’n’ Roll“ genannt? | Elvis Presley
-Aus welchem Land kommt die Band ABBA? | Schweden
 Wie heißt Eminem mit bürgerlichem Namen? | Marshall Mathers
-Aus welcher Stadt kommt Drake? | Toronto
 In welchem Jahr kam das erste iPhone auf den Markt? | 2007
 Wofür steht „GPS“? | Global Positioning System
-Wie heißt Googles Betriebssystem für Smartphones? | Android
 Aus welchem Land kommt der Gouda? | Niederlande
-Welche Nuss steckt in Nutella? | Haselnuss
 Was ist die Hauptzutat von Hummus? | Kichererbsen
 Woraus wird Tofu hergestellt? | Sojabohnen
 Was ist Sauerkraut? | Fermentierter Weißkohl
 Wie heißt das berühmteste Gemälde von Edvard Munch? | Der Schrei
 Wer malte die Decke der Sixtinischen Kapelle? | Michelangelo
-Wie heißt der längste Fluss Europas? | Wolga
 Wie heißt der höchste Berg der Alpen? | Montblanc
 In welchem Meer kann man fast ohne Anstrengung oben treiben? | Totes Meer
 Wie heißt die Meerenge zwischen Spanien und Marokko? | Straße von Gibraltar
-Welches ist das kleinste Land der Welt? | Vatikanstadt
 Wie viele Mitgliedsstaaten hat die EU (Stand 2025)? | 27
 Wie heißt die Währung der Schweiz? | Schweizer Franken
 Wie heißt die Währung der Türkei? | Türkische Lira
-Wie heißt die Währung Polens? | Złoty
 Seit welchem Jahr gibt es Euro-Bargeld? | 2002
-Wer war von 2005 bis 2021 Bundeskanzlerin? | Angela Merkel
 In welchem Gebäude tagt der Bundestag? | Im Reichstagsgebäude in Berlin
 Wie heißt das Staatsoberhaupt Deutschlands (Amt)? | Bundespräsident
 Wer war der erste Mensch im Weltall? | Juri Gagarin
-Wer war der erste Präsident der USA? | George Washington
 Wer war US-Präsident während des Amerikanischen Bürgerkriegs? | Abraham Lincoln
 In welchem Jahr wurde die Berliner Mauer gebaut? | 1961
 In welchem Jahr erreichte Kolumbus Amerika? | 1492
-Wer war der erste römische Kaiser? | Augustus
 Welche Stadt wurde 79 n. Chr. vom Vesuv verschüttet? | Pompeji
-Welche Sprache sprachen die alten Römer? | Latein
-Wie heißt die größte Insel der Welt? | Grönland
-Welcher Kontinent ist der größte? | Asien
 Auf welchem Kontinent gibt es die meisten Länder? | Afrika
-Welcher Planet hat die auffälligsten Ringe? | Saturn
-Wie heißt die Galaxie, in der wir leben? | Milchstraße
 Wie lange braucht das Licht von der Sonne zur Erde? | Rund 8 Minuten
-Welcher Planet ist der heißeste in unserem Sonnensystem? | Venus
-Wer erfand den Buchdruck mit beweglichen Lettern in Europa? | Johannes Gutenberg
-Wer meldete 1886 das erste Automobil zum Patent an? | Carl Benz
 Wofür steht „CEO“? | Chief Executive Officer
-Zu welchem Konzern gehören Instagram und WhatsApp? | Meta
 Welches Land produziert am meisten Kaffee? | Brasilien
-Ab welchem Alter darf man in Deutschland Bier kaufen? | 16
-Ab welchem Alter darf man in Deutschland Schnaps kaufen? | 18
 Bei wie vielen Punkten in Flensburg ist der Führerschein weg? | 8
 Wofür steht „ASAP“? | As soon as possible
 Was ist ein Palindrom? | Ein Wort, das vorwärts und rückwärts gleich ist
 Was ist der Plural von „Kaktus“? | Kakteen
 Wie heißt der längste Knochen im Körper? | Oberschenkelknochen
-Wie heißt der kleinste Knochen im Körper? | Steigbügel (im Ohr)
 Wie viel Blut hat ein Erwachsener ungefähr? | 5–6 Liter
 Welches Vitamin bildet der Körper mit Sonnenlicht? | Vitamin D
 Wie viele Weisheitszähne hat ein Mensch normalerweise? | 4
 Wie nennt man die Angst vor Spinnen? | Arachnophobie
 Welcher Vogel ist im Sturzflug das schnellste Tier der Welt? | Wanderfalke
 Welche ist die größte Katzenart der Welt? | Tiger
-Welches Tier hat blaues Blut? | Oktopus (auch Hummer)
 Wie nennt man ein männliches Schwein? | Eber
 Wie nennt man ein weibliches Pferd? | Stute
-Welcher Marvel-Held kämpft mit einem Hammer? | Thor
-Welcher Avenger trägt einen Schild? | Captain America
-Wie heißt Iron Man mit bürgerlichem Namen? | Tony Stark
-Welcher Bösewicht sammelt die Infinity-Steine? | Thanos
-In welcher Serie gibt es das „Upside Down“? | Stranger Things
 In welcher Serie tragen Räuber rote Overalls und Dalí-Masken? | Haus des Geldes
-In welcher Serie kämpft man um den Eisernen Thron? | Game of Thrones
 Wie heißt die Hauptfigur in „Peaky Blinders“? | Thomas Shelby
 Welches Spiel wird in „Squid Game“ als erstes gespielt? | Rotes Licht, grünes Licht
-Welcher Schauspieler spielt Mr. Bean? | Rowan Atkinson
 Welche Band sang „Smells Like Teen Spirit“? | Nirvana
 Welcher DJ veröffentlichte „Wake Me Up“? | Avicii
-Aus welchem Land kommt Rihanna? | Barbados
 Aus welchem Land kommt Shakira? | Kolumbien
-Wer gewann die Fußball-EM 2024? | Spanien
 Wer gewann das deutsche Champions-League-Finale 2013? | FC Bayern München
 Gegen wen verlor Brasilien bei der WM 2014 mit 1:7? | Deutschland
 In welcher Sportart wird um den Stanley Cup gespielt? | Eishockey
 Wie viele Löcher hat ein normaler Golfplatz? | 18
-Wie lang ist ein Marathon? | 42,195 km
 Wie viele Punkte gibt das Bullseye beim Darts? | 50
-Wer hält den Weltrekord über 100 Meter? | Usain Bolt
 Wie viele Formel-1-WM-Titel holte Michael Schumacher? | 7
 Wer gewann als 17-Jähriger Wimbledon (1985)? | Boris Becker
-Wie viele Länder grenzen an Deutschland? | 9
 Wie viele Minuten dauert ein Handballspiel? | 60
 Wie lang ist ein olympisches Schwimmbecken? | 50 Meter
-Wie viele Sterne hat die Flagge der USA? | 50
 Wie lautet Artikel 1 Satz 1 des Grundgesetzes? | Die Würde des Menschen ist unantastbar.
-Welche Stadt war Hauptstadt der Bundesrepublik vor Berlin? | Bonn
-Welcher Tag ist der deutsche Nationalfeiertag? | 3. Oktober
-Wer moderierte jahrzehntelang „Wetten, dass..?“? | Thomas Gottschalk
-Wer singt „Roller“? | Apache 207
-Wer singt „Bad Guy“? | Billie Eilish
 Wer singt „Blinding Lights“? | The Weeknd
-Aus welcher Stadt kommen die Beatles? | Liverpool
-Wie heißt die Hauptfigur in „God of War“? | Kratos
 Wie heißt die Stadt in GTA V? | Los Santos
 Was ist die Hauptzutat von Pesto Genovese? | Basilikum
 Was ist Wasabi? | Japanischer Meerrettich
 Was ist Kaviar? | Fischrogen (vom Stör)
 Woraus wird Marzipan gemacht? | Mandeln und Zucker
 Wofür steht „BMW“? | Bayerische Motoren Werke
-Wer hat Amazon gegründet? | Jeff Bezos
-In welchem Jahr wurde Facebook gegründet? | 2004
-Wie viele Bits hat ein Byte? | 8
-Was ist 2 hoch 10? | 1024
 Wie viele Stunden hat eine Woche? | 168
 Wie viele Kanten hat ein Würfel? | 12
 Welches Element hat die Ordnungszahl 1? | Wasserstoff
@@ -411,7 +401,6 @@ Wer führte Regie bei „Pulp Fiction“? | Quentin Tarantino
 Wer führte Regie bei „Inception“? | Christopher Nolan
 Wer spielte den Joker in „The Dark Knight“? | Heath Ledger
 Wie heißt das fiktive Land in „Black Panther“? | Wakanda
-Wie heißt der Wirt der Kneipe bei den Simpsons? | Moe
 Wie hieß Darth Vader, bevor er zur dunklen Seite wechselte? | Anakin Skywalker
 Wer schrieb „1984“? | George Orwell
 Wer schrieb „Der Herr der Ringe“? | J. R. R. Tolkien
@@ -428,152 +417,153 @@ In welchem Jahr wurde Deutschland zum ersten Mal Weltmeister? | 1954
 Wie nennt man den WM-Sieg von 1954? | Das Wunder von Bern
 Wer gewann die WM 2006? | Italien
 Welcher Verein hat die meisten Champions-League-Titel? | Real Madrid
-Welcher Boxer nannte sich „The Greatest“? | Muhammad Ali
 Wie viele NBA-Titel gewann Michael Jordan? | 6
-In welcher Sportart ist „Love“ ein Spielstand? | Tennis
+Wer war der zweite Mensch auf dem Mond? | Buzz Aldrin
+Wie heißt der Butler von Batman? | Alfred
+Unter welcher Adresse wohnt Sherlock Holmes? | Baker Street 221b
+Wie lange dauerte der Dreißigjährige Krieg? | 30 Jahre (1618–1648)
+Welches Land schenkte den USA die Freiheitsstatue? | Frankreich
+Welches Organ kann sich teilweise selbst nachbilden? | Leber
+Wer schrieb „Die Verwandlung“? | Franz Kafka
+Wie heißt der lange Gebirgszug in Südamerika? | Anden
+Wie viele Herzkammern hat das menschliche Herz? | 2 Kammern (plus 2 Vorhöfe)
+Welche Stadt nennt man „Mainhattan“? | Frankfurt am Main
+Wie heißt der Fluss, an dem Dresden liegt? | Elbe
+Was bedeutet „Carpe diem“? | Nutze den Tag
+Wie heißt der größte Hafen Deutschlands? | Hamburger Hafen
+Wie heißt die Hauptstadt von Vietnam? | Hanoi
+Wie heißt die Hauptstadt von Kolumbien? | Bogotá
+Wie heißt die Hauptstadt von Peru? | Lima
+Wie heißt die Hauptstadt von Kenia? | Nairobi
+Wie heißt die Hauptstadt von Kuba? | Havanna
+Wie heißt die Hauptstadt von Chile? | Santiago de Chile
+Wie heißt die Hauptstadt der Philippinen? | Manila
+Wie heißt die Hauptstadt von Indonesien (Stand 2025)? | Jakarta (Umzug nach Nusantara geplant)
+Was misst die Einheit Hertz? | Frequenz
+Was misst die Einheit Newton? | Kraft
+Wie heißt das ungeladene Teilchen im Atomkern? | Neutron
+Wie lange regierte Queen Elizabeth II.? | 70 Jahre (1952–2022)
+Wie heißt die tiefste Stelle der Weltmeere? | Marianengraben (Witjas-/Challengertief)
+Welches Säugetier legt Eier und hat einen Entenschnabel? | Schnabeltier
+Wie heißt das bekannteste Raumschiff aus „Star Trek“? | USS Enterprise
+Wer war Teamchef beim WM-Titel 1990? | Franz Beckenbauer
+Wofür steht „Haribo“? | Hans Riegel Bonn
+Woher hat „Adidas“ seinen Namen? | Von Adolf „Adi“ Dassler
+Wie heißt ein Vieleck mit zwölf Ecken? | Zwölfeck (Dodekagon)
+Wer entdeckte das Penicillin? | Alexander Fleming
+Welches ist das teuerste Gewürz der Welt? | Safran
+Wie viele Streifen hat die Flagge der USA? | 13
+Wer ist auf dem 1-Dollar-Schein abgebildet? | George Washington
+Wie heißt der Held in „The Legend of Zelda“? | Link
+Was bedeutet das lateinische „Veni, vidi, vici“? | Ich kam, ich sah, ich siegte
+Welcher Fluss fließt durch Wien? | Donau
+Wie heißt der längste Fluss Afrikas? | Nil
+Was ist die chemische Formel von Kohlendioxid? | CO₂
+Wie heißt der Erfinder der Glühbirne, der sie massentauglich machte? | Thomas Edison
+Welcher Komponist wurde taub und komponierte weiter? | Ludwig van Beethoven
+Welche Nummer trug Michael Jordan bei den Chicago Bulls (meistens)? | 23
+Wie hieß der erste Hund im Erdorbit? | Laika
+Wie viele Pokémon gab es in der ersten Generation? | 151
+Wie heißt der längste Fluss Deutschlands nach Länge innerhalb Deutschlands? | Rhein (rund 865 km in Deutschland)
+Wie heißt der Vater von Thor in der Mythologie? | Odin
+Wie heißt der griechische Gott des Meeres? | Poseidon
+Wie heißt die römische Göttin der Liebe? | Venus
+`,
+  schwer: `
+Wie heißt die Hauptstadt von Marokko? | Rabat
+Welches chemische Element hat das Symbol „Na“? | Natrium
+Wie viele Sinfonien hat Beethoven vollendet? | 9
+Wie heißt die Hauptstadt von Hessen? | Wiesbaden
+Wie heißt die Hauptstadt von Sachsen-Anhalt? | Magdeburg
+Wie heißt die Hauptstadt von Mecklenburg-Vorpommern? | Schwerin
+Wie lange dauert ein NBA-Spiel (reine Spielzeit)? | 48 Minuten
+Welche Blutgruppe gilt als Universalspender? | 0 negativ
+Was ist 13 × 13? | 169
+Wie lange ist ein Elefant ungefähr trächtig? | Rund 22 Monate
+Aus welcher Stadt kommt Drake? | Toronto
+Wie heißt der längste Fluss Europas? | Wolga
+Wie heißt die Währung Polens? | Złoty
+Wer war der erste römische Kaiser? | Augustus
+Welcher Planet ist der heißeste in unserem Sonnensystem? | Venus
+Wie heißt der kleinste Knochen im Körper? | Steigbügel (im Ohr)
+Welches Tier hat blaues Blut? | Oktopus (auch Hummer)
+Aus welchem Land kommt Rihanna? | Barbados
+Wie viele Länder grenzen an Deutschland? | 9
+Wie heißt die Hauptfigur in „God of War“? | Kratos
+In welchem Jahr wurde Facebook gegründet? | 2004
+Was ist 2 hoch 10? | 1024
+Wie heißt der Wirt der Kneipe bei den Simpsons? | Moe
 Wie hoch hängt ein Basketballkorb? | 3,05 Meter
 Wofür steht „NASA“? | National Aeronautics and Space Administration
 In welchem Jahr wurde Google gegründet? | 1998
 In welchem Jahr wurde YouTube gegründet? | 2005
 Wie viele Sekunden hat ein Tag? | 86.400
-Wer war der zweite Mensch auf dem Mond? | Buzz Aldrin
-Wie heißt der Butler von Batman? | Alfred
-Unter welcher Adresse wohnt Sherlock Holmes? | Baker Street 221b
 Wie heißt der Affe von Pippi Langstrumpf? | Herr Nilsson
-Wie heißt das Pferd von Pippi Langstrumpf? | Kleiner Onkel
 Wie viele Spieler hat ein Baseball-Team auf dem Feld? | 9
 Über wie viele Runden geht ein Box-WM-Kampf der Profis? | 12
 Welche Punktzahl hat ein perfektes Bowlingspiel? | 300
-Welches Tier hat Fingerabdrücke, die menschlichen sehr ähneln? | Koala
-Wie lange dauerte der Dreißigjährige Krieg? | 30 Jahre (1618–1648)
-Welches Land schenkte den USA die Freiheitsstatue? | Frankreich
-Welches Organ kann sich teilweise selbst nachbilden? | Leber
 Welche Farbe hat die Zunge einer Giraffe? | Dunkel – blau-schwarz bis lila
-Wer schrieb „Die Verwandlung“? | Franz Kafka
-Welches Land nennt man das „Land der aufgehenden Sonne“? | Japan
-Welche Stadt wird „Die Ewige Stadt“ genannt? | Rom
-Wie heißt der größte Regenwald der Welt? | Amazonas-Regenwald
-Wie heißt der lange Gebirgszug in Südamerika? | Anden
-Wie viele Herzkammern hat das menschliche Herz? | 2 Kammern (plus 2 Vorhöfe)
-Welche Stadt nennt man „Mainhattan“? | Frankfurt am Main
-Wie heißt der Fluss, an dem Dresden liegt? | Elbe
-Wie heißt die bekannteste Uhr Londons? | Big Ben
-Welche Stadt ist für ihre Grachten bekannt? | Amsterdam
-Was bedeutet „Carpe diem“? | Nutze den Tag
-Wie heißt der größte Hafen Deutschlands? | Hamburger Hafen
-`,
-  schwer: `
 Wie heißt die Hauptstadt von Kasachstan? | Astana
-Wie heißt die Hauptstadt von Myanmar? | Naypyidaw
 Wie heißt die Hauptstadt von Nigeria? | Abuja
-Wie heißt die Hauptstadt von Vietnam? | Hanoi
 Wie heißt die Hauptstadt von Pakistan? | Islamabad
-Wie heißt die Hauptstadt von Tansania? | Dodoma
 Wie heißt die Hauptstadt von Slowenien? | Ljubljana
 Wie heißt die Hauptstadt von Litauen? | Vilnius
 Wie heißt die Hauptstadt von Lettland? | Riga
 Wie heißt die Hauptstadt von Estland? | Tallinn
-Wie heißt die Hauptstadt von Kolumbien? | Bogotá
-Wie heißt die Hauptstadt von Peru? | Lima
-Wie heißt die Hauptstadt von Kenia? | Nairobi
 Wie heißt die Hauptstadt von Äthiopien? | Addis Abeba
 Wie heißt die Hauptstadt der Mongolei? | Ulaanbaatar
-Wie heißt die Hauptstadt von Usbekistan? | Taschkent
-Wie heißt die Hauptstadt von Georgien? | Tiflis
 Wie heißt die Hauptstadt von Aserbaidschan? | Baku
 Wie heißt die Hauptstadt von Liechtenstein? | Vaduz
 Wie heißt die Hauptstadt von Malta? | Valletta
 Wie heißt die Hauptstadt von Albanien? | Tirana
 Wie heißt die Hauptstadt von Bosnien und Herzegowina? | Sarajevo
 Wie heißt die Hauptstadt von Nordmazedonien? | Skopje
-Wie heißt die Hauptstadt von Kuba? | Havanna
 Wie heißt die Hauptstadt von Venezuela? | Caracas
-Wie heißt die Hauptstadt von Chile? | Santiago de Chile
-Wie heißt die Hauptstadt der Philippinen? | Manila
-Wie heißt die Hauptstadt von Indonesien (Stand 2025)? | Jakarta (Umzug nach Nusantara geplant)
 Welches chemische Element hat das Symbol „K“? | Kalium
 Welches chemische Element hat das Symbol „Pb“? | Blei
 Welches chemische Element hat das Symbol „Hg“? | Quecksilber
-Welches chemische Element hat das Symbol „W“? | Wolfram
-Welches chemische Element hat das Symbol „Sn“? | Zinn
-Wie viele Elemente umfasst das Periodensystem derzeit? | 118
-Was misst die Einheit Hertz? | Frequenz
 Was misst die Einheit Pascal? | Druck
-Was misst die Einheit Newton? | Kraft
 Was misst die Einheit Joule? | Energie
-Wie heißt das ungeladene Teilchen im Atomkern? | Neutron
-Wie heißt die Wissenschaft von den Pilzen? | Mykologie
 Wer war der erste Bundespräsident? | Theodor Heuss
 In welchem Jahr wurde der Euro als Buchgeld eingeführt? | 1999
-Wie lange regierte Queen Elizabeth II.? | 70 Jahre (1952–2022)
 Welche britische Königin regierte vor Elizabeth II. am längsten? | Queen Victoria
 Wie heißt der längste Fluss Asiens? | Jangtsekiang
 Welches Land hat die längste Küstenlinie der Welt? | Kanada
 In welchem Land liegt Timbuktu? | Mali
 In welchem Land liegt Angkor Wat? | Kambodscha
 In welchem Land liegt die Felsenstadt Petra? | Jordanien
-Wie heißt die tiefste Stelle der Weltmeere? | Marianengraben (Witjas-/Challengertief)
 Wie tief ist der Marianengraben ungefähr? | Rund 11.000 Meter
 Welcher ist der größte Mond im Sonnensystem? | Ganymed (Jupiter)
 Wie heißt der größte Muskel des Menschen? | Großer Gesäßmuskel
 Wie heißt der Farbstoff, der die Haut bräunt? | Melanin
-Wie viele Augen hat eine Honigbiene? | 5
-Welches Säugetier legt Eier und hat einen Entenschnabel? | Schnabeltier
 Welcher Vogel hat die größte Flügelspannweite? | Wanderalbatros
 Welcher Film gewann als erster nicht-englischsprachiger Film den Oscar als „Bester Film“? | Parasite
 Wie viele Oscars gewann „Titanic“? | 11
 Wer erfand die Simpsons? | Matt Groening
-In welcher Stadt spielt „Breaking Bad“? | Albuquerque
-Wie heißt das bekannteste Raumschiff aus „Star Trek“? | USS Enterprise
 Wer komponierte die Filmmusik zu „Star Wars“? | John Williams
 Wer schrieb „Der kleine Prinz“? | Antoine de Saint-Exupéry
 Wer schrieb „Krieg und Frieden“? | Leo Tolstoi
 Wer schrieb „Die Physiker“? | Friedrich Dürrenmatt
 Wer schrieb „Der Prozess“? | Franz Kafka
-Wer hat die meisten Grammys aller Zeiten gewonnen? | Beyoncé
 In welcher Stadt fand das WM-Finale 2006 statt? | Berlin
-Wer stand 1990 beim WM-Titel im deutschen Tor? | Bodo Illgner
-Wer war Teamchef beim WM-Titel 1990? | Franz Beckenbauer
-Wie viele Bundesligatore schoss Gerd Müller? | 365
 Wie hieß Muhammad Ali ursprünglich? | Cassius Clay
-Wie viele Disziplinen hat ein Siebenkampf? | 7
 Wie breit ist ein Fußballtor? | 7,32 Meter
 Wie hoch ist ein Fußballtor? | 2,44 Meter
 Wofür steht „FIFA“? | Fédération Internationale de Football Association
 Wofür steht „DNA“? | Desoxyribonukleinsäure (englisch: deoxyribonucleic acid)
-Wofür steht „Haribo“? | Hans Riegel Bonn
-Woher hat „Adidas“ seinen Namen? | Von Adolf „Adi“ Dassler
-Wofür steht „IKEA“? | Ingvar Kamprad Elmtaryd Agunnaryd
-Wie hieß Google ursprünglich? | BackRub
 Welche Programmiersprache hat eine Kaffeetasse als Logo? | Java
 Wie schreibt man die Zahl 5 im Binärsystem? | 101
 Was ist 17 × 23? | 391
-Wie nennt man eine 1 mit 100 Nullen? | Googol
-Wie heißt ein Vieleck mit zwölf Ecken? | Zwölfeck (Dodekagon)
 Wofür steht „PDF“? | Portable Document Format
 Wofür steht „USB“? | Universal Serial Bus
 In welcher Stadt hat Apple seinen Hauptsitz? | Cupertino
-Wer entdeckte das Penicillin? | Alexander Fleming
-Wer erfand das World Wide Web? | Tim Berners-Lee
 Welche Frau flog als erste ins All? | Walentina Tereschkowa
-Wie heißt der höchste Wasserfall der Welt? | Salto Ángel (Venezuela)
 Wie heißt der größte See Afrikas? | Victoriasee
 Wie viele Zeitzonen hat Russland? | 11
 Wie viele Monde hat der Mars? | 2 (Phobos und Deimos)
-Welches Land hat die meisten Inseln? | Schweden
 Wie heißt der höchste Berg Europas? | Elbrus (je nach Grenzziehung)
-Welches ist das teuerste Gewürz der Welt? | Safran
-Wie viele Kalorien hat ein Gramm Fett ungefähr? | Rund 9 kcal
 Ab wie viel Promille begeht man in Deutschland am Steuer immer eine Straftat? | 1,1 Promille
-In welchem Jahr kam die erste PlayStation in Japan heraus? | 1994
-Wie heißt Bushido mit bürgerlichem Namen? | Anis Mohamed Youssef Ferchichi
-Wie heißt MontanaBlack mit bürgerlichem Namen? | Marcel Eris
-Wie heißt Knossi mit bürgerlichem Namen? | Jens Knossalla
-Wie viele Streifen hat die Flagge der USA? | 13
-Wer ist auf dem 1-Dollar-Schein abgebildet? | George Washington
 Wie schnell lief Usain Bolt beim 100-m-Weltrekord? | 9,58 Sekunden
-Wie hoch ist das Volleyballnetz bei den Männern? | 2,43 Meter
-In welchem Jahr zog der Bundestag von Bonn nach Berlin? | 1999
 Wie hoch ist die Zugspitze? | 2.962 Meter
 Wie heißt der größte See, der komplett in Deutschland liegt? | Müritz
 Welcher Planet hat die meisten bekannten Monde? | Saturn
@@ -581,101 +571,87 @@ Wie alt ist das Universum ungefähr? | Rund 13,8 Milliarden Jahre
 Wie alt ist die Erde ungefähr? | Rund 4,5 Milliarden Jahre
 Wie weit ist der Mond durchschnittlich von der Erde entfernt? | Rund 384.000 km
 Welcher Stern ist der Sonne am nächsten? | Proxima Centauri
-Wie hieß die Mondlandefähre von Apollo 11? | Eagle
 Wie heißt Homer Simpsons Vater? | Abraham „Abe“ Simpson
-Wie viele Spieler hat ein Rugby-Union-Team auf dem Feld? | 15
-Wie viele Weltkriege hat Deutschland gewonnen? | Keinen
-Wie heißt der Held in „The Legend of Zelda“? | Link
-Wie heißt die Kopfbedeckung eines Bischofs? | Mitra
-Was bedeutet das lateinische „Veni, vidi, vici“? | Ich kam, ich sah, ich siegte
-Wie heißt das berühmte Tor in München zum Königsplatz? | Propyläen
-Welcher Fluss fließt durch Wien? | Donau
-Wie heißt der längste Fluss Afrikas? | Nil
-Welches Land hat die meisten Pyramiden? | Sudan
 Welches Gas macht den größten Teil der Erdatmosphäre aus? | Stickstoff (rund 78 %)
-Was ist die chemische Formel von Kohlendioxid? | CO₂
-Wie heißt der Erfinder der Glühbirne, der sie massentauglich machte? | Thomas Edison
 Wer malte „Die Geburt der Venus“? | Sandro Botticelli
-Welcher Komponist wurde taub und komponierte weiter? | Ludwig van Beethoven
 Wie heißt die Hauptfigur in „Der Pate“? | Vito Corleone (später Michael Corleone)
-Wie heißt der Bösewicht in „Harry Potter“? | Lord Voldemort
 Wie heißt Voldemort mit bürgerlichem Namen? | Tom Vorlost Riddle
-Welche Nummer trug Michael Jordan bei den Chicago Bulls (meistens)? | 23
-In welchem Land wurde Lionel Messi geboren? | Argentinien
 Bei welchem Verein begann Cristiano Ronaldo seine Profikarriere? | Sporting Lissabon
 Wie viele Spieler stehen beim Eishockey pro Team auf dem Eis? | 6 (inkl. Torwart)
-`,
-  unmoeglich: `
-Wie viele Haare hat ein Mensch durchschnittlich auf dem Kopf? | Rund 100.000
-Wie viele Knochen hat ein Baby bei der Geburt ungefähr? | Rund 300
-Wie lang ist die Chinesische Mauer mit allen Abschnitten? | Rund 21.000 km
-Wie viele Stufen hat der Eiffelturm bis ganz oben? | 1.665
 Wie hoch ist der Eiffelturm mit Antenne ungefähr? | Rund 330 Meter
-Wie hoch ist der Burj Khalifa? | 828 Meter
-In welchem Jahr wurde Coca-Cola erfunden? | 1886
-Wie hieß der erste Hund im Erdorbit? | Laika
-Wie viele Zeitzonen hat Frankreich inklusive Überseegebiete? | 12
-Wie heißt die Hauptstadt von Burkina Faso? | Ouagadougou
-Wie heißt die Hauptstadt von Kirgistan? | Bischkek
-Wie heißt die Hauptstadt von Tuvalu? | Funafuti
-Wie heißt die Hauptstadt von Palau? | Ngerulmud
-Wie heißt die Hauptstadt von Suriname? | Paramaribo
-Wie heißt die Hauptstadt von Bhutan? | Thimphu
-Wie heißt die Hauptstadt der Elfenbeinküste? | Yamoussoukro
-Wie heißt die Hauptstadt von Sri Lanka (Regierungssitz)? | Sri Jayawardenepura Kotte
-Welche Ordnungszahl hat Gold? | 79
-Welche Ordnungszahl hat Eisen? | 26
-Welches chemische Element hat das Symbol „Sb“? | Antimon
-Wie viele Knochen hat eine menschliche Hand? | 27
 Wie lang ist der Darm eines Erwachsenen ungefähr? | Rund 7–8 Meter
 Aus wie vielen Flächen besteht ein klassischer Fußball? | 32 (12 Fünfecke, 20 Sechsecke)
-Wer erzielte das allererste Tor der Bundesliga-Geschichte? | Timo Konietzka
-Wer gewann den ersten Ballon d’Or 1956? | Stanley Matthews
 Wie viele Felder hat ein Monopoly-Spielbrett? | 40
-Wie hoch ist die Freiheitsstatue ohne Sockel? | Rund 46 Meter
-In welchem Jahr wurde die erste SMS verschickt? | 1992
-Was stand in der ersten SMS der Welt? | „Merry Christmas“
-Wie heißt das erste YouTube-Video? | „Me at the zoo“
-In welchem Jahr erschien „Super Mario Bros.“? | 1985
-Wie viele Pokémon gab es in der ersten Generation? | 151
 Welche Nummer hat Pikachu im Pokédex? | 25
-Wie viele Herzschläge macht ein Mensch ungefähr pro Tag? | Rund 100.000
-Wie viel Blut pumpt das Herz ungefähr pro Tag? | Rund 7.000 Liter
-Wie viele Länder grenzen an China? | 14
 Wie viele Staaten sind Mitglied der Vereinten Nationen? | 193
 Wie viele Inseln hat Indonesien ungefähr? | Über 17.000
-An welchem Tag trat das Grundgesetz in Kraft? | 24. Mai 1949 (verkündet am 23. Mai)
 Wie viele Sitze hat der Bundestag nach der Wahlrechtsreform maximal? | 630
-Wie heißt der längste Fluss, der komplett in der Schweiz liegt? | Aare
-Wo liegt der tiefste Landpunkt Deutschlands? | Neuendorf-Sachsenbande (Schleswig-Holstein, ca. −3,4 m)
-Wofür steht „UNESCO“? | United Nations Educational, Scientific and Cultural Organization
 Was bedeutet „Audi“ auf Lateinisch? | „Horch!“ (nach Gründer August Horch)
 Was bedeutet „LEGO“? | Von dänisch „leg godt“ = spiel gut
-Wie viele Länder haben „Guinea“ im Namen? | 4 (Guinea, Guinea-Bissau, Äquatorialguinea, Papua-Neuguinea)
-Welcher Berg ist am weitesten vom Erdmittelpunkt entfernt? | Chimborazo (Ecuador)
-Wie lange dauert ein Tag auf der Venus? | Rund 243 Erdtage – länger als ihr Jahr
 Wie viele Zähne kann eine Schnecke haben? | Tausende (auf der Raspelzunge)
 Wie lange dauerte der Hundertjährige Krieg? | 116 Jahre
-Wie lautet Mozarts vollständiger Taufname? | Joannes Chrysostomus Wolfgangus Theophilus Mozart
 Wie heißt der Kapitän in „Moby Dick“? | Kapitän Ahab
 Wer war deutscher Bundeskanzler zwischen Adenauer und Kiesinger? | Ludwig Erhard
-Wie viele Dimples hat ein Golfball ungefähr? | Meist 300–400
-Wie heißt der längste Fluss Deutschlands nach Länge innerhalb Deutschlands? | Rhein (rund 865 km in Deutschland)
-Wie hieß Napoleons Pferd bei Waterloo? | Marengo
-In welchem Jahr wurde der erste Big Mac verkauft? | 1967
+Wie viele Mägen hat ein Kamel? | Einen Magen mit drei Kammern
+Wie viele Bundesländer grenzen an Bayern? | 4 (Baden-Württemberg, Hessen, Thüringen, Sachsen)
+Wie heißt der ägyptische Sonnengott? | Ra
+`,
+  sehrschwer: `
+Wie heißt das Pferd von Pippi Langstrumpf? | Kleiner Onkel
+Welches Tier hat Fingerabdrücke, die menschlichen sehr ähneln? | Koala
+Wie heißt die Hauptstadt von Myanmar? | Naypyidaw
+Wie heißt die Hauptstadt von Tansania? | Dodoma
+Wie heißt die Hauptstadt von Usbekistan? | Taschkent
+Wie heißt die Hauptstadt von Georgien? | Tiflis
+Welches chemische Element hat das Symbol „W“? | Wolfram
+Welches chemische Element hat das Symbol „Sn“? | Zinn
+Wie heißt die Wissenschaft von den Pilzen? | Mykologie
+Wie viele Augen hat eine Honigbiene? | 5
+In welcher Stadt spielt „Breaking Bad“? | Albuquerque
+Wer hat die meisten Grammys aller Zeiten gewonnen? | Beyoncé
+Wofür steht „IKEA“? | Ingvar Kamprad Elmtaryd Agunnaryd
+Wie hieß Google ursprünglich? | BackRub
+Wie heißt der höchste Wasserfall der Welt? | Salto Ángel (Venezuela)
+Welches Land hat die meisten Inseln? | Schweden
+Wie viele Kalorien hat ein Gramm Fett ungefähr? | Rund 9 kcal
+Wie heißt MontanaBlack mit bürgerlichem Namen? | Marcel Eris
+Wie heißt Knossi mit bürgerlichem Namen? | Jens Knossalla
+Wie hoch ist das Volleyballnetz bei den Männern? | 2,43 Meter
+Wie hieß die Mondlandefähre von Apollo 11? | Eagle
+Wie heißt die Kopfbedeckung eines Bischofs? | Mitra
+Welches Land hat die meisten Pyramiden? | Sudan
+Wie viele Haare hat ein Mensch durchschnittlich auf dem Kopf? | Rund 100.000
+Wie viele Knochen hat ein Baby bei der Geburt ungefähr? | Rund 300
+Wie hoch ist der Burj Khalifa? | 828 Meter
+Wie heißt die Hauptstadt von Burkina Faso? | Ouagadougou
+Wie heißt die Hauptstadt von Kirgistan? | Bischkek
+Welche Ordnungszahl hat Gold? | 79
+Welche Ordnungszahl hat Eisen? | 26
+Wie viele Knochen hat eine menschliche Hand? | 27
+Was stand in der ersten SMS der Welt? | „Merry Christmas“
+Wie heißt das erste YouTube-Video? | „Me at the zoo“
+Wie viele Herzschläge macht ein Mensch ungefähr pro Tag? | Rund 100.000
+Wie viele Länder grenzen an China? | 14
+Wie heißt der längste Fluss, der komplett in der Schweiz liegt? | Aare
+Wofür steht „UNESCO“? | United Nations Educational, Scientific and Cultural Organization
+Wie viele Länder haben „Guinea“ im Namen? | 4 (Guinea, Guinea-Bissau, Äquatorialguinea, Papua-Neuguinea)
 Welche Blutgruppe ist in Deutschland am häufigsten? | A positiv
 Wie viele Muskeln hat der Mensch ungefähr? | Über 600
-Wie heißt das kleinste Säugetier der Welt (nach Gewicht)? | Etruskerspitzmaus
-Wie viele Mägen hat ein Kamel? | Einen Magen mit drei Kammern
-Wie viele Tasten hat eine Standard-Computertastatur (deutsch)? | 105
-Wie heißt der Gründer von Samsung? | Lee Byung-chul
-Wie heißt die Hauptstadt von Eswatini (Regierungssitz)? | Mbabane
 Wie heißt die Hauptstadt von Bolivien laut Verfassung? | Sucre
-Wie viele Bundesländer grenzen an Bayern? | 4 (Baden-Württemberg, Hessen, Thüringen, Sachsen)
-Wie heißt der Vater von Thor in der Mythologie? | Odin
-Wie heißt der griechische Gott des Meeres? | Poseidon
-Wie heißt die römische Göttin der Liebe? | Venus
-Wie heißt der ägyptische Sonnengott? | Ra
+`,
+  unmoeglich: `
+Wie heißt Bushido mit bürgerlichem Namen? | Anis Mohamed Youssef Ferchichi
+Wie heißt das berühmte Tor in München zum Königsplatz? | Propyläen
+Wie viele Stufen hat der Eiffelturm bis ganz oben? | 1.665
+Wie viele Zeitzonen hat Frankreich inklusive Überseegebiete? | 12
+Wie heißt die Hauptstadt der Elfenbeinküste? | Yamoussoukro
+Welches chemische Element hat das Symbol „Sb“? | Antimon
+Wer erzielte das allererste Tor der Bundesliga-Geschichte? | Timo Konietzka
+Wie viel Blut pumpt das Herz ungefähr pro Tag? | Rund 7.000 Liter
+Welcher Berg ist am weitesten vom Erdmittelpunkt entfernt? | Chimborazo (Ecuador)
+Wie lautet Mozarts vollständiger Taufname? | Joannes Chrysostomus Wolfgangus Theophilus Mozart
+Wie hieß Napoleons Pferd bei Waterloo? | Marengo
+Wie heißt das kleinste Säugetier der Welt (nach Gewicht)? | Etruskerspitzmaus
 `,
   fang: `
 Wie viele Tiere jeder Art nahm Moses mit auf die Arche? | Keine – das war Noah

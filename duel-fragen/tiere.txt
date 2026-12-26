@@ -1,0 +1,82 @@
+# Tiere – Stufe | Frage | Antwort | Erklärung
+1 | Welches ist das größte Landtier? | Afrikanischer Elefant
+1 | Wie viele Beine hat eine Spinne? | 8
+1 | Welches Tier nennt man „König der Tiere“? | Löwe
+1 | Welches Säugetier kann fliegen? | Fledermaus
+1 | Welches ist das größte Tier der Welt? | Blauwal
+1 | Wie viele Beine hat ein Insekt? | 6
+1 | Welches Tier hat den längsten Hals? | Giraffe
+1 | Welches Tier trägt sein Haus auf dem Rücken und ist sehr langsam? | Schnecke
+1 | Welcher Vogel kann nicht fliegen und lebt in der Antarktis? | Pinguin
+1 | Aus welchem Tier wird eine Kaulquappe? | Frosch
+1 | Welches Tier hat schwarz-weiße Streifen und lebt in Afrika? | Zebra
+1 | Welches Tier gibt uns Wolle? | Schaf
+2 | Welches ist das schnellste Landtier? | Gepard | Bis zu ca. 100 km/h.
+2 | Wie heißt das Junge eines Kängurus? | Joey
+2 | Wie nennt man eine Gruppe von Wölfen? | Rudel
+2 | Welches Tier schläft bis zu 22 Stunden am Tag? | Koala
+2 | Welches Säugetier legt Eier? | Schnabeltier (auch Ameisenigel)
+2 | Wovon ernährt sich ein Großer Panda hauptsächlich? | Bambus
+2 | Welches Tier kann seine Farbe wechseln und die Augen getrennt bewegen? | Chamäleon
+2 | Wie heißt das männliche Huhn? | Hahn
+2 | Welcher Vogel gilt als Symbol des Friedens? | Taube
+2 | Wie viele Arme hat ein Oktopus? | 8
+2 | Welches Tier wird „Wüstenschiff“ genannt? | Kamel (Dromedar)
+2 | Welche Tiere leben in einem Bau namens „Burg“ und fällen Bäume? | Biber
+3 | Welches Landtier hat die längste Tragzeit? | Elefant | Rund 22 Monate.
+3 | Welche Farbe hat die Haut eines Eisbären? | Schwarz | Das Fell ist durchsichtig und wirkt weiß.
+3 | Wie viele Magenabschnitte hat eine Kuh? | 4
+3 | Welches Meerestier hat blaues Blut und drei Herzen? | Oktopus (Krake)
+3 | Wie heißt der größte Fisch der Welt? | Walhai
+3 | Wie nennt man Tiere, die nur Pflanzen fressen? | Pflanzenfresser (Herbivoren)
+3 | Welcher Vogel kann rückwärts fliegen? | Kolibri
+3 | Welches Tier hat die meisten Zähne – eine Schnecke, ein Hai oder ein Krokodil? | Schnecke | Manche Arten haben über 10.000 winzige Zähnchen.
+3 | Wie heißt das größte Raubtier an Land? | Eisbär
+3 | Welche Raubkatze ist die größte der Welt? | Tiger
+3 | Wie nennt man den Winterschlaf-ähnlichen Zustand von Reptilien? | Winterstarre
+3 | Was ist ein Wal – Fisch oder Säugetier? | Säugetier
+4 | Welches Tier hat die größten Augen im Tierreich? | Riesenkalmar
+4 | Wie heißt der kleinste Vogel der Welt? | Bienenelfe | Ein Kolibri aus Kuba, ca. 2 Gramm.
+4 | Welches winzige Tier überlebt sogar das Vakuum im Weltall? | Bärtierchen
+4 | Wie heißt der einzige Vogel, der Nasenlöcher an der Schnabelspitze hat? | Kiwi
+4 | Welche Qualle gilt als eines der giftigsten Tiere der Welt? | Seewespe (Würfelqualle)
+4 | Wie nennt man ein Tier, das zugleich männlich und weiblich ist (z. B. der Regenwurm)? | Zwitter
+4 | Welcher Vogel legt das größte Ei? | Strauß
+4 | Welches Säugetier hat das dickste Fell (die meisten Haare pro cm²)? | Seeotter
+4 | Wie heißt die größte Echse der Welt? | Komodowaran
+4 | Wie heißt die Wanderung von Gnus durch die Serengeti? | Große Migration (Great Migration)
+4 | Welches Tier kann am längsten ohne Wasser auskommen – Kamel oder Kängururatte? | Kängururatte | Sie trinkt oft ihr Leben lang nicht.
+4 | Welche Insekten leben in Staaten mit einer Königin und bauen Hügel aus Nadeln? | Waldameisen
+5 | Wie viele Augen hat eine Honigbiene? | 5 | 2 Facettenaugen und 3 Punktaugen.
+5 | Welches Tier hat den stärksten Biss aller Tiere? | Salzwasserkrokodil (Leistenkrokodil)
+5 | Wie heißt das schnellste Tier der Welt (im Sturzflug)? | Wanderfalke | Über 300 km/h.
+5 | Welcher Vogel hat die größte Flügelspannweite? | Wanderalbatros | Bis etwa 3,5 m.
+5 | Wie heißt das Säugetier mit Hornschuppen, das am häufigsten illegal gehandelt wird? | Schuppentier
+5 | Wie viele Mägen hat ein Kamel? | Einen Magen mit drei Kammern | Kamele sind keine echten Wiederkäuer mit vier Mägen.
+5 | Wie lange dauert die Tragzeit eines Blauwals ungefähr? | Etwa 11–12 Monate
+5 | Wie heißt die Fledermaus, die sich von Blut ernährt? | Vampirfledermaus
+5 | Wie heißt das langsamste Säugetier der Welt? | Faultier (Dreifingerfaultier)
+5 | Welcher Hai wird bis zu 400 Jahre alt? | Grönlandhai
+5 | Welches Meeressäugetier schläft, während jeweils nur eine Gehirnhälfte ruht? | Delfin
+5 | Wie heißt die größte Pinguinart? | Kaiserpinguin
+# Erweiterung (neue Themen)
+1 | Welches Tier bellt? | Hund
+1 | Welches Tier miaut? | Katze
+1 | Welches Tier hat einen Panzer und ist sehr langsam – Schildkröte oder Hase? | Schildkröte
+1 | Welches Tier macht „Muh“? | Kuh
+2 | Wie heißt ein junges Pferd? | Fohlen
+2 | Welcher bunte Vogel kann menschliche Wörter nachahmen? | Papagei
+2 | Wie heißt das Männchen der Ente? | Erpel
+2 | Wie heißt das Weibchen des Hirschs? | Hirschkuh (Hindin)
+3 | Welches Tier ist das Wappentier von Berlin? | Bär
+3 | Wie viele Mägen hat eine Kuh (Magenabschnitte)? | 4
+3 | Wie heißt das schnellste Tier im Wasser? | Fächerfisch (Segelfisch)
+3 | Wie heißt ein junges Schwein? | Ferkel
+4 | Wie nennt man eine Gruppe von Fischen, die gemeinsam schwimmen? | Schwarm
+4 | Wie heißen die Larven von Fröschen? | Kaulquappen
+4 | Wie heißt das männliche Schaf? | Widder (Bock)
+4 | Wie heißt die Schlange, die ihre Beute erwürgt und in Südamerika lebt? | Anakonda (Boa)
+5 | Wie heißt das größte Nagetier der Welt? | Capybara (Wasserschwein)
+5 | Welcher Hai ist der größte Raubfisch der Welt? | Weißer Hai
+5 | Wie heißt der Fachbegriff für Tiere, die nachts aktiv sind? | Nachtaktiv (nokturnal)
+5 | Wie heißt der Vogel, der seine Eier in fremde Nester legt? | Kuckuck

@@ -817,6 +817,11 @@ const careerPts = (c) => (S.opt.scoring === 'one' ? 1 : Math.max(1, c.stints.len
 // ======================= QUIZ-DUELL =======================
 const DUEL_COLORS = [['Blau', '#3B82F6'], ['Rot', '#EF4444'], ['Grün', '#22C55E'], ['Gelb', '#EAB308'], ['Lila', '#A855F7'], ['Orange', '#F97316'], ['Türkis', '#14B8A6'], ['Pink', '#EC4899']];
 const duelCats = () => (typeof OFFLINE_DUEL !== 'undefined' ? OFFLINE_DUEL : []);
+// An früheren Abenden gespielte Fragen (Fragetext) – werden zuerst gemieden
+const duelSeenOff = () => { try { return new Set(JSON.parse(localStorage.getItem('votum-duel-seen-off') || '[]')); } catch { return new Set(); } };
+function duelMarkSeenOff(q) {
+  try { const s = [...duelSeenOff()]; if (!s.includes(q)) { s.push(q); localStorage.setItem('votum-duel-seen-off', JSON.stringify(s.slice(-4000))); } } catch { /* voll */ }
+}
 function duelTeamsHTML() {
   const t = S.opt.teams;
   return `${optRow('Anzahl Teams', segHTML('teamCount', [[2, '2'], [3, '3'], [4, '4']], t.length))}
@@ -840,8 +845,13 @@ const ENG_DUEL = {
     const chosen = (R.cats || []).map((id) => all.find((c) => c.id === id)).filter(Boolean);
     const cats = [...chosen, ...shuffle(all.filter((c) => !chosen.includes(c)))].slice(0, 5);
     const used = new Set(S.usedQ);
+    const old = duelSeenOff();
     S.board = cats.map((c) => ({ name: c.name, color: c.color, cells: [1, 2, 3, 4, 5].map((lvl, r) => {
-      const q = shuffle(c.qs.filter((x) => x.l === lvl && !used.has(x.q)))[0] || shuffle(c.qs.filter((x) => !used.has(x.q)))[0] || c.qs[0];
+      const near = (x) => Math.abs(x.l - lvl) <= 1;
+      const q = shuffle(c.qs.filter((x) => x.l === lvl && !used.has(x.q) && !old.has(x.q)))[0]
+        || shuffle(c.qs.filter((x) => x.l === lvl && !used.has(x.q)))[0]
+        || shuffle(c.qs.filter((x) => near(x) && !used.has(x.q)))[0]
+        || shuffle(c.qs.filter((x) => !used.has(x.q)))[0] || c.qs[0];
       used.add(q.q);
       return { q: q.q, a: q.a, x: q.x, v: R.values?.[r] || lvl * 100, by: -1, done: false };
     }) }));
@@ -875,6 +885,7 @@ const ENG_DUEL = {
   finish(winner) {
     const x = S.board[S.cur.c].cells[S.cur.r];
     x.done = true; x.by = winner;
+    duelMarkSeenOff(x.q);
     if (winner >= 0) S.scores[winner] += x.v;
     S.turn = (S.turn + 1) % S.names.length;
     S.cur = null; S.wrongOnce = false; S.showA = false;

@@ -1,0 +1,82 @@
+# Essen & Trinken – Stufe | Frage | Antwort | Erklärung
+1 | Aus welchem Land kommt die Pizza? | Italien
+1 | Woraus werden Pommes frites gemacht? | Kartoffeln
+1 | Aus welchem Land kommt Sushi? | Japan
+1 | Welche Nuss steckt in Nutella? | Haselnuss
+1 | Aus welcher Frucht wird Ketchup hauptsächlich gemacht? | Tomate
+1 | Welches Tier legt die Eier, die wir meistens essen? | Huhn
+1 | Aus welchem Getreide wird Popcorn gemacht? | Mais
+1 | Welches Obst ist gelb und krumm? | Banane
+1 | Woraus wird Butter gemacht? | Sahne (Milch)
+1 | Wie heißt das Fladenbrot-Gericht mit Fleisch vom Drehspieß? | Döner (Kebab)
+1 | Was trinkt man in England traditionell um fünf Uhr? | Tee
+1 | Aus welcher Pflanze wird Zucker in Europa meist gewonnen? | Zuckerrübe
+2 | Was ist die Hauptzutat von Guacamole? | Avocado
+2 | Aus welchem Land kommt Paella? | Spanien
+2 | Woraus wird Hummus gemacht? | Kichererbsen
+2 | Woraus wird Tofu hergestellt? | Sojabohnen
+2 | Aus welchem Land kommt der Camembert? | Frankreich
+2 | Welches Gewürz macht Curry gelb? | Kurkuma
+2 | Aus welchem Land kommt das Gericht Gyros? | Griechenland
+2 | Woraus wird Wein hergestellt? | Weintrauben
+2 | Welches Getränk ist die Grundlage eines Cappuccinos? | Espresso
+2 | Aus welchem Fleisch besteht ein echtes Wiener Schnitzel? | Kalbfleisch
+2 | Welches Gemüse ist Hauptzutat von Sauerkraut? | Weißkohl
+2 | Woraus wird Marzipan gemacht? | Mandeln (und Zucker)
+3 | Aus welcher Pflanze wird Tequila hergestellt? | Agave (Blaue Agave)
+3 | Welches Gewürz gilt als das teuerste der Welt? | Safran
+3 | Wie heißt die Skala, mit der die Schärfe von Chilis gemessen wird? | Scoville-Skala
+3 | Aus welchem Land stammt Kimchi? | Korea
+3 | Wie heißt das ungarische Nationalgericht mit viel Paprika? | Gulasch
+3 | Wie heißt die fünfte Geschmacksrichtung neben süß, sauer, salzig und bitter? | Umami
+3 | Aus welchem Getreide wird Whisky in Schottland traditionell gebrannt? | Gerste
+3 | Aus welcher Region Frankreichs darf echter Champagner kommen? | Champagne
+3 | Welche Bohne ist Grundlage von Schokolade? | Kakaobohne
+3 | Aus welchem Land kommt der Feta-Käse? | Griechenland
+3 | Wie heißt die italienische Nachspeise mit Löffelbiskuits und Mascarpone? | Tiramisu
+3 | Wie heißt die kalte spanische Tomatensuppe? | Gazpacho
+4 | Aus welchem Land stammt der Genever, Vorläufer des Gins? | Niederlande
+4 | Welche Chili galt von 2013 bis 2023 offiziell als schärfste der Welt? | Carolina Reaper
+4 | Welcher Pilz gilt als teuerster Speisepilz der Welt? | Weißer Trüffel (Alba-Trüffel)
+4 | Was ist Wasabi botanisch? | Ein Kreuzblütler (Japanischer Meerrettich)
+4 | Aus welcher Milch wird echter Mozzarella di Bufala gemacht? | Büffelmilch
+4 | Welches Getränk wird aus vergorenem Honig hergestellt? | Met
+4 | Wie heißt der japanische Reiswein? | Sake
+4 | Aus welcher Pflanze wird Tapioka gewonnen? | Maniok (Cassava)
+4 | Woraus besteht die Hülle einer echten Thüringer Rostbratwurst traditionell? | Naturdarm (Schweinedarm)
+4 | Aus welchem Land stammt der Rotwein Rioja? | Spanien
+4 | Welches Gewürz wird aus der getrockneten Blütenknospe gewonnen und steckt oft im Glühwein? | Nelke (Gewürznelke)
+4 | Wie heißt die französische Gemüsepfanne aus Zucchini, Aubergine und Paprika? | Ratatouille
+5 | Ist die Erdbeere botanisch eine Beere? | Nein – eine Sammelnussfrucht | Die „Kerne“ außen sind die eigentlichen Früchte.
+5 | Was bedeutet „Saltimbocca“ wörtlich? | „Spring in den Mund“
+5 | Wie heißt die Kaffeebohne, die zuvor von Schleichkatzen gefressen wurde? | Kopi Luwak
+5 | Welches Obst enthält das Enzym Bromelain, das Eiweiß zersetzt? | Ananas
+5 | Wie heißt der spanische Schinken von schwarzfüßigen Schweinen? | Jamón ibérico (Pata negra)
+5 | Aus welcher Milch wird Roquefort hergestellt? | Schafsmilch
+5 | Wie heißt das Fischgericht aus Marseille? | Bouillabaisse
+5 | Aus welcher Frucht wird Calvados gebrannt? | Äpfel
+5 | Welcher Stoff macht Chilis scharf? | Capsaicin
+5 | Welche Kerne gehören in klassisches Pesto alla genovese? | Pinienkerne
+5 | Wie heißt ein Kaffee mit einem Schuss Milchschaum („befleckt“)? | Espresso macchiato
+5 | Aus welchem Land stammt das Gericht Ceviche? | Peru
+# Erweiterung (neue Themen)
+1 | Welche Frucht ist gelb und sauer und wird für Limonade verwendet? | Zitrone
+1 | Welche Süßigkeit kommt in einer Tafel und wird aus Kakao gemacht? | Schokolade
+1 | Was legt ein Huhn? | Eier
+1 | Welches Gemüse lässt beim Schneiden oft die Augen tränen? | Zwiebel
+2 | Wie heißt das französische Blätterteig-Hörnchen zum Frühstück? | Croissant
+2 | Wie heißt die italienische Teigtasche mit Füllung, z. B. mit Spinat und Ricotta? | Ravioli
+2 | Wie heißt das Schweizer Gericht, bei dem man Brot in geschmolzenen Käse tunkt? | Käsefondue
+2 | Wie heißt der mexikanische Avocado-Dip? | Guacamole
+3 | Wie heißt die japanische Nudelsuppe, die in Brühe serviert wird? | Ramen
+3 | Wie heißt die italienische Bezeichnung für Nudeln, die „noch bissfest“ sind? | Al dente
+3 | Wie heißt die japanische Soße aus fermentierten Sojabohnen? | Sojasoße (Shoyu)
+3 | Wie heißt das spanische Häppchen-Essen in kleinen Portionen? | Tapas
+4 | Wie heißt die georgische Käse-Teigspeise in Bootsform? | Chatschapuri
+4 | Wie heißt das ungarische Gewürz aus getrockneten roten Schoten? | Paprika (Edelsüß)
+4 | Wie heißt der indische Joghurtdrink? | Lassi
+4 | Bis zu welcher Uhrzeit isst man in Bayern traditionell Weißwürste? | Vor 12 Uhr mittags
+5 | Wie heißt das japanische Fischgericht, bei dem der giftige Kugelfisch serviert wird? | Fugu
+5 | Wie heißt die äthiopische Fladenbrot-Grundlage aus Teff? | Injera
+5 | Wie heißt das libanesische Petersiliensalat-Gericht mit Bulgur? | Taboulé
+5 | Wie heißt die feine Kartoffelzubereitung aus Frankreich mit Sahne und Käse, überbacken? | Gratin dauphinois

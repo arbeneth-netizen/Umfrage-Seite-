@@ -935,7 +935,9 @@ let cfg = Object.assign(
 const NO_HOSTPLAY = ['career', 'duel', 'bomb'];
 const NO_PLAYPANE = ['quiz', 'career', 'duel', 'bomb'];
 cfg.settings = Object.assign({ autoReveal: true, autoDraw: true, allowSubmit: true, hostPlays: false }, cfg.settings || {});
-cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2, modPlays: false, modName: '' }, cfg.quiz || {});
+cfg.quiz = Object.assign({ levels: ['leicht', 'mittel', 'schwer', 'sehrschwer', 'unmoeglich', 'fang', 'schule'], own: '', lives: 3, type: 'time', time: 120, per: 2, modPlays: false, modName: '' }, cfg.quiz || {});
+// Neue Stufe „Sehr schwer“ (Neueinstufung der Fragen): wer bisher „Schwer“ oder „Unmöglich“ gewählt hatte, bekommt sie automatisch dazu
+if (!cfg.quiz.lv2) { if ((cfg.quiz.levels.includes('schwer') || cfg.quiz.levels.includes('unmoeglich')) && !cfg.quiz.levels.includes('sehrschwer')) cfg.quiz.levels.push('sehrschwer'); cfg.quiz.lv2 = true; }
 cfg.career = Object.assign({ autoFree: 0, crestOnly: false, crests: {}, scoring: 'clubs', flow: 'host', autoSec: 8, autoPlay: false, rounds: 10 }, cfg.career || {});
 if (cfg.hintLevel == null) cfg.hintLevel = cfg.hints === false ? 0 : 1;
 // Eine Spielerliste für alle Spiele (früher eigene Liste bei Kaboom)
@@ -2467,6 +2469,7 @@ function handleInfo(info) {
   qinfo = info.quiz || null;
   crinfo = info.career || null;
   duinfo = info.duel || null;
+  if (duinfo?.played) duRememberPlayed(duinfo.played);
   if (state?.mode === 'duel' && state.phase === 'duel') duRenderGame();
   if (crinfo?.current && !careerSeen.has(crinfo.current.name)) { careerSeen.add(crinfo.current.name); store.set('career-seen', [...careerSeen]); }
   if (state?.mode === 'career' && state.phase === 'career' && !state.auto) renderCareer();

@@ -1,0 +1,61 @@
+# Technik – Stufe | Frage | Antwort | Erklärung
+1 | Welche Firma stellt das iPhone her? | Apple
+1 | Wie heißt das Smartphone-Betriebssystem von Google? | Android
+1 | Wofür steht „www“? | World Wide Web
+1 | Wer gründete Microsoft zusammen mit Paul Allen? | Bill Gates
+1 | Mit welchem Gerät fotografiert man klassisch? | Kamera (Fotoapparat)
+1 | Wie heißt das kabellose Internet zu Hause? | WLAN (WiFi)
+1 | Wie heißt das Betriebssystem von Microsoft für PCs? | Windows
+1 | Mit welcher Taste löscht man auf der Tastatur das Zeichen links vom Cursor? | Rücktaste (Backspace)
+1 | Wie heißt das Gerät, mit dem man am PC den Zeiger bewegt? | Maus
+1 | Welche Firma stellt die Galaxy-Smartphones her? | Samsung
+1 | Wie heißt die Sprachassistentin von Apple? | Siri
+1 | Welches Zeichen steht in jeder E-Mail-Adresse? | @ (At-Zeichen)
+2 | In welchem Jahr kam das erste iPhone heraus? | 2007
+2 | Wie viele Bit hat ein Byte? | 8
+2 | Wofür steht „WLAN“? | Wireless Local Area Network
+2 | Wofür steht „GPS“? | Global Positioning System
+2 | Wofür steht „USB“? | Universal Serial Bus
+2 | Wie heißt die Sprachassistentin von Amazon? | Alexa
+2 | Wofür steht „PDF“? | Portable Document Format
+2 | Wie heißt der Webbrowser von Google? | Chrome
+2 | Was bedeutet die Tastenkombination Strg + Z meistens? | Rückgängig machen
+2 | Wie heißt das Betriebssystem auf Apples Computern? | macOS
+2 | Wofür steht „KI“? | Künstliche Intelligenz
+2 | Wer ist der bekannte Chef des Elektroautoherstellers Tesla? | Elon Musk
+3 | Wer gilt als Erfinder des World Wide Web? | Tim Berners-Lee | 1989 am CERN.
+3 | Wofür steht „CPU“? | Central Processing Unit
+3 | Wie heißt der Mitgründer von Apple, der 2011 starb? | Steve Jobs
+3 | Wofür steht „RAM“? | Random Access Memory | Arbeitsspeicher.
+3 | Wofür steht „HTML“? | Hypertext Markup Language
+3 | Wofür steht „HDMI“? | High-Definition Multimedia Interface
+3 | Wie viele Megabyte hat ein Gigabyte (binär gerechnet)? | 1024
+3 | Wie heißt das Zahlensystem, das nur 0 und 1 kennt? | Binärsystem (Dualsystem)
+3 | Wofür steht „SMS“? | Short Message Service
+3 | Wofür steht die Abkürzung „LAN“? | Local Area Network
+3 | Wie heißt der Gründer von Amazon? | Jeff Bezos
+3 | Welches soziale Netzwerk gründete Mark Zuckerberg 2004 an der Uni? | Facebook
+4 | Welche Firma brachte 1981 den „PC 5150“ heraus, den Urahn aller PCs? | IBM
+4 | In welchem Jahr wurde die erste E-Mail verschickt? | 1971 | Von Ray Tomlinson.
+4 | Welche Programmiersprache erschien 1995 bei Netscape? | JavaScript
+4 | Wofür steht „SSD“? | Solid State Drive
+4 | Wie heißt der Mitgründer von Apple, der die ersten Computer baute? | Steve Wozniak
+4 | Wofür steht „LED“? | Light Emitting Diode (Leuchtdiode)
+4 | Wie heißt das Gesetz, nach dem sich die Transistorzahl auf Chips etwa alle zwei Jahre verdoppelt? | Mooresches Gesetz
+4 | Wie heißt die Speichereinheit über dem Terabyte? | Petabyte
+4 | Wofür steht „VPN“? | Virtual Private Network
+4 | In welcher Einheit gibt man die Bildwiederholrate eines Bildschirms an? | Hertz (Hz)
+4 | Welches Unternehmen entwickelte das Betriebssystem „Symbian“ hauptsächlich für seine Handys? | Nokia
+4 | Wie heißt die Programmiersprache, die nach einer Comedy-Gruppe benannt ist? | Python | Nach „Monty Python“.
+5 | Wofür steht „QR“ in QR-Code? | Quick Response
+5 | Wer gilt als Erfinderin der ersten Compiler-Software? | Grace Hopper
+5 | Wie heißt der erste Computervirus, der sich im Internet massenhaft verbreitete (1988)? | Morris-Wurm
+5 | Wie viele Bit hat eine IPv6-Adresse? | 128
+5 | Welcher Heimcomputer von 1982 gilt als meistverkauftes einzelnes Computermodell aller Zeiten? | Commodore 64 (C64)
+5 | Welche Firma stellte den ersten Mikroprozessor (4004) vor? | Intel | 1971.
+5 | Was bedeutet „Bluetooth“ ursprünglich – nach wem ist es benannt? | Harald Blauzahn (dänischer König)
+5 | Wofür steht „CAPTCHA“ (sinngemäß)? | Test, um Menschen von Computern zu unterscheiden
+5 | Wie heißt der Rechenmaschinen-Pionier, der 1623 die erste mechanische Rechenmaschine baute? | Wilhelm Schickard
+5 | Wie heißt das Tastaturlayout, das im englischsprachigen Raum Standard ist? | QWERTY
+5 | Wie heißt der britische Mathematiker, der als Vater der Informatik gilt und die Enigma knacken half? | Alan Turing
+5 | Wie heißt die Maßeinheit für Rechenleistung, die Gleitkommaoperationen pro Sekunde zählt? | FLOPS

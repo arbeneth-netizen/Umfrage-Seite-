@@ -1,0 +1,62 @@
+# Was verbindet …? – Stufe | Frage | Antwort | Erklärung
+# Dreier-Fragen: drei (oder vier) Begriffe, gesucht ist die Gemeinsamkeit. Schwer heißt: man muss um die Ecke denken – nicht: Spezialwissen.
+1 | Was verbindet Rot, Gelb und Grün? | Ampelfarben
+1 | Was verbindet Mario, Luigi und Peach? | Figuren aus „Super Mario“
+1 | Was verbindet Elsa, Anna und Olaf? | „Die Eiskönigin“
+1 | Was verbindet Frühling, Sommer und Herbst? | Jahreszeiten
+1 | Was verbindet Hund, Katze und Hamster? | Haustiere
+1 | Was verbindet Gabel, Messer und Löffel? | Besteck
+1 | Was verbindet Apfel, Birne und Kirsche? | Obst
+1 | Was verbindet Montag, Mittwoch und Freitag? | Wochentage
+1 | Was verbindet Paris, Rom und Madrid? | Hauptstädte (in Europa)
+1 | Was verbindet Fußball, Tennis und Basketball? | Ballsportarten
+1 | Was verbindet Harry, Ron und Hermine? | Hauptfiguren aus „Harry Potter“
+1 | Was verbindet Gitarre, Geige und Harfe? | Saiteninstrumente
+2 | Was verbindet Hamburg, Bremen und Berlin? | Stadtstaaten
+2 | Was verbindet Paul, John, George und Ringo? | The Beatles
+2 | Was verbindet Merkur, Venus, Erde und Mars? | Gesteinsplaneten (innere Planeten)
+2 | Was verbindet Rhein, Main und Neckar? | Flüsse in Deutschland
+2 | Was verbindet Gold, Silber und Bronze? | Olympische Medaillen
+2 | Was verbindet Bart, Lisa und Maggie? | Die Simpson-Kinder
+2 | Was verbindet Euro, Dollar und Yen? | Währungen
+2 | Was verbindet Rotkäppchen, Schneewittchen und Dornröschen? | Märchenfiguren der Brüder Grimm
+2 | Was verbindet Mercedes, BMW und Audi? | Deutsche Automarken
+2 | Was verbindet Nord, Süd und Ost? | Himmelsrichtungen
+2 | Was verbindet Sopran, Alt und Bass? | Stimmlagen
+2 | Was verbindet Instagram, TikTok und Snapchat? | Soziale Netzwerke (Apps)
+3 | Was verbindet Ruby, Python und Java? | Programmiersprachen
+3 | Was verbindet Mount Everest, K2 und Kangchendzönga? | Die drei höchsten Berge der Welt
+3 | Was verbindet Gold, Silber und Platin? | Edelmetalle
+3 | Was verbindet Brasilien, Deutschland und Italien im Fußball? | Mindestens viermal Weltmeister
+3 | Was verbindet Monaco, San Marino und Liechtenstein? | Europäische Zwergstaaten
+3 | Was verbindet Athos, Porthos und Aramis? | Die drei Musketiere
+3 | Was verbindet Kirk, Picard und Janeway? | Captains aus „Star Trek“
+3 | Was verbindet Hecht, Forelle und Karpfen? | Süßwasserfische
+3 | Was verbindet Mozart, Haydn und Schubert? | Österreichische Komponisten
+3 | Was verbindet Kiel, Rostock und Lübeck? | Hafenstädte an der Ostsee
+3 | Was verbindet Kopf, Zahl und Rand? | Seiten einer Münze
+3 | Was verbindet Alpha, Beta und Gamma? | Griechische Buchstaben
+4 | Was verbindet Wolfsburg, Ingolstadt und Stuttgart-Zuffenhausen? | Autowerke (VW, Audi, Porsche)
+4 | Was verbindet Bolivien, Paraguay und die Schweiz? | Binnenstaaten ohne Meerzugang
+4 | Was verbindet Bohr, Planck und Einstein? | Physik-Nobelpreisträger
+4 | Was verbindet Nil, Amazonas und Jangtse? | Die drei längsten Flüsse der Welt
+4 | Was verbindet Watt, Volt und Ampere? | Physikalische Einheiten, benannt nach Forschern
+4 | Was verbindet Ottawa, Canberra und Brasília? | Hauptstädte, die nicht die größte Stadt ihres Landes sind
+4 | Was verbindet Brokkoli, Blumenkohl und Rosenkohl? | Kohlsorten
+4 | Was verbindet Orion, Kassiopeia und den Großen Bären? | Sternbilder
+4 | Was verbindet Lithium, Natrium und Kalium? | Alkalimetalle
+4 | Was verbindet „Anna“, „Otto“ und „Rentner“? | Palindrome
+4 | Was verbindet Pik, Herz, Karo und Kreuz? | Spielkartenfarben
+4 | Was verbindet Venedig, Amsterdam und Hamburg? | Städte mit vielen Kanälen (Grachten/Fleeten)
+5 | Was verbindet Io, Europa, Ganymed und Kallisto als Gruppe? | Die Galileischen Monde des Jupiter
+5 | Was verbindet Hamlet, Macbeth und Othello? | Tragödien von Shakespeare
+5 | Was verbindet Den Haag, La Paz und Pretoria? | Regierungssitze, die nicht die alleinige offizielle Hauptstadt sind
+5 | Was verbindet Neon, Argon und Xenon? | Edelgase
+5 | Was verbindet Euphrat, Tigris und Nil? | Flüsse früher Hochkulturen
+5 | Was verbindet Brahms, Bach und Beethoven? | Die „drei großen B“ der Musik
+5 | Was verbindet Lissabon, Rom und Istanbul? | Städte auf sieben Hügeln
+5 | Was verbindet Dachs, Iltis und Otter? | Marderartige
+5 | Was verbindet Feuer, Wasser, Erde und Luft? | Die vier Elemente der Antike
+5 | Was verbindet Thomas Mann, Hermann Hesse und Ernest Hemingway? | Literaturnobelpreisträger
+5 | Was verbindet Silizium, Kohlenstoff und Germanium? | Elemente der 4. Hauptgruppe (Kohlenstoffgruppe)
+5 | Was verbindet π, e und die Wurzel aus 2? | Irrationale Zahlen

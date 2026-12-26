@@ -282,3 +282,30 @@ Geräten wird durch lokale Logik bzw. Moderator-Eingaben ersetzt.
 - **Geheime Karte v2** (`privateSheet`): nur `transform` (translate + scale + rotateX). Der angefasste Punkt bleibt
   unter dem Finger, die Karte schrumpft stufenlos in die Parkposition, Gummiband an den Enden, Entscheidung nach
   Weg und Schwung (letzte 120 ms), Inhalt im kartengroßen Fach (clip-path), oben verankertes Fenster.
+
+## 17. Quiz-Überarbeitung: Bilder, Schwierigkeit, Fragenpool
+
+**Quiz-Duell – Fragen.** Die Fragen liegen jetzt als Textdateien in `duel-fragen/<kategorie>.txt`
+(`Stufe | Frage | Antwort | Erklärung`, Zeilen mit `#` sind Kommentare; Präfixe `[img:]`, `[pix:]`, `[est:]`, `[career:]`).
+`duel-bank.js` liest sie ein. 2306 Fragen in 33 Kategorien (vorher 768), alle neu eingestuft (1 = Einfach … 5 = Unmöglich).
+Alternative Schreibweisen stehen in Klammern hinter der Antwort (der Moderator wertet).
+
+**Wiederholungsschutz.** Innerhalb eines Spiels: keine Frage und keine Lösung doppelt. Über Spielabende: das Moderator-Gerät
+merkt sich gespielte Fragen (`localStorage` `votum-duel-seen`, offline `votum-duel-seen-off`) und schickt sie beim Start mit;
+`pickQuestion` nimmt zuerst nie gespielte Fragen, dann ältere.
+
+**Bilder.** `duel-images.js`: mitgelieferte Bilder aus `duel-img/` (falls vorhanden, erzeugt mit `node tools/bundle-duel-images.js`),
+sonst Wikipedia-API mit Wiederholung bei 429/5xx und REST-Ausweichweg. Alle Bilder eines Boards werden beim Aufbau vorgeladen
+(Server) und die Bild-URLs an die Geräte geschickt (`preload`, Browser lädt vor). Im Browser zweiter Ladeversuch bei Fehler.
+Defektes Bild → `healImages` ersetzt die Frage durch eine gleichwertige (gleiche Kategorie/Stufe, sonst Nachbarkategorie).
+Feste Obergrenze: ist das Bild 6 s nach dem Öffnen nicht da (`DUEL_IMG_DEADLINE_MS`), wird sofort getauscht; der Moderator sieht
+„Bild war nicht ladbar – automatisch gleichwertige Ersatzfrage“. Test: `test/duel-images.js`.
+
+**Wer fliegt?** Neue Stufe `sehrschwer` („Sehr schwer“) in `QUIZ_LEVELS`. Alle Fragen der allgemeinen Stufen neu eingestuft,
+Jahreszahlen-/Nischenfragen und Dubletten entfernt, ~420 neue Fragen zu Alltag, Logik und Allgemeinwissen.
+Verteilung: Leicht 24,5 % · Mittel 41 % · Schwer 23,8 % · Sehr schwer 8,3 % · Unmöglich 2,4 %.
+Gespeicherte Auswahl mit „Schwer“/„Unmöglich“ bekommt „Sehr schwer“ einmalig automatisch dazu.
+
+**Qualitätsprüfung.** `test/questions.js` (Teil von `npm test`): Stufen, doppelte und umformulierte Fragen (beide Modi),
+Schätzwerte, Karriere-/Bildzeilen, Entwurfsreste, Verteilung bei Wer fliegt? (±3 %). „Antwort im Fragetext?“ sind nur Hinweise
+(meist gewollte Entweder-oder-Fragen).

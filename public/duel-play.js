@@ -93,5 +93,6 @@ function duPlayRender(s) {
   if (duPlayStage !== d.stage && !qSame) { $('dpMain').classList.remove('du-enter'); void $('dpMain').offsetWidth; $('dpMain').classList.add('du-enter'); }
   duPlayStage = d.stage;
   duPixelate($('dpMain'));
+  duPreload(d.preload);
   if (d.stage === 'board' && myTurn && navigator.vibrate) navigator.vibrate([30, 40, 30]);
 }

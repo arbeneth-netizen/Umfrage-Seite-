@@ -1,0 +1,61 @@
+# Hauptstädte – Stufe | Frage | Antwort | Erklärung
+1 | Welche Stadt ist die Hauptstadt von Frankreich? | Paris
+1 | Welche Stadt ist die Hauptstadt von Polen? | Warschau
+1 | Welche Stadt ist die Hauptstadt von Österreich? | Wien
+1 | Madrid ist die Hauptstadt welches Landes? | Spanien
+1 | Welche Stadt ist die Hauptstadt des Vereinigten Königreichs? | London
+1 | Rom ist die Hauptstadt welches Landes? | Italien
+1 | Welche Stadt ist die Hauptstadt von Russland? | Moskau
+1 | Welche Stadt ist die Hauptstadt von Griechenland? | Athen
+1 | Welche Stadt ist die Hauptstadt der Niederlande? | Amsterdam | Regierungssitz ist Den Haag.
+1 | Welche Stadt ist die Hauptstadt von Japan? | Tokio
+1 | Welche Stadt ist die Hauptstadt von Portugal? | Lissabon
+1 | Welche Stadt ist die Hauptstadt von Dänemark? | Kopenhagen
+2 | Welche Stadt ist die Hauptstadt von Norwegen? | Oslo
+2 | Welche Stadt ist die Hauptstadt von Belgien? | Brüssel | Dort sitzen auch EU-Kommission und NATO.
+2 | Welche Stadt ist die Hauptstadt von Irland? | Dublin
+2 | Welche Stadt ist die Hauptstadt von Schweden? | Stockholm
+2 | Welche Stadt ist die Hauptstadt von Ägypten? | Kairo
+2 | Welche Stadt ist die Hauptstadt von Tschechien? | Prag
+2 | Budapest ist die Hauptstadt welches Landes? | Ungarn
+2 | Welche Stadt ist die Hauptstadt von Finnland? | Helsinki
+2 | Welche Stadt ist die Hauptstadt von China? | Peking
+2 | Welche Stadt ist die Hauptstadt von Argentinien? | Buenos Aires
+2 | Welche Stadt ist die Hauptstadt von Thailand? | Bangkok
+2 | Welche Stadt ist die Hauptstadt der Ukraine? | Kiew (Kyjiw)
+3 | Welche Stadt ist die Hauptstadt von Kanada? | Ottawa | Nicht Toronto oder Montreal.
+3 | Welche Stadt ist die Hauptstadt der Türkei? | Ankara | Istanbul ist größer, aber nicht Hauptstadt.
+3 | Welche Stadt ist die Hauptstadt der USA? | Washington, D.C.
+3 | Welche Stadt ist die Hauptstadt von Brasilien? | Brasília | Nicht Rio de Janeiro.
+3 | Welche Stadt ist die Hauptstadt von Kroatien? | Zagreb
+3 | Welche Stadt ist die Hauptstadt von Rumänien? | Bukarest
+3 | Welche Stadt ist die Hauptstadt von Südkorea? | Seoul
+3 | Welche Stadt ist die Hauptstadt von Indien? | Neu-Delhi
+3 | Welche Stadt ist die Hauptstadt von Mexiko? | Mexiko-Stadt
+3 | Welche Stadt ist die Hauptstadt von Island? | Reykjavík
+3 | Welche Stadt ist die Hauptstadt von Bulgarien? | Sofia
+3 | Welche Stadt ist die Hauptstadt von Serbien? | Belgrad
+4 | Welche Stadt ist die Hauptstadt von Neuseeland? | Wellington | Nicht Auckland.
+4 | Welche Stadt ist die Hauptstadt von Marokko? | Rabat | Nicht Casablanca oder Marrakesch.
+4 | Welche Stadt ist die Hauptstadt von Vietnam? | Hanoi | Nicht Ho-Chi-Minh-Stadt (Saigon).
+4 | Welche Stadt ist die Hauptstadt von Pakistan? | Islamabad
+4 | Welche Stadt ist die Hauptstadt von Nigeria? | Abuja | Seit 1991 – vorher Lagos.
+4 | Welche Stadt ist die Hauptstadt von Südafrika (Regierungssitz)? | Pretoria | Südafrika hat drei Hauptstädte: Pretoria, Kapstadt, Bloemfontein.
+4 | Welche Stadt ist die Hauptstadt von Slowenien? | Ljubljana
+4 | Welche Stadt ist die Hauptstadt von Kolumbien? | Bogotá
+4 | Welche Stadt ist die Hauptstadt von Litauen? | Vilnius
+4 | Welche Stadt ist die Hauptstadt von Kenia? | Nairobi
+4 | Welche Stadt ist die Hauptstadt von Peru? | Lima
+4 | Welche Stadt ist die Hauptstadt von Albanien? | Tirana
+5 | Welche Stadt ist die Hauptstadt von Kasachstan? | Astana
+5 | Welche Stadt ist die Hauptstadt der Mongolei? | Ulaanbaatar (Ulan Bator)
+5 | Welche Stadt ist die Hauptstadt von Myanmar? | Naypyidaw | Seit 2005 – vorher Rangun.
+5 | Welche Stadt ist die Hauptstadt von Tansania (offiziell)? | Dodoma | Größte Stadt ist Daressalam.
+5 | Welche Stadt ist die Hauptstadt von Sri Lanka (offiziell)? | Sri Jayewardenepura Kotte | Größte Stadt ist Colombo.
+5 | Welche Stadt ist die Hauptstadt von Bhutan? | Thimphu
+5 | Welche Stadt ist die Hauptstadt der Elfenbeinküste (offiziell)? | Yamoussoukro | Größte Stadt ist Abidjan.
+5 | Welche Stadt ist die Hauptstadt von Bolivien laut Verfassung? | Sucre | Regierungssitz ist La Paz.
+5 | Welche Stadt ist die Hauptstadt von Usbekistan? | Taschkent
+5 | Welche Stadt ist die Hauptstadt von Moldau (Moldawien)? | Chișinău (Kischinau)
+3 | Welche Stadt ist die Hauptstadt von Australien? | Canberra | Eigens als Kompromiss zwischen Sydney und Melbourne gegründet.
+5 | Welche Stadt ist die Hauptstadt von Nordmazedonien? | Skopje

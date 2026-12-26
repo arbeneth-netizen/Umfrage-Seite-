@@ -1,0 +1,82 @@
+# Rätsel & Logik – Stufe | Frage | Antwort | Erklärung
+1 | Was wird nasser, je mehr es trocknet? | Ein Handtuch
+1 | Welche Zahl kommt als Nächstes: 2, 4, 6, 8, …? | 10
+1 | Was hat Zeiger, aber keine Finger? | Eine Uhr
+1 | Was hat einen Hals, aber keinen Kopf? | Eine Flasche
+1 | Welche Zahl kommt als Nächstes: 5, 10, 15, 20, …? | 25
+1 | Was geht nach oben und nach unten, bewegt sich aber nicht von der Stelle? | Eine Treppe
+1 | Was hat Blätter, ist aber kein Baum? | Ein Buch
+1 | Welcher Monat kommt nach dem September? | Oktober
+1 | Was hat vier Beine, kann aber nicht laufen? | Ein Tisch (oder Stuhl)
+1 | Wenn gestern Montag war – welcher Tag ist morgen? | Mittwoch
+1 | Was ist schwerer: ein Kilo Federn oder ein Kilo Steine? | Gleich schwer
+1 | Was hat ein Auge, kann aber nicht sehen? | Eine Nadel (Nadelöhr)
+2 | Wie viele Monate haben 28 Tage? | Alle 12
+2 | Welche Zahl kommt als Nächstes: 1, 1, 2, 3, 5, 8, …? | 13 | Fibonacci-Folge.
+2 | Was gehört dir, wird aber von anderen öfter benutzt als von dir? | Dein Name
+2 | Ein Bauer hat 17 Schafe. Alle bis auf 9 laufen weg. Wie viele bleiben? | 9
+2 | Was kann man brechen, ohne es anzufassen? | Ein Versprechen
+2 | Welche Zahl kommt als Nächstes: 1, 4, 9, 16, 25, …? | 36 | Quadratzahlen.
+2 | Du überholst im Rennen den Zweiten. Auf welchem Platz bist du jetzt? | Zweiter
+2 | Was kommt einmal in jeder Minute, zweimal in jedem Moment, aber nie in tausend Jahren? | Der Buchstabe M
+2 | Ein Vater und sein Sohn sind zusammen 36 Jahre alt. Der Vater ist 30 Jahre älter. Wie alt ist der Sohn? | 3
+2 | Welche Zahl kommt als Nächstes: 3, 6, 12, 24, …? | 48
+2 | Wie viele Tiere jeder Art nahm Mose mit auf die Arche? | Keine – es war Noah
+2 | Was wird kürzer, je länger es brennt? | Eine Kerze
+3 | Schläger und Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Was kostet der Ball? | 5 Cent
+3 | Marias Vater hat fünf Töchter: Nana, Nene, Nini und Nono. Wie heißt die fünfte? | Maria
+3 | Was steht in der Mitte von Paris? | Das R
+3 | Welche Zahl kommt als Nächstes: 2, 3, 5, 7, 11, 13, …? | 17 | Primzahlen.
+3 | Welcher Buchstabe kommt als Nächstes: M, D, M, D, F, S, …? | S | Montag, Dienstag … Sonntag.
+3 | Ein Flugzeug stürzt genau auf der Grenze zwischen Deutschland und Österreich ab. Wo begräbt man die Überlebenden? | Gar nicht – Überlebende begräbt man nicht
+3 | Welche Zahl kommt als Nächstes: 1, 2, 4, 7, 11, …? | 16 | Abstände +1, +2, +3, +4, +5.
+3 | Du hast nur ein Streichholz und betrittst einen dunklen Raum mit Kerze, Öllampe und Kamin. Was zündest du zuerst an? | Das Streichholz
+3 | Wie viele Geburtstage hat ein durchschnittlicher Mensch? | Einen (die anderen sind Jahrestage)
+3 | Ein Mann schaut auf ein Foto: „Brüder und Schwestern habe ich keine, aber der Vater dieses Mannes ist der Sohn meines Vaters.“ Wen zeigt das Foto? | Seinen Sohn
+3 | Welche Zahl kommt als Nächstes: 1, 2, 6, 24, …? | 120 | ×2, ×3, ×4, ×5.
+3 | Welche Zahl kommt als Nächstes: 100, 50, 25, …? | 12,5
+4 | 5 Maschinen brauchen 5 Minuten für 5 Teile. Wie lange brauchen 100 Maschinen für 100 Teile? | 5 Minuten
+4 | Seerosen verdoppeln täglich ihre Fläche und bedecken nach 48 Tagen den ganzen Teich. Wann war er halb bedeckt? | Nach 47 Tagen
+4 | Welche Zahl kommt als Nächstes: 1, 3, 6, 10, 15, …? | 21 | Dreieckszahlen.
+4 | Welcher Buchstabe kommt als Nächstes: J, F, M, A, M, J, J, …? | A | Monatsanfänge: Januar … August.
+4 | Ein Ziegelstein wiegt 1 kg plus einen halben Ziegelstein. Wie viel wiegt der Ziegelstein? | 2 kg
+4 | In einem Raum sind 4 Ecken, in jeder Ecke sitzt eine Katze, jeder Katze gegenüber sitzen 3 Katzen. Wie viele Katzen sind im Raum? | 4
+4 | Wie viele Mal kann man 10 von 100 abziehen? | Einmal – danach zieht man von 90 ab
+4 | Welche Zahl kommt als Nächstes: 2, 6, 12, 20, 30, …? | 42 | n·(n+1).
+4 | Ein Brief wiegt mit Umschlag 20 g. Der Brief wiegt 18 g mehr als der Umschlag. Wie schwer ist der Umschlag? | 1 g
+4 | Wie viele Quadrate siehst du in einem 2×2-Raster? | 5 | 4 kleine und 1 großes.
+4 | Wenn drei Katzen drei Mäuse in drei Minuten fangen – wie viele Katzen fangen 100 Mäuse in 100 Minuten? | 3
+4 | Welcher Buchstabe fehlt: O, T, T, F, F, S, S, E, …? | N | Englische Zahlen: One, Two … Nine.
+5 | Welche Zahl kommt als Nächstes: 1, 11, 21, 1211, 111221, …? | 312211 | „Schau und sag“-Folge.
+5 | Welcher Buchstabe kommt als Nächstes: E, Z, D, V, F, S, S, …? | A | Eins, Zwei … Acht.
+5 | Wie oft schlägt eine Uhr an einem Tag, wenn sie zu jeder vollen Stunde die Stundenzahl schlägt (12-Stunden-Zifferblatt)? | 156 Mal
+5 | Drei Kisten sind alle falsch beschriftet: „Äpfel“, „Birnen“, „Gemischt“. Aus welcher ziehst du eine Frucht, um alle richtig zu beschriften? | Aus „Gemischt“
+5 | Wie viele Mal überlappen sich Stunden- und Minutenzeiger an einem Tag (24 h)? | 22 Mal
+5 | Welche Zahl kommt als Nächstes: 1, 8, 27, 64, …? | 125 | Kubikzahlen.
+5 | Eine Schnecke klettert tagsüber 3 m einen 10 m hohen Brunnen hoch und rutscht nachts 2 m zurück. Am wievielten Tag ist sie oben? | Am 8. Tag
+5 | Zwei Väter und zwei Söhne angeln je einen Fisch – insgesamt nur drei Fische. Wie geht das? | Großvater, Vater und Sohn
+5 | Welche Zahl kommt als Nächstes: 2, 3, 5, 9, 17, …? | 33 | Abstände verdoppeln sich: +1, +2, +4, +8, +16.
+5 | Wie viele Nullen hat das Produkt aller Zahlen von 1 bis 25 am Ende? | 6
+5 | Wenn ein Krug mit 3 l und einer mit 5 l gegeben ist: Wie viele Liter hast du nach „5 füllen, in 3 gießen“ im großen Krug? | 2 Liter
+5 | Welcher Wochentag ist in 100 Tagen, wenn heute Montag ist? | Mittwoch | 100 = 14 Wochen + 2 Tage.
+# Erweiterung
+1 | Was ist immer vor dir, aber du kannst es nie sehen? | Die Zukunft
+1 | Was hat viele Tasten und schreibt Buchstaben auf den Bildschirm? | Eine Tastatur
+1 | Welche Zahl kommt als Nächstes: 10, 20, 30, 40, …? | 50
+1 | Was kann man fangen, aber nicht werfen? | Eine Erkältung (Schnupfen)
+2 | Welche Zahl kommt als Nächstes: 1, 3, 5, 7, …? | 9
+2 | Was läuft den ganzen Tag, ohne je müde zu werden, und hat Zeiger? | Eine Uhr
+2 | Was hat einen Mund, aber kann nicht sprechen, und fließt ins Meer? | Ein Fluss
+2 | Wie viele Beine haben drei Hühner und zwei Hunde zusammen? | 14
+3 | Welche Zahl kommt als Nächstes: 81, 27, 9, 3, …? | 1
+3 | Ein Zug fährt 60 km/h. Wie viele Kilometer schafft er in 2,5 Stunden? | 150 km
+3 | Welcher Buchstabe kommt als Nächstes: A, C, E, G, …? | I
+3 | Was ist dreimal so viel wie die Hälfte von 10? | 15
+4 | Welche Zahl kommt als Nächstes: 1, 2, 4, 8, 16, …? | 32
+4 | Anna ist älter als Ben, Ben älter als Clara. Wer ist am jüngsten? | Clara
+4 | Wie viele Dreiecke entstehen, wenn man in ein Quadrat beide Diagonalen zeichnet (nur die kleinsten)? | 4
+4 | Welcher Buchstabe kommt als Nächstes: Z, X, V, T, …? | R
+5 | Welche Zahl kommt als Nächstes: 2, 5, 10, 17, 26, …? | 37 | n² + 1.
+5 | Wenn es jetzt 15 Uhr ist – wie spät ist es in 100 Stunden? | 19 Uhr | 100 h = 4 Tage + 4 Stunden.
+5 | Ein Buch kostet 10 € plus die Hälfte seines Preises. Was kostet es? | 20 €
+5 | Welche Zahl kommt als Nächstes: 1, 4, 27, 256, …? | 3125 | n hoch n.

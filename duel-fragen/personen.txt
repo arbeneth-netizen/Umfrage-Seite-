@@ -1,0 +1,61 @@
+# Persönlichkeiten – Stufe | Frage | Antwort | Erklärung
+1 | Wer malte die Mona Lisa? | Leonardo da Vinci
+1 | Wer war der erste schwarze Präsident der USA? | Barack Obama
+1 | Wer schrieb „Romeo und Julia“? | William Shakespeare
+1 | Wer war die erste Bundeskanzlerin Deutschlands? | Angela Merkel
+1 | Welcher Physiker mit wilder weißer Frisur entwickelte E = mc²? | Albert Einstein
+1 | Welcher Fußballer aus Portugal trägt den Spitznamen „CR7“? | Cristiano Ronaldo
+1 | Welche Königin war 70 Jahre britisches Staatsoberhaupt? | Elizabeth II.
+2 | Welcher britische Physiker schrieb „Eine kurze Geschichte der Zeit“? | Stephen Hawking
+1 | Welcher Schauspieler spielte „Iron Man“ im Marvel-Universum? | Robert Downey Jr.
+1 | Welcher Fußballer aus Argentinien gewann 2022 die WM? | Lionel Messi
+1 | Wer ist das Oberhaupt der katholischen Kirche? | Der Papst
+1 | Welcher US-Präsident hatte die Amtszeiten 2017–2021 und ab 2025? | Donald Trump
+2 | Wer schrieb „Faust“? | Johann Wolfgang von Goethe
+2 | Wer entwickelte die Evolutionstheorie? | Charles Darwin
+2 | Wer malte „Die Sternennacht“? | Vincent van Gogh
+2 | Wer erfand den Buchdruck mit beweglichen Lettern in Europa? | Johannes Gutenberg
+2 | Wer komponierte „Die Zauberflöte“? | Wolfgang Amadeus Mozart
+2 | Wer war der erste Mensch im Weltall? | Juri Gagarin | 1961.
+2 | Wer erhielt als erste Frau einen Nobelpreis? | Marie Curie | 1903 in Physik, 1911 auch in Chemie.
+2 | Welcher Bürgerrechtler wurde als Präsident Südafrikas weltberühmt? | Nelson Mandela
+2 | Wer formulierte die drei Bewegungsgesetze der klassischen Mechanik? | Isaac Newton
+2 | Wer schrieb die „Harry Potter“-Bücher? | J. K. Rowling
+2 | Welche Mutter wurde für ihre Arbeit in den Slums von Kalkutta heiliggesprochen? | Mutter Teresa
+2 | Wer schrieb das „Tagebuch“, das sie im Versteck in Amsterdam führte? | Anne Frank
+3 | Wer schrieb „Die Verwandlung“? | Franz Kafka
+3 | Wer malte „Der Schrei“? | Edvard Munch
+3 | Wer entdeckte 1895 die nach ihm benannten Strahlen? | Wilhelm Conrad Röntgen
+3 | Wer war der erste Bundespräsident der Bundesrepublik? | Theodor Heuss
+3 | Welche Mathematikerin gilt als erste Programmiererin der Welt? | Ada Lovelace
+3 | Wer gründete das Rote Kreuz? | Henry Dunant | 1863.
+3 | Wer schrieb „Die Blechtrommel“? | Günter Grass
+3 | Welcher Künstler bemalte die Decke der Sixtinischen Kapelle? | Michelangelo
+3 | Wer gilt als Begründer der Psychoanalyse? | Sigmund Freud
+3 | Welcher Philosoph schrieb „Also sprach Zarathustra“? | Friedrich Nietzsche
+3 | Welcher Physiker formulierte die Gesetze der Schwerkraft, angeblich angeregt durch einen fallenden Apfel? | Isaac Newton
+3 | Wer war der Anführer des gewaltfreien Widerstands gegen die Briten in Indien? | Mahatma Gandhi
+4 | Wer schrieb „Die unendliche Geschichte“? | Michael Ende
+4 | Welcher Astronom stellte die Sonne ins Zentrum des Weltbilds (16. Jh.)? | Nikolaus Kopernikus
+4 | Wer malte „Die Nachtwache“? | Rembrandt
+4 | Welcher Archäologe entdeckte 1922 das Grab des Tutanchamun? | Howard Carter
+4 | Wer schrieb „Kritik der reinen Vernunft“? | Immanuel Kant
+4 | Welche Krankenschwester wurde im Krimkrieg als „Lady with the Lamp“ berühmt? | Florence Nightingale
+4 | Wer schrieb „Das Kapital“? | Karl Marx
+4 | Welcher Künstler wurde mit Bildern von Suppendosen berühmt? | Andy Warhol
+4 | Wer war die erste Frau, die allein über den Atlantik flog? | Amelia Earhart
+4 | Welcher Entdecker erreichte 1911 als Erster den Südpol? | Roald Amundsen
+4 | Wer schrieb „Die Räuber“ und „Wilhelm Tell“? | Friedrich Schiller
+4 | Welcher Wikinger erreichte um das Jahr 1000 Nordamerika? | Leif Eriksson
+5 | Wer schrieb „Der Zauberberg“ und erhielt 1929 den Literaturnobelpreis? | Thomas Mann
+5 | Welche Physikerin war an der Entdeckung der Kernspaltung beteiligt, ging aber beim Nobelpreis leer aus? | Lise Meitner
+5 | Wer malte „Die Geburt der Venus“? | Sandro Botticelli
+5 | Welcher Philosoph sagte „Ich denke, also bin ich“? | René Descartes
+5 | Welcher deutsche Arzt entdeckte 1882 den Tuberkulose-Erreger? | Robert Koch
+5 | Wer schrieb „Der Steppenwolf“? | Hermann Hesse
+5 | Wer entdeckte die Doppelhelix-Struktur der DNA mit Francis Crick? | James Watson
+5 | Welcher Mathematiker bewies 1994 die Fermatsche Vermutung? | Andrew Wiles
+5 | Wer malte „Guernica“? | Pablo Picasso
+5 | Welcher Bildhauer schuf „Der Denker“? | Auguste Rodin
+5 | Wer wurde 1961 die erste Bundesministerin Deutschlands? | Elisabeth Schwarzhaupt
+5 | Wer schrieb „Der kleine Prinz“? | Antoine de Saint-Exupéry

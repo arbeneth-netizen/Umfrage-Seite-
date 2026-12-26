@@ -1,0 +1,61 @@
+# Schätzfragen – Stufe | [est:Wert:Toleranz:Einheit] Frage | Antwort | Erklärung
+1 | [est:8849:350:m] Wie hoch ist der Mount Everest? | 8.849 m
+1 | [est:84:5:Mio.] Wie viele Einwohner hat Deutschland? | rund 84 Mio.
+1 | [est:1969:3:] In welchem Jahr landeten Menschen zum ersten Mal auf dem Mond? | 1969
+1 | [est:365:0:Tage] Wie viele Tage hat ein normales Jahr? | 365
+1 | [est:9:1:Monate] Wie viele Monate dauert eine Schwangerschaft beim Menschen ungefähr? | rund 9 Monate
+1 | [est:12:2:] Wie viele Eier sind in einem Dutzend? | 12
+1 | [est:52:0:Wochen] Wie viele Wochen hat ein Jahr (gerundet)? | 52
+1 | [est:27:2:Länder] Wie viele Mitgliedsstaaten hat die EU (Stand 2024)? | 27
+1 | [est:3.7:0.6:Mio.] Wie viele Einwohner hat Berlin? | rund 3,7 Mio.
+1 | [est:206:20:Knochen] Wie viele Knochen hat ein erwachsener Mensch? | 206
+1 | [est:2006:2:] In welchem Jahr fand die Fußball-WM in Deutschland statt („Sommermärchen“)? | 2006
+1 | [est:24:0:Stunden] Wie viele Stunden hat ein Tag? | 24
+2 | [est:12742:1500:km] Wie groß ist der Durchmesser der Erde? | 12.742 km
+2 | [est:193:8:Staaten] Wie viele Mitgliedsstaaten haben die Vereinten Nationen? | 193
+2 | [est:330:25:m] Wie hoch ist der Eiffelturm (mit Antennen)? | 330 m
+2 | [est:2962:150:m] Wie hoch ist die Zugspitze? | 2.962 m
+2 | [est:1492:5:] In welchem Jahr erreichte Kolumbus Amerika? | 1492
+2 | [est:8.1:0.4:Mrd.] Wie viele Menschen leben auf der Erde (2024)? | rund 8,1 Mrd.
+2 | [est:37:0.5:°C] Wie hoch ist die normale Körpertemperatur des Menschen? | rund 37 °C
+2 | [est:876:100:km] Wie lang ist Deutschland ungefähr von Nord nach Süd (Luftlinie)? | rund 880 km
+2 | [est:1886:10:] In welchem Jahr wurde Coca-Cola erfunden? | 1886
+2 | [est:5:1:Liter] Wie viele Liter Blut hat ein erwachsener Mensch ungefähr? | rund 5 Liter | 4–6 Liter je nach Körpergröße.
+2 | [est:90:10:Min.] Wie lange dauert ein Fußballspiel ohne Nachspielzeit? | 90 Minuten
+2 | [est:2:0.3:m] Wie hoch ist eine normale Zimmertür ungefähr? | rund 2 m
+3 | [est:384400:40000:km] Wie weit ist der Mond im Schnitt von der Erde entfernt? | 384.400 km
+3 | [est:6650:500:km] Wie lang ist der Nil? | rund 6.650 km
+3 | [est:828:60:m] Wie hoch ist der Burj Khalifa? | 828 m
+3 | [est:150:10:Mio. km] Wie weit ist die Sonne von der Erde entfernt? | rund 150 Mio. km
+3 | [est:1233:80:km] Wie lang ist der Rhein? | rund 1.230 km
+3 | [est:357600:15000:km²] Wie groß ist Deutschland? | rund 357.600 km²
+3 | [est:105:5:m] Wie lang ist ein Fußballfeld nach FIFA-Empfehlung? | 105 m | Erlaubt sind 90–120 m.
+3 | [est:1440:0:Minuten] Wie viele Minuten hat ein Tag? | 1.440
+3 | [est:963:80:km] Wie lang ist die A7, Deutschlands längste Autobahn? | rund 963 km
+3 | [est:5.9:0.5:Mio.] Wie viele Einwohner hat Dänemark ungefähr? | rund 5,9 Mio.
+3 | [est:122:6:Jahre] Wie alt wurde der älteste dokumentierte Mensch? | 122 Jahre | Jeanne Calment (1875–1997).
+3 | [est:1.44:0.15:Mrd.] Wie viele Einwohner hat Indien? | rund 1,44 Mrd.
+4 | [est:37:4:Mio.] Wie viele Menschen leben im Großraum Tokio? | rund 37 Mio.
+4 | [est:10984:800:m] Wie tief ist der Marianengraben an der tiefsten Stelle? | rund 10.984 m
+4 | [est:21196:3000:km] Wie lang ist die Chinesische Mauer mit allen Abschnitten? | 21.196 km
+4 | [est:533:60:Stufen] Wie viele Stufen führen auf den Südturm des Kölner Doms? | 533 Stufen | Bis zur Aussichtsplattform in rund 100 m Höhe.
+4 | [est:1.3:0.2:kg] Wie schwer ist ein menschliches Gehirn ungefähr? | rund 1,3–1,4 kg
+4 | [est:40075:2000:km] Wie lang ist der Erdumfang am Äquator? | 40.075 km
+4 | [est:335:30:Mio.] Wie viele Einwohner haben die USA ungefähr? | rund 335 Mio.
+4 | [est:5:1:Mio.] Wie viele Haare hat ein Mensch ungefähr am ganzen Körper? | rund 5 Mio. | Davon etwa 100.000 auf dem Kopf.
+4 | [est:1180:150:km] Wie weit ist es Luftlinie von Berlin nach Rom? | rund 1.180 km
+4 | [est:8:1:Minuten] Wie lange braucht Sonnenlicht bis zur Erde? | rund 8 Minuten (8 min 20 s)
+4 | [est:1.5:0.3:Mio.] Wie viele Einwohner hat München? | rund 1,5 Mio.
+4 | [est:4.6:0.5:Mrd. Jahre] Wie alt ist die Erde? | rund 4,6 Mrd. Jahre
+5 | [est:420:60:t] Wie schwer ist die Internationale Raumstation ISS? | rund 420 t
+5 | [est:100000:20000:] Wie oft schlägt ein menschliches Herz ungefähr pro Tag? | rund 100.000-mal
+5 | [est:13.8:1:Mrd. Jahre] Wie alt ist das Universum? | rund 13,8 Mrd. Jahre
+5 | [est:5500:600:°C] Wie heiß ist der Erdkern ungefähr? | rund 5.500 °C
+5 | [est:100000:15000:km] Wie lang sind alle Blutgefäße eines Menschen zusammen? | rund 100.000 km
+5 | [est:6000:1500:] Wie viele Inseln hat Griechenland ungefähr (inkl. kleiner Eilande)? | rund 6.000 | Davon etwa 227 bewohnt.
+5 | [est:1670:150:km/h] Wie schnell dreht sich die Erdoberfläche am Äquator? | rund 1.670 km/h
+5 | [est:3:0.5:Mrd.] Wie oft schlägt ein Herz in einem 80-jährigen Leben ungefähr? | rund 3 Mrd.-mal
+5 | [est:540:80:km] Wie hoch fliegt das Hubble-Teleskop? | rund 540 km
+5 | [est:200:40:Mrd.] Wie viele Sterne hat die Milchstraße ungefähr? | Rund 200 Milliarden (Schätzungen: 100–400 Mrd.)
+5 | [est:1.3:0.2:Mio.] Wie viele Erden würden in die Sonne passen? | rund 1,3 Mio.
+5 | [est:71:5:%] Wie viel Prozent der Erdoberfläche sind mit Wasser bedeckt? | rund 71 %

@@ -1,0 +1,61 @@
+# Weltraum – Stufe | Frage | Antwort | Erklärung
+1 | Wie heißt der Stern im Zentrum unseres Sonnensystems? | Die Sonne
+1 | Welcher ist der größte Planet unseres Sonnensystems? | Jupiter
+1 | Welcher Planet wird „Roter Planet“ genannt? | Mars
+1 | Wie heißt der natürliche Begleiter der Erde am Nachthimmel? | Der Mond
+1 | Welcher Planet hat die auffälligsten Ringe? | Saturn
+1 | Auf welchem Planeten leben wir? | Erde
+1 | Wie nennt man einen Menschen, der ins All fliegt (amerikanisch)? | Astronaut(in)
+1 | Wie nennt man eine „Sternschnuppe“ fachlich? | Meteor
+1 | Wie heißt die US-Raumfahrtbehörde? | NASA
+1 | Was dreht sich um was: die Erde um die Sonne oder die Sonne um die Erde? | Die Erde um die Sonne
+1 | Wie heißt das Fernrohr, mit dem man Sterne beobachtet? | Teleskop
+1 | Wie heißt die Raumstation, die seit 1998 die Erde umkreist (Abkürzung)? | ISS
+2 | Wie heißt unsere Galaxie? | Milchstraße
+2 | Welcher Planet ist am weitesten von der Sonne entfernt? | Neptun
+2 | Welcher Himmelskörper wurde 2006 vom Planeten zum Zwergplaneten herabgestuft? | Pluto
+2 | Wie lange braucht die Erde für eine Umrundung der Sonne? | Ein Jahr (rund 365 Tage)
+2 | Welcher Planet ist der heißeste im Sonnensystem? | Venus | Wegen des extremen Treibhauseffekts – heißer als Merkur.
+2 | Wie heißt der zweite Mensch auf dem Mond? | Buzz Aldrin
+2 | Wie heißt ein Himmelskörper aus Eis und Staub mit leuchtendem Schweif? | Komet
+2 | Welcher Planet ist der Erde am ähnlichsten in der Größe? | Venus
+2 | Wie heißt die europäische Raumfahrtagentur (Abkürzung)? | ESA
+2 | Wie nennt man es, wenn sich der Mond vor die Sonne schiebt? | Sonnenfinsternis
+2 | Wie viele Monde hat die Erde? | Einen
+2 | Wie heißt das Sternbild mit dem „Großen Wagen“? | Großer Bär
+3 | Wer war 1961 der erste Amerikaner im All? | Alan Shepard
+3 | Wie hieß der erste künstliche Satellit (1957)? | Sputnik 1
+3 | Wie hieß die Hündin, die 1957 als erstes Lebewesen die Erde umkreiste? | Laika
+3 | Wie heißt die große Nachbargalaxie der Milchstraße? | Andromeda
+3 | Welcher Stern ist der Sonne am nächsten? | Proxima Centauri
+3 | Wie heißt der Gürtel zwischen Mars und Jupiter mit vielen Gesteinsbrocken? | Asteroidengürtel
+3 | Wie hieß die Mission, mit der 1969 Menschen zum ersten Mal auf dem Mond landeten? | Apollo 11
+3 | Wie heißt das Weltraumteleskop, das seit 2021 im Einsatz ist und Hubble nachfolgt? | James-Webb-Teleskop
+3 | Wie heißt der kleinste Planet des Sonnensystems? | Merkur
+3 | Wie heißt der Polarstern auch? | Nordstern
+3 | Welche Firma von Elon Musk baut wiederverwendbare Raketen? | SpaceX
+3 | Wie heißt die Explosion eines sterbenden Riesensterns? | Supernova
+4 | Wie heißt der höchste bekannte Berg im Sonnensystem? | Olympus Mons | Auf dem Mars, rund 22 km hoch.
+4 | Wie heißt der NASA-Rover, der 2021 mit dem Mini-Hubschrauber Ingenuity auf dem Mars landete? | Perseverance
+4 | Wer war der erste Deutsche im All? | Sigmund Jähn | 1978, aus der DDR.
+4 | Welcher ist der größte Mond im Sonnensystem? | Ganymed
+4 | Wie heißt der Sturm auf dem Jupiter, der größer ist als die Erde? | Großer Roter Fleck
+4 | Welcher Planet rotiert „liegend“ auf der Seite? | Uranus
+4 | Welcher Planet hat die meisten bekannten Monde (Stand 2024)? | Saturn | Über 140.
+4 | Wie heißt der erste Westdeutsche im All (1983)? | Ulf Merbold
+4 | Wie heißt die Einheit für die Entfernung, die Licht in einem Jahr zurücklegt? | Lichtjahr
+4 | Wie hieß das wiederverwendbare Raumfahrzeug der NASA, das bis 2011 flog? | Space Shuttle
+4 | Wie heißt der größte Mond des Neptun, der „rückwärts“ kreist? | Triton
+4 | Wie heißt die europäische Rakete, die vom Weltraumbahnhof in Französisch-Guayana startet? | Ariane
+5 | Welche Raumsonde erreichte 2012 als erstes Menschenwerk den interstellaren Raum? | Voyager 1
+5 | Wie heißt die Grenze in 100 km Höhe, ab der meist der Weltraum beginnt? | Kármán-Linie
+5 | Wie viele Menschen betraten im Apollo-Programm den Mond? | 12
+5 | Wie heißt der Zwergplanet, der größte Körper im Asteroidengürtel? | Ceres
+5 | Wie heißt der deutsche ESA-Astronaut, der 2014 und 2018 auf der ISS war? | Alexander Gerst
+5 | Wie heißt der Punkt in einem Schwarzen Loch, aus dem nichts mehr entkommt (Grenze)? | Ereignishorizont
+5 | Wie heißt die äußere Wolke aus Eiskörpern am Rand des Sonnensystems? | Oortsche Wolke
+5 | Welche Raumsonde landete 2014 erstmals auf einem Kometen (Lander Philae)? | Rosetta
+5 | In welcher Galaxie liegt das Schwarze Loch, das 2019 als erstes fotografiert wurde? | M87 (Messier 87)
+5 | Wie heißt der Mond des Jupiter mit den meisten aktiven Vulkanen? | Io
+5 | Welcher Astronom entdeckte 1781 den Planeten Uranus? | Wilhelm Herschel
+5 | Wer machte 1965 den ersten Weltraumspaziergang? | Alexei Leonow

@@ -1,0 +1,61 @@
+# Superhelden – Stufe | Frage | Antwort | Erklärung   ([img:Wikipedia-Titel] = Bildfrage)
+1 | [img:Batman] Welcher Superheld ist das? | Batman | Alter Ego Bruce Wayne, DC Comics.
+1 | [img:Spider-Man] Welcher Superheld ist das? | Spider-Man | Alter Ego Peter Parker, Marvel.
+1 | [img:Superman] Welcher Superheld ist das? | Superman | Alter Ego Clark Kent, DC Comics.
+1 | Welcher Superheld kämpft mit einem runden Schild mit Stern darauf? | Captain America | Steve Rogers, Marvel.
+1 | [img:Iron Man] Welcher Superheld ist das? | Iron Man | Tony Stark, Marvel.
+1 | Wie heißt die Stadt, die Batman beschützt? | Gotham City
+1 | Welcher Superheld wurde von einer radioaktiven Spinne gebissen? | Spider-Man
+1 | Welche Farbe hat der Hulk? | Grün
+1 | Welcher Superheld trägt ein rotes Cape und ein großes „S“ auf der Brust? | Superman
+1 | Wie heißt Batmans junger Helfer? | Robin
+1 | Welcher Superheld kann sich klein wie eine Ameise machen? | Ant-Man
+1 | Welcher Gott des Donners ist bei den Avengers? | Thor
+2 | [img:Wonder Woman] Welche Superheldin ist das? | Wonder Woman | Amazonenprinzessin Diana.
+2 | [img:Hulk] Welcher Superheld ist das? | Hulk | Wissenschaftler Bruce Banner.
+2 | [img:Thor (Marvel Comics)] Welcher Superheld ist das? | Thor | Nordischer Donnergott, Marvel.
+2 | [img:Flash (Barry Allen)] Welcher Superheld ist das? | The Flash | Der schnellste Mann der Welt.
+2 | [img:Joker (character)] Welcher Bösewicht ist das? | Der Joker | Batmans Erzfeind.
+2 | Wer ist das Alter Ego von Iron Man? | Tony Stark
+2 | Aus welchem Metall besteht Captain Americas Schild? | Vibranium
+2 | Wie heißt der Butler von Bruce Wayne? | Alfred (Pennyworth)
+2 | Wie heißt Supermans große Liebe und Reporterin beim „Daily Planet“? | Lois Lane
+2 | Wie heißt die Freundin von Spider-Man mit dem Spitznamen „MJ“? | Mary Jane (Watson)
+2 | Welches Gestein schwächt Superman? | Kryptonit
+2 | Wie heißt Spider-Mans Tante, bei der er aufwächst? | Tante May
+3 | [img:Black Panther (character)] Welcher Superheld ist das? | Black Panther | König T’Challa von Wakanda.
+3 | [img:Wolverine (character)] Welcher Superheld ist das? | Wolverine | Mutant mit Adamantium-Krallen.
+3 | [img:Aquaman] Welcher Superheld ist das? | Aquaman | König von Atlantis, DC Comics.
+3 | [img:Deadpool] Welcher Antiheld ist das? | Deadpool | Wade Wilson, Marvel.
+3 | [img:Thanos] Welcher Bösewicht ist das? | Thanos | Sucht die Infinity-Steine.
+3 | Von welchem Planeten stammt Superman? | Krypton
+3 | Wie heißt Thors Hammer? | Mjölnir
+3 | Wie heißt der Adoptivbruder von Thor, Gott der List? | Loki
+3 | Wie heißt die Schule für Mutanten von Professor X? | Xavier-Schule (Xavier’s School for Gifted Youngsters)
+3 | Wie heißt Batmans Erzfeind mit Fragezeichen-Kostüm? | Der Riddler
+3 | Wie viele Infinity-Steine gibt es im Marvel-Filmuniversum? | 6
+3 | Welcher Avenger kämpft mit Pfeil und Bogen? | Hawkeye
+4 | [img:Silver Surfer] Welcher Superheld ist das? | Silver Surfer | Herold des Galactus.
+4 | [img:Martian Manhunter] Welcher Superheld ist das? | Martian Manhunter | J’onn J’onzz, Gründungsmitglied der Justice League.
+4 | [img:Green Lantern] Welcher Superheld ist das? | Green Lantern | Kraft durch einen magischen Ring.
+4 | [img:Doctor Strange] Welcher Superheld ist das? | Doctor Strange | Meister der mystischen Künste.
+4 | [img:Magneto (Marvel Comics)] Welcher Bösewicht ist das? | Magneto | Gegenspieler der X-Men.
+4 | Wie heißt das fiktive afrikanische Land von Black Panther? | Wakanda
+4 | Wer spielte Wolverine in den X-Men-Filmen? | Hugh Jackman
+4 | Wie heißt die Superheldengruppe von DC mit Batman, Superman und Wonder Woman? | Justice League
+4 | Wie heißt Batmans Gegenspielerin, die Diebin im Katzenkostüm? | Catwoman (Selina Kyle)
+4 | Aus welchem Metall bestehen Wolverines Krallen? | Adamantium
+4 | Wie heißt der Planet, von dem Thor stammt (Reich der Götter)? | Asgard
+4 | Wie heißt die Insel, auf der Wonder Woman aufwuchs? | Themyscira (Paradiesinsel)
+5 | [img:Moon Knight] Welcher Superheld ist das? | Moon Knight | Marc Spector, Marvel.
+5 | [img:Blue Beetle] Welcher Superheld ist das? | Blue Beetle | DC Comics.
+5 | [img:Swamp Thing] Welche Comicfigur ist das? | Swamp Thing | Sumpfwesen, DC Comics.
+5 | [img:Galactus] Welcher kosmische Riese ist das? | Galactus | Der Weltenfresser, Marvel.
+5 | Wie lautet der bürgerliche Name von The Flash (in den meisten Geschichten)? | Barry Allen
+5 | In welchem Jahr hatte Superman seinen ersten Comic-Auftritt? | 1938 | In „Action Comics #1“.
+5 | Wie heißt der Verlag, bei dem Batman erscheint – wofür steht „DC“? | Detective Comics
+5 | Wie heißt der Kryptonier-Name von Superman? | Kal-El
+5 | Wie heißt die Freundin von Peter Parker, die in „The Amazing Spider-Man“ stirbt? | Gwen Stacy
+5 | Wie heißt der Zeichner, der zusammen mit Stan Lee die Fantastic Four erschuf? | Jack Kirby
+5 | Wie heißt die Stadt, in der Superman als Reporter arbeitet? | Metropolis
+5 | In welchem Jahr erschien der erste „Iron Man“-Film des Marvel-Filmuniversums? | 2008

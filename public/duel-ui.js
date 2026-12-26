@@ -180,7 +180,7 @@ function duMediaHTML(q, cur) {
   switch (q.type) {
     case 'image':
       if (!q.img) return duImgWait(q);
-      return `<div class="du-media du-img${q.crop ? ' crop' : ''}"><img src="${esc(q.img)}" alt="" /></div>`;
+      return `<div class="du-media du-img${q.crop ? ' crop' : ''}"><img src="${esc(q.img)}" alt="" decoding="async" onerror="duImgRetry(this)" /></div>`;
     case 'pixel': {
       const full = cur?.fullImg;
       if (full) return `<div class="du-media du-img revealed"><img src="${esc(full)}" alt="" /></div>`;
@@ -205,6 +205,16 @@ function duMediaHTML(q, cur) {
     default: return '';
   }
 }
+// Bild kurz nicht erreichbar (Funkloch, Server neu gestartet): bis zu dreimal neu anfordern
+function duImgRetry(img) {
+  const n = +(img.dataset.retry || 0);
+  if (n >= 3) { img.closest('.du-media')?.classList.add('wait'); return; }
+  img.dataset.retry = n + 1;
+  setTimeout(() => { const u = img.getAttribute('src').replace(/[?&]r=\d+$/, ''); img.src = `${u}${u.includes('?') ? '&' : '?'}r=${n + 1}`; }, 600 * (n + 1));
+}
+// Vorladen: Bilder der kommenden Fragen schon in den Browser-Cache holen
+const duPreloaded = new Set();
+function duPreload(urls) { for (const u of urls || []) if (u && !duPreloaded.has(u)) { duPreloaded.add(u); const i = new Image(); i.decoding = 'async'; i.src = u; } }
 function duImgWait(q) {
   const failed = q.imgStatus === 'failed';
   return `<div class="du-media du-img wait">${failed ? '<span>Bild nicht verfügbar</span>' : '<span class="du-spin"></span><span>Bild lädt …</span>'}</div>`;
@@ -225,6 +235,12 @@ function duPixelate(root = document) {
       const ctx = cv.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(tmp, 0, 0, bx, by, 0, 0, W, H);
+    };
+    img.onerror = () => {
+      const n = +(cv.dataset.retry || 0);
+      if (n >= 3) return;
+      cv.dataset.retry = n + 1;
+      setTimeout(() => { img.src = `${cv.dataset.src}?r=${n + 1}`; }, 600 * (n + 1));
     };
     img.src = cv.dataset.src;
   }

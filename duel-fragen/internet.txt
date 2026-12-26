@@ -1,0 +1,61 @@
+# Internet & Social Media – Stufe | Frage | Antwort | Erklärung
+1 | Welche Kurzvideo-App gehört zum chinesischen Konzern ByteDance? | TikTok
+1 | Welche Video-Plattform gehört seit 2006 zu Google? | YouTube
+1 | Mit welchem Zeichen beginnt ein Hashtag? | # (Raute)
+1 | Bei welchem Messenger zeigen zwei blaue Haken, dass eine Nachricht gelesen wurde? | WhatsApp
+1 | Wie heißt die bekannteste Suchmaschine der Welt? | Google
+1 | Wie heißt das Online-Lexikon, das jeder bearbeiten kann? | Wikipedia
+1 | Wie nennt man unerwünschte Werbe-E-Mails? | Spam
+1 | Wie heißt der größte Online-Versandhändler der Welt? | Amazon
+1 | Wie nennt man ein geheimes Wort, mit dem man sich in ein Konto einloggt? | Passwort
+1 | Wie heißt das kleine Bildzeichen, das in Nachrichten Gefühle zeigt (z. B. 😀)? | Emoji
+1 | Wie heißt der Knopf, mit dem man auf Instagram ein Bild mag? | Herz (Like / Gefällt mir)
+1 | Wie heißt der Streamingdienst für Musik mit grünem Logo? | Spotify
+2 | Wer gründete Facebook? | Mark Zuckerberg
+2 | Unter welchem Namen war die Plattform X bis 2023 bekannt? | Twitter
+2 | Wofür steht „DM“ in sozialen Netzwerken? | Direct Message (Direktnachricht)
+2 | Welche Livestream-Plattform für Gamer gehört zu Amazon? | Twitch
+2 | Wie nennt man Betrugs-Mails, die Passwörter abgreifen wollen? | Phishing
+2 | Wie heißt die Endung von Internetadressen in Deutschland? | .de
+2 | Wie nennt man kleine Dateien, die Websites im Browser speichern? | Cookies
+2 | Wie nennt man jemanden, der in sozialen Netzwerken mit Werbung Geld verdient? | Influencer(in)
+2 | Wie heißt die Plattform für berufliche Netzwerke mit blauem „in“-Logo? | LinkedIn
+2 | Welcher Messenger hat einen Papierflieger als Logo? | Telegram
+2 | Was bedeutet die Chat-Abkürzung „brb“? | be right back (bin gleich zurück)
+2 | Wie heißt die Pinnwand-Plattform für Ideen und Bilder mit rotem „P“? | Pinterest
+3 | Welche Foto-App kaufte Facebook 2012 für rund eine Milliarde Dollar? | Instagram
+3 | Wofür steht die Abkürzung „FYI“? | For your information (zu deiner Information)
+3 | Welches Tier war das Logo von Twitter? | Ein blauer Vogel
+3 | Wie nennt man ein Video oder Bild, das sich rasend schnell im Netz verbreitet? | Viral
+3 | Wofür steht „https“ – was bedeutet das „s“? | Secure (sicher, verschlüsselt)
+3 | Welcher Messenger-Dienst gehört seit 2014 zu Facebook (Meta)? | WhatsApp
+3 | Wie nennt man es, ein Spiel live im Netz zu übertragen? | Streamen (Livestream)
+3 | Wie heißt die Verbindung, die zwei Faktoren beim Login verlangt? | Zwei-Faktor-Authentifizierung (2FA)
+3 | Wie heißt die Plattform, auf der man Programmcode teilt und die Microsoft gehört? | GitHub
+3 | Wie nennt man das heimliche Kopieren von Inhalten und Weitergeben ohne Rechte? | Raubkopie (Piraterie)
+3 | Wie heißt der Chatbot von OpenAI, der 2022 startete? | ChatGPT
+3 | Wie heißen digitale Sammelbilder, die 2021 für Millionen verkauft wurden (Abkürzung)? | NFT (Non-Fungible Token)
+4 | In welchem Jahr ging Wikipedia online? | 2001
+4 | Wie viele Zeichen durfte ein Tweet ursprünglich haben? | 140
+4 | Welches Emoji wurde 2015 zum „Wort des Jahres“ der Oxford Dictionaries gewählt? | 😂 (Gesicht mit Freudentränen)
+4 | Wie hieß der Vorläufer der Suchmaschine Google? | BackRub
+4 | Wer erfand das @-Zeichen für E-Mail-Adressen (1971)? | Ray Tomlinson
+4 | Wie heißt die erste Kryptowährung? | Bitcoin
+4 | Unter welchem Pseudonym veröffentlichte der Bitcoin-Erfinder sein Konzept? | Satoshi Nakamoto
+4 | Wie heißt das „dunkle“, nur über spezielle Software erreichbare Internet? | Darknet
+4 | Wofür steht die Abkürzung „DSGVO“? | Datenschutz-Grundverordnung
+4 | Wie heißt die Online-Auktionsplattform, die 1995 gegründet wurde? | eBay
+4 | Wie nennt man Programme, die Daten verschlüsseln und Lösegeld fordern? | Ransomware
+4 | Wofür steht das „P2P“ in Tauschbörsen? | Peer-to-Peer
+5 | Wie hieß das Computernetz, aus dem das Internet hervorging? | ARPANET
+5 | Wie hieß der grafische Webbrowser von 1993, der das Web populär machte? | Mosaic
+5 | Welche zwei Buchstaben kamen 1969 als erste Nachricht über das ARPANET an, bevor das System abstürzte? | „LO“ | Geplant war „LOGIN“.
+5 | Wie hieß das soziale Netzwerk, das ein Suchmaschinen-Konzern 2011 als Facebook-Konkurrenz startete und 2019 für Privatnutzer einstellte? | Google+ (Google Plus)
+5 | Wie hieß die Musik-Tauschbörse, die 1999 die Musikindustrie erschütterte? | Napster
+5 | Wie lautete die erste Domain, die je registriert wurde (1985)? | symbolics.com
+5 | Wie hieß der deutsche Online-Treffpunkt für Schüler, der 2013 schloss? | SchülerVZ
+5 | Wie heißt das Protokoll, das Domains in IP-Adressen übersetzt (Abkürzung)? | DNS (Domain Name System)
+5 | Wie heißt der Erfinder des ersten Wikis (1995)? | Ward Cunningham
+5 | Was bedeutet das „Wiki“ in Wikipedia auf Hawaiianisch? | Schnell
+5 | In welchem Jahr wurde die erste Website online gestellt? | 1991
+5 | Wie heißt die Organisation, die weltweit die Domain-Namen verwaltet? | ICANN

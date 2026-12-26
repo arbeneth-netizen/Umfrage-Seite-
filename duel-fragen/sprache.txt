@@ -1,0 +1,61 @@
+# Sprache & Wörter – Stufe | Frage | Antwort | Erklärung
+1 | Wie viele Buchstaben hat das Alphabet (ohne Ä, Ö, Ü und ß)? | 26
+1 | Welche Sprache spricht man in Brasilien? | Portugiesisch
+1 | Was heißt „Danke“ auf Spanisch? | Gracias
+1 | Was ist das Gegenteil von „laut“? | Leise
+1 | Was heißt „Hallo“ auf Englisch? | Hello
+1 | Welche Sprache spricht man in Österreich? | Deutsch
+1 | Was bedeutet das englische Wort „dog“? | Hund
+1 | Was heißt „Ja“ auf Französisch? | Oui
+1 | Was ist das Gegenteil von „heiß“? | Kalt
+1 | Was bedeutet „Ciao“ auf Italienisch? | Hallo oder Tschüss
+1 | Welcher Buchstabe ist der erste im Alphabet? | A
+1 | Was heißt „Katze“ auf Englisch? | Cat
+2 | Was bedeutet das englische Wort „butterfly“? | Schmetterling
+2 | Welche Sprache hat die meisten Muttersprachler der Welt? | Chinesisch (Mandarin)
+2 | Wie heißt ein Wort, das vorwärts und rückwärts gleich lautet, z. B. „Anna“? | Palindrom
+2 | In welcher Sprache heißt „Danke“ „Arigatō“? | Japanisch
+2 | Wie viele Vokale hat das deutsche Alphabet (ohne Umlaute)? | 5 | A, E, I, O, U.
+2 | Welche Sprache spricht man in Mexiko? | Spanisch
+2 | Was bedeutet das französische „Bonjour“? | Guten Tag
+2 | Wie heißt die Mehrzahl von „Kaktus“? | Kakteen
+2 | Was bedeutet das englische Wort „weather“? | Wetter
+2 | Welche Wortart ist „schnell“? | Adjektiv (Eigenschaftswort)
+2 | Was heißt „Freund“ auf Spanisch? | Amigo
+2 | Welche Sprachen werden offiziell in Belgien gesprochen? | Niederländisch, Französisch und Deutsch
+3 | Wie viele Fälle hat die deutsche Grammatik? | 4
+3 | Was bedeutet das lateinische „carpe diem“? | Nutze den Tag
+3 | Wie nennt man ein Wort mit gleicher Bedeutung wie ein anderes? | Synonym
+3 | Wie heißt die Punktschrift, die blinde Menschen mit den Fingern lesen? | Brailleschrift (Blindenschrift)
+3 | Wie heißt das Satzzeichen „;“? | Semikolon (Strichpunkt)
+3 | Wie schreibt man das Wort aus „Schiff“ und „Fahrt“ seit der Rechtschreibreform? | Schifffahrt
+3 | Wie nennt man ein Kurzwort aus Anfangsbuchstaben, das man wie ein Wort spricht (z. B. NATO)? | Akronym
+3 | Wie heißt die Mehrzahl von „Atlas“? | Atlanten (oder Atlasse)
+3 | Was bedeutet das englische „to be continued“? | Fortsetzung folgt
+3 | Wie heißt der vierte Fall im Deutschen? | Akkusativ
+3 | Aus welcher Sprache stammt das Wort „Kindergarten“, das auch im Englischen genutzt wird? | Deutsch
+3 | Welche Sprache spricht man im Iran überwiegend? | Persisch (Farsi)
+4 | In welchem Land ist Rätoromanisch eine Landessprache? | Schweiz
+4 | Wie heißt die Plansprache, die Ludwik Zamenhof 1887 veröffentlichte? | Esperanto
+4 | Aus welcher Sprache stammt das Wort „Roboter“? | Tschechisch
+4 | Was bedeutet das lateinische „veni, vidi, vici“? | Ich kam, ich sah, ich siegte
+4 | Wie heißt die Mehrzahl von „Thema“? | Themen
+4 | Was bedeutet „Schadenfreude“ – ein Wort, das ins Englische übernommen wurde? | Freude über das Unglück anderer
+4 | Wie heißen die drei Punkte „…“ in einem Satz? | Auslassungspunkte (Ellipse)
+4 | Wie nennt man ein Wort, das genauso klingt, aber anders geschrieben wird (z. B. „Leere“/„Lehre“)? | Homophon
+4 | Aus welcher Sprache stammt das Wort „Ketchup“ ursprünglich (über Malaiisch)? | Chinesisch (Hokkien)
+4 | In welchem Land spricht man Flämisch? | Belgien
+4 | Wie viele Buchstaben hat das griechische Alphabet? | 24
+4 | Welche afrikanische Sprache ist neben Englisch Amtssprache in Kenia? | Suaheli (Swahili)
+5 | Welche Sprache spricht man auf den Färöer-Inseln? | Färöisch
+5 | Was bedeutet das französische „déjà-vu“ wörtlich? | Schon gesehen
+5 | Was bedeutet das lateinische „alea iacta est“? | Der Würfel ist gefallen
+5 | Welche Sprache hat das längste Alphabet der Welt (laut Guinness)? | Khmer (Kambodscha)
+5 | Wie heißt der zweite Fall im Deutschen? | Genitiv
+5 | Welche Sprache ist die Amtssprache in Suriname? | Niederländisch
+5 | Aus welcher Sprache stammt das Wort „Zucker“? | Sanskrit (über Arabisch)
+5 | Was bedeutet das lateinische „in vino veritas“? | Im Wein liegt die Wahrheit
+5 | Wie heißt die Wissenschaft, die sich mit Ortsnamen befasst? | Toponomastik (Ortsnamenkunde)
+5 | Wie nennt man die Lehre von der Satzbildung? | Syntax
+5 | Welche Sprache spricht man in Andorra offiziell? | Katalanisch
+5 | Was bedeutet das englische Wort „serendipity“? | Glücklicher Zufall

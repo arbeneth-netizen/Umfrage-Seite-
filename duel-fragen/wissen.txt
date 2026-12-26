@@ -1,0 +1,82 @@
+# Wissenschaft – Stufe | Frage | Antwort | Erklärung
+1 | Welcher Planet ist der Sonne am nächsten? | Merkur
+1 | Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe? | 100 °C
+1 | Was ist H₂O? | Wasser
+1 | Welches Organ pumpt das Blut durch den Körper? | Herz
+1 | Bei wie viel Grad Celsius gefriert Wasser? | 0 °C
+1 | Welches Gas atmen wir ein, um zu leben? | Sauerstoff
+1 | In welcher Einheit misst man normalerweise das Körpergewicht? | Kilogramm
+1 | Mit welchem Sinnesorgan riechen wir? | Nase
+1 | Mit welchem Organ denken wir? | Gehirn
+1 | Was zieht Dinge zur Erde hin? | Schwerkraft (Gravitation)
+1 | Was entsteht, wenn Wasser gefriert? | Eis
+1 | Aus wie vielen Farben besteht ein Regenbogen klassisch? | 7
+2 | Welches chemische Symbol hat Gold? | Au | Von lateinisch „aurum“.
+2 | Wie viele Planeten hat unser Sonnensystem? | 8
+2 | Welches Gas nehmen Pflanzen bei der Fotosynthese auf? | Kohlendioxid (CO₂)
+2 | Wer entwickelte die Relativitätstheorie? | Albert Einstein
+2 | Welches ist das größte Organ des Menschen? | Haut
+2 | Wie heißt das Schulfach, das sich mit Lebewesen beschäftigt? | Biologie
+2 | Welches Metall ist bei Raumtemperatur flüssig? | Quecksilber
+2 | Wie heißt die Kraft, die ein Magnet ausübt? | Magnetismus (Magnetkraft)
+2 | Welches chemische Symbol hat Sauerstoff? | O
+2 | Wie heißt der rote Blutfarbstoff? | Hämoglobin
+2 | Wie heißen die Blutzellen, die Sauerstoff transportieren? | Rote Blutkörperchen (Erythrozyten)
+2 | Welches Element hat das Symbol „Fe“? | Eisen
+3 | Wie schnell ist Licht ungefähr? | ca. 300.000 km pro Sekunde
+3 | Welches Element hat die Ordnungszahl 1? | Wasserstoff
+3 | Wie heißt der größte Mond des Saturn? | Titan
+3 | In welcher Einheit misst man den elektrischen Widerstand? | Ohm
+3 | Wie viele Chromosomen hat ein Mensch normalerweise? | 46
+3 | Welches Organ produziert Insulin? | Bauchspeicheldrüse
+3 | Wer entdeckte das Penicillin? | Alexander Fleming | 1928.
+3 | Wie heißt der Superkontinent, der vor rund 300 Mio. Jahren existierte? | Pangaea
+3 | Wie heißt die Einheit der Kraft? | Newton
+3 | Welcher pH-Wert gilt als neutral? | 7
+3 | Wie heißt das Kraftwerk der Zelle? | Mitochondrium
+3 | Wie heißt der Erbgut-Träger in Zellen (Abkürzung)? | DNA (DNS)
+4 | Welches Element hat das Symbol „W“? | Wolfram
+4 | Welches Teilchen wurde 2012 am CERN nachgewiesen? | Higgs-Boson
+4 | Wie heißt der härteste natürliche Stoff? | Diamant
+4 | Wie heißt die Lehre von den Pilzen? | Mykologie
+4 | Welches Element hat das Symbol „K“? | Kalium
+4 | Was misst die Einheit Becquerel? | Radioaktivität (Zerfälle pro Sekunde)
+4 | Wie heißt das Gesetz „Spannung = Widerstand × Stromstärke“? | Ohmsches Gesetz
+4 | Welches Gas macht etwa 78 % der Luft aus? | Stickstoff
+4 | Wie heißt die Schicht der Atmosphäre, die die Ozonschicht enthält? | Stratosphäre
+4 | Wie heißt der Zustand, wenn ein Stoff direkt vom festen in den gasförmigen übergeht? | Sublimation
+4 | Wer stellte das Periodensystem der Elemente auf (1869)? | Dmitri Mendelejew
+4 | Wie heißt der Effekt, dass sich ein Ton eines vorbeifahrenden Krankenwagens verändert? | Doppler-Effekt
+5 | Welches Element hat die höchste Ordnungszahl, die in der Natur in nennenswerter Menge vorkommt? | Uran (92)
+5 | In welcher Einheit misst man die elektrische Ladung? | Coulomb
+5 | Was ist die Avogadro-Konstante ungefähr? | 6,022 × 10²³ pro Mol
+5 | Welcher Physiker formulierte die Unschärferelation? | Werner Heisenberg
+5 | Wie heißt der absolute Nullpunkt in Grad Celsius? | −273,15 °C
+5 | Welches Element ist das häufigste in der Erdkruste? | Sauerstoff | Rund 46 % – gebunden in Gestein.
+5 | Wie heißt der Knochen im Ohr, der kleinste des Menschen? | Steigbügel
+5 | Wie heißt der hellste Stern am Nachthimmel? | Sirius
+5 | Wie heißt die Lehre von den Erdbeben? | Seismologie
+5 | Welche Blutgruppe gilt als Universalspender? | 0 negativ
+5 | Wie viele Elemente hat das Periodensystem (Stand 2024)? | 118
+5 | Wie heißt das Enzym, das im Mund Stärke spaltet? | Amylase (Ptyalin)
+# Erweiterung (neue Themen)
+1 | Womit atmen Fische im Wasser? | Mit Kiemen
+1 | Was wird aus einer Raupe? | Ein Schmetterling
+1 | Welches Organ benutzen wir zum Hören? | Ohr
+1 | Was entsteht, wenn Sonne und Regen gleichzeitig da sind? | Ein Regenbogen
+2 | Wie heißt der Farbstoff, der Blätter grün macht? | Chlorophyll (Blattgrün)
+2 | Wie nennt man den Zustand von Wasser als Gas? | Wasserdampf
+2 | Wie nennt man den Übergang von flüssig zu gasförmig? | Verdampfen (Verdunsten)
+2 | Welcher Teil des Auges ist farbig (blau, braun, grün)? | Iris (Regenbogenhaut)
+3 | Wie heißen die Blutgefäße, die Blut vom Herzen wegführen? | Arterien (Schlagadern)
+3 | Was ist schwerer: Eis oder flüssiges Wasser (gleiches Volumen)? | Flüssiges Wasser | Darum schwimmt Eis.
+3 | Wie heißt das Organ, das Giftstoffe aus dem Blut filtert und Galle bildet? | Leber
+3 | Welche Farbe ergibt weißes Licht durch ein Prisma? | Alle Regenbogenfarben (Spektrum)
+4 | Wie heißt die Einheit der Leistung? | Watt
+4 | Welche Säure bildet der menschliche Magen? | Salzsäure
+4 | Wie heißt das Hormon, das den Blutzucker senkt? | Insulin
+4 | Wie heißt der Vorgang, bei dem sich eine Zelle teilt? | Zellteilung (Mitose)
+5 | Wie heißt die Schicht der Atmosphäre, in der das Wetter stattfindet? | Troposphäre
+5 | Wie heißt der Vorgang, bei dem ein Gas direkt fest wird? | Resublimation (Deposition)
+5 | Wie heißt das Teilgebiet der Physik, das sich mit Licht beschäftigt? | Optik
+5 | Wie heißt der Botenstoff, der oft „Glückshormon“ genannt wird? | Serotonin (auch Dopamin, Endorphine)

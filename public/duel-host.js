@@ -201,7 +201,18 @@ function duPayload() {
     catMode: D.catMode,
     rounds: Array.from({ length: D.roundCount }, (_, r) => ({ values: duRoundValues(r), cats: D.catMode === 'manual' ? (D.cats[r] || []) : [] })),
     custom: D.custom,
+    seen: duSeenList(),
   };
+}
+// Gespielte Fragen merken (über Spielabende hinweg), damit der Server zuerst Neues zieht
+function duSeenList() { try { return JSON.parse(localStorage.getItem('votum-duel-seen') || '[]'); } catch { return []; } }
+function duRememberPlayed(ids) {
+  if (!ids?.length) return;
+  const list = duSeenList();
+  const have = new Set(list);
+  let add = false;
+  for (const id of ids) if (!have.has(id)) { list.push(id); have.add(id); add = true; }
+  if (add) try { localStorage.setItem('votum-duel-seen', JSON.stringify(list.slice(-6000))); } catch { /* voll */ }
 }
 
 // ---------- Lobby: Teams verwalten ----------
@@ -304,6 +315,7 @@ function duRenderGame() {
     if (animate) { $('duMain').classList.remove('du-enter'); void $('duMain').offsetWidth; $('duMain').classList.add('du-enter'); }
     duPixelate($('duMain'));
   }
+  duPreload(d.preload);
   duLastStage = d.stage;
   $('duMod').innerHTML = duModHTML(s);
   $('duMod').className = `du-mod card st-${d.stage}`;
@@ -318,7 +330,7 @@ function duModHTML(s) {
   const head = (team, label) => `<div class="du-turn" style="--tc:${team.color}"><span class="dot"></span><span class="small">${label}</span><b>${esc(team.name)}</b></div>`;
   const tools = (list) => { const x = list.filter(Boolean).join(''); return x ? `<div class="du-tools">${x}</div>` : ''; };
   const undo = info.canUndo ? '<button class="ghost small" data-act="undo">Rückgängig</button>' : '';
-  const imgNote = info.imgStatus === 'failed' ? '<p class="err du-note">Bild nicht ladbar – Frage tauschen.</p>' : info.imgStatus === 'loading' ? '<p class="hint du-note">Bild lädt …</p>' : '';
+  const imgNote = info.autoSwapped ? '<p class="hint du-note">Bild war nicht ladbar – automatisch gleichwertige Ersatzfrage.</p>' : info.imgStatus === 'failed' ? '<p class="err du-note">Bild nicht ladbar – Frage tauschen.</p>' : info.imgStatus === 'loading' ? '<p class="hint du-note">Bild lädt …</p>' : '';
   switch (d.stage) {
     case 'board': {
       const turn = duTeam(s, d.turn);

@@ -1,0 +1,84 @@
+# Allgemeinwissen – Stufe | Frage | Antwort | Erklärung
+# 1 Einfach · 2 Mittel · 3 Schwer · 4 Sehr schwer · 5 Unmöglich (fair, aber echte Herausforderung)
+1 | Wie viele Tage hat ein Schaltjahr? | 366
+1 | Welche Farbe entsteht, wenn man Blau und Gelb mischt? | Grün
+1 | Wie viele Kontinente gibt es? | 7 | Afrika, Antarktika, Asien, Australien, Europa, Nord- und Südamerika.
+1 | Wie viele Ecken hat ein Würfel? | 8
+1 | Wie viele Minuten hat eine Stunde? | 60
+1 | Welcher Monat hat die wenigsten Tage? | Februar
+1 | Welche Farbe hat ein Feuerwehrauto in Deutschland meistens? | Rot
+1 | Wie viele Seiten hat ein Sechseck? | 6
+1 | In welche Himmelsrichtung geht die Sonne unter? | Westen
+1 | Wie viele Spieler hat eine Fußballmannschaft auf dem Feld? | 11
+1 | Was zeigt ein Thermometer an? | Die Temperatur
+1 | Welche Zahl steht auf einer Uhr ganz oben? | 12
+2 | Wie viele Bundesländer hat Deutschland? | 16
+2 | Wie viele Felder hat ein Schachbrett? | 64 | 8 × 8 Felder.
+2 | Wie viele Zähne hat ein Erwachsener normalerweise? | 32 | Inklusive der vier Weisheitszähne.
+2 | Wie viele Saiten hat eine klassische Gitarre? | 6
+2 | Wofür steht die Abkürzung „z. Hd.“? | zu Händen
+2 | Wie heißt das Gegenteil von „konvex“? | konkav
+2 | Wie viele Grad hat ein rechter Winkel? | 90 Grad
+2 | Wie viele Sekunden hat eine Minute? | 60
+2 | Wie viele Stunden hat eine Woche? | 168 | 7 × 24.
+2 | Wie viele Nullen hat eine Million? | 6
+2 | Wie nennt man die Lehre vom Wetter? | Meteorologie
+2 | Welche Form hat ein Stoppschild? | Achteck
+2 | Was misst ein Barometer? | Den Luftdruck
+3 | Wie heißt die Hauptstadt der Schweiz? | Bern | Offiziell „Bundesstadt“ – nicht Zürich oder Genf.
+3 | Was misst die Richterskala? | Die Stärke (Magnitude) von Erdbeben
+3 | Wie viele Sekunden hat ein Tag? | 86.400 | 24 × 60 × 60.
+3 | Wie viele Minuten hat eine Woche? | 10.080 | 7 × 24 × 60.
+3 | Welches Edelgas leuchtet in klassischen Leuchtreklamen rot? | Neon
+3 | Wie heißt der längste Knochen im menschlichen Körper? | Oberschenkelknochen (Femur)
+3 | Wie viele Seiten hat ein Ikosaeder? | 20 | Bekannt als 20-seitiger Würfel (W20).
+3 | Wie nennt man ein Jahrtausend in einem Wort mit lateinischer Wurzel? | Millennium
+3 | Welche römische Zahl steht für 50? | L
+3 | Wie heißt die Angst vor Spinnen? | Arachnophobie
+3 | Wie heißt ein Wort aus umgestellten Buchstaben eines anderen (z. B. „Lampe“ – „Palme“)? | Anagramm
+3 | Wie viele Grad hat die Winkelsumme eines Dreiecks? | 180
+4 | Was bedeutet „Kakophonie“? | Missklang | Unangenehm klingende Mischung von Tönen.
+4 | Welche römische Zahl steht für 1000? | M
+4 | Wie heißt die Angst vor engen Räumen? | Klaustrophobie
+4 | Wie viele Karten hat ein Pokerspiel ohne Joker? | 52
+4 | Wie viele Karten hat ein klassisches Skatblatt? | 32
+4 | Wie nennt man ein Gedicht mit 14 Zeilen und festem Reimschema? | Sonett
+4 | Wie heißt die Wissenschaft von den Wappen? | Heraldik
+4 | Wie heißt das Gegenteil von „Synonym“? | Antonym
+4 | Was bedeutet die Abkürzung „i. A.“ unter einem Brief? | im Auftrag
+4 | Wie heißt ein Satz, der alle Buchstaben des Alphabets enthält? | Pangramm | Z. B. „Franz jagt im komplett verwahrlosten Taxi quer durch Bayern“.
+4 | Wie viele Felder hat ein Sudoku? | 81 | 9 × 9.
+4 | Wie heißt die Kunst des schönen Schreibens mit der Feder? | Kalligrafie
+5 | Welches Land hat inklusive Überseegebieten die meisten Zeitzonen? | Frankreich | 12 Zeitzonen.
+5 | Wie viele Augen haben alle sechs Seiten eines normalen Würfels zusammen? | 21 | 1+2+3+4+5+6.
+5 | Wie viele Kanten hat ein Würfel? | 12
+5 | Wie heißt die Zahl, die aus einer 1 mit 100 Nullen besteht? | Googol | Namensgeber für Google.
+5 | Wie heißt die Lehre von den Fahnen und Flaggen? | Vexillologie
+5 | Wie nennt man eine Zahl, die gleich der Summe ihrer echten Teiler ist (z. B. 6 = 1+2+3)? | Vollkommene Zahl (perfekte Zahl)
+5 | Welche römische Zahl ist MCMLXXXIV? | 1984
+5 | Wie nennt man ein Wort, das sich nur durch die Betonung von einem gleich geschriebenen unterscheidet (z. B. „umfahren“)? | Homograph (Heteronym)
+5 | Wie viele Diagonalen hat ein Sechseck? | 9 | Formel n·(n−3)/2.
+5 | Wie heißt die Wissenschaft vom Ursprung der Wörter? | Etymologie
+5 | Wie viele Quadrate (aller Größen) gibt es auf einem Schachbrett? | 204 | 64+49+36+25+16+9+4+1.
+5 | Was ist ein „Oxymoron“? | Verbindung zweier widersprüchlicher Begriffe (z. B. „bittersüß“)
+# Erweiterung (neue Themen)
+1 | Wie viele Tage hat eine Woche? | 7
+1 | Welches Fahrzeug fährt auf Schienen und hat viele Waggons? | Zug
+1 | Welche Jahreszeit folgt auf den Winter? | Frühling
+1 | Wie nennt man das Geld, das man im Restaurant zusätzlich für guten Service gibt? | Trinkgeld
+2 | Wie heißt der längste Tag des Jahres auf der Nordhalbkugel (Datum ungefähr)? | 21. Juni (Sommersonnenwende)
+2 | Wie viele Gramm hat ein Kilogramm? | 1.000
+2 | Welches Musikinstrument hat schwarze und weiße Tasten? | Klavier
+2 | Wie nennt man ein Bild, das ein Mensch von sich selbst malt? | Selbstporträt (Selbstbildnis)
+3 | Wie heißt das Kartenspiel, bei dem man möglichst nah an 21 Punkte kommen muss? | Blackjack (Siebzehn und Vier)
+3 | Wie heißt die gedachte Linie, die die Erde in Nord- und Südhalbkugel teilt? | Äquator
+3 | Wie heißt das jüdische Lichterfest im Winter? | Chanukka
+3 | Wie viele Spielfiguren hat jeder Spieler beim Schach zu Beginn? | 16
+4 | Wie heißt die Kunst des Papierfaltens aus Japan? | Origami
+4 | Wie nennt man ein Wort, das aus den Anfangsbuchstaben mehrerer Wörter gebildet und buchstabiert wird (z. B. „ADAC“)? | Initialwort (Abkürzung)
+5 | Wie viele Punkte (Felder) hat ein Mühle-Brett? | 24
+5 | Wie heißt das Fest, das Muslime am Ende des Ramadan feiern? | Zuckerfest (Eid al-Fitr)
+5 | Wie heißt die Pilgerfahrt nach Mekka, eine der fünf Säulen des Islam? | Hadsch
+4 | Wie heißt das Brettspiel mit Straßen, Bahnhöfen und Hotels? | Monopoly
+5 | Wie viele Spielfelder hat ein Go-Brett (19 × 19 Linien)? | 361 Schnittpunkte
+5 | Wie heißt die Wissenschaft von den Münzen? | Numismatik

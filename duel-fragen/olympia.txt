@@ -1,0 +1,61 @@
+# Olympia – Stufe | Frage | Antwort | Erklärung
+1 | Welche Farben haben die olympischen Ringe (ohne Hintergrund)? | Blau, Gelb, Schwarz, Grün, Rot
+1 | Welche Medaille bekommt der Sieger bei Olympia? | Gold
+1 | Alle wie viele Jahre finden Olympische Sommerspiele statt? | Alle 4 Jahre
+1 | In welcher Stadt fanden die Olympischen Sommerspiele 2024 statt? | Paris
+1 | Welche Medaille gibt es für den dritten Platz? | Bronze
+1 | Wie heißt das Feuer, das bei Olympia während der Spiele brennt? | Olympisches Feuer
+1 | Welcher jamaikanische Sprinter gewann achtmal olympisches Gold? | Usain Bolt
+1 | Was macht man beim Skispringen – fliegen oder schwimmen? | Fliegen (nach dem Absprung von der Schanze)
+1 | In welchem Land entstanden die antiken Olympischen Spiele? | Griechenland
+1 | Welche Wintersportart wird mit Besen und Steinen auf dem Eis gespielt? | Curling
+1 | Bei welcher Sportart fährt man auf Skiern eine Piste hinunter? | Ski alpin (Abfahrt)
+1 | Welche Farbe hat die Medaille für den zweiten Platz? | Silber
+2 | In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt? | 1896 | In Athen.
+2 | In welcher deutschen Stadt fanden 1972 Olympische Sommerspiele statt? | München
+2 | Welcher Schwimmer gewann die meisten olympischen Goldmedaillen? | Michael Phelps | 23 Goldmedaillen.
+2 | Wofür stehen die fünf olympischen Ringe? | Die fünf Kontinente
+2 | In welcher Stadt fanden 2008 die Olympischen Sommerspiele statt? | Peking
+2 | In welcher Stadt finden die Olympischen Sommerspiele 2028 statt? | Los Angeles
+2 | Wie heißt die Mannschaftssportart auf Eis mit Schläger und Puck? | Eishockey
+2 | Welche Sportart mit Pferd und Hindernissen gehört zu den olympischen Reitwettbewerben? | Springreiten
+2 | In welcher Stadt fanden 2016 die Olympischen Sommerspiele statt? | Rio de Janeiro
+2 | Wie heißt die Wintersportart, bei der man im Eiskanal auf dem Bauch kopfüber rodelt? | Skeleton
+2 | Wie heißen die Spiele für Sportlerinnen und Sportler mit Behinderung? | Paralympics
+2 | Welche Wintersportart fährt man im Eiskanal zu zweit oder zu viert in einem Schlitten? | Bob
+3 | Welcher US-Leichtathlet gewann 1936 in Berlin vier Goldmedaillen? | Jesse Owens
+3 | Wie lautet das olympische Motto (lateinisch, drei Wörter)? | Citius, altius, fortius (schneller, höher, stärker)
+3 | Wer gilt als Begründer der modernen Olympischen Spiele? | Pierre de Coubertin
+3 | In welcher Stadt fanden 2021 (wegen Corona verschoben) die Sommerspiele statt? | Tokio
+3 | In welcher Stadt fanden 2012 die Olympischen Sommerspiele statt? | London
+3 | Wo finden die Olympischen Winterspiele 2026 statt? | Mailand und Cortina d’Ampezzo
+3 | Welche Sportart kam 2020 neu zu Olympia: Skateboard oder Bowling? | Skateboard
+3 | Welche Turnerin bekam 1976 als Erste die Traumnote 10,0? | Nadia Comăneci
+3 | Welches Land hat die meisten Goldmedaillen in der Geschichte der Sommerspiele? | USA
+3 | Welche Tanz-Sportart war 2024 in Paris erstmals olympisch? | Breaking (Breakdance)
+3 | In welcher Stadt fanden 1936 Olympische Sommerspiele statt? | Berlin
+3 | Welche deutsche Eisschnellläuferin gewann fünfmal olympisches Gold? | Claudia Pechstein
+4 | Welches Land gewann bei Winterspielen die meisten Medaillen insgesamt? | Norwegen
+4 | Wie viele Medaillen gewann Michael Phelps insgesamt? | 28
+4 | In welcher Stadt fanden die Olympischen Winterspiele 2018 statt? | Pyeongchang
+4 | Wie heißt das Fünfkampf-Event mit Fechten, Schwimmen, Reiten, Laufen und Schießen? | Moderner Fünfkampf
+4 | In welchem Jahr gab es die ersten Olympischen Winterspiele? | 1924 | In Chamonix.
+4 | Wer gewann 1972 in München sieben Goldmedaillen im Schwimmen? | Mark Spitz
+4 | Wie heißt die deutsche Skispringerin, die 2014 Olympiagold gewann? | Carina Vogt
+4 | Welche deutsche Stadt war Gastgeber der Winterspiele 1936? | Garmisch-Partenkirchen
+4 | Welche Olympischen Spiele wurden 1980 von vielen westlichen Ländern boykottiert? | Moskau
+4 | Wie heißt der antike Ort, in dem die ersten Olympischen Spiele stattfanden? | Olympia
+4 | Welcher Langstreckenläufer gewann 1952 Gold über 5.000 m, 10.000 m und Marathon? | Emil Zátopek
+4 | Welcher deutsche Rodler gewann 1994, 1998 und 2002 Gold im Einsitzer? | Georg Hackl
+5 | Wie viele olympische Goldmedaillen gewann die Kanutin Birgit Fischer? | 8
+5 | In welchem Jahr kehrte Golf nach 112 Jahren zu Olympia zurück? | 2016
+5 | Welche Stadt war 1900 Gastgeber, als erstmals Frauen teilnahmen? | Paris
+5 | Wie heißt der Norweger, der die meisten Goldmedaillen bei Winterspielen gewann (Biathlon)? | Ole Einar Bjørndalen (8 Gold, 13 Medaillen)
+5 | Bei welchen Spielen brannte erstmals ein olympisches Feuer in der Neuzeit? | Amsterdam 1928
+5 | Wann fand der erste olympische Fackellauf statt? | 1936 (Berlin)
+5 | Welche Stadt war 1956 wegen Quarantäneregeln für Pferde Ausrichter der Reitwettbewerbe statt Melbourne? | Stockholm
+5 | Wer war der erste Afrikaner, der olympisches Marathongold gewann (barfuß, 1960)? | Abebe Bikila
+5 | Welche heute ungewöhnliche Disziplin war bis 1920 olympisch: Tauziehen oder Seilspringen? | Tauziehen
+5 | Welche Stadt richtete als einzige sowohl Sommer- als auch Winterspiele aus? | Peking
+5 | Wie viele Sportarten standen 2024 in Paris auf dem Programm (rund)? | 32
+5 | Welche deutsche Fechterin gewann 1988 in Seoul Gold im Florett-Einzel? | Anja Fichtel

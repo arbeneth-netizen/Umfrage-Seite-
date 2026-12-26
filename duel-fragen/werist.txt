@@ -1,0 +1,61 @@
+# Wer ist das? – Pixelbild wird langsam schärfer. Stufe | [pix:Wikipedia-Titel] Wer ist das? | Antwort
+1 | [pix:Albert Einstein] Wer ist das? | Albert Einstein
+1 | [pix:Angela Merkel] Wer ist das? | Angela Merkel
+1 | [pix:Barack Obama] Wer ist das? | Barack Obama
+1 | [pix:Taylor Swift] Wer ist das? | Taylor Swift
+1 | [pix:Donald Trump] Wer ist das? | Donald Trump
+1 | [pix:Lionel Messi] Wer ist das? | Lionel Messi
+1 | [pix:Michael Jackson] Wer ist das? | Michael Jackson
+1 | [pix:Marilyn Monroe] Wer ist das? | Marilyn Monroe
+1 | [pix:Pope Francis] Wer ist das? | Papst Franziskus
+1 | [pix:Charlie Chaplin] Wer ist das? | Charlie Chaplin
+1 | [pix:Elvis Presley] Wer ist das? | Elvis Presley
+1 | [pix:Arnold Schwarzenegger] Wer ist das? | Arnold Schwarzenegger
+2 | [pix:Elon Musk] Wer ist das? | Elon Musk
+2 | [pix:Dwayne Johnson] Wer ist das? | Dwayne „The Rock“ Johnson
+2 | [pix:Elizabeth II] Wer ist das? | Queen Elizabeth II.
+2 | [pix:Cristiano Ronaldo] Wer ist das? | Cristiano Ronaldo
+2 | [pix:Beyoncé] Wer ist das? | Beyoncé
+2 | [pix:Mark Zuckerberg] Wer ist das? | Mark Zuckerberg
+2 | [pix:Bill Gates] Wer ist das? | Bill Gates
+2 | [pix:Steve Jobs] Wer ist das? | Steve Jobs
+2 | [pix:Rihanna] Wer ist das? | Rihanna
+2 | [pix:Vladimir Putin] Wer ist das? | Wladimir Putin
+2 | [pix:Charles III] Wer ist das? | König Charles III.
+2 | [pix:Manuel Neuer] Wer ist das? | Manuel Neuer
+3 | [pix:Olaf Scholz] Wer ist das? | Olaf Scholz
+3 | [pix:Leonardo DiCaprio] Wer ist das? | Leonardo DiCaprio
+3 | [pix:Billie Eilish] Wer ist das? | Billie Eilish
+3 | [pix:Jürgen Klopp] Wer ist das? | Jürgen Klopp
+3 | [pix:Joe Biden] Wer ist das? | Joe Biden
+3 | [pix:Roger Federer] Wer ist das? | Roger Federer
+3 | [pix:Lady Gaga] Wer ist das? | Lady Gaga
+3 | [pix:Thomas Müller] Wer ist das? | Thomas Müller
+3 | [pix:Emmanuel Macron] Wer ist das? | Emmanuel Macron
+3 | [pix:Brad Pitt] Wer ist das? | Brad Pitt
+3 | [pix:Michael Schumacher] Wer ist das? | Michael Schumacher
+3 | [pix:Volodymyr Zelenskyy] Wer ist das? | Wolodymyr Selenskyj
+4 | [pix:Marie Curie] Wer ist das? | Marie Curie
+4 | [pix:Heidi Klum] Wer ist das? | Heidi Klum
+4 | [pix:Ed Sheeran] Wer ist das? | Ed Sheeran
+4 | [pix:Greta Thunberg] Wer ist das? | Greta Thunberg
+4 | [pix:Helene Fischer] Wer ist das? | Helene Fischer
+4 | [pix:Dirk Nowitzki] Wer ist das? | Dirk Nowitzki
+4 | [pix:Jeff Bezos] Wer ist das? | Jeff Bezos
+4 | [pix:Martin Luther King Jr.] Wer ist das? | Martin Luther King
+4 | [pix:Nelson Mandela] Wer ist das? | Nelson Mandela
+4 | [pix:Mahatma Gandhi] Wer ist das? | Mahatma Gandhi
+4 | [pix:Sebastian Vettel] Wer ist das? | Sebastian Vettel
+4 | [pix:Serena Williams] Wer ist das? | Serena Williams
+5 | [pix:Frida Kahlo] Wer ist das? | Frida Kahlo
+5 | [pix:Nikola Tesla] Wer ist das? | Nikola Tesla
+5 | [pix:Karl Lagerfeld] Wer ist das? | Karl Lagerfeld
+5 | [pix:Helmut Schmidt] Wer ist das? | Helmut Schmidt
+5 | [pix:Konrad Adenauer] Wer ist das? | Konrad Adenauer
+5 | [pix:Sigmund Freud] Wer ist das? | Sigmund Freud
+5 | [pix:Willy Brandt] Wer ist das? | Willy Brandt
+5 | [pix:Audrey Hepburn] Wer ist das? | Audrey Hepburn
+5 | [pix:Stephen Hawking] Wer ist das? | Stephen Hawking
+5 | [pix:Helmut Kohl] Wer ist das? | Helmut Kohl
+5 | [pix:Franz Beckenbauer] Wer ist das? | Franz Beckenbauer
+5 | [pix:Johann Wolfgang von Goethe] Wer ist das? | Johann Wolfgang von Goethe

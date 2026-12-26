@@ -1,0 +1,82 @@
+# Geschichte – Stufe | Frage | Antwort | Erklärung
+1 | In welchem Jahr fiel die Berliner Mauer? | 1989
+1 | Wer betrat als erster Mensch den Mond? | Neil Armstrong | 1969, Apollo 11.
+1 | In welchem Land stehen die Pyramiden von Gizeh? | Ägypten
+1 | Wer segelte 1492 im Auftrag Spaniens nach Amerika? | Christoph Kolumbus
+1 | In welchem Jahr endete der Zweite Weltkrieg? | 1945
+1 | Welches Schiff sank 1912 nach der Kollision mit einem Eisberg? | Titanic
+1 | Welches Volk baute das Kolosseum? | Die Römer
+1 | In welcher Stadt stand die Mauer, die Ost und West trennte? | Berlin
+1 | Wie hießen die skandinavischen Seefahrer, die im Mittelalter Europa überfielen? | Wikinger
+1 | Wer war der erste Präsident der USA? | George Washington
+1 | Welcher französische Kaiser wurde bei Waterloo besiegt? | Napoleon Bonaparte
+1 | Wie hieß die Zeit der Ritter und Burgen? | Mittelalter
+2 | Wer war der erste Bundeskanzler der Bundesrepublik? | Konrad Adenauer
+2 | An welchem Tag wurde Deutschland wiedervereinigt? | 3. Oktober 1990
+2 | Wer veröffentlichte 1517 die 95 Thesen? | Martin Luther
+2 | Welche Stadt wurde 79 n. Chr. beim Ausbruch des Vesuvs verschüttet? | Pompeji
+2 | In welchem Jahr begann der Erste Weltkrieg? | 1914
+2 | Welche Königin regierte Großbritannien von 1952 bis 2022? | Elizabeth II.
+2 | Welcher römische Feldherr wurde an den Iden des März 44 v. Chr. ermordet? | Gaius Julius Caesar
+2 | Wie hieß die Mauer, die China vor Angreifern aus dem Norden schützen sollte? | Chinesische Mauer
+2 | Welcher junge Pharao ist für seine goldene Totenmaske berühmt (Grab 1922 entdeckt)? | Tutanchamun
+2 | Welcher US-Präsident wurde 1963 in Dallas erschossen? | John F. Kennedy
+2 | In welcher Stadt wurde 1945 die erste Atombombe im Krieg abgeworfen? | Hiroshima
+2 | Wie hieß die Kanzlerin Deutschlands von 2005 bis 2021? | Angela Merkel
+3 | Welcher Herrscher wurde im Jahr 800 zum Kaiser gekrönt? | Karl der Große
+3 | In welchem Jahr begann die Französische Revolution? | 1789 | Sturm auf die Bastille am 14. Juli.
+3 | Wie hieß der letzte Zar Russlands? | Nikolaus II.
+3 | In welchem Jahr fand die Schlacht von Waterloo statt? | 1815
+3 | Welcher römische Kaiser ließ einen Grenzwall quer durch Britannien bauen? | Hadrian
+3 | Wer war die erste Frau im Weltall? | Valentina Tereschkowa | 1963.
+3 | Welcher Seefahrer leitete die erste Weltumsegelung (1519–1522), überlebte sie aber nicht? | Ferdinand Magellan
+3 | Welcher Vertrag beendete 1919 den Ersten Weltkrieg für Deutschland? | Versailler Vertrag
+3 | In welchem Jahr wurde die Bundesrepublik Deutschland gegründet? | 1949
+3 | Welcher Bürgerrechtler hielt 1963 die Rede „I Have a Dream“? | Martin Luther King
+3 | Wie hieß die Luftbrücke-Aktion der Westalliierten 1948/49? | Berliner Luftbrücke („Rosinenbomber“)
+3 | Welches Reich wurde von Dschingis Khan begründet? | Mongolisches Reich
+4 | In welchem Jahr wurde der Westfälische Frieden geschlossen? | 1648 | Ende des Dreißigjährigen Kriegs.
+4 | Wie hieß die ägyptische Königin und Frau des Pharaos Echnaton? | Nofretete
+4 | Welche Pharaonin ließ sich mit Königsbart darstellen? | Hatschepsut
+4 | In welchem Jahr wurde Amerikas Unabhängigkeitserklärung unterzeichnet? | 1776
+4 | Wie hieß der karthagische Feldherr, der mit Elefanten die Alpen überquerte? | Hannibal
+4 | Welche Dynastie regierte Russland von 1613 bis 1917? | Romanow
+4 | Wie hieß das Schiff, mit dem die Pilgerväter 1620 nach Amerika segelten? | Mayflower
+4 | Welcher Reichskanzler wurde „Eiserner Kanzler“ genannt? | Otto von Bismarck
+4 | In welchem Jahr endete das Weströmische Reich (Absetzung des letzten Kaisers)? | 476
+4 | Welches Land kaufte 1867 Alaska von Russland? | USA
+4 | Welche Stadt war Hauptstadt des Byzantinischen Reichs? | Konstantinopel (heute Istanbul)
+4 | Wie hieß die Revolution 1989 in der DDR, die zum Mauerfall führte? | Friedliche Revolution
+5 | Wie hieß der germanische Fürst, der 9 n. Chr. die Römer in der Varusschlacht besiegte? | Arminius (Hermann der Cherusker)
+5 | Welcher Pharao ließ die größte Pyramide von Gizeh bauen? | Cheops (Khufu)
+5 | In welchem Jahr wurde Konstantinopel von den Osmanen erobert? | 1453
+5 | Wie hieß die englische Königin, die nur neun Tage regierte (1553)? | Lady Jane Grey
+5 | Welche Stadt war die Hauptstadt des Aztekenreichs? | Tenochtitlan (heute Mexiko-Stadt)
+5 | Wie hieß der Plan der USA zum Wiederaufbau Europas nach 1945? | Marshallplan
+5 | In welcher Stadt wurde 1648 neben Münster der Westfälische Frieden geschlossen? | Osnabrück
+5 | Welcher Kaiser verlegte die Hauptstadt des Römischen Reichs an den Bosporus? | Konstantin der Große
+5 | Wie hieß das Abkommen von 1938, mit dem das Sudetenland an Deutschland fiel? | Münchner Abkommen
+5 | Welche Schlacht 1066 machte Wilhelm den Eroberer zum König von England? | Schlacht bei Hastings
+5 | Welches Volk errichtete die Stadt Machu Picchu? | Inka
+5 | Wie hieß der letzte Kaiser Chinas? | Puyi
+# Erweiterung (neue Themen)
+1 | Mit welchen Tieren zog Hannibal über die Alpen? | Elefanten
+1 | Wie heißen die befestigten Wohnsitze der Ritter im Mittelalter? | Burgen
+1 | Welche Stadt wurde der Sage nach von Romulus und Remus gegründet? | Rom
+1 | In welchem Land lebten die Samurai? | Japan
+2 | Wie hieß die Königin der Ägypter, die mit Cäsar und Marcus Antonius verbündet war? | Kleopatra
+2 | In welchem Jahrhundert lebte Leonardo da Vinci? | Im 15./16. Jahrhundert (1452–1519)
+2 | In welcher Stadt veröffentlichte Martin Luther 1517 seine 95 Thesen? | Wittenberg
+2 | Wie hieß das Schiff von Charles Darwin? | HMS Beagle
+3 | Welche Supermacht war im Kalten Krieg der Gegenspieler der USA? | Sowjetunion (UdSSR)
+3 | Wie hieß die Militärallianz des Ostblocks? | Warschauer Pakt
+3 | In welchem Jahr wurde die Europäische Union mit dem Vertrag von Maastricht gegründet? | 1992 (in Kraft 1993)
+3 | Welcher US-Präsident schaffte die Sklaverei ab? | Abraham Lincoln
+4 | Wie hieß der erste Kaiser von China, der die Terrakotta-Armee bauen ließ? | Qin Shihuangdi
+4 | In welcher Stadt wurde 1914 der österreichische Thronfolger erschossen? | Sarajevo
+4 | Wie hieß die Revolution in Russland 1917, bei der die Bolschewiki die Macht übernahmen? | Oktoberrevolution
+4 | Wie hieß der indische Freiheitskämpfer, der gewaltlosen Widerstand predigte? | Mahatma Gandhi
+5 | Wer war sowjetischer Staatschef während der Kubakrise 1962? | Nikita Chruschtschow
+5 | In welchem Jahr wurde die Magna Carta unterzeichnet? | 1215
+5 | Wie hieß die Dynastie, die China von 1368 bis 1644 regierte? | Ming-Dynastie
+5 | Wie hieß das Bündnis aus Deutschland, Österreich-Ungarn und Italien vor dem Ersten Weltkrieg? | Dreibund

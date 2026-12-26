@@ -94,6 +94,11 @@ function initDuel(payload) {
     seq: 0,
     used: new Set(),
     usedAnswers: new Set(),
+    // Über Spielabende hinweg: vom Moderator-Gerät mitgeschickte, schon gespielte Fragen (werden gemieden, solange es Alternativen gibt)
+    seenBefore: new Set((Array.isArray(d.seen) ? d.seen : []).slice(-6000).map((x) => String(x).slice(0, 40))),
+    played: new Set(), // in diesem Spiel tatsächlich geöffnete Fragen
+    imgDead: new Set(), // Bilder, die in diesem Spiel zu lange gebraucht haben
+    swapNote: null,    // Hinweis, wenn eine Bildfrage automatisch ersetzt wurde
     usedCats: new Set(),
     stats: new Map(), // Name-Index -> { right, wrong, pts }
     log: [],
@@ -156,8 +161,10 @@ function markUsed(du, q) {
 function pickQuestion(du, cat, lvl, exclude) {
   const qs = cat.questions.filter((q) => !exclude?.has(q.id));
   const tryLvls = [lvl, lvl - 1, lvl + 1, lvl - 2, lvl + 2, lvl - 3, lvl + 3, lvl - 4, lvl + 4].filter((l) => l >= 1 && l <= 5);
+  const imgBad = (q) => (q.type === 'image' || q.type === 'pixel') && q.wiki && (images.status(q.wiki) === 'failed' || !!du.imgDead?.has(q.wiki));
   const tiers = [
-    (q) => !du.used.has(q.id) && !du.usedAnswers.has(answerKey(q)), // neu, Lösung noch nicht vorgekommen
+    (q) => !du.used.has(q.id) && !du.usedAnswers.has(answerKey(q)) && !du.seenBefore?.has(q.id) && !imgBad(q), // noch nie gespielt (auch an früheren Abenden)
+    (q) => !du.used.has(q.id) && !du.usedAnswers.has(answerKey(q)) && !imgBad(q), // neu, Lösung noch nicht vorgekommen
     (q) => !du.used.has(q.id), // neu
     () => true,
   ];
@@ -195,7 +202,8 @@ function buildBoard(room) {
     };
   });
   // Bilder schon jetzt vorladen, damit sie beim Öffnen bereitstehen
-  if (titles.length) images.ensure(titles, () => room._duelBroadcast?.());
+  if (titles.length) images.ensure(titles, () => { healImages(room); room._duelBroadcast?.(); });
+  healImages(room);
 }
 
 const allDone = (du) => du.board.every((c) => c.cells.every((x) => x.state === 'done'));
@@ -215,7 +223,7 @@ function publicQuestion(q, extra) {
   if (q.type === 'estimate') out.unit = q.est.unit;
   if (q.type === 'career') {
     const c = CAREERS.get(q.player);
-    out.stints = c ? c.stints.map((s) => ({ years: s.years, club: s.club, loan: !!s.loan })) : [];
+    out.stints = c ? c.stints.map((s) => ({ years: s.years, club: s.club, loan: !!s.loan, signed: !!s.signed })) : [];
     out.pos = c?.pos || '';
   }
   if (q.type === 'video' || q.type === 'audio') out.media = q.media;
@@ -267,6 +275,8 @@ function duelState(room, base) {
         cells: c.cells.map((x) => ({ v: x.v, state: x.state, by: x.by, ok: x.ok, lvl: x.q?.lvl || 0 })),
       })),
       cur,
+      // Neutrale Bild-Adressen der noch offenen Felder – Geräte laden sie vorab in den Cache
+      preload: du.board ? du.board.flatMap((c) => c.cells.filter((x) => x.state === 'open' && isImgQ(x.q)).map((x) => images.urlFor(x.q.wiki)).filter(Boolean)) : [],
       stats: Object.fromEntries(du.stats),
       log: du.log.slice(-6),
       tie: du.tie,
@@ -286,6 +296,8 @@ function duelHostInfo(room) {
     player: q?.type === 'career' ? q.player : null,
     imgStatus: q && (q.type === 'image' || q.type === 'pixel') ? (q.url ? 'ok' : images.status(q.wiki)) : null,
     canUndo: !!du.undo,
+    played: [...du.played],
+    autoSwapped: du.swapNote && Date.now() - du.swapNote.at < 60000 && du.cur ? true : false,
     custom: du.custom.map((c) => ({ id: c.id, name: c.name, count: c.questions.length })),
   };
 }
@@ -359,8 +371,66 @@ function openCell(room) {
   du.cur.answerer = du.singlePick === 'rotate' ? answererFor(room, du.cur.team) : (du.answerMode === 'single' ? membersOf(du, du.cur.team)[0] ?? null : null);
   du.stage = 'question';
   bump(du);
-  if (du.cur.q?.wiki) images.ensure([du.cur.q.wiki], () => room._duelBroadcast?.());
+  if (du.cur.q) du.played.add(du.cur.q.id);
+  if (du.cur.q?.wiki) images.ensure([du.cur.q.wiki], () => { healImages(room); room._duelBroadcast?.(); });
+  healImages(room);
+  // Feste Obergrenze: Ist das Bild nach IMG_DEADLINE_MS noch nicht da, gilt es für dieses Spiel als defekt
+  // und die Frage wird sofort ersetzt – niemand wartet lange auf ein hängendes Bild.
+  const q = du.cur.q;
+  if (isImgQ(q) && images.status(q.wiki) !== 'ok') {
+    const t = setTimeout(() => {
+      if (room.du !== du || du.cur?.q !== q || du.cur.result || images.status(q.wiki) === 'ok') return;
+      du.imgDead.add(q.wiki);
+      if (healImages(room)) room._duelBroadcast?.();
+    }, IMG_DEADLINE_MS);
+    t.unref?.();
+  }
   return true;
+}
+
+// ---------- Bilder absichern ----------
+// Ein Bild, das nicht geladen werden kann, darf niemanden benachteiligen: Auf dem Spielfeld wird die Frage
+// still ersetzt; ist sie gerade offen (noch keine Wertung), kommt automatisch eine gleichwertige Ersatzfrage
+// (gleiche Kategorie und Stufe – erst andere Bildfrage mit funktionierendem Bild, sonst Textfrage, sonst
+// Nachbarkategorie „Persönlichkeiten“ für „Wer ist das?“).
+const isImgQ = (q) => q && (q.type === 'image' || q.type === 'pixel') && q.wiki;
+const IMG_DEADLINE_MS = +process.env.DUEL_IMG_DEADLINE_MS || 6000;
+const imgDead = (du, q) => images.status(q.wiki) === 'failed' || !!du.imgDead?.has(q.wiki);
+function replacementFor(du, q) {
+  const cat = catById(du, q.cat);
+  const ex = new Set([q.id, ...cat.questions.filter((x) => isImgQ(x) && images.status(x.wiki) !== 'ok').map((x) => x.id)]);
+  let alt = cat.questions.some((x) => !ex.has(x.id)) ? pickQuestion(du, cat, q.lvl, ex) : null;
+  if (!alt || ex.has(alt.id)) {
+    const near = byId.get(q.cat === 'werist' ? 'personen' : 'allgemein');
+    alt = near ? pickQuestion(du, near, q.lvl, new Set()) : null;
+  }
+  return alt && !ex.has(alt.id) ? alt : null;
+}
+function healImages(room) {
+  const du = room.du;
+  if (!du?.board) return false;
+  let changed = false;
+  du.board.forEach((col, ci) => col.cells.forEach((cell, ri) => {
+    if (cell.state !== 'open' || !isImgQ(cell.q) || !imgDead(du, cell.q)) return;
+    if (du.cur && du.cur.col === ci && du.cur.row === ri) return;
+    const alt = replacementFor(du, cell.q);
+    if (alt) { markUsed(du, alt); cell.q = alt; changed = true; }
+  }));
+  const cur = du.cur;
+  if (cur && isImgQ(cur.q) && !cur.result && ['picked', 'question'].includes(du.stage) && imgDead(du, cur.q)) {
+    const alt = replacementFor(du, cur.q);
+    if (alt) {
+      markUsed(du, alt);
+      du.swapNote = { from: cur.q.type, at: Date.now() };
+      cur.q = alt; cur.unpix = 0;
+      if (cur.col >= 0) du.board[cur.col].cells[cur.row].q = alt;
+      if (du.stage === 'question') du.played.add(alt.id);
+      if (alt.wiki) images.ensure([alt.wiki], () => { healImages(room); room._duelBroadcast?.(); });
+      du.seq++; changed = true;
+    }
+  }
+  if (changed) bump(du);
+  return changed;
 }
 
 const penaltyFor = (pen, value) => (!pen.on ? 0 : pen.kind === 'half' ? Math.round(value / 2) : pen.kind === 'full' ? value : pen.amount);
@@ -716,7 +786,8 @@ function registerDuel(socket, { hostRoom, playerRoom, broadcast }) {
     du.cur.q = q;
     du.cur.unpix = 0;
     if (du.cur.col >= 0) du.board[du.cur.col].cells[du.cur.row].q = q;
-    if (q.wiki) images.ensure([q.wiki], () => room._duelBroadcast?.());
+    if (q.wiki) images.ensure([q.wiki], () => { healImages(room); room._duelBroadcast?.(); });
+    du.swapNote = null;
     du.seq++;
   });
   host('host:duelUnpix', (room) => {
@@ -830,4 +901,4 @@ function registerDuel(socket, { hostRoom, playerRoom, broadcast }) {
   });
 }
 
-module.exports = { initDuel, duelState, duelHostInfo, duelPrivate, duelNext, registerDuel, onJoin, onRelease, parseCustom, _test: { buildBoard, answerKey } };
+module.exports = { initDuel, duelState, duelHostInfo, duelPrivate, duelNext, registerDuel, onJoin, onRelease, parseCustom, _test: { buildBoard, answerKey, healImages } };

@@ -11,6 +11,8 @@
 //   [video:URL] / [audio:URL] Clip (YouTube-Link oder direkte Datei)
 // Die Kategorie "Länderumrisse" wird automatisch aus duel-outlines.js gebaut.
 
+const fs = require('fs');
+const path = require('path');
 const OUTLINES = require('./duel-outlines');
 const FLAGS = require('./duel-flags');
 const crypto = require('crypto');
@@ -460,7 +462,10 @@ function build() {
         id: o.id, cat: c.id, lvl: o.lvl, type: 'outline', q: 'Welches Land hat diesen Umriss?', a: o.a, x: '', shape: o.d,
       }));
     } else {
-      questions = c.src.split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => parseLine(l, c.id, i)).filter(Boolean);
+      // Fragen stehen in duel-fragen/<id>.txt (eine Zeile pro Frage); src im Code ist nur noch Rückfall
+      const file = path.join(__dirname, 'duel-fragen', `${c.id}.txt`);
+      const src = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter((l) => !l.trim().startsWith('#')).join('\n') : c.src;
+      questions = src.split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => parseLine(l, c.id, i)).filter(Boolean);
     }
     cats.push({ id: c.id, name: c.name, color: c.color, icon: c.icon, questions });
   }

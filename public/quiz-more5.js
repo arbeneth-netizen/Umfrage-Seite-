@@ -2,60 +2,40 @@
 const QUIZ_MORE5 = {
   leicht: `
 Welche Farbe hat eine reife Zitrone? | Gelb
-Welches Tier hat eine Mähne und gilt als König der Tiere? | Löwe
-Welches Tier springt und trägt sein Junges im Beutel? | Känguru
 Welches Tier legt Eier und gackert? | Huhn
-Welches Tier ist das Symbol für Frieden? | Taube
 Welches Tier baut Dämme aus Holz? | Biber
-Wie heißt das Junge vom Hund? | Welpe
-Welches Getränk machen Kühe? | Milch
 Was sammeln Eichhörnchen für den Winter? | Nüsse
 Wie viele Beine hat ein Hund? | 4
 Wie viele Flügel hat ein Vogel? | 2
 Was mischt man, um Rosa zu bekommen? | Rot und Weiß
-In welchem Monat beginnt der Sommer? | Juni
 Womit isst man Suppe? | Mit dem Löffel
 Womit schneidet man Papier? | Mit der Schere
 Wo kauft man Brot? | Beim Bäcker
 Wo kauft man Medikamente? | In der Apotheke
-Wo leben Fische? | Im Wasser
-Wer bringt an Ostern die Eier? | Der Osterhase
 Was ist kälter: Eis oder Feuer? | Eis
 Was ist heißer: die Sonne oder der Mond? | Die Sonne
-Was scheint nachts am Himmel? | Mond und Sterne
-Was sieht man nach Regen bei Sonne am Himmel? | Regenbogen
 Wie heißt das Gegenteil von „oben“? | Unten
 Wie viel ist 7 plus 8? | 15
-Wie viel ist 20 minus 7? | 13
-Wie viel ist 6 mal 7? | 42
-Wie viel ist das Doppelte von 15? | 30
-Wie viel ist die Hälfte von 50? | 25
 Wie viel ist 3 mal 3 mal 3? | 27
 Welche Zahl kommt nach 99? | 100
 Was ist mehr: ein Kilo oder 500 Gramm? | Ein Kilo
-Wie heißt das Land mit dem Eiffelturm? | Frankreich
 In welchem Land liegt Madrid? | Spanien
 Welche Farben hat die französische Flagge? | Blau, Weiß, Rot
 Welches Land hat einen Halbmond und Stern auf roter Flagge? | Türkei
 Welches Land ist berühmt für Pizza und Pasta? | Italien
-Welches Land ist berühmt für Sushi? | Japan
-Welches Land ist berühmt für Tacos? | Mexiko
 Wie heißt der Superheld mit Spinnennetzen? | Spider-Man
 Wie heißt der Superheld mit Fledermaus-Kostüm? | Batman
 Wie heißt der Superheld mit einem großen S auf der Brust? | Superman
 Wie heißt die Prinzessin, die in einem Turm mit langen Haaren lebt? | Rapunzel
-Wie heißt das Mädchen, das einen gläsernen Schuh verliert? | Aschenputtel (Cinderella)
 Wie heißt das Mädchen mit der roten Kappe im Märchen? | Rotkäppchen
 Wer frisst im Märchen die Großmutter? | Der Wolf
 Wie heißen die Geschwister, die zum Hexenhaus gehen? | Hänsel und Gretel
-Wie heißt der Clownfisch aus dem Pixar-Film? | Nemo
 Wie heißt der Junge im Dschungelbuch? | Mogli
 Wie heißt der Sport mit Schläger und gelbem Filzball? | Tennis
 Wie heißt der Sport, bei dem man auf Wellen reitet? | Surfen
 Wie heißt der Sport auf Eis mit Puck? | Eishockey
 Was zeigt der Schiedsrichter bei einem Platzverweis? | Rote Karte
 Wie heißt der Torwart-Bereich beim Fußball? | Strafraum (Torraum)
-Wie heißt die große Fußball-Weltmeisterschaft kurz? | WM
 Womit fliegt man in den Urlaub? | Mit dem Flugzeug
 Wie heißt das Fahrzeug, das Menschen ins All bringt? | Rakete
 Wie heißt der Ort, an dem Züge halten? | Bahnhof
@@ -65,52 +45,61 @@ Wer löscht Feuer? | Die Feuerwehr
 Wer bringt die Briefe? | Der Briefträger (die Post)
 Wer schneidet Haare? | Friseur(in)
 Wie heißt das Möbelstück, auf dem man schläft? | Bett
-Wie heißt der Raum, in dem man duscht? | Badezimmer
 Was öffnet man mit einem Schlüssel? | Eine Tür (ein Schloss)
 Was zeigt die Uhrzeit an? | Die Uhr
 Was braucht man, um im Dunkeln zu sehen? | Licht (Lampe, Taschenlampe)
-Wie heißt das Instrument mit schwarzen und weißen Tasten? | Klavier
 Wie heißt das Instrument mit sechs Saiten, das man zupft? | Gitarre
 Wie heißt das Instrument, auf das man mit Stöcken schlägt? | Schlagzeug (Trommel)
 Welche Frucht ist rot, rund und hat einen Kern in der Mitte? | Kirsche (auch Pfirsich)
-Welche Frucht ist orange und heißt wie ihre Farbe? | Orange
-Welche Frucht wächst an Palmen und hat Milch innen? | Kokosnuss
-Welches Gemüse ist orange und wächst in der Erde? | Karotte (Möhre)
 Welches Gemüse ist grün und sieht aus wie kleine Bäume? | Brokkoli
-Woraus macht man Pommes? | Aus Kartoffeln
 Woraus macht man Apfelsaft? | Aus Äpfeln
-Woraus macht man Popcorn? | Aus Mais
 Welches Getränk trinkt man morgens oft heiß mit Milch? | Kaffee (oder Kakao)
 Wie heißt das süße, kalte Dessert im Becher oder in der Waffel? | Eis
 Was isst man an Geburtstagen mit Kerzen? | Kuchen (Torte)
 Was bläst man am Geburtstag aus? | Die Kerzen
-`,
-  mittel: `
-Welche Stadt wird „Stadt der Liebe“ genannt? | Paris
-Welche Stadt wird „Venedig des Nordens“ genannt? | Amsterdam (auch Stockholm, Hamburg)
-Welche Stadt heißt „Elbflorenz“? | Dresden
-Welche Stadt ist bekannt als „Weltstadt mit Herz“? | München
 In welcher Stadt steht das Kolosseum? | Rom
-In welchem Land liegt die Alhambra? | Spanien
-Welches Meer liegt zwischen Griechenland und der Türkei? | Ägäis
-Welches Land besteht aus über 17.000 Inseln? | Indonesien
-Welches Land nennt man „Land der tausend Seen“? | Finnland
-In welchem Land wurden die Olympischen Spiele erfunden? | Griechenland
-In welchem Land erfand man das Fußballspiel in moderner Form? | England
-Welcher Ozean liegt zwischen Afrika und Australien? | Indischer Ozean
-Welches Land grenzt an die meisten anderen Länder? | China (und Russland, je 14)
-Welche Erfindung stammt von Johann Philipp Reis (1861)? | Ein frühes Telefon
 Wer gründete die Firma Porsche? | Ferdinand Porsche
 Wer gründete Microsoft (zusammen mit Paul Allen)? | Bill Gates
 Wer gründete Facebook? | Mark Zuckerberg
-Wer gründete Amazon? | Jeff Bezos
-Wer leitet Tesla? | Elon Musk
-Wie heißt die Firma hinter Android? | Google
-Wie heißt der weltweit meistverkaufte Videospiel-Titel? | Minecraft
-Wie heißt das meistverkaufte Spielkonsolen-Modell aller Zeiten? | PlayStation 2
 Wie heißt die bekannteste Online-Enzyklopädie? | Wikipedia
 Welche Streamingplattform hat ein rotes N als Logo? | Netflix
-Welcher Streamingdienst gehört zu Disney? | Disney+
+Wie heißt der Film, in dem ein Junge von seiner Familie zu Weihnachten vergessen wird? | Kevin – Allein zu Haus
+Wie heißt der Film mit blauen Wesen auf Pandora? | Avatar
+Wie heißt der Film mit Neo und der roten oder blauen Pille? | Matrix
+Wie heißt der Film über einen Löwen namens Simba? | Der König der Löwen
+Wie heißt die Serie über eine gelbe Familie aus Springfield? | Die Simpsons
+Wie heißt der Sohn bei den Simpsons? | Bart
+Wie heißt die Serie über sechs Freunde in New York mit dem Café „Central Perk“? | Friends
+Wie heißt die Nachrichtensendung der ARD um 20 Uhr? | Tagesschau
+Wie heißt der Krimi, der sonntags um 20:15 in der ARD läuft? | Tatort
+Wie heißt der rote Kobold mit Kapitän Eder? | Pumuckl (beim Schreinermeister Eder)
+Welche Farbe haben die Haare von Pumuckl? | Rot
+Wer ist Benjamin Blümchen? | Ein sprechender Elefant
+Wie heißt das blaue Monster aus der Sesamstraße, das Kekse liebt? | Krümelmonster
+Wie heißen die zwei Freunde aus der Sesamstraße, die zusammen wohnen? | Ernie und Bert
+Wie heißt der Kater, der Lasagne liebt? | Garfield
+Wie heißt der Hund von Charlie Brown? | Snoopy
+Wie heißt die kleine Schweinchen-Familie aus der Kinderserie? | Peppa Wutz
+Wie heißen die Katze und die Maus bei Hanna-Barbera? | Tom und Jerry
+Wie heißt die höchste Gürtelfarbe im Karate (üblich)? | Schwarz
+Wie heißt der Schnee-Sport mit nur einem Brett? | Snowboarden
+Wie heißt der größte Rivale von Real Madrid? | FC Barcelona
+Wie heißt der erste Buchstabe des griechischen Alphabets? | Alpha
+Wie heißt das Signal „…---…“ im Morsealphabet? | SOS
+Wer komponierte „Die Kleine Nachtmusik“? | Wolfgang Amadeus Mozart
+Welches Musical handelt von Katzen? | Cats
+Welches Musical basiert auf ABBA-Songs? | Mamma Mia!
+Wer war die erste Bundeskanzlerin Deutschlands? | Angela Merkel
+Wie nennt man eine Gruppe von Kühen? | Herde
+Wer schoss bei der WM 1986 das Tor mit der „Hand Gottes“? | Diego Maradona
+`,
+  mittel: `
+In welchem Monat beginnt der Sommer? | Juni
+Welche Stadt wird „Venedig des Nordens“ genannt? | Amsterdam (auch Stockholm, Hamburg)
+In welchem Land liegt die Alhambra? | Spanien
+Welches Land nennt man „Land der tausend Seen“? | Finnland
+In welchem Land wurden die Olympischen Spiele erfunden? | Griechenland
+Welcher Ozean liegt zwischen Afrika und Australien? | Indischer Ozean
 Wie heißt der Musik-Streamingdienst aus Schweden? | Spotify
 Wie heißt das Videoportal, auf dem „Gangnam Style“ als erstes Video eine Milliarde Aufrufe hatte? | YouTube
 Wer sang „Halo“ und „Single Ladies“? | Beyoncé
@@ -118,307 +107,652 @@ Wer sang „Baby“ als Teenager 2010? | Justin Bieber
 Wer sang „Hello“ (2015)? | Adele
 Wer sang „Firework“ und „Roar“? | Katy Perry
 Aus welcher Boyband kommt Harry Styles? | One Direction
-Wer sang „Stay“ (2021) mit The Kid LAROI? | Justin Bieber
 Welche Band sang „Hey Jude“? | The Beatles
-Welche Band sang „Junge“ und „Westerland“? | Die Ärzte
-Wer sang „Lieblingsmensch“? | Namika
-Wer sang „Astronaut“ (mit Andreas Bourani)? | Sido
-Wer sang „Ein bisschen Frieden“ und gewann 1982 den ESC? | Nicole
-Wer sang „Satellite“ beim ESC 2010? | Lena
-Wie heißt der Film, in dem ein Junge von seiner Familie zu Weihnachten vergessen wird? | Kevin – Allein zu Haus
-Wie heißt der Film mit einem Schiff, das 1912 sinkt (1997)? | Titanic
-Wie heißt der Film mit Dinosauriern in einem Freizeitpark (1993)? | Jurassic Park
-Wie heißt der Film mit blauen Wesen auf Pandora? | Avatar
-Wie heißt der Film über einen Hai, der Badegäste angreift (1975)? | Der weiße Hai
-Wie heißt der Film mit Neo und der roten oder blauen Pille? | Matrix
-Wie heißt der Film über einen Zeitreise-DeLorean? | Zurück in die Zukunft
-Wie heißt der Film, in dem Forrest Gump Pralinen erwähnt? | Forrest Gump
 Was sagt Forrest Gump über das Leben? | „Das Leben ist wie eine Schachtel Pralinen“
-Wie heißt der Film mit einem Clownfisch-Vater auf der Suche? | Findet Nemo
-Wie heißt der Film über einen Roboter, der allein auf der Erde Müll sammelt? | WALL·E
 Wie heißt der Film über einen alten Mann, der mit Luftballons sein Haus fliegen lässt? | Oben (Up)
 Wie heißt der Film mit Gru und den Minions? | Ich – Einfach unverbesserlich
-Wie heißt der Film über einen Löwen namens Simba? | Der König der Löwen
 Wie heißt der Film mit dem Lied „Hakuna Matata“? | Der König der Löwen
-Wie heißt der Film über einen Elefanten, der mit Ohren fliegt? | Dumbo
-Wie heißt die Hexe, die im „Zauberer von Oz“ schmilzt? | Die böse Hexe des Westens
 Wie heißt das Mädchen im „Zauberer von Oz“? | Dorothy
-Wie heißt der Hund von Dorothy? | Toto
-Wie heißt die Serie über eine gelbe Familie aus Springfield? | Die Simpsons
-Wie heißt der Sohn bei den Simpsons? | Bart
-Was trinkt Homer Simpson am liebsten? | Duff-Bier
-Wie heißt die Serie über sechs Freunde in New York mit dem Café „Central Perk“? | Friends
-Wie heißt die Serie über einen Chemielehrer, der Drogen herstellt? | Breaking Bad
-Wie heißt die Serie über einen Bankraub in Madrid mit Dalí-Masken? | Haus des Geldes (La Casa de Papel)
 Wie heißt die deutsche Netflix-Serie über Zeitreisen in Winden? | Dark
-Wie heißt die deutsche Serie über einen Jugendlichen, der aus dem Kinderzimmer Drogen verkauft? | How to Sell Drugs Online (Fast)
-Wie heißt der Kultmoderator der „Sendung mit der Maus“-Sachgeschichten? | Armin Maiwald (u. a.)
 Wie heißt die Kindersendung mit Peter Lustig? | Löwenzahn
-Wie heißt die Nachrichtensendung der ARD um 20 Uhr? | Tagesschau
-Wie heißt die Kindernachrichtensendung im ZDF? | logo!
-Wie heißt der Krimi, der sonntags um 20:15 in der ARD läuft? | Tatort
 Wie heißt die Villa von Pippi Langstrumpf? | Villa Kunterbunt
 Wer schrieb „Michel aus Lönneberga“? | Astrid Lindgren
 Wie heißt der kleine Mann mit Propeller auf dem Rücken? | Karlsson vom Dach
 Wer schrieb „Die kleine Hexe“? | Otfried Preußler
-Wie heißt der rote Kobold mit Kapitän Eder? | Pumuckl (beim Schreinermeister Eder)
-Welche Farbe haben die Haare von Pumuckl? | Rot
-Wer ist Benjamin Blümchen? | Ein sprechender Elefant
 Wie heißt die Hexe mit dem Besen „Kartoffelbrei“? | Bibi Blocksberg
-Wie heißt das Pferd von Bibi in „Bibi und Tina“? | Sabrina
-Wie heißt das Pferd von Tina? | Amadeus
-Wie heißt das blaue Monster aus der Sesamstraße, das Kekse liebt? | Krümelmonster
-Wie heißen die zwei Freunde aus der Sesamstraße, die zusammen wohnen? | Ernie und Bert
-Wie heißt der große gelbe Vogel aus der Sesamstraße? | Bibo (Big Bird)
-Wie heißt der Kater, der Lasagne liebt? | Garfield
-Wie heißt der Hund von Charlie Brown? | Snoopy
-Wie heißt die kleine Schweinchen-Familie aus der Kinderserie? | Peppa Wutz
-Wie heißt der Jäger, der Bugs Bunny jagt? | Elmar Fudd
 Wie heißt die Katze, die Tweety jagt? | Sylvester
-Wie heißen die Katze und die Maus bei Hanna-Barbera? | Tom und Jerry
-Wie heißt der Kojote, der den Road Runner jagt? | Wile E. Coyote
 Wie heißt das Auto in „Cars“? | Lightning McQueen
-Wie heißt der Abschleppwagen in „Cars“? | Hook (Mater)
-Auf welchem Belag wird in Roland Garros gespielt? | Sand
-Auf welchem Belag wird in Wimbledon gespielt? | Rasen
-Welcher Tennisspieler gewann am häufigsten die French Open? | Rafael Nadal (14-mal)
-Welcher Schweizer gewann achtmal Wimbledon? | Roger Federer
-Welche deutsche Tennisspielerin gewann 22 Grand-Slam-Titel? | Steffi Graf
-Welche Deutsche gewann 2016 die Australian Open und die US Open? | Angelique Kerber
 Wie viele Punkte hat ein Spiel im Tennis bis „Spiel“ (ohne Einstand)? | 4 (15, 30, 40, Spiel)
-Wie heißt der Golfschlag mit einem Schlag ins Loch? | Hole-in-One (Ass)
-Wie heißt im Basketball ein Wurf von außerhalb der Linie, der drei Punkte bringt? | Dreier
-Wie heißt ein Wurf, bei dem man den Ball von oben in den Korb drückt? | Dunk (Slam Dunk)
 Wie heißt die Mannschaftssportart mit Schlägern und Ball auf Rasen (Olympia)? | Hockey (Feldhockey)
 Wie viele Minuten dauert ein Eishockeyspiel (reine Spielzeit)? | 60 (3 × 20)
 Wie heißt der Spieler im American Football, der meist die Pässe wirft? | Quarterback
 Wie heißt die Sportart, bei der man über eine Latte springt? | Hochsprung (Stabhochsprung)
-Wie heißt der Siebenkampf-Wettbewerb für Frauen? | Siebenkampf
 Wie heißt die Kampfsportart aus Japan mit Würfen und Gürtelfarben? | Judo
 Wie heißt die koreanische Kampfsportart mit vielen Tritten? | Taekwondo
-Wie heißt die höchste Gürtelfarbe im Karate (üblich)? | Schwarz
 Wie heißt die schnellste Schwimmart? | Kraul (Freistil)
-Welche Turnerin gewann viele Olympia-Medaillen und heißt mit Nachnamen Biles? | Simone Biles
-Wie heißt das Turngerät mit zwei unterschiedlich hohen Holmen (Frauen)? | Stufenbarren
 Wie heißt die Wintersportart mit zwei Skiern und Toren? | Slalom (Ski alpin)
-Wie heißt der Schnee-Sport mit nur einem Brett? | Snowboarden
-Wie heißt das Rennen mit Hunden und Schlitten? | Hundeschlittenrennen
-Welches Land gewann die WM 1998 im eigenen Land? | Frankreich
-Gegen welches Land gewann Deutschland 2014 im Halbfinale 7:1? | Brasilien
-Wie viele WM-Titel hat Deutschland? | 4 (1954, 1974, 1990, 2014)
-Wie viele WM-Titel hat Brasilien? | 5
-Wie viele EM-Titel hat Deutschland (Männer)? | 3 (1972, 1980, 1996)
-Wie viele EM-Titel hat Spanien (Männer)? | 4 (1964, 2008, 2012, 2024)
-Wer gewann den Ballon d’Or 2025? | Ousmane Dembélé
 In welchem Land wurde Cristiano Ronaldo geboren? | Portugal (Madeira)
-Welcher Spieler hat die Rückennummer 10 bei Brasilien oft getragen und heißt Neymar Júnior? | Neymar
-Welche Ablösesumme zahlte PSG 2017 für Neymar? | 222 Millionen Euro
-Wie heißt der größte Rivale von Real Madrid? | FC Barcelona
-Wie heißt das Spiel Real gegen Barça? | El Clásico
-Wie heißt das Spiel HSV gegen Werder? | Nordderby
-Wie heißt das Spiel Liverpool gegen Everton? | Merseyside-Derby
 Welcher Verein ist bekannt für die „Gelbe Wand“? | Borussia Dortmund
-`,
-  schwer: `
-Wie heißt der größte See Europas? | Ladogasee
-Wie heißt der größte Süßwassersee nach Fläche? | Oberer See (Lake Superior)
-Zwischen welchen Ländern liegen die Victoriafälle? | Sambia und Simbabwe
-Wie heißt die Meerenge in Istanbul? | Bosporus
 Welcher Vulkan zerstörte 79 n. Chr. Pompeji? | Vesuv
-Welcher Vulkan auf Island legte 2010 den Flugverkehr lahm? | Eyjafjallajökull
-Wie heißt die größte Insel Europas? | Großbritannien
-Wie heißt die größte Insel Asiens? | Borneo
-Welches ist das kleinste Land Afrikas (Festland)? | Gambia
-Welches Land ist ein Doppelbinnenland in Europa? | Liechtenstein
-Welche zwei Länder Südamerikas haben keine Küste? | Bolivien und Paraguay
-Welches Land war früher als Persien bekannt? | Iran
-Welches Land hieß früher Siam? | Thailand
-Welches Land hieß früher Ceylon? | Sri Lanka
-Welches Land hieß früher Birma (Burma)? | Myanmar
 Welche Stadt hieß früher Konstantinopel? | Istanbul
-Welche Stadt hieß früher Leningrad? | Sankt Petersburg
-Welche Stadt hieß früher Edo? | Tokio
-Welche Stadt hieß früher Neu-Amsterdam? | New York
 Welche Stadt hieß früher Bombay? | Mumbai
-Welche Stadt hieß früher Karl-Marx-Stadt? | Chemnitz
-Wie heißt die Währung von China? | Renminbi (Yuan)
 Wie heißt die Währung von Indien? | Rupie
 Wie heißt die Währung von Russland? | Rubel
-Wie heißt die Währung von Brasilien? | Real
-Wie heißt die Währung von Südafrika? | Rand
 Wie heißt die Währung von Mexiko? | Peso
 Wie heißt die Währung von Schweden? | Schwedische Krone
 Wie hieß die Währung Italiens vor dem Euro? | Lira
 Wie hieß die Währung Spaniens vor dem Euro? | Peseta
 Wie hieß die Währung Frankreichs vor dem Euro? | Franc
-Wie hieß die Währung der Niederlande vor dem Euro? | Gulden
-Wie hieß die Währung Griechenlands vor dem Euro? | Drachme
 Wie hieß die Währung Österreichs vor dem Euro? | Schilling
-Wie heißt die Sprache, die in Pakistan Amtssprache neben Englisch ist? | Urdu
-Wie heißt die Amtssprache im Iran? | Persisch (Farsi)
-Welche Sprache spricht man in Angola und Mosambik? | Portugiesisch
 Welche Sprache ist Amtssprache in Brasilien und Portugal? | Portugiesisch
 Wie heißt die Sprache der Ureinwohner Neuseelands? | Māori
-Wie viele Buchstaben hat das griechische Alphabet? | 24
-Wie heißt der erste Buchstabe des griechischen Alphabets? | Alpha
 Wie heißt der letzte Buchstabe des griechischen Alphabets? | Omega
 Wie heißt das Alphabet, das man in Russland benutzt? | Kyrillisch
 Wie heißt die Blindenschrift? | Brailleschrift
-Wie heißt das Signal „…---…“ im Morsealphabet? | SOS
-Wer schrieb „Er ist wieder da“? | Timur Vermes
-Wer schrieb „Die Känguru-Chroniken“? | Marc-Uwe Kling
-Wer malte „Die Beständigkeit der Erinnerung“ mit zerlaufenden Uhren? | Salvador Dalí
-Wer malte „Der Kuss“ (Goldstil, Wien)? | Gustav Klimt
-Welche Kunstrichtung ist nach Monets Bild benannt? | Impressionismus
-Wer komponierte „Die Kleine Nachtmusik“? | Wolfgang Amadeus Mozart
-Wer komponierte das „Weihnachtsoratorium“? | Johann Sebastian Bach
-Wer komponierte die Filmmusik zu „Der König der Löwen“ und „Inception“? | Hans Zimmer
 Wie heißt die Musiktheater-Form mit Gesang statt Sprechen? | Oper
 Welches Musical spielt im Pariser Opernhaus mit einer Maske? | Das Phantom der Oper
-Welches Musical handelt von Katzen? | Cats
-Welches Musical handelt von Alexander Hamilton? | Hamilton
-Welches Musical basiert auf ABBA-Songs? | Mamma Mia!
 Mit welchem Song gewann ABBA 1974 den ESC? | Waterloo
-In welchem Jahr fiel das Römische Reich im Westen (übliches Datum)? | 476 n. Chr.
-Wie hieß der letzte weströmische Kaiser? | Romulus Augustulus
-Wie hieß die Hauptstadt des Oströmischen Reiches? | Konstantinopel
 Wie hieß der Mongolenherrscher, der ein riesiges Reich gründete? | Dschingis Khan
-Wie hieß der Seefahrer, der den Seeweg nach Indien fand (1498)? | Vasco da Gama
-Wie hieß das Schiff, mit dem die Pilgerväter 1620 nach Amerika segelten? | Mayflower
 Welcher US-Präsident schaffte die Sklaverei ab? | Abraham Lincoln
-In welchem Jahr zerfiel die Sowjetunion? | 1991
-Wer war die erste Bundeskanzlerin Deutschlands? | Angela Merkel
 Wer wurde 2021 Bundeskanzler? | Olaf Scholz
-Wer wurde 2025 Bundeskanzler? | Friedrich Merz
 Wer ist seit 2017 Bundespräsident? | Frank-Walter Steinmeier
-Wie hieß die britische Premierministerin mit dem Spitznamen „Eiserne Lady“? | Margaret Thatcher
-Wie hieß Napoleons Ehefrau, die er krönte? | Joséphine
-Auf welcher Insel starb Napoleon? | St. Helena
-Auf welche Insel wurde Napoleon 1814 zuerst verbannt? | Elba
 Wie hieß die ägyptische Königin, die mit Caesar und Marcus Antonius verbunden war? | Kleopatra
-Wie hieß die Hauptstadt der Azteken? | Tenochtitlan
-Wer eroberte das Aztekenreich? | Hernán Cortés
-Wer eroberte das Inkareich? | Francisco Pizarro
-Welcher Planet dreht sich „auf der Seite“? | Uranus
-Welcher Planet hat den Großen Roten Fleck? | Jupiter
 Wie heißt der Polarstern auch? | Nordstern
-Wie heißt das schwarze Loch im Zentrum der Milchstraße? | Sagittarius A*
 Wie heißt der Komet, der etwa alle 76 Jahre zu sehen ist? | Halleyscher Komet
-Wann war der Halleysche Komet zuletzt zu sehen? | 1986 (nächstes Mal 2061)
-Wie lange braucht das Licht vom Mond zur Erde? | Gut 1 Sekunde
 Wie nennt man die Entfernung, die Licht in einem Jahr zurücklegt? | Lichtjahr
 Welche Krankheit entsteht durch Insulinmangel? | Diabetes (Typ 1)
-Wie heißt der Erreger der Malaria? | Plasmodium (übertragen durch Mücken)
+Welche Firma aus Mainz entwickelte einen mRNA-Corona-Impfstoff? | BioNTech
+Wie heißt das Gegenstück zum Nordlicht auf der Südhalbkugel? | Südlicht (Aurora australis)
+Welches Gas entsteht beim Verwesen und in Kuhmägen? | Methan
+Wie heißt die Hauptstadt von Monaco? | Monaco
+Wie heißt der höchste Berg im Harz? | Brocken
+Wie heißt die größte Stadt Niedersachsens? | Hannover
+Wie heißt die größte Stadt Hessens? | Frankfurt am Main
+Wie heißt das Element mit dem Symbol U? | Uran
+Wie heißt die Folge 1, 1, 2, 3, 5, 8, 13 …? | Fibonacci-Folge
+Wer stellte das heliozentrische Weltbild im 16. Jahrhundert auf? | Nikolaus Kopernikus
+Wer wurde wegen seiner Lehre von der Inquisition verurteilt (1633)? | Galileo Galilei
+Wer schrieb „Eine kurze Geschichte der Zeit“? | Stephen Hawking
+Wer erfand den Otto-Motor? | Nikolaus August Otto
+Gegen wen schoss Maradona das „Hand-Gottes“-Tor? | England
+Bei welcher Temperatur sollte ein Kühlschrank ungefähr eingestellt sein? | Rund 7 °C (zwischen 4 und 7 °C)
+Wie viele Watt hat eine typische LED-Lampe als Ersatz für eine 60-Watt-Glühbirne ungefähr? | Rund 8–10 Watt
+Was bedeutet das Symbol mit der durchgestrichenen Mülltonne auf Elektrogeräten? | Gehört nicht in den Hausmüll (Elektroschrott)
+Wohin bringt man in Deutschland Pfandflaschen zurück? | In den Supermarkt (Pfandautomat)
+Wie viel Pfand bekommt man in Deutschland für eine Einweg-Plastikflasche? | 25 Cent
+Wie viel Pfand bekommt man für eine Mehrweg-Bierflasche ungefähr? | 8 Cent
+Was sollte man bei einem Fettbrand in der Pfanne auf keinen Fall tun? | Mit Wasser löschen
+Womit löscht man einen Fettbrand am besten? | Deckel drauf (Sauerstoff entziehen)
+Wie oft sollte man die Batterie eines Rauchmelders ungefähr prüfen? | Einmal im Jahr
+Wie lange sollte man sich mindestens die Hände waschen? | Rund 20–30 Sekunden
+Wie oft sollte man ungefähr die Zahnbürste wechseln? | Alle 2–3 Monate
+Wie viele Minuten sollte man sich die Zähne putzen? | Rund 2 Minuten
+Was zeigt das „Mindesthaltbarkeitsdatum“ an? | Bis wann ein Produkt mindestens seine Qualität behält
+Darf man Lebensmittel nach dem Mindesthaltbarkeitsdatum noch essen? | Oft ja – vorher prüfen (riechen, schmecken)
+Warum soll man rohes Hähnchen nicht auf dem gleichen Brett wie Salat schneiden? | Wegen Keimen wie Salmonellen
+Wie heißt das Gerät, das Wäsche nach dem Waschen trocknet? | Wäschetrockner
+Bei wie viel Grad wäscht man Kochwäsche? | 90 °C (bzw. 95 °C)
+Was passiert oft mit Wollpullovern, die zu heiß gewaschen werden? | Sie laufen ein (verfilzen)
+Was bedeutet ein Symbol mit einer Hand im Waschbottich auf dem Etikett? | Handwäsche
+Welches Haushaltsmittel hilft gegen Kalk im Wasserkocher? | Essig oder Zitronensäure
+Warum sollte man Mikrowellen nicht mit Metall betreiben? | Es kann Funken geben (Brandgefahr)
+Wofür ist eine Sicherung im Sicherungskasten da? | Sie unterbricht den Strom bei Überlastung oder Kurzschluss
+Was macht ein FI-Schalter? | Er schaltet bei Fehlerstrom ab (Schutz vor Stromschlag)
+Wie heißt der Zähler, an dem man den Stromverbrauch abliest? | Stromzähler
+In welcher Einheit wird Stromverbrauch auf der Rechnung angegeben? | Kilowattstunden (kWh)
+Was spart mehr Energie: Stoßlüften oder Fenster dauerhaft kippen? | Stoßlüften
+Wie lange sollte man im Winter ungefähr stoßlüften? | Rund 5–10 Minuten
+Was zeigt ein Hygrometer an? | Die Luftfeuchtigkeit
+Was kann bei zu hoher Luftfeuchtigkeit in der Wohnung entstehen? | Schimmel
+Welches Dokument braucht man in Deutschland, um eine Wohnung zu mieten (meist)? | Mietvertrag (oft Schufa-Auskunft und Gehaltsnachweis)
+Was ist die „Kaution“ bei einer Mietwohnung? | Eine Sicherheitszahlung an den Vermieter
+Wie viele Monatsmieten (kalt) darf die Kaution in Deutschland höchstens betragen? | 3
+Was ist der Unterschied zwischen Kaltmiete und Warmmiete? | Warmmiete enthält Nebenkosten (z. B. Heizung)
+Was bedeutet „Nebenkosten“ bei der Miete? | Zusätzliche Kosten wie Wasser, Müll, Heizung
+Wo muss man sich in Deutschland nach einem Umzug anmelden? | Beim Bürgeramt (Einwohnermeldeamt)
+Innerhalb welcher Frist muss man sich nach einem Umzug ummelden? | Innerhalb von 2 Wochen
+Was ist die „Steuer-ID“? | Eine persönliche Steuer-Identifikationsnummer
+Wofür zahlt man in Deutschland den Rundfunkbeitrag? | Für öffentlich-rechtliche Sender (ARD, ZDF, Radio)
+Wie heißt die Auskunftei, die die Kreditwürdigkeit in Deutschland bewertet? | Schufa
+Was bedeutet „kontaktlos bezahlen“? | Karte oder Handy ans Terminal halten, ohne zu stecken
+Was ist eine Überweisung? | Geld von einem Konto auf ein anderes schicken
+Was ist ein Dauerauftrag? | Eine regelmäßige automatische Überweisung
+Was ist eine Lastschrift? | Der Empfänger bucht das Geld vom eigenen Konto ab
+Was bedeutet „Zinsen“ auf dem Sparkonto? | Geld, das die Bank fürs Sparen zahlt
+Was ist der Unterschied zwischen Brutto- und Nettogehalt? | Netto ist nach Abzug von Steuern und Abgaben
+Was ist eine Quittung? | Ein Beleg über eine Zahlung
+Wie lange hat man in Deutschland bei Online-Käufen meist ein Widerrufsrecht? | 14 Tage
+Wie lange gilt die gesetzliche Gewährleistung beim Kauf neuer Ware in Deutschland? | 2 Jahre
+Was ist der Unterschied zwischen Garantie und Gewährleistung? | Gewährleistung ist gesetzlich, Garantie freiwillig vom Hersteller
+Was ist eine „Abofalle“? | Ein ungewollt abgeschlossenes kostenpflichtiges Abonnement
+Was sollte man nie per E-Mail oder Telefon herausgeben? | PIN und Passwörter (TANs)
+Warum sollte man nicht überall dasselbe Passwort benutzen? | Wird eines geknackt, sind alle Konten in Gefahr
+Was bedeutet das Schloss-Symbol neben einer Internetadresse? | Die Verbindung ist verschlüsselt (HTTPS)
+Was macht ein Werbeblocker? | Er blendet Werbung auf Websites aus
+Was ist ein Software-Update? | Eine neue Version mit Verbesserungen oder Sicherheitskorrekturen
+Was ist der Flugmodus am Handy? | Alle Funkverbindungen werden ausgeschaltet
+Wie heißt die Kamera auf der Vorderseite des Handys umgangssprachlich? | Selfie-Kamera (Frontkamera)
+Was ist ein Screenshot? | Ein Bildschirmfoto
+Was bedeutet „Strg + Z“ am Computer? | Rückgängig machen
+Was bedeutet „Strg + C“ und „Strg + V“? | Kopieren und Einfügen
+Wie heißt die Taste, mit der man Großbuchstaben dauerhaft einschaltet? | Feststelltaste (Caps Lock)
+Was ist eine Hotline? | Eine Telefonnummer für Kundenservice
+Was bedeutet „Ladenschluss“? | Die Uhrzeit, zu der Geschäfte schließen
+An welchem Wochentag haben in Deutschland die meisten Geschäfte geschlossen? | Sonntag
+Was ist ein „verkaufsoffener Sonntag“? | Ein Sonntag, an dem Geschäfte ausnahmsweise öffnen dürfen
+Was bedeutet „Sale“ im Schaufenster? | Ausverkauf mit reduzierten Preisen
+Was kostet ein Artikel für 80 Euro mit 25 % Rabatt? | 60 Euro
+Was kostet ein Artikel für 50 Euro mit 10 % Rabatt? | 45 Euro
+Wie viel Trinkgeld gibt man in Deutschland im Restaurant üblicherweise? | Rund 5–10 %
+Wie viel kostet es, wenn drei Brötchen je 40 Cent kosten? | 1,20 Euro
+Wie viel Wechselgeld bekommt man, wenn man 7,30 Euro mit einem 10-Euro-Schein bezahlt? | 2,70 Euro
+Wie viele 50-Cent-Münzen braucht man für 5 Euro? | 10
+Was ist günstiger: 1 kg für 4 Euro oder 500 g für 2,20 Euro? | 1 kg für 4 Euro
+Wie viel ist ein Viertel von 2 Litern? | 0,5 Liter
+Wie viele Esslöffel ungefähr entsprechen 3 Teelöffeln? | 1 Esslöffel
+Wie viele Milliliter hat eine normale Tasse ungefähr? | Rund 150–250 ml
+Bei welcher Temperatur backt man einen normalen Kuchen ungefähr? | Rund 175–180 °C
+Was bedeutet „Umluft“ beim Backofen? | Ein Ventilator verteilt die Hitze
+Wie lange kocht ein Ei ungefähr, damit es wachsweich ist? | Rund 6–7 Minuten
+Warum gibt man Salz ins Nudelwasser? | Für den Geschmack
+Was heißt „al dente“ bei Nudeln? | Bissfest
+Welches Küchengerät püriert Suppen direkt im Topf? | Stabmixer (Pürierstab)
+Was benutzt man, um Nudeln abzugießen? | Ein Sieb
+Warum werden aufgeschnittene Äpfel braun? | Durch Sauerstoff (Oxidation)
+Was hilft, damit aufgeschnittene Äpfel nicht braun werden? | Zitronensaft
+Wo lagert man Kartoffeln am besten? | Kühl, dunkel und trocken
+Warum sollte man Tomaten nicht im Kühlschrank lagern? | Sie verlieren Aroma
+Welches Obst lässt andere Früchte schneller reifen? | Äpfel (wegen Ethylen)
+Was ist ein Veganer? | Jemand, der keine tierischen Produkte isst
+Was ist schwerer: ein Kilo Federn oder ein Kilo Steine? | Beide sind gleich schwer
+Wenn du in einem Rennen den Zweiten überholst, auf welchem Platz bist du dann? | Auf dem zweiten Platz
+Ein Schläger und ein Ball kosten zusammen 1,10 Euro. Der Schläger kostet 1 Euro mehr als der Ball. Was kostet der Ball? | 5 Cent
+Wie viele Tiere jeder Art nahm Mose mit auf die Arche? | Keine – es war Noah
+Welche Zahl kommt als Nächstes: 2, 4, 8, 16, …? | 32
+Welche Zahl kommt als Nächstes: 1, 1, 2, 3, 5, 8, …? | 13
+Welche Zahl kommt als Nächstes: 3, 6, 9, 12, …? | 15
+Welche Zahl kommt als Nächstes: 1, 4, 9, 16, …? | 25
+Welche Zahl kommt als Nächstes: 100, 90, 81, 73, …? | 66
+Welcher Buchstabe kommt als Nächstes: M, D, M, D, F, …? | S (Wochentage)
+Welcher Buchstabe kommt als Nächstes: J, F, M, A, M, …? | J (Juni – Monatsanfänge)
+Wenn heute Mittwoch ist, welcher Tag ist dann in 10 Tagen? | Samstag
+Wenn vorgestern Freitag war, welcher Tag ist übermorgen? | Dienstag
+Wie viele Stunden sind 3 Tage? | 72
+Wie viele Minuten sind zweieinhalb Stunden? | 150
+Ein Zug fährt um 14:45 Uhr ab und braucht 2 Stunden 30 Minuten. Wann kommt er an? | 17:15 Uhr
+Ein Film beginnt um 20:15 Uhr und dauert 110 Minuten. Wann endet er? | 22:05 Uhr
+Wie spät ist es auf einer Uhr, wenn der große Zeiger auf 6 und der kleine zwischen 3 und 4 steht? | 3:30 Uhr (15:30 Uhr)
+Wie viele Grad dreht sich der Minutenzeiger in 15 Minuten? | 90 Grad
+Wie oft überdecken sich Stunden- und Minutenzeiger an einem Tag (24 Stunden)? | 22-mal
+Eine Schnecke klettert tagsüber 3 Meter hoch und rutscht nachts 2 Meter ab. Wie viele Tage braucht sie für eine 10 Meter hohe Mauer? | 8 Tage
+Drei Katzen fangen in drei Minuten drei Mäuse. Wie viele Katzen fangen in 100 Minuten 100 Mäuse? | 3 Katzen
+Wenn 5 Maschinen 5 Teile in 5 Minuten herstellen, wie lange brauchen 100 Maschinen für 100 Teile? | 5 Minuten
+Was ist die Hälfte von 2 plus 2? | 3 (Hälfte von 2 = 1, plus 2)
+Wie viel ist 10 % von 10 % von 1.000? | 10
+Wie viel ist die Hälfte eines Viertels? | Ein Achtel
+Was ist mehr: drei Viertel oder zwei Drittel? | Drei Viertel
+Wie viel Prozent sind 3 von 12? | 25 %
+Ein Preis steigt um 10 % und sinkt dann um 10 %. Ist er danach höher, niedriger oder gleich? | Niedriger (99 %)
+Wie viele Handschläge gibt es, wenn sich 5 Personen jeweils einmal die Hand geben? | 10
+Wie viele Kinder hat eine Familie, wenn jede von 4 Töchtern genau einen Bruder hat? | 5
+Was hat Hände, aber kann nicht klatschen? | Eine Uhr
+Welches Wort wird falsch geschrieben, wenn man es richtig schreibt? | „falsch“
+Was steht in der Mitte von Berlin? | Das „r“
+Welches Tier hat am Morgen vier Beine, mittags zwei und abends drei (Rätsel der Sphinx)? | Der Mensch
+Wie viele Würfel braucht man für einen Würfel mit 3 × 3 × 3 Kantenlänge? | 27
+Wie viele Quadrate hat ein Schachbrett, wenn man nur die kleinen Felder zählt? | 64
+Wie viele Diagonalen hat ein Viereck? | 2
+Wie viele Diagonalen hat ein Sechseck? | 9
+Wie viele Ecken haben drei Dreiecke und zwei Quadrate zusammen? | 17
+Wie viele Zentimeter Umfang hat ein Quadrat mit 5 cm Seitenlänge? | 20 cm
+Wie groß ist die Fläche eines Rechtecks mit 4 m und 6 m Seitenlänge? | 24 m²
+Wie viele Liter passen in einen Würfel mit 1 Meter Kantenlänge? | 1.000 Liter
+Ist 2100 ein Schaltjahr? | Nein (durch 100, aber nicht durch 400 teilbar)
+War 2000 ein Schaltjahr? | Ja (durch 400 teilbar)
+Wie viele Tage sind 4 Wochen? | 28
+Wie alt ist jemand, der 2000 geboren wurde, im Jahr 2026 nach seinem Geburtstag? | 26
+Anna ist doppelt so alt wie Ben. Ben ist 7. Wie alt ist Anna in 3 Jahren? | 17
+Was ist größer: 0,5 oder 0,45? | 0,5
+Was ist größer: 2³ oder 3²? | 3² (9 gegen 8)
+Was ist 15 % von 60? | 9
+Was ist 1/4 + 1/4? | 1/2
+Was ist 0,25 als Bruch? | 1/4
+Was ist 7 × 6 – 2? | 40
+Was ist 100 geteilt durch 0,5? | 200
+Was ist 1 + 2 + 3 + 4 + 5? | 15
+Was ist 9 × 11? | 99
+Was ist 125 + 375? | 500
+Was kommt nach einer Milliarde (deutsche Zählweise)? | Eine Billion
+Welche Zahl ist durch 2, 3 und 5 teilbar: 20, 30 oder 45? | 30
+Welche ist die nächste Primzahl nach 7? | 11
+Wie viele Seiten hat ein Fünfeck plus ein Achteck zusammen? | 13
+Wie viele Ecken hat ein Würfel minus die Seiten eines Dreiecks? | 5
+Welcher Wochentag war gestern, wenn morgen Sonntag ist? | Freitag
+Ein Mann baut ein Haus mit vier Südseiten. Ein Bär kommt vorbei. Welche Farbe hat der Bär? | Weiß (Eisbär am Nordpol)
+Wie viele Erdhaufen sind in einem Loch, das 2 m tief und 1 m breit ist? | Keine – ein Loch ist leer
+Was wiegt mehr: ein Liter Wasser oder ein Liter Eis? | Ein Liter Eis wiegt weniger (Eis ist leichter)
+Welches Wort ergibt rückwärts gelesen dasselbe: Rentner, Rente oder Renner? | Rentner
+Wie viele Vokale hat das deutsche Alphabet (ohne Umlaute)? | 5 (a, e, i, o, u)
+Welcher Buchstabe kommt im deutschen Alphabet nach dem R? | S
+Wie viele Ziffern gibt es im Dezimalsystem? | 10 (0 bis 9)
+Wie heißt das Verkehrsschild, das achteckig und rot ist? | Stoppschild
+Was bedeutet ein gelbes rautenförmiges Verkehrsschild? | Vorfahrtstraße
+Was bedeutet ein auf der Spitze stehendes Dreieck mit rotem Rand? | Vorfahrt gewähren
+Welche Regel gilt an einer Kreuzung ohne Schilder und Ampel? | Rechts vor links
+Was bedeutet eine gelb blinkende Ampel? | Vorsicht – auf Verkehrszeichen achten
+Was ist eine Rettungsgasse? | Freie Gasse für Einsatzfahrzeuge im Stau
+Wo bildet man auf einer dreispurigen Autobahn die Rettungsgasse? | Zwischen der linken und der mittleren Spur
+Wie viel Abstand sollte man auf der Landstraße zum Vordermann halten (Faustregel)? | Halber Tacho in Metern
+Was gehört in Deutschland Pflicht ins Auto: Warndreieck, Warnweste und …? | Verbandskasten
+Wie oft muss ein neues Auto in Deutschland zum ersten Mal zum TÜV? | Nach 3 Jahren
+Wie oft muss ein älteres Auto in Deutschland zur Hauptuntersuchung? | Alle 2 Jahre
+Was bedeutet „M+S“ auf Autoreifen? | Matsch und Schnee (Winterreifen)
+Wie tief sollte das Profil von Winterreifen mindestens sein (Empfehlung)? | 4 mm
+Was ist das gesetzliche Mindestprofil für Autoreifen in Deutschland? | 1,6 mm
+Was ist der „tote Winkel“ beim Auto? | Bereich, den man in den Spiegeln nicht sieht
+Wie heißt das Dokument, das man beim Autofahren dabeihaben muss (Fahrzeug)? | Fahrzeugschein (Zulassungsbescheinigung Teil I)
+Was muss man in Deutschland beim Fahrradfahren tragen? | Keine Helmpflicht (Helm wird empfohlen)
+Ab welchem Alter dürfen Kinder in Deutschland nicht mehr auf dem Gehweg Rad fahren? | Ab 10 Jahren
+Was bedeutet ein blaues rundes Schild mit weißem Fahrrad? | Radweg (Pflicht für Radfahrer)
+Was ist eine Umweltzone? | Bereich, in den nur Autos mit grüner Plakette dürfen
+Was bedeutet die Abkürzung „DB“ bei der Bahn? | Deutsche Bahn
+Was ist das „Deutschlandticket“? | Monatsticket für den Nahverkehr in ganz Deutschland
+Was braucht man in Deutschland, um in einem Zug der Deutschen Bahn zu fahren? | Eine gültige Fahrkarte
+Was bedeutet „Gleis“ am Bahnhof? | Der Bahnsteig bzw. die Schienen, an denen der Zug hält
+Was macht man mit dem Gepäck am Flughafen vor dem Abflug? | Man gibt es beim Check-in auf
+Wie viel Flüssigkeit darf man pro Behälter im Handgepäck mitnehmen? | 100 ml
+Was ist ein Reisepass? | Ein amtlicher Ausweis für Auslandsreisen
+In welche EU-Länder darf man mit dem Personalausweis reisen? | In alle EU-Länder
+Wie heißt die Zeit, die man nach einem Langstreckenflug braucht, um sich umzustellen? | Jetlag
+In welche Richtung stellt man im Frühling die Uhr um? | Eine Stunde vor
+Wann beginnt in Deutschland die Sommerzeit? | Ende März (am letzten Sonntag im März)
+Wann endet in Deutschland die Sommerzeit? | Ende Oktober (am letzten Sonntag im Oktober)
+Welche Zeitzone gilt in Deutschland im Winter? | MEZ (Mitteleuropäische Zeit)
+Wie viele Stunden Zeitunterschied hat Deutschland im Winter zu London? | 1 Stunde (London ist eine Stunde zurück)
+Wie heißt der Arzt, zu dem man zuerst geht, wenn man krank ist? | Hausarzt
+Was ist eine Krankmeldung (AU)? | Arbeitsunfähigkeitsbescheinigung vom Arzt
+Ab dem wievielten Krankheitstag braucht man in Deutschland meist eine Krankmeldung? | Ab dem 4. Tag (Arbeitgeber kann früher verlangen)
+Wie heißt die Notfallnummer für den ärztlichen Bereitschaftsdienst in Deutschland? | 116 117
+Was misst man mit einem Fieberthermometer? | Die Körpertemperatur
+Ab wie viel Grad Körpertemperatur spricht man von Fieber? | Ab etwa 38 °C
+Wie heißt die stabile Lage für Bewusstlose bei der Ersten Hilfe? | Stabile Seitenlage
+Wie oft drückt man bei der Herzdruckmassage pro Minute ungefähr? | 100–120-mal
+Wie heißt das Gerät, das bei Herzstillstand Stromstöße gibt? | Defibrillator (AED)
+Was sollte man bei Nasenbluten tun? | Kopf leicht nach vorne beugen und Nase zudrücken
+Was tut man bei einer kleinen Verbrennung zuerst? | Mit lauwarmem Wasser kühlen
+Was hilft bei einem Wespenstich (Hausmittel)? | Kühlen (z. B. mit Eis oder Zwiebel)
+Was bedeutet Lichtschutzfaktor (LSF) bei Sonnencreme? | Wie viel länger man in der Sonne bleiben kann
+Wie viele Stunden Schlaf brauchen Erwachsene ungefähr? | Rund 7–9 Stunden
+Wie viele Schritte pro Tag werden oft als Ziel empfohlen? | 10.000
+Welches Organ verarbeitet Alkohol im Körper? | Leber
+Was ist ein Kater nach dem Feiern? | Unwohlsein nach zu viel Alkohol
+Was enthält mehr Koffein: eine Tasse Kaffee oder eine Tasse grüner Tee? | Kaffee
+Welches Mineral ist im Blut für den Sauerstofftransport wichtig? | Eisen
+Welche Allergie haben viele Menschen im Frühling? | Heuschnupfen (Pollenallergie)
+Warum soll man Antibiotika nicht gegen Erkältung nehmen? | Sie helfen nur gegen Bakterien, nicht gegen Viren
+Was ist eine Impfung? | Schutz durch Training des Immunsystems
+Welcher Körperteil ist beim Menschen am empfindlichsten für Berührung? | Die Fingerspitzen (und Lippen)
+Wie viele Liter Luft passen ungefähr in die Lunge eines Erwachsenen? | Rund 5–6 Liter
+Was passiert mit den Pupillen im Dunkeln? | Sie werden größer
+Warum bekommt man Gänsehaut? | Bei Kälte oder Emotionen stellen sich die Haare auf
+Warum gähnen Menschen? | Bei Müdigkeit oder Langeweile (genauer Grund ist umstritten)
+Was ist ein Muskelkater? | Schmerzen in Muskeln nach ungewohnter Belastung
+An welchem Gelenk sitzt der „Musikantenknochen“? | Am Ellenbogen (dort liegt der Ellennerv)
+Wie viele Jahreszeiten gibt es in Deutschland? | 4
+Wann beginnt der kalendarische Frühling? | Am 20. oder 21. März
+Wie heißt die Wetterlage mit sehr heißen Sommertagen über 30 °C? | Hitzewelle
+Was misst man in Millimetern beim Wetterbericht? | Niederschlag (Regenmenge)
+Was ist Nebel? | Eine Wolke direkt am Boden
+Wie heißt es, wenn Regen auf dem kalten Boden sofort gefriert? | Glatteis (Blitzeis)
+Warum ist der Himmel blau? | Blaues Licht wird in der Luft am stärksten gestreut
+Warum ist die Sonne bei Sonnenuntergang rot? | Das Licht legt einen längeren Weg durch die Luft zurück
+Wo ist man bei einem Gewitter im Freien relativ sicher? | Im Auto
+Was bedeutet „Ebbe und Flut“ zusammen? | Gezeiten
+Was passiert mit Wasser, wenn es gefriert? | Es dehnt sich aus
+Warum platzen volle Glasflaschen im Gefrierfach? | Gefrierendes Wasser dehnt sich aus
+Warum beschlägt eine Brille, wenn man ins Warme kommt? | Warme feuchte Luft kondensiert auf dem kalten Glas
+Warum fühlt sich Metall kälter an als Holz bei gleicher Temperatur? | Metall leitet Wärme besser
+Was zieht ein Magnet an: Eisen, Aluminium oder Kupfer? | Eisen
+Warum bleibt ein Luftballon nach Reiben an den Haaren an der Wand haften? | Wegen statischer Elektrizität
+Was ist schwerer: warmes oder kaltes Wasser (gleiche Menge)? | Kaltes Wasser (es ist dichter)
+Warum steigt ein Heißluftballon auf? | Warme Luft ist leichter als kalte
+Wie heißt der Vorgang, wenn Wasser zu Dampf wird? | Verdampfen (Verdunsten)
+Welche Pflanzenteile nehmen Wasser aus dem Boden auf? | Die Wurzeln
+Welches Gas geben Pflanzen tagsüber ab? | Sauerstoff
+Nenne ein Tier, das in Deutschland Winterschlaf hält. | Z. B. Igel, Siebenschläfer, Fledermaus, Murmeltier
+Warum fliegen viele Zugvögel im Herbst nach Süden? | Wegen Nahrungsmangel und Kälte im Winter
+Welche Tiere bestäuben die meisten Blüten? | Insekten (vor allem Bienen)
+Was ist ein Kompost? | Verrottende Pflanzenreste, die zu Erde werden
+Was bedeutet „Bio“ bei Lebensmitteln? | Aus ökologischer Landwirtschaft
+Welches Land ist flächenmäßig das größte in der EU? | Frankreich
+Welches ist das bevölkerungsreichste Land der EU? | Deutschland
+In welchem Land liegt die Stadt Kopenhagen? | Dänemark
+In welchem Land liegt die Stadt Zürich? | Schweiz
+In welchem Land liegt die Stadt Mailand? | Italien
+In welchem Land liegt die Stadt Barcelona? | Spanien
+In welchem Land liegt die Stadt Antwerpen? | Belgien
+In welchem Land liegt die Stadt Innsbruck? | Österreich
+In welchem Land liegt die Stadt Marseille? | Frankreich
+In welchem Land liegt die Stadt Rotterdam? | Niederlande
+In welchem Land liegt die Stadt Chicago? | USA
+In welchem Land liegt die Stadt Toronto? | Kanada
+In welchem Land liegt die Stadt Rio de Janeiro? | Brasilien
+In welchem Land liegt die Stadt Kapstadt? | Südafrika
+In welchem Land liegt die Stadt Shanghai? | China
+In welchem Land liegt die Stadt Dubai? | Vereinigte Arabische Emirate
+In welchem Land liegt die Stadt Antalya? | Türkei
+Welches Meer liegt zwischen Deutschland und Skandinavien? | Ostsee
+Welcher Fluss ist der längste in Deutschland (deutscher Anteil)? | Rhein
+In welcher Stadt mündet die Elbe ungefähr in die Nordsee? | Cuxhaven
+Welches Bundesland grenzt an Dänemark? | Schleswig-Holstein
+Welches Bundesland grenzt an Frankreich und Luxemburg? | Saarland (und Rheinland-Pfalz)
+Welches Bundesland grenzt an Tschechien und Österreich? | Bayern
+Welche deutsche Stadt nennt man die „Hansestadt“ mit dem größten Hafen? | Hamburg
+Welche Stadt ist für ihren Karneval und den Dom bekannt? | Köln
+In welcher Stadt findet jedes Jahr die Berlinale statt? | Berlin
+In welcher Stadt steht der Fernsehturm am Alexanderplatz? | Berlin
+In welchem Bundesland liegt Neuschwanstein? | Bayern
+In welchem Bundesland liegt die Insel Helgoland? | Schleswig-Holstein
+Welcher Ozean liegt zwischen Amerika und Asien? | Pazifik
+Auf welchem Kontinent liegt Kenia? | Afrika
+Auf welchem Kontinent liegt Argentinien? | Südamerika
+Auf welchem Kontinent liegt Vietnam? | Asien
+Auf welchem Kontinent liegt Island? | Europa
+Wie heißt der Kontinent rund um den Südpol? | Antarktis
+Welches Land liegt sowohl in Europa als auch in Asien und hat Istanbul? | Türkei
+Welche Sprache spricht man hauptsächlich in Argentinien? | Spanisch
+Welche Sprache spricht man hauptsächlich in Kanada (neben Englisch)? | Französisch
+Welche Sprache spricht man in Belgien neben Niederländisch hauptsächlich? | Französisch (und etwas Deutsch)
+Welche Sprache spricht man in Ägypten? | Arabisch
+In welchem Land ist Hindi eine Amtssprache? | Indien
+Wie sagt man „Guten Morgen“ auf Englisch? | Good morning
+Wie sagt man „Auf Wiedersehen“ auf Französisch? | Au revoir
+Wie sagt man „Bitte“ auf Italienisch? | Per favore (oder Prego als Antwort)
+Wie zählt man auf Spanisch bis drei? | Uno, dos, tres
+Was bedeutet das englische Wort „weekend“? | Wochenende
+Was bedeutet das englische Wort „butterfly“? | Schmetterling
+Was bedeutet das englische Wort „library“? | Bibliothek (Bücherei)
+Was bedeutet das englische Wort „become“? | Werden (nicht bekommen)
+Was ist ein Synonym für „schnell“? | Z. B. rasch, flink, zügig
+Wie schreibt man richtig: „Rückgrat“ oder „Rückgrad“? | Rückgrat
+Was ist der Plural von „Globus“? | Globen (oder Globusse)
+Was bedeutet die Redewendung „Da steppt der Bär“? | Dort ist viel los
+Was bedeutet die Redewendung „den Nagel auf den Kopf treffen“? | Genau das Richtige sagen
+Was bedeutet die Redewendung „unter vier Augen“? | Ohne andere Zuhörer
+Was bedeutet die Redewendung „sich aus dem Staub machen“? | Heimlich verschwinden
+Was bedeutet die Redewendung „kalte Füße bekommen“? | Plötzlich Angst haben und einen Rückzieher machen
+Wie lautet das Sprichwort zu Ende: „Wer anderen eine Grube gräbt, …“? | … fällt selbst hinein
+Wie lautet das Sprichwort zu Ende: „Morgenstund hat …“? | … Gold im Mund
+Wie lautet das Sprichwort zu Ende: „Übung macht …“? | … den Meister
+Wie lautet das Sprichwort zu Ende: „Der Apfel fällt nicht weit …“? | … vom Stamm
+Wie lautet das Sprichwort zu Ende: „Lügen haben …“? | … kurze Beine
+Wie lautet das Sprichwort zu Ende: „Wer zuletzt lacht, …“? | … lacht am besten
+Wie lautet das Sprichwort zu Ende: „Reden ist Silber, …“? | … Schweigen ist Gold
+Wie lautet das Sprichwort zu Ende: „Aller Anfang …“? | … ist schwer
+Wie lautet das Sprichwort zu Ende: „Wer nicht wagt, …“? | … der nicht gewinnt
+Wie viele Strophen der deutschen Nationalhymne werden heute offiziell gesungen? | Eine (die dritte Strophe)
+Wer komponierte die Melodie der deutschen Nationalhymne? | Joseph Haydn
+Wie viele Abgeordnete hat der Bundestag seit der Wahl 2025? | 630
+Wie oft wird der Bundestag normalerweise gewählt? | Alle 4 Jahre
+Wie oft wird der Bundespräsident gewählt? | Alle 5 Jahre
+Wie heißt das Gericht, das prüft, ob Gesetze mit dem Grundgesetz vereinbar sind? | Bundesverfassungsgericht
+Was ist ein Schöffe? | Ein ehrenamtlicher Laienrichter
+Was bedeutet „Wahlgeheimnis“? | Niemand darf erfahren, wen man gewählt hat
+Ab wie viel Prozent der Zweitstimmen zieht eine Partei normalerweise in den Bundestag ein? | 5 %
+Was ist eine Petition? | Eine Bitte oder Beschwerde an eine Behörde oder das Parlament
+Was ist eine Gewerkschaft? | Eine Vereinigung von Arbeitnehmern
+Was ist ein Streik? | Gemeinsame Arbeitsniederlegung, um Forderungen durchzusetzen
+Wie viele Stunden umfasst eine Vollzeitstelle in Deutschland ungefähr pro Woche? | Rund 38–40 Stunden
+Wie viele Urlaubstage stehen Vollzeitbeschäftigten in Deutschland gesetzlich mindestens zu (5-Tage-Woche)? | 20
+Welches Instrument spielt in einem Orchester meistens die erste Geige? | Die Violine (Geige)
+Wie heißt die Person, die ein Orchester leitet? | Dirigent (Dirigentin)
+Wie viele Töne hat eine Tonleiter (Oktave ohne Wiederholung)? | 7
+Welches Instrument hat Pedale, Saiten und wird gezupft und ist sehr groß? | Harfe
+Welches Blasinstrument ist aus Messing und hat einen Zug statt Ventilen? | Posaune
+Wie heißt der Gesangsstil, bei dem man ohne Instrumente singt? | A cappella
+Wie nennt man eine Gruppe von vier Musikern? | Quartett
+Was ist ein Duett? | Ein Stück für zwei Sänger oder Musiker
+Wie heißt der wichtigste deutsche Filmpreis? | Deutscher Filmpreis (Lola)
+In welcher Stadt finden die Filmfestspiele mit der Goldenen Palme statt? | Cannes
+Wie heißt der Preis für die beste Fernsehproduktion in den USA? | Emmy
+Wie heißt der wichtigste Musikpreis der USA? | Grammy
+Wie heißt der berühmteste Bühnenpreis für Musicals und Theater am Broadway? | Tony Award
+In welcher Stadt liegt der Broadway? | New York
+Was ist ein Remake? | Eine Neuverfilmung eines bekannten Films
+Was ist ein Sequel? | Eine Fortsetzung
+Was ist ein Prequel? | Eine Vorgeschichte (spielt vor dem Original)
+Was ist ein Cameo-Auftritt? | Ein kurzer Gastauftritt einer bekannten Person
+Wie heißt der Abspann eines Films auf Englisch? | Credits
+Was ist ein Hörbuch? | Ein vorgelesenes Buch zum Anhören
+Wie heißt die Person, die ein Buch übersetzt? | Übersetzer (Übersetzerin)
+Was ist eine Biografie? | Eine Lebensbeschreibung
+Was ist ein Comic aus Japan? | Manga
+Wie heißt ein japanischer Zeichentrickfilm oder eine Serie? | Anime
+Welches Land erfand die Origami-Faltkunst? | Japan
+Was ist Karaoke? | Singen zu Musik ohne Original-Gesang mit Liedtext auf dem Bildschirm
+Wie viele Karten hat ein UNO-Spiel ungefähr? | 108 (bzw. 112 in neueren Ausgaben)
+Wie viele Steine hat ein Domino-Spiel (Doppel-Sechs)? | 28
+Wie heißt das Kartenspiel, bei dem man 21 Punkte erreichen will? | Blackjack (Siebzehn und Vier)
+Wie heißt die Zahl auf einem Würfel gegenüber der 1? | 6
+Wie heißt das Spiel, bei dem man Begriffe pantomimisch darstellt? | Scharade (Activity)
+Wie heißt das Spiel, bei dem einer etwas sieht und die anderen raten müssen? | Ich sehe was, was du nicht siehst
+Wie heißt das Spiel mit Kreuzen und Kreisen auf einem 3×3-Feld? | Tic-Tac-Toe (Drei gewinnt)
+Wie heißt das Zahlenrätsel mit 9×9 Feldern? | Sudoku
+Wie viele Felder hat ein Sudoku insgesamt? | 81
+Wie heißt der Teil eines Hauses direkt unter dem Dach? | Dachboden
+Wie heißt der Raum unter dem Erdgeschoss? | Keller
+Wie heißt ein Haus mit nur einer Etage? | Bungalow
+Wie heißt der Schutz vor Blitzeinschlägen auf einem Dach? | Blitzableiter
+Woraus wird Glas hauptsächlich hergestellt? | Sand (Quarzsand)
+Woraus wird Papier hauptsächlich hergestellt? | Holz (Zellstoff) und Altpapier
+Woraus wird Leder hergestellt? | Tierhaut
+Woraus wird Seide gewonnen? | Aus den Kokons der Seidenraupe
+Woraus wird Baumwolle gewonnen? | Aus den Samenhaaren der Baumwollpflanze
+Woraus wird Gummi ursprünglich gewonnen? | Kautschuk (Milchsaft des Kautschukbaums)
+Welches Metall ist leicht und wird für Getränkedosen verwendet? | Aluminium
+Welches Metall rostet? | Eisen (bzw. Stahl)
+Was ist Edelstahl? | Rostfreier Stahl
+Wie heißt das Werkzeug, mit dem man Nägel einschlägt? | Hammer
+Wie heißt das Werkzeug, mit dem man Schrauben eindreht? | Schraubendreher (Schraubenzieher)
+Wie heißt das Werkzeug, mit dem man prüft, ob etwas waagerecht ist? | Wasserwaage
+Was misst man mit einem Zollstock? | Längen
+Wie heißt ein Gerät, das Löcher in Wände bohrt? | Bohrmaschine
+Wofür steht „4K“ bei Fernsehern? | Rund 4.000 Pixel Bildbreite (Ultra HD)
+Was ist ein Smart-TV? | Ein Fernseher mit Internetzugang und Apps
+Was ist eine Powerbank? | Ein tragbarer Akku zum Laden von Geräten
+Was ist ein Hotspot beim Handy? | Das Handy teilt sein mobiles Internet per WLAN
+Was ist ein Podcast-Abo? | Neue Folgen werden automatisch angezeigt oder geladen
+Was bedeutet „offline“? | Nicht mit dem Internet verbunden
+Was ist ein Newsletter? | Eine regelmäßige Info-E-Mail
+Was ist Spam? | Unerwünschte (Werbe-)Nachrichten
+Was ist ein Virus beim Computer? | Ein Schadprogramm
+Was ist ein Backup? | Eine Sicherheitskopie von Daten
+Was ist ein Touchscreen? | Ein berührungsempfindlicher Bildschirm
+Was ist eine App? | Ein Anwendungsprogramm (z. B. fürs Handy)
+Welcher Planet wird „Abendstern“ genannt? | Venus
+Wie nennt man den Mond, wenn er komplett beleuchtet ist? | Vollmond
+Wie lange dauert es ungefähr von Vollmond zu Vollmond? | Rund 29,5 Tage (ein Monat)
+Was ist eine Mondfinsternis? | Die Erde steht zwischen Sonne und Mond
+Was dreht sich um was: die Erde um die Sonne oder die Sonne um die Erde? | Die Erde um die Sonne
+Wie lange dauert eine Umdrehung der Erde um sich selbst? | Rund 24 Stunden (ein Tag)
+Wie heißt die Linie bei 0 Grad Länge, die durch Greenwich läuft? | Nullmeridian
+Wie viele Breitengrade liegen zwischen Äquator und Nordpol? | 90
+Wo ist es im Dezember Sommer? | Auf der Südhalbkugel (z. B. Australien)
+Wie nennt man Länder ohne Zugang zum Meer? | Binnenländer
+Wie heißt die größte Wüste Asiens? | Gobi
+Wie heißt der größte Regenwald Afrikas? | Kongo-Regenwald
+Wie heißt das Gebirge mit den höchsten Bergen der Welt? | Himalaya
+Welcher Kontinent ist am dünnsten besiedelt? | Antarktis (bewohnt: Australien)
+Welches Tier kann am höchsten springen (im Verhältnis zur Größe)? | Floh
+Welche Tiere schlafen kopfüber hängend? | Fledermäuse
+Welches Tier hat die längste Zunge im Verhältnis zur Körpergröße? | Chamäleon
+Welches Tier ist das Wappentier von Bayern? | Löwe
+Welches Haustier ist in Deutschland am beliebtesten? | Katze
+Wie lange lebt ein Hund durchschnittlich? | Rund 10–13 Jahre
+Wie heißt das Fell eines Schafs, aus dem man Wolle macht? | Vlies
+Was frisst ein Igel hauptsächlich? | Insekten, Würmer und Schnecken
+Warum haben Zebras Streifen (eine Theorie)? | Schutz vor Insekten oder Raubtieren (verwirrt sie)
+Welches Tier legt Eier, obwohl es ein Säugetier ist, neben dem Schnabeltier? | Ameisenigel
+Welche Farbe hat das Blut von Insekten meistens? | Farblos bis grünlich-gelb
+Wie heißt der Ort, an dem Bienen leben? | Bienenstock
+Wie heißt die Königin im Bienenvolk? | Bienenkönigin (Weisel)
+Wovon ernähren sich Raupen meistens? | Blätter
+Was wird aus einer Kaulquappe? | Ein Frosch
+Was wird aus einer Raupe? | Ein Schmetterling
+`,
+  schwer: `
+Welche Stadt heißt „Elbflorenz“? | Dresden
+Welche Stadt ist bekannt als „Weltstadt mit Herz“? | München
+Welches Meer liegt zwischen Griechenland und der Türkei? | Ägäis
+Welches Land besteht aus über 17.000 Inseln? | Indonesien
+Welches Land grenzt an die meisten anderen Länder? | China (und Russland, je 14)
+Wie heißt das meistverkaufte Spielkonsolen-Modell aller Zeiten? | PlayStation 2
+Wer sang „Stay“ (2021) mit The Kid LAROI? | Justin Bieber
+Welche Band sang „Junge“ und „Westerland“? | Die Ärzte
+Wer sang „Lieblingsmensch“? | Namika
+Wer sang „Astronaut“ (mit Andreas Bourani)? | Sido
+Wie heißt die Hexe, die im „Zauberer von Oz“ schmilzt? | Die böse Hexe des Westens
+Wie heißt der Hund von Dorothy? | Toto
+Wie heißt die deutsche Serie über einen Jugendlichen, der aus dem Kinderzimmer Drogen verkauft? | How to Sell Drugs Online (Fast)
+Wie heißt der Kultmoderator der „Sendung mit der Maus“-Sachgeschichten? | Armin Maiwald (u. a.)
+Wie heißt die Kindernachrichtensendung im ZDF? | logo!
+Wie heißt das Pferd von Bibi in „Bibi und Tina“? | Sabrina
+Wie heißt der große gelbe Vogel aus der Sesamstraße? | Bibo (Big Bird)
+Wie heißt der Jäger, der Bugs Bunny jagt? | Elmar Fudd
+Wie heißt der Kojote, der den Road Runner jagt? | Wile E. Coyote
+Wie heißt der Abschleppwagen in „Cars“? | Hook (Mater)
+Welche Deutsche gewann 2016 die Australian Open und die US Open? | Angelique Kerber
+Wie heißt das Turngerät mit zwei unterschiedlich hohen Holmen (Frauen)? | Stufenbarren
+Wie viele EM-Titel hat Spanien (Männer)? | 4 (1964, 2008, 2012, 2024)
+Wer gewann den Ballon d’Or 2025? | Ousmane Dembélé
+Wie heißt das Spiel HSV gegen Werder? | Nordderby
+Wie heißt das Spiel Liverpool gegen Everton? | Merseyside-Derby
+Wie heißt die Meerenge in Istanbul? | Bosporus
+Welcher Vulkan auf Island legte 2010 den Flugverkehr lahm? | Eyjafjallajökull
+Wie heißt die größte Insel Europas? | Großbritannien
+Welches Land war früher als Persien bekannt? | Iran
+Welches Land hieß früher Siam? | Thailand
+Welches Land hieß früher Ceylon? | Sri Lanka
+Welches Land hieß früher Birma (Burma)? | Myanmar
+Welche Stadt hieß früher Leningrad? | Sankt Petersburg
+Welche Stadt hieß früher Edo? | Tokio
+Welche Stadt hieß früher Neu-Amsterdam? | New York
+Welche Stadt hieß früher Karl-Marx-Stadt? | Chemnitz
+Wie heißt die Währung von China? | Renminbi (Yuan)
+Wie heißt die Währung von Brasilien? | Real
+Wie heißt die Währung von Südafrika? | Rand
+Wie hieß die Währung der Niederlande vor dem Euro? | Gulden
+Wie hieß die Währung Griechenlands vor dem Euro? | Drachme
+Wie heißt die Amtssprache im Iran? | Persisch (Farsi)
+Welche Sprache spricht man in Angola und Mosambik? | Portugiesisch
+Wer schrieb „Die Känguru-Chroniken“? | Marc-Uwe Kling
+Welche Kunstrichtung ist nach Monets Bild benannt? | Impressionismus
+Wer komponierte das „Weihnachtsoratorium“? | Johann Sebastian Bach
+Wer komponierte die Filmmusik zu „Der König der Löwen“ und „Inception“? | Hans Zimmer
+Wie hieß die Hauptstadt des Oströmischen Reiches? | Konstantinopel
+Wie hieß der Seefahrer, der den Seeweg nach Indien fand (1498)? | Vasco da Gama
+Wie hieß das Schiff, mit dem die Pilgerväter 1620 nach Amerika segelten? | Mayflower
+In welchem Jahr zerfiel die Sowjetunion? | 1991
+Wie hieß die britische Premierministerin mit dem Spitznamen „Eiserne Lady“? | Margaret Thatcher
+Auf welcher Insel starb Napoleon? | St. Helena
+Auf welche Insel wurde Napoleon 1814 zuerst verbannt? | Elba
+Welcher Planet hat den Großen Roten Fleck? | Jupiter
+Wie lange braucht das Licht vom Mond zur Erde? | Gut 1 Sekunde
 Welches Tier überträgt Malaria? | Anopheles-Mücke
 Wer entwickelte einen Impfstoff gegen Tollwut? | Louis Pasteur
 Wer entdeckte den Tuberkulose-Erreger? | Robert Koch
-Welche Firma aus Mainz entwickelte einen mRNA-Corona-Impfstoff? | BioNTech
-Wie viele Liter Luft atmet ein Mensch ungefähr pro Tag? | Rund 10.000 bis 12.000 Liter
 Welches ist das stärkste Material, das der Mensch im Körper hat? | Zahnschmelz
 Welches Tier schläft am meisten (bis zu 22 Stunden)? | Koala
-Welches Tier hat die längste Lebensdauer unter Wirbeltieren? | Grönlandhai
 Wie heißt der größte Hai? | Walhai
-Wie heißt die größte Schlange (Länge)? | Netzpython
 Wie heißt die schwerste Schlange? | Große Anakonda
-Wie heißt das größte Reptil? | Leistenkrokodil
-Wie nennt man eine Gruppe von Kühen? | Herde
-Wie heißt das Gegenstück zum Nordlicht auf der Südhalbkugel? | Südlicht (Aurora australis)
-Welches Gas entsteht beim Verwesen und in Kuhmägen? | Methan
-`,
-  unmoeglich: `
-Wie heißt die Hauptstadt von Mosambik? | Maputo
-Wie heißt die Hauptstadt von Guinea? | Conakry
 Wie heißt die Hauptstadt von El Salvador? | San Salvador
-Wie heißt die Hauptstadt der Bahamas? | Nassau
-Wie heißt die Hauptstadt von Barbados? | Bridgetown
-Wie heißt die Hauptstadt von Monaco? | Monaco
-Wie heißt der höchste Berg Hessens? | Wasserkuppe
-Wie heißt der höchste Berg im Harz? | Brocken
 Wie heißt der höchste Berg im Schwarzwald? | Feldberg
-Wie heißt der höchste Berg Sachsens? | Fichtelberg
-Wie heißt der höchste Berg Nordrhein-Westfalens? | Langenberg
-Wie heißt die größte Stadt Niedersachsens? | Hannover
 Wie heißt die größte Stadt Schleswig-Holsteins? | Kiel
-Wie heißt die größte Stadt Hessens? | Frankfurt am Main
 Wie heißt die größte Stadt Sachsens? | Leipzig
 Wie heißt die größte Stadt Mecklenburg-Vorpommerns? | Rostock
 Wie heißt die größte Stadt Brandenburgs? | Potsdam
-Wie heißt die größte Stadt Sachsen-Anhalts? | Halle (Saale)
 Wie heißt die älteste Stadt Deutschlands (beansprucht)? | Trier
-Wie heißt die älteste Universität Deutschlands (heutiges Gebiet)? | Universität Heidelberg (1386)
-Wie heißt die älteste Universität der Welt (noch bestehend, beansprucht)? | Al-Qarawiyyin (Fès)
-In welchem Jahr wurde die Universität Bologna gegründet (beansprucht)? | 1088
 Wie heißt das Element mit dem Symbol Zn? | Zink
 Wie heißt das Element mit dem Symbol Mg? | Magnesium
 Wie heißt das Element mit dem Symbol Ca? | Calcium
 Wie heißt das Element mit dem Symbol Si? | Silicium
-Wie heißt das Element mit dem Symbol U? | Uran
 Wie heißt das Element mit dem Symbol Pu? | Plutonium
 Wie heißt das Element mit dem Symbol Ne? | Neon
 Wie heißt das Element mit dem Symbol Cl? | Chlor
+Wie viele Elemente hat das Periodensystem (Stand 2025)? | 118
+Welches Element ist nach der Stadt Darmstadt benannt? | Darmstadtium
+Welches Element ist nach Marie Curie (bzw. dem Ehepaar) benannt? | Curium
+Wie heißt die Einheit für magnetische Flussdichte? | Tesla
+Wie heißt die Einheit für Druck? | Pascal
+Wie viel ist 0! (null Fakultät)? | 1
+Wie viel ist 5! (fünf Fakultät)? | 120
+Welche Zahl nennt man „Googol“? | 10 hoch 100
+Wer formulierte die Gesetze der Planetenbewegung? | Johannes Kepler
+Wer stellte die Wellengleichung der Quantenmechanik auf? | Erwin Schrödinger
+Wer entdeckte die Kernspaltung (1938)? | Otto Hahn (mit Fritz Straßmann, Lise Meitner)
+Wer erfand das Motorrad (1885, mit Maybach)? | Gottlieb Daimler
+Wer erfand den Teddybären in Deutschland? | Margarete Steiff (Firma Steiff)
+Wer war Torschützenkönig der WM 2010 (mit Vorlagen entschieden)? | Thomas Müller
+Wer war Torschützenkönig der WM 2022? | Kylian Mbappé (8 Tore)
+Wer war Torschützenkönig der WM 2006? | Miroslav Klose
+Wer gewann die WM 1986? | Argentinien
+Wo fand die WM 2002 statt? | Südkorea und Japan
+Welches Land war 1950 Gastgeber und verlor das entscheidende Spiel („Maracanaço“)? | Brasilien
+Welcher Torhüter wurde 2014 bester Torwart der WM? | Manuel Neuer
+`,
+  sehrschwer: `
+Wie heißt das Pferd von Tina? | Amadeus
+Wie heißt der größte See Europas? | Ladogasee
+Wie heißt der größte Süßwassersee nach Fläche? | Oberer See (Lake Superior)
+Zwischen welchen Ländern liegen die Victoriafälle? | Sambia und Simbabwe
+Wie heißt die größte Insel Asiens? | Borneo
+Welches ist das kleinste Land Afrikas (Festland)? | Gambia
+Welches Land ist ein Doppelbinnenland in Europa? | Liechtenstein
+Welche zwei Länder Südamerikas haben keine Küste? | Bolivien und Paraguay
+Wie heißt die Sprache, die in Pakistan Amtssprache neben Englisch ist? | Urdu
+Wie viele Buchstaben hat das griechische Alphabet? | 24
+Wer schrieb „Er ist wieder da“? | Timur Vermes
+Wie hieß Napoleons Ehefrau, die er krönte? | Joséphine
+Wie hieß die Hauptstadt der Azteken? | Tenochtitlan
+Wer eroberte das Aztekenreich? | Hernán Cortés
+Wer eroberte das Inkareich? | Francisco Pizarro
+Welcher Planet dreht sich „auf der Seite“? | Uranus
+Wie heißt der Erreger der Malaria? | Plasmodium (übertragen durch Mücken)
+Wie viele Liter Luft atmet ein Mensch ungefähr pro Tag? | Rund 10.000 bis 12.000 Liter
+Welches Tier hat die längste Lebensdauer unter Wirbeltieren? | Grönlandhai
+Wie heißt die größte Schlange (Länge)? | Netzpython
+Wie heißt das größte Reptil? | Leistenkrokodil
+Wie heißt die Hauptstadt von Mosambik? | Maputo
+Wie heißt die Hauptstadt der Bahamas? | Nassau
+Wie heißt der höchste Berg Hessens? | Wasserkuppe
+Wie heißt der höchste Berg Sachsens? | Fichtelberg
+Wie heißt die größte Stadt Sachsen-Anhalts? | Halle (Saale)
 Wie heißt das Element mit dem Symbol Li? | Lithium
 Wie heißt das Element mit dem Symbol Ti? | Titan
-Welches Element hat die Ordnungszahl 79? | Gold
-Welches Element hat die Ordnungszahl 26? | Eisen
 Welches Element hat die Ordnungszahl 8? | Sauerstoff
 Welches Element hat die Ordnungszahl 92? | Uran
 Welches Element ist das häufigste in der Erdkruste? | Sauerstoff
 Welches Metall ist das häufigste in der Erdkruste? | Aluminium
-Wie viele Elemente hat das Periodensystem (Stand 2025)? | 118
-Wie heißt das Element mit der Ordnungszahl 118? | Oganesson
-Welches Element ist nach der Stadt Darmstadt benannt? | Darmstadtium
-Welches Element ist nach Marie Curie (bzw. dem Ehepaar) benannt? | Curium
 Wie heißt die Einheit für radioaktive Aktivität? | Becquerel
-Wie heißt die Einheit für Lichtstärke? | Candela
-Wie heißt die Einheit für magnetische Flussdichte? | Tesla
 Wie heißt die Einheit für Stoffmenge? | Mol
-Wie heißt die Einheit für Druck? | Pascal
 Wie viele SI-Basiseinheiten gibt es? | 7
-Welcher Mathematiker bewies den Großen Fermatschen Satz (1994)? | Andrew Wiles
 Wie heißt die Zahl e ungefähr? | 2,718
 Wie heißt der Goldene Schnitt ungefähr? | 1,618
-Wie heißt die Folge 1, 1, 2, 3, 5, 8, 13 …? | Fibonacci-Folge
 Wie heißt ein Körper mit 20 gleichen Dreiecksflächen? | Ikosaeder
 Wie viele platonische Körper gibt es? | 5
-Wie viel ist 0! (null Fakultät)? | 1
-Wie viel ist 5! (fünf Fakultät)? | 120
-Welche Zahl nennt man „Googol“? | 10 hoch 100
-Wer stellte das heliozentrische Weltbild im 16. Jahrhundert auf? | Nikolaus Kopernikus
-Wer formulierte die Gesetze der Planetenbewegung? | Johannes Kepler
-Wer wurde wegen seiner Lehre von der Inquisition verurteilt (1633)? | Galileo Galilei
 Wer entdeckte das Elektron? | J. J. Thomson
-Wer entwickelte das Atommodell mit Kern (1911)? | Ernest Rutherford
-Wer entwickelte das Atommodell mit Schalen (1913)? | Niels Bohr
-Wer stellte die Wellengleichung der Quantenmechanik auf? | Erwin Schrödinger
-Wer schrieb „Eine kurze Geschichte der Zeit“? | Stephen Hawking
-Wer entdeckte die Kernspaltung (1938)? | Otto Hahn (mit Fritz Straßmann, Lise Meitner)
-Wer erfand den Otto-Motor? | Nikolaus August Otto
-Wer erfand das Motorrad (1885, mit Maybach)? | Gottlieb Daimler
 Wer erfand den MP3-Standard (Institut)? | Fraunhofer-Institut (Karlheinz Brandenburg)
+`,
+  unmoeglich: `
+Wie hieß der letzte weströmische Kaiser? | Romulus Augustulus
+Wie heißt das schwarze Loch im Zentrum der Milchstraße? | Sagittarius A*
+Wie heißt der höchste Berg Nordrhein-Westfalens? | Langenberg
+Wie heißt die älteste Universität der Welt (noch bestehend, beansprucht)? | Al-Qarawiyyin (Fès)
+Wie heißt das Element mit der Ordnungszahl 118? | Oganesson
+Wie heißt die Einheit für Lichtstärke? | Candela
+Welcher Mathematiker bewies den Großen Fermatschen Satz (1994)? | Andrew Wiles
 Wer erfand den Airbag (Patent 1951, Deutschland)? | Walter Linderer
 Wer erfand das Aspirin (Synthese 1897 bei Bayer)? | Felix Hoffmann
-Wer erfand die Thermoskanne (Patent 1903)? | Reinhold Burger
-Wer erfand den Teddybären in Deutschland? | Margarete Steiff (Firma Steiff)
-In welchem Jahr wurde Fanta in Deutschland erfunden? | 1940
-In welchem Jahr wurde die erste Fußball-WM ausgetragen? | 1930
-Wer schoss das erste Tor der WM-Geschichte? | Lucien Laurent (Frankreich)
-In welchem Jahr nahm Deutschland erstmals an einer WM teil? | 1934
-Welchen Platz belegte Deutschland bei der WM 1934? | Dritter Platz
-Wer war Torschützenkönig der WM 1970 mit 10 Toren? | Gerd Müller
-Wer war Torschützenkönig der WM 2002? | Ronaldo (8 Tore)
-Wer war Torschützenkönig der WM 2010 (mit Vorlagen entschieden)? | Thomas Müller
-Wer war Torschützenkönig der WM 2022? | Kylian Mbappé (8 Tore)
-Wer war Torschützenkönig der WM 2018? | Harry Kane
-Wer war Torschützenkönig der WM 2014? | James Rodríguez
-Wer war Torschützenkönig der WM 2006? | Miroslav Klose
-Wie viele Tore schoss Just Fontaine bei der WM 1958 (Rekord)? | 13
-Wer schoss bei der WM 1986 das Tor mit der „Hand Gottes“? | Diego Maradona
-Gegen wen schoss Maradona das „Hand-Gottes“-Tor? | England
-Wer gewann die WM 1986? | Argentinien
-Wo fand die WM 2002 statt? | Südkorea und Japan
-Welches Land war 1950 Gastgeber und verlor das entscheidende Spiel („Maracanaço“)? | Brasilien
-Gegen wen verlor Brasilien 1950 im Maracanã? | Uruguay
-Welcher Torhüter wurde 2014 bester Torwart der WM? | Manuel Neuer
 `,
   fang: `
 In welchem Land gibt es den 4. Juli nicht? | Fangfrage – es gibt ihn überall

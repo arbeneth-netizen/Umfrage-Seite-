@@ -1,0 +1,82 @@
+# Geografie – Stufe | Frage | Antwort | Erklärung
+1 | Welcher Fluss fließt durch Köln? | Rhein
+1 | Auf welchem Kontinent liegt Ägypten? | Afrika
+1 | Wie heißt der höchste Berg der Welt? | Mount Everest | 8.849 m.
+1 | Welches Meer liegt im Norden Deutschlands neben der Ostsee? | Nordsee
+1 | In welchem Land steht der Eiffelturm? | Frankreich
+1 | Auf welchem Kontinent liegt Brasilien? | Südamerika
+1 | Welches Land hat die Form eines Stiefels? | Italien
+1 | In welcher Stadt steht das Brandenburger Tor? | Berlin
+1 | Welcher Kontinent ist der kälteste? | Antarktika
+1 | In welchem Land liegt New York? | USA
+1 | Welches Land ist das größte der Welt? | Russland
+1 | Auf welcher Insel liegt die Stadt Palma? | Mallorca
+2 | Welcher Fluss fließt durch Wien? | Donau
+2 | Welches Meer liegt zwischen Europa und Afrika? | Mittelmeer
+2 | Welcher ist der größte Ozean der Erde? | Pazifik
+2 | Wie heißt der höchste Berg Deutschlands? | Zugspitze | 2.962 m.
+2 | Welches Land hat die meisten Einwohner der Welt? | Indien | Seit 2023 vor China.
+2 | Wie heißt die größte Wüste Afrikas? | Sahara
+2 | Durch welche Stadt fließt die Themse? | London
+2 | Welches Land liegt zwischen Spanien und Frankreich in den Pyrenäen? | Andorra
+2 | Durch welche Stadt fließt die Seine? | Paris
+2 | Welche Insel gehört zu Dänemark und ist die größte der Welt? | Grönland
+2 | In welchem Land liegt die Stadt Krakau? | Polen
+2 | Welcher Fluss ist der längste Deutschlands? | Rhein | Auf deutschem Gebiet rund 865 km; die Donau ist insgesamt länger, in Deutschland aber kürzer.
+3 | In welchem Land liegt Machu Picchu? | Peru
+3 | Auf welchem Kontinent liegt die Wüste Gobi? | Asien
+3 | Wie heißt der höchste Berg Afrikas? | Kilimandscharo | 5.895 m.
+3 | Welches Land hat die meisten Einwohner Afrikas? | Nigeria
+3 | Welcher Fluss führt das meiste Wasser der Welt? | Amazonas
+3 | Wie heißt die Meerenge zwischen Spanien und Marokko? | Straße von Gibraltar
+3 | Welche zwei Länder teilen sich die Insel Irland? | Irland und Vereinigtes Königreich (Nordirland)
+3 | In welchem Land liegen die Fjorde Geirangerfjord und Sognefjord? | Norwegen
+3 | Wie heißt der längste Fluss Europas? | Wolga | Rund 3.530 km.
+3 | Welche Stadt liegt auf zwei Kontinenten? | Istanbul | Europa und Asien, getrennt durch den Bosporus.
+3 | Wie heißt der höchste Berg der Alpen? | Mont Blanc | 4.806 m.
+3 | Wie heißt das kleinste Land der Welt? | Vatikanstadt
+4 | Wie heißt der tiefste See der Welt? | Baikalsee | Bis zu 1.642 m tief.
+4 | Wie heißt die trockenste Wüste der Welt (außerhalb der Polargebiete)? | Atacama | In Chile.
+4 | Welches ist das flächenmäßig größte Land Afrikas? | Algerien
+4 | Welches Land hat die längste Küstenlinie der Welt? | Kanada
+4 | Wie heißt der höchste Berg Südamerikas? | Aconcagua | 6.961 m, Argentinien.
+4 | Welche Wasserfälle liegen an der Grenze von Argentinien und Brasilien? | Iguazú-Wasserfälle
+4 | Welcher Fluss bildet einen großen Teil der Grenze zwischen Deutschland und Polen? | Oder (und Neiße)
+4 | Welches Land liegt komplett innerhalb von Südafrika? | Lesotho
+4 | Wie heißt die größte Insel des Mittelmeers? | Sizilien
+4 | Wie heißt der größte See Afrikas? | Victoriasee
+4 | In welchem Land liegt die Region Patagonien hauptsächlich? | Argentinien (und Chile)
+4 | Wie heißt der längste Fluss Australiens? | Murray
+5 | Welches Land grenzt an die meisten Nachbarstaaten? | China (gleichauf mit Russland) | Je 14 Nachbarländer.
+5 | Durch wie viele Länder fließt die Donau? | 10 | Mehr als jeder andere Fluss der Welt.
+5 | Welcher Punkt der Erde ist am weitesten vom Erdmittelpunkt entfernt? | Gipfel des Chimborazo (Ecuador) | Wegen der Abplattung der Erde am Äquator.
+5 | Welcher Regierungssitz liegt am höchsten über dem Meer? | La Paz (Bolivien) | Rund 3.600 m; offizielle Hauptstadt ist Sucre.
+5 | Welche zwei Länder Südamerikas haben keine Küste? | Bolivien und Paraguay
+5 | Welches Land hat die meisten Vulkane? | Indonesien
+5 | Wie heißt die tiefste Landsenke der Erde? | Ufer des Toten Meeres | Rund 430 m unter dem Meeresspiegel.
+5 | Welcher afrikanische Fluss überquert zweimal den Äquator? | Kongo
+5 | Welches ist das bevölkerungsreichste Land ohne Meerzugang? | Äthiopien | Rund 125 Mio. Einwohner.
+5 | Welcher große Flächenstaat hat die höchste Bevölkerungsdichte der Welt? | Bangladesch | Über 1.100 Einwohner pro km².
+5 | Welche Hauptstadt eines Staates liegt am weitesten südlich? | Wellington (Neuseeland)
+5 | Welcher Staat der USA hat die längste Küstenlinie? | Alaska
+# Erweiterung (neue Themen)
+1 | In welchem Land steht die Freiheitsstatue? | USA
+1 | In welchem Land steht der Big Ben? | Großbritannien (England)
+1 | Welche Stadt wird „Big Apple“ genannt? | New York
+1 | Welches Meer liegt im Norden Deutschlands neben der Nordsee? | Ostsee
+2 | In welchem Land liegt die Stadt Venedig? | Italien
+2 | Welches Land grenzt im Süden an die USA? | Mexiko
+2 | In welchem Land liegt die Stadt Porto? | Portugal
+2 | Welcher Kontinent wird auch „Down Under“ genannt? | Australien
+3 | In welchem Land liegt die Stadt Kapstadt? | Südafrika
+3 | Welcher Fluss fließt durch Paris? | Seine
+3 | Welches Land besteht aus Nord- und Südinsel? | Neuseeland
+3 | In welchem Land liegt die Stadt Marrakesch? | Marokko
+4 | Welcher Fluss fließt durch Kairo? | Nil
+4 | Welches Gebirge gilt als Grenze zwischen Europa und Asien? | Ural
+4 | In welchem Land liegt die Halbinsel Krim? | Ukraine (seit 2014 von Russland besetzt)
+4 | Welches Land besteht aus über 7.000 Inseln und hat Manila als Hauptstadt? | Philippinen
+5 | Welches Land liegt vollständig innerhalb Italiens, neben dem Vatikan? | San Marino
+5 | Wie heißt der größte Binnensee der Erde (nach Fläche)? | Kaspisches Meer
+5 | Welches Land liegt zwischen Peru und Kolumbien am Äquator? | Ecuador
+5 | In welchem Land liegt die Hafenstadt Mombasa? | Kenia

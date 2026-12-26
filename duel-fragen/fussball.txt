@@ -1,0 +1,61 @@
+# Fußball – Stufe | Frage | Antwort | Erklärung
+1 | Wer wurde 2014 Fußball-Weltmeister? | Deutschland | Finale 1:0 n. V. gegen Argentinien, Tor: Mario Götze.
+1 | In welchem Stadion spielt der FC Bayern München? | Allianz Arena
+1 | [career:Lionel Messi] Wessen Karriere ist das? | Lionel Messi
+1 | [career:Cristiano Ronaldo] Wessen Karriere ist das? | Cristiano Ronaldo
+1 | In welchem Land fand die WM 2022 statt? | Katar | Weltmeister wurde Argentinien.
+1 | Welche Farbe hat die Karte für einen Platzverweis? | Rot
+1 | Wie lange dauert eine Halbzeit im Profifußball? | 45 Minuten
+1 | Welcher Verein spielt im Signal Iduna Park? | Borussia Dortmund
+1 | Wie nennt man den Strafstoß aus elf Metern? | Elfmeter
+1 | Welches Land gewann die WM 2022? | Argentinien
+1 | Wie nennt man es, wenn ein Spieler den Ball ins eigene Tor schießt? | Eigentor
+1 | Welcher deutsche Torwart hielt 2014 im WM-Finale? | Manuel Neuer
+2 | Welches Land gewann die EM 2024? | Spanien | Finale 2:1 gegen England in Berlin.
+2 | Wie heißt das Stadion von Borussia Dortmund im Volksmund? | Westfalenstadion
+2 | [career:Robert Lewandowski] Wessen Karriere ist das? | Robert Lewandowski
+2 | [career:Erling Haaland] Wessen Karriere ist das? | Erling Haaland
+2 | [est:8:0:Titel] Wie oft gewann Lionel Messi den Ballon d’Or? | 8 Mal | Rekord – mehr als jeder andere Spieler.
+2 | Welcher Verein wurde 2024 ungeschlagen Deutscher Meister? | Bayer 04 Leverkusen | Unter Trainer Xabi Alonso.
+2 | Wer ist Rekordtorschütze der WM-Geschichte? | Miroslav Klose | 16 WM-Tore zwischen 2002 und 2014.
+2 | Welches Land gewann die WM 2010? | Spanien | 1:0 n. V. gegen die Niederlande, Tor: Iniesta.
+2 | Welcher Verein trägt den Spitznamen „Die Königlichen“? | Real Madrid
+2 | Wie heißt der Wettbewerb der besten europäischen Vereinsteams? | Champions League
+2 | Welcher Verein gewann 2013 das deutsche Champions-League-Finale in Wembley? | FC Bayern München | 2:1 gegen Borussia Dortmund.
+2 | Wie heißt das Heimstadion des FC Barcelona? | Camp Nou (Spotify Camp Nou)
+3 | [career:Kevin De Bruyne] Wessen Karriere ist das? | Kevin De Bruyne
+3 | [career:Antoine Griezmann] Wessen Karriere ist das? | Antoine Griezmann
+3 | Welcher Verein gewann die erste Champions-League-Saison 1992/93? | Olympique Marseille | 1:0 im Finale gegen den AC Mailand.
+3 | [est:41:3:Tore] Wie viele Bundesliga-Tore schoss Robert Lewandowski in der Saison 2020/21? | 41 Tore | Rekord – er übertraf Gerd Müllers 40 Tore von 1971/72.
+3 | Welches Land wurde 2004 überraschend Europameister? | Griechenland | 1:0 im Finale gegen Gastgeber Portugal.
+3 | Gegen wen verlor Deutschland bei der WM 2018 das letzte Gruppenspiel 0:2? | Südkorea | Deutschland schied als Titelverteidiger in der Vorrunde aus.
+3 | Mit welchem Ergebnis gewann Deutschland 2014 das WM-Halbfinale gegen Brasilien? | 7:1
+3 | Welcher Verein ist deutscher Rekordmeister? | FC Bayern München
+3 | Welcher Trainer führte Deutschland 2014 zum WM-Titel? | Joachim Löw
+3 | Wie heißt der Pokal für den besten Spieler der Welt, verliehen von France Football? | Ballon d’Or (Goldener Ball)
+3 | Welcher englische Verein wird „The Reds“ genannt und spielt an der Anfield Road? | FC Liverpool
+3 | Welcher Spieler erzielte das Siegtor im WM-Finale 2014? | Mario Götze
+4 | [career:Claudio Pizarro] Wessen Karriere ist das? | Claudio Pizarro
+4 | [career:Arjen Robben] Wessen Karriere ist das? | Arjen Robben
+4 | Wer hat die meisten Bundesliga-Spiele absolviert? | Charly Körbel | 602 Spiele, alle für Eintracht Frankfurt.
+4 | In welchem Jahr startete die erste Bundesliga-Saison? | 1963
+4 | Welcher deutsche Verein gewann 1997 die Champions League? | Borussia Dortmund | 3:1 gegen Juventus Turin.
+4 | Wer war Kapitän der deutschen Weltmeister-Elf 1990? | Lothar Matthäus
+4 | Welcher Spieler erzielte in der Bundesliga die meisten Tore aller Zeiten? | Gerd Müller | 365 Tore.
+4 | In welchem Land fand die WM 2002 statt? | Japan und Südkorea
+4 | Welcher Verein gewann 2004 überraschend die Champions League unter José Mourinho? | FC Porto
+4 | Wer trainierte Bayer Leverkusen in der ungeschlagenen Meistersaison 2023/24? | Xabi Alonso
+4 | Welche Nation gewann die erste Europameisterschaft 1960? | Sowjetunion
+4 | Wie heißt die höchste Liga Italiens? | Serie A
+5 | Welches Land gewann die erste Fußball-WM 1930? | Uruguay | 4:2 im Finale gegen Argentinien.
+5 | Welcher Verein gilt als ältester noch bestehender Fußballverein der Welt? | Sheffield FC | Gegründet 1857.
+5 | [career:Jay-Jay Okocha] Wessen Karriere ist das? | Jay-Jay Okocha
+5 | [career:Giovane Élber] Wessen Karriere ist das? | Giovane Élber
+5 | Wer stand beim „Wunder von Bern“ 1954 im deutschen Tor? | Toni Turek | „Toni, du bist ein Fußballgott!“
+5 | Wer erzielte das schnellste Tor der WM-Geschichte (nach 11 Sekunden)? | Hakan Şükür | 2002 im Spiel um Platz 3 gegen Südkorea.
+5 | Wer schoss im WM-Finale 1954 das Siegtor zum 3:2? | Helmut Rahn
+5 | Welcher Verein war 1963/64 der erste Bundesliga-Meister? | 1. FC Köln
+5 | Wer war Bundestrainer beim deutschen WM-Titel 1954? | Sepp Herberger
+5 | Welches Land gewann 1992 als Nachrücker überraschend die EM? | Dänemark
+5 | Wie viele Tore schoss Just Fontaine bei der WM 1958 – bis heute Rekord für ein Turnier? | 13
+5 | Welcher Torwart wurde als bisher einziger zum Weltfußballer (Ballon d’Or) gewählt? | Lew Jaschin | 1963.

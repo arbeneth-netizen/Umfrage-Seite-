@@ -1,0 +1,61 @@
+# Sport – Stufe | Frage | Antwort | Erklärung
+1 | Wie viele Ringe hat das olympische Symbol? | 5
+1 | In welcher Sportart gibt es den „Slam Dunk“? | Basketball
+1 | In welcher Sportart gibt es Strikes und Spares? | Bowling
+1 | Mit welchem Gerät schlägt man beim Tennis den Ball? | Schläger
+1 | In welcher Sportart gibt es einen Puck? | Eishockey
+1 | Wie heißt der Sport, bei dem man auf Wellen steht und reitet? | Surfen
+1 | In welcher Sportart wird die Tour de France ausgetragen? | Radsport
+1 | Wie viele Spieler stehen beim Basketball pro Team auf dem Feld? | 5
+1 | In welcher Sportart gibt es K. o. und Ringrichter? | Boxen
+1 | Auf welcher Unterlage spielt man Wimbledon? | Rasen
+1 | In welcher Sportart versucht man, einen Federball über ein Netz zu schlagen? | Badminton (Federball)
+1 | Welche Sportart betreibt man in einem Becken mit Bahnen? | Schwimmen
+2 | Wie viele Grand-Slam-Turniere gibt es im Tennis pro Jahr? | 4 | Australian Open, French Open, Wimbledon, US Open.
+2 | Wie viele Punkte zählt ein Touchdown im American Football? | 6
+2 | In welcher Sportart wird der Stanley Cup vergeben? | Eishockey (NHL)
+2 | Wie lang ist ein Marathon? | 42,195 km
+2 | Wie viele Spieler hat ein Volleyballteam auf dem Feld? | 6
+2 | Welche Höchstpunktzahl erreicht man im Darts mit drei Pfeilen? | 180
+2 | Wie viele Löcher hat ein regulärer Golfplatz? | 18
+2 | Wer hält den 100-m-Weltrekord der Männer? | Usain Bolt | 9,58 s, 2009 in Berlin.
+2 | Wie heißt beim Tennis der Spielstand 40:40? | Einstand (Deuce)
+2 | Wie heißt das Finale der American-Football-Liga NFL? | Super Bowl
+2 | Wie heißt das Rückschlagspiel an einer Platte mit kleinem weißem Ball? | Tischtennis
+2 | Wie viele Minuten dauert ein Basketballspiel in der NBA (reine Spielzeit)? | 48
+3 | Wie viele Sätze braucht man im Herren-Tennis bei Grand Slams zum Sieg? | 3
+3 | Welcher Formel-1-Fahrer hat wie Michael Schumacher 7 WM-Titel? | Lewis Hamilton
+3 | Wer hat bei den Herren die meisten Grand-Slam-Einzeltitel gewonnen? | Novak Djokovic | 24 Titel.
+3 | Wie hoch hängt ein Basketballkorb? | 3,05 m
+3 | Wie heißt die längste Etappenrundfahrt im Radsport neben der Tour de France und dem Giro? | Vuelta a España
+3 | Wie viele Spieler stehen beim Eishockey pro Team auf dem Eis? | 6 | 5 Feldspieler und 1 Torwart.
+3 | Wie heißt die höchste Punktzahl beim Bowling? | 300
+3 | Wie viele Spieler hat ein Handballteam auf dem Feld? | 7 | 6 Feldspieler und 1 Torwart.
+3 | In welcher englischen Stadt wird die Snooker-WM ausgetragen? | Sheffield (Crucible Theatre)
+3 | Welche Kampfsportart stammt aus Korea? | Taekwondo
+3 | Wie viele Disziplinen hat ein Zehnkampf? | 10
+3 | Welcher deutsche Tennisspieler gewann 1985 mit 17 Jahren Wimbledon? | Boris Becker
+4 | Wie viele Pins (Kegel) stehen beim Bowling? | 10
+4 | Wie nennt man im Golf drei Schläge unter Par auf einem Loch? | Albatros
+4 | Wie viele Spieler hat eine Rugby-Mannschaft (Union) auf dem Feld? | 15
+4 | In welcher Sportart gibt es die Positionen Pitcher und Catcher? | Baseball
+4 | Welche Wintersportart kombiniert Skilanglauf und Schießen? | Biathlon
+4 | Welcher Basketballer trug bei den Chicago Bulls die Nummer 23? | Michael Jordan
+4 | In welchem Land wurde Judo entwickelt? | Japan
+4 | Welche Distanz läuft man beim Halbmarathon? | 21,0975 km
+4 | Wie heißt der Golf-Teamwettbewerb USA gegen Europa? | Ryder Cup
+4 | Welcher deutsche Skispringer gewann 2001/02 als Erster alle vier Springen der Vierschanzentournee? | Sven Hannawald
+4 | Wie viele Punkte gibt ein Freiwurf im Basketball? | 1
+4 | Welche Sportart wird bei den „Harlem Globetrotters“ gespielt? | Basketball
+5 | Wie heißt das wichtigste Rennen der IndyCar-Serie? | Indianapolis 500
+5 | Gegen wen spielte John Isner 2010 in Wimbledon das längste Tennismatch der Geschichte? | Nicolas Mahut | 11 Stunden, 5 Minuten reine Spielzeit.
+5 | Welche Nation gewann die meisten Fußball-WM-Titel bei den Frauen? | USA | 4 Titel.
+5 | Wie viele Spieler hat eine Wasserball-Mannschaft gleichzeitig im Wasser? | 7 | 6 Feldspieler und 1 Torwart.
+5 | Wie viel wiegt ein Fußball offiziell ungefähr? | 410–450 g
+5 | Welche Sportart heißt auf Japanisch „der sanfte Weg“? | Judo
+5 | Wie heißt der höchste Titel im Schach? | Großmeister
+5 | Welche Farbe hat das Trikot des Gesamtführenden beim Giro d’Italia? | Rosa (Maglia rosa)
+5 | Wie viele Felder hat ein Go-Brett (19 × 19)? | 361
+5 | Wie heißt die Wurfdisziplin mit einer Metallkugel an einem Drahtseil? | Hammerwurf
+5 | In welcher Londoner Halle findet die Darts-WM der PDC statt? | Alexandra Palace („Ally Pally“)
+5 | Wie viele Schläge darf man beim Volleyball pro Team maximal ausführen, bevor der Ball übers Netz muss? | 3
